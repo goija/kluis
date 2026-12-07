@@ -3,28 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dossier Robert Vis &amp; Markdown Dossierbouwer</title>
+<title>Solid POD Dossier Studio — Soeverein Linked Data Archief</title>
 <style>
   :root {
     --bg: #ffffff;
-    --surface: #f9f7f6;
+    --surface: #f7f5f4;
+    --surface-alt: #efecea;
     --text: #111111;
-    --muted: #3d3d3d;
+    --muted: #3b3b3b;
     --accent: #A31C1C;
-    --accent-dark: #7a1212;
-    --border: #222222;
-    --focus: #005fcc;
+    --accent-dark: #751010;
+    --accent-soft: #fdf2f2;
+    --border: #1f1f1f;
+    --border-light: #b8b8b8;
+    --focus: #0050b3;
+    --ok: #135d2e;
+    --ok-bg: #edf7f0;
+    --warn: #7c4a00;
+    --warn-bg: #fff8eb;
     --font-size: 19px;
   }
 
-  * { box-sizing: border-box; }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
   body {
     margin: 0;
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: var(--font-size);
     line-height: 1.65;
   }
@@ -38,7 +47,7 @@
     padding: 0.75rem 1.25rem;
     font-weight: 700;
     text-decoration: none;
-    z-index: 1000;
+    z-index: 2000;
   }
   .skip-link:focus {
     left: 1rem;
@@ -50,14 +59,26 @@
     outline-offset: 3px;
   }
 
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   header {
     border-bottom: 4px solid var(--accent);
-    padding: 1.5rem 2rem;
     background: var(--bg);
+    padding: 1.25rem 1.75rem;
   }
 
   .header-inner {
-    max-width: 1180px;
+    max-width: 1380px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -69,11 +90,11 @@
   .brand {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
   }
 
   .brand-kicker {
-    font-size: 0.85em;
+    font-size: 0.8em;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -82,7 +103,7 @@
 
   h1 {
     margin: 0;
-    font-size: 1.75em;
+    font-size: 1.55em;
     line-height: 1.2;
   }
 
@@ -95,17 +116,18 @@
 
   button, .file-label {
     font-family: inherit;
-    font-size: 0.9em;
+    font-size: 0.88em;
     font-weight: 700;
-    padding: 0.65rem 1.1rem;
+    padding: 0.55rem 0.95rem;
     border: 2px solid var(--border);
     background: var(--bg);
     color: var(--text);
     cursor: pointer;
     border-radius: 4px;
-    min-height: 48px;
+    min-height: 46px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     text-decoration: none;
   }
@@ -126,18 +148,30 @@
     border-color: var(--accent-dark);
   }
 
-  main {
-    max-width: 1180px;
+  button.btn-small {
+    padding: 0.3rem 0.6rem;
+    min-height: 36px;
+    font-size: 0.78em;
+  }
+
+  button.active-tab {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .workspace {
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 1.5rem 1.75rem 3rem;
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 2rem;
+    grid-template-columns: 340px 1fr;
+    gap: 1.75rem;
     align-items: start;
   }
 
-  @media (max-width: 900px) {
-    main {
+  @media (max-width: 980px) {
+    .workspace {
       grid-template-columns: 1fr;
     }
   }
@@ -145,28 +179,71 @@
   .panel {
     border: 2px solid var(--border);
     background: var(--surface);
-    padding: 1.25rem;
+    padding: 1.2rem;
     border-radius: 6px;
+    margin-bottom: 1.25rem;
   }
 
   .panel h2 {
-    margin-top: 0;
-    font-size: 1.2em;
+    margin: 0 0 0.85rem 0;
+    font-size: 1.12em;
     border-bottom: 2px solid var(--accent);
-    padding-bottom: 0.4rem;
+    padding-bottom: 0.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
   }
 
-  .dropzone {
-    border: 3px dashed var(--accent);
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.75em;
+    font-weight: 700;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+  }
+
+  .badge-outline {
+    display: inline-block;
     background: var(--bg);
-    padding: 1.25rem;
-    text-align: center;
-    border-radius: 6px;
-    margin-bottom: 1rem;
+    color: var(--text);
+    border: 2px solid var(--border);
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
   }
 
-  .dropzone.dragover {
-    background: #fdf2f2;
+  label.field-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88em;
+    margin-bottom: 0.25rem;
+    margin-top: 0.65rem;
+  }
+
+  input[type="text"],
+  input[type="url"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92em;
+    padding: 0.55rem 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  textarea.code-area {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    line-height: 1.5;
   }
 
   input[type="file"] {
@@ -177,19 +254,20 @@
     clip: rect(0, 0, 0, 0);
   }
 
-  .search-box {
-    width: 100%;
-    font-family: inherit;
-    font-size: 0.95em;
-    padding: 0.65rem 0.8rem;
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    margin-bottom: 1rem;
+  .dropzone {
+    border: 3px dashed var(--accent);
     background: var(--bg);
-    color: var(--text);
+    padding: 1rem;
+    text-align: center;
+    border-radius: 6px;
+    margin-bottom: 0.85rem;
   }
 
-  .doc-list {
+  .dropzone.dragover {
+    background: var(--accent-soft);
+  }
+
+  .item-list {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -198,23 +276,24 @@
     gap: 0.5rem;
   }
 
-  .doc-item {
+  .list-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 0.6rem 0.7rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
-    background: var(--bg);
-    border: 2px solid var(--border);
-    padding: 0.6rem 0.75rem;
-    border-radius: 4px;
+    gap: 0.45rem;
   }
 
-  .doc-item.active {
+  .list-card.active {
     border-color: var(--accent);
-    border-left-width: 6px;
+    border-left-width: 7px;
+    background: var(--accent-soft);
   }
 
-  .doc-link {
+  .list-link {
     background: none;
     border: none;
     padding: 0;
@@ -223,64 +302,115 @@
     font-weight: 700;
     color: var(--text);
     flex: 1;
+    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
     word-break: break-word;
   }
 
-  .doc-link:hover {
+  .list-link:hover {
     background: none;
     color: var(--accent);
-    text-decoration: underline;
   }
 
-  .btn-small {
-    padding: 0.3rem 0.6rem;
-    min-height: 36px;
-    font-size: 0.8em;
+  .list-sub {
+    font-size: 0.78em;
+    font-weight: 500;
+    color: var(--muted);
   }
 
   .status-bar {
     background: var(--surface);
-    border-left: 6px solid var(--accent);
+    border: 2px solid var(--border);
+    border-left: 7px solid var(--accent);
     padding: 0.75rem 1rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     font-weight: 600;
+    border-radius: 4px;
+  }
+
+  .status-bar.ok {
+    background: var(--ok-bg);
+    border-left-color: var(--ok);
+  }
+
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.75rem;
+  }
+
+  .dossier-header-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-top: 6px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.86em;
+  }
+
+  .hash-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8em;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 0.2rem;
   }
 
   article.dossier-section {
     background: var(--bg);
     border: 2px solid var(--border);
     border-radius: 6px;
-    padding: 1.75rem;
-    margin-bottom: 1.75rem;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.4rem;
   }
 
   .section-meta {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
-    font-size: 0.85em;
+    font-size: 0.82em;
     color: var(--muted);
-    border-bottom: 1px solid #cccccc;
+    border-bottom: 1px solid var(--border-light);
     padding-bottom: 0.5rem;
     margin-bottom: 1rem;
   }
 
-  .md-content h1, .md-content h2, .md-content h3 {
+  .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
     color: var(--text);
-    margin-top: 1.25em;
-    margin-bottom: 0.5em;
+    margin-top: 1.15em;
+    margin-bottom: 0.45em;
   }
 
   .md-content h2 {
     border-bottom: 2px solid var(--accent);
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.2rem;
   }
 
   .md-content blockquote {
     border-left: 5px solid var(--accent);
     margin: 1rem 0;
-    padding: 0.5rem 1rem;
+    padding: 0.6rem 1rem;
     background: var(--surface);
     font-style: italic;
   }
@@ -293,7 +423,7 @@
 
   .md-content th, .md-content td {
     border: 2px solid var(--border);
-    padding: 0.6rem 0.8rem;
+    padding: 0.55rem 0.75rem;
     text-align: left;
   }
 
@@ -304,11 +434,11 @@
 
   .md-content code {
     background: var(--surface);
-    padding: 0.15rem 0.35rem;
-    border: 1px solid #cccccc;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border-light);
     border-radius: 3px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
   }
 
   .md-content pre {
@@ -325,10 +455,90 @@
     background: none;
   }
 
+  .redacted {
+    background: #111111;
+    color: #ffffff;
+    padding: 0.05rem 0.4rem;
+    border-radius: 2px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.88em;
+    font-weight: 700;
+  }
+
+  .code-output {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82em;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 520px;
+    overflow: auto;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+    font-weight: 600;
+    font-size: 0.9em;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+  }
+
+  .modal-box {
+    border: 3px solid var(--accent);
+    background: var(--bg);
+    padding: 1.4rem;
+    border-radius: 6px;
+    margin-bottom: 1.4rem;
+  }
+
+  .diag-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .diag-item {
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: var(--ok-bg);
+    font-size: 0.88em;
+    font-weight: 600;
+  }
+
   @media print {
-    header .toolbar, aside, .skip-link, .status-bar { display: none !important; }
-    main { display: block; padding: 0; }
-    article.dossier-section { border: none; border-bottom: 2px solid #000; page-break-inside: avoid; }
+    header .toolbar, aside, .skip-link, .status-bar, .tab-bar, .row-actions, .modal-box {
+      display: none !important;
+    }
+    .workspace {
+      display: block;
+      padding: 0;
+    }
+    article.dossier-section, .dossier-header-card {
+      border: none;
+      border-bottom: 2px solid #000000;
+      page-break-inside: avoid;
+    }
   }
 </style>
 </head>
@@ -338,117 +548,400 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <span class="brand-kicker">Lokaal &amp; Soeverein Archief · WCAG 2.2 AAA</span>
-      <h1>Dossier: Robert Vis &amp; Markdown Dossierbouwer</h1>
+      <span class="brand-kicker">W3C Solid POD · Linked Data (.ttl / .acl / JSON-LD) · WCAG 2.2 AAA</span>
+      <h1>Solid POD Dossier Studio</h1>
     </div>
-    <div class="toolbar" role="toolbar" aria-label="Weergave en export">
+    <div class="toolbar" role="toolbar" aria-label="Weergave en archiefbeheer">
       <button type="button" id="fontDec" aria-label="Lettergrootte verkleinen">A-</button>
-      <button type="button" id="fontReset" aria-label="Standaard lettergrootte">A (19px)</button>
+      <button type="button" id="fontReset" aria-label="Standaard lettergrootte 19px">A (19px)</button>
       <button type="button" id="fontInc" aria-label="Lettergrootte vergroten">A+</button>
-      <button type="button" id="exportHtmlBtn" class="primary">Exporteer volledig HTML-dossier</button>
-      <button type="button" id="exportMdBtn">Exporteer samengevoegde .md</button>
+      <button type="button" id="newDossierBtn" class="primary">+ Nieuw dossier</button>
+      <button type="button" id="backupArchiveBtn">Archief-back-up (.json)</button>
+      <label for="restoreArchiveInput" class="file-label">Herstel .json</label>
+      <input type="file" id="restoreArchiveInput" accept=".json,application/json">
       <button type="button" onclick="window.print()">Afdrukken / PDF</button>
     </div>
   </div>
 </header>
 
-<main>
-  <aside aria-label="Markdown bestanden beheren">
+<div class="workspace">
+  <aside aria-label="Dossiers en secties beheren">
     <div class="panel">
-      <h2>1. Voer .md bestanden in</h2>
-      <div class="dropzone" id="dropzone" tabindex="0" role="region" aria-label="Sleep Markdown-bestanden hierheen of gebruik de knop">
-        <p><strong>Sleep één of meerdere <code>.md</code> bestanden hierheen</strong></p>
-        <label for="mdInput" class="file-label primary">Kies .md bestanden</label>
-        <input type="file" id="mdInput" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple>
+      <h2>
+        <span>1. Dossiers</span>
+        <span class="badge" id="dossierCount">2</span>
+      </h2>
+      <ul class="item-list" id="dossierList"></ul>
+      <div class="row-actions">
+        <button type="button" id="sideNewDossierBtn" class="btn-small primary">+ Nieuw dossier invoeren</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>2. Bestanden invoeren</span>
+        <span class="badge" id="sectionCount">1</span>
+      </h2>
+      <div class="dropzone" id="dropzone" tabindex="0" role="region" aria-label="Sleep Markdown, Turtle of tekstbestanden hierheen">
+        <p style="margin:0 0 0.65rem 0;"><strong>Sleep <code>.md</code>, <code>.txt</code> of <code>.ttl</code> bestanden hierheen</strong></p>
+        <label for="fileInput" class="file-label primary">Kies bestanden</label>
+        <input type="file" id="fileInput" accept=".md,.markdown,.txt,.ttl,.acl,.jsonld,text/markdown,text/plain,text/turtle" multiple>
       </div>
 
-      <label for="searchInput" class="visually-hidden" style="display:block;font-weight:700;margin-bottom:0.35rem;">Zoek in dossier</label>
-      <input type="search" id="searchInput" class="search-box" placeholder="Filter op titel of trefwoord...">
+      <label for="searchInput" class="field-label">Zoek in actief dossier</label>
+      <input type="search" id="searchInput" placeholder="Filter op titel of trefwoord...">
 
-      <h2>2. Geladen secties (<span id="docCount">1</span>)</h2>
-      <ul class="doc-list" id="docList"></ul>
+      <ul class="item-list" id="sectionList" style="margin-top:0.85rem;"></ul>
 
-      <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button type="button" id="addManualBtn" class="btn-small">+ Plak Markdown tekst</button>
-        <button type="button" id="clearExtraBtn" class="btn-small">Alleen basisdossier</button>
+      <div class="row-actions">
+        <button type="button" id="openManualSectionBtn" class="btn-small">+ Plak sectie (.md)</button>
       </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Privacy &amp; Zwartlakken</h2>
+      <label class="checkbox-row">
+        <input type="checkbox" id="redactToggle">
+        <span>Activeer client-side zwartlakken</span>
+      </label>
+      <label for="redactTerms" class="field-label">Extra termen om te anonimiseren (komma-gescheiden)</label>
+      <input type="text" id="redactTerms" placeholder="bijv. e-mail, telefoon, woonplaats">
+      <p style="font-size:0.8em;color:var(--muted);margin:0.5rem 0 0 0;">
+        E-mailadressen en telefoonnummers worden automatisch gemaskeerd zodra zwartlakken aan staat.
+      </p>
     </div>
   </aside>
 
-  <section id="hoofdinhoud" aria-label="Dossierweergave">
+  <main id="hoofdinhoud" aria-label="Actief dossier en Solid POD werkruimte">
     <div class="status-bar" id="statusBar" role="status" aria-live="polite">
-      Basisdossier geladen: Robert Vis (TADSummit 2024). Voeg eigen .md bestanden toe om het dossier uit te breiden.
+      Lokaal archief gereed. Alle berekeningen, SHA-256 hashes en Solid POD-bestanden worden volledig lokaal in je browser gegenereerd.
     </div>
 
-    <div id="manualEntryBox" class="panel" style="display:none;margin-bottom:1.5rem;">
-      <h2>Nieuwe Markdown-sectie toevoegen</h2>
-      <label for="manualTitle" style="display:block;font-weight:700;margin-bottom:0.3rem;">Bestandsnaam / Sectietitel</label>
-      <input type="text" id="manualTitle" class="search-box" placeholder="bijv. aanvulling-bird-2024.md">
-      <label for="manualContent" style="display:block;font-weight:700;margin-bottom:0.3rem;">Markdown inhoud</label>
-      <textarea id="manualContent" rows="8" style="width:100%;font-family:ui-monospace,monospace;font-size:0.9em;padding:0.75rem;border:2px solid var(--border);border-radius:4px;" placeholder="# Koptekst&#10;&#10;Voer hier je Markdown-tekst in..."></textarea>
-      <div style="margin-top:0.75rem;display:flex;gap:0.5rem;">
-        <button type="button" id="saveManualBtn" class="primary">Toevoegen aan dossier</button>
-        <button type="button" id="cancelManualBtn">Annuleren</button>
+    <!-- Formulier: Nieuw dossier aanmaken -->
+    <section id="newDossierForm" class="modal-box" style="display:none;" aria-label="Nieuw dossier invoeren">
+      <h2 style="margin-top:0;border-bottom:2px solid var(--accent);padding-bottom:0.35rem;">Nieuw Solid POD Dossier invoeren</h2>
+      <label for="ndTitle" class="field-label">Dossiertitel *</label>
+      <input type="text" id="ndTitle" placeholder="bijv. Telecomanalyse 2026 of Historisch Onderzoek Zeeland">
+
+      <label for="ndCategory" class="field-label">Categorie / Domein</label>
+      <input type="text" id="ndCategory" placeholder="bijv. Telecom &amp; OSINT, Historisch Archief, Juridisch">
+
+      <label for="ndSlug" class="field-label">Solid POD Container-pad (slug)</label>
+      <input type="text" id="ndSlug" placeholder="wordt automatisch ingevuld op basis van titel">
+
+      <label for="ndTags" class="field-label">Trefwoorden (komma-gescheiden)</label>
+      <input type="text" id="ndTags" placeholder="bijv. CPaaS, archief, brononderzoek">
+
+      <label for="ndSummary" class="field-label">Korte samenvatting</label>
+      <textarea id="ndSummary" rows="2" placeholder="Korte omschrijving van het doel en de scope van dit dossier..."></textarea>
+
+      <label for="ndInitialMd" class="field-label">Eerste Markdown-sectie (optioneel)</label>
+      <textarea id="ndInitialMd" rows="6" class="code-area" placeholder="# Inleiding&#10;&#10;Voer hier direct de eerste tekst, bronnen of aantekeningen in..."></textarea>
+
+      <div class="row-actions">
+        <button type="button" id="saveNewDossierBtn" class="primary">Dossier opslaan &amp; openen</button>
+        <button type="button" id="cancelNewDossierBtn">Annuleren</button>
+      </div>
+    </section>
+
+    <!-- Formulier: Handmatige sectie toevoegen -->
+    <section id="manualSectionForm" class="modal-box" style="display:none;" aria-label="Nieuwe sectie toevoegen">
+      <h2 style="margin-top:0;border-bottom:2px solid var(--accent);padding-bottom:0.35rem;">Nieuwe Markdown-sectie toevoegen aan actief dossier</h2>
+      <label for="msTitle" class="field-label">Bestandsnaam / Sectietitel</label>
+      <input type="text" id="msTitle" placeholder="bijv. 02-bronnen-en-tijdlijn.md">
+      <label for="msContent" class="field-label">Markdown-inhoud</label>
+      <textarea id="msContent" rows="8" class="code-area" placeholder="# Koptekst&#10;&#10;- Punt 1&#10;- Punt 2"></textarea>
+      <div class="row-actions">
+        <button type="button" id="saveManualSectionBtn" class="primary">Sectie toevoegen</button>
+        <button type="button" id="cancelManualSectionBtn">Annuleren</button>
+      </div>
+    </section>
+
+    <!-- Tabbladen -->
+    <nav class="tab-bar" role="tablist" aria-label="Dossier weergavemodi">
+      <button type="button" role="tab" id="tab-lezen" class="active-tab" aria-selected="true" data-tab="lezen">Dossierweergave</button>
+      <button type="button" role="tab" id="tab-turtle" aria-selected="false" data-tab="turtle">W3C Turtle (.ttl)</button>
+      <button type="button" role="tab" id="tab-acl" aria-selected="false" data-tab="acl">Toegangsbeheer (.acl)</button>
+      <button type="button" role="tab" id="tab-jsonld" aria-selected="false" data-tab="jsonld">JSON-LD</button>
+      <button type="button" role="tab" id="tab-pod" aria-selected="false" data-tab="pod">Solid POD Sync &amp; Export</button>
+      <button type="button" role="tab" id="tab-diag" aria-selected="false" data-tab="diag">Zelftest</button>
+    </nav>
+
+    <!-- Dossier Header & Integriteit -->
+    <section class="dossier-header-card" id="dossierHeaderCard"></section>
+
+    <!-- Tab 1: Lezen -->
+    <div id="view-lezen">
+      <div id="sectionsContainer"></div>
+    </div>
+
+    <!-- Tab 2: Turtle -->
+    <div id="view-turtle" style="display:none;">
+      <div class="panel">
+        <h2>W3C RDF Turtle (<code>index.ttl</code>)</h2>
+        <p style="margin-top:0;font-size:0.9em;">
+          Gegenereerd volgens <code>dcterms</code>, <code>schema</code>, <code>ldp</code>, <code>prov</code> en <code>solid</code> vocabularia inclusief cryptografische SHA-256 integriteitshash.
+        </p>
+        <pre class="code-output" id="turtleOutput"></pre>
+        <div class="row-actions">
+          <button type="button" id="dlTurtleBtn" class="primary">Download .ttl bestand</button>
+          <button type="button" id="copyTurtleBtn">Kopieer Turtle</button>
+        </div>
       </div>
     </div>
 
-    <div id="dossierContainer"></div>
-  </section>
-</main>
+    <!-- Tab 3: ACL -->
+    <div id="view-acl" style="display:none;">
+      <div class="panel">
+        <h2>W3C Web Access Control (<code>.acl</code>)</h2>
+        <label for="aclPolicy" class="field-label">Toegangsbeleid voor deze Solid POD-container</label>
+        <select id="aclPolicy">
+          <option value="private">Strikt Privé — Alleen eigenaar (Read, Write, Control)</option>
+          <option value="shared">Gedeeld — Eigenaar volledig + geselecteerde WebID's alleen-lezen</option>
+          <option value="public-read">Publiek Archief — Eigenaar volledig + iedereen alleen-lezen (foaf:Agent)</option>
+        </select>
+        <label for="aclAllowedWebIds" class="field-label">Extra toegestane WebID's (komma-gescheiden, voor beleid 'Gedeeld')</label>
+        <input type="text" id="aclAllowedWebIds" placeholder="https://collega.solidcommunity.net/profile/card#me">
+        <pre class="code-output" id="aclOutput" style="margin-top:1rem;"></pre>
+        <div class="row-actions">
+          <button type="button" id="dlAclBtn" class="primary">Download .acl bestand</button>
+          <button type="button" id="copyAclBtn">Kopieer .acl</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: JSON-LD -->
+    <div id="view-jsonld" style="display:none;">
+      <div class="panel">
+        <h2>Linked Data JSON-LD (<code>dossier.jsonld</code>)</h2>
+        <pre class="code-output" id="jsonldOutput"></pre>
+        <div class="row-actions">
+          <button type="button" id="dlJsonldBtn" class="primary">Download .jsonld bestand</button>
+          <button type="button" id="copyJsonldBtn">Kopieer JSON-LD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Solid POD Sync & Export -->
+    <div id="view-pod" style="display:none;">
+      <div class="panel">
+        <h2>Solid POD Verbinding (W3C LDP HTTP)</h2>
+        <p style="margin-top:0;font-size:0.9em;">
+          Vul hier je eigen Solid POD-container en WebID in (bijv. een zelfgehoste Community Solid Server). Zonder live server werken alle downloads en lokale opslag 100% offline.
+        </p>
+        <label for="podBaseUrl" class="field-label">Solid POD Container URL</label>
+        <input type="url" id="podBaseUrl" value="https://pod.voorbeeld.nl/dossiers/">
+
+        <label for="podWebId" class="field-label">Eigenaar WebID</label>
+        <input type="url" id="podWebId" value="https://pod.voorbeeld.nl/profile/card#me">
+
+        <label for="podToken" class="field-label">Optioneel Bearer-token (alleen in geheugen, niet opgeslagen)</label>
+        <input type="password" id="podToken" placeholder="Laat leeg voor publieke/lokale test-POD of export">
+
+        <div class="row-actions">
+          <button type="button" id="pushPodBtn" class="primary">Publiceer .ttl &amp; .acl naar Solid POD (HTTP PUT)</button>
+          <button type="button" id="pullPodBtn">Lees .ttl / .md van POD-URL (HTTP GET)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Offline Exports van Actief Dossier</h2>
+        <div class="row-actions">
+          <button type="button" id="exportHtmlBtn" class="primary">Exporteer zelfstandig HTML-dossier</button>
+          <button type="button" id="exportMdBtn">Exporteer samengevoegde .md</button>
+          <button type="button" id="exportBundleBtn">Exporteer volledig POD-pakket (.json)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 6: Zelftest -->
+    <div id="view-diag" style="display:none;">
+      <div class="panel">
+        <h2>Diagnose &amp; Zelftest Matrix</h2>
+        <p style="margin-top:0;font-size:0.9em;">
+          Verifieert client-side Markdown-parser, Web Crypto API (SHA-256), W3C Turtle-serialisatie, WAC .acl-opbouw en privacy-zwartlakken.
+        </p>
+        <button type="button" id="runDiagBtn" class="primary">Zelftest uitvoeren</button>
+        <ul class="diag-list" id="diagResults"></ul>
+      </div>
+    </div>
+  </main>
+</div>
 
 <script>
-const BASE_MD = `# Dossier: Robert Vis & De Strategische Transitie naar Bird
+const STORAGE_KEY = 'solid_pod_dossier_studio_v2';
 
-**Bron:** TADSummit Blog — *Podcast 30: Truth in Telecoms: Flipping the Bird with Robert Vis* (2 februari 2024, Alan Quayle)  
-**URL:** https://blog.tadsummit.com/2024/02/02/robert-vis/  
+const DEFAULT_DOSSIERS = [
+  {
+    id: 'dossier-robert-vis',
+    slug: 'robert-vis-bird-2024',
+    title: 'Dossier: Robert Vis & Bird (TADSummit 2024)',
+    category: 'Telecom & CPaaS Analyse',
+    tags: ['Robert Vis', 'Bird', 'MessageBird', 'CPaaS', 'AIT', 'SMS'],
+    summary: 'Strategische herpositionering van MessageBird naar Bird, 90% margeverlaging op A2P-SMS en analyse van telecomfraude (AIT).',
+    createdAt: '2024-02-02T10:00:00Z',
+    updatedAt: '2024-02-02T10:00:00Z',
+    sections: [
+      {
+        id: 'sec-rv-01',
+        name: '01-tadsummit-2024-robert-vis.md',
+        addedAt: '2024-02-02',
+        content: `# Dossier: Robert Vis & De Strategische Transitie naar Bird
+
+**Bron:** TADSummit Blog — *Podcast 30: Truth in Telecoms: Flipping the Bird with Robert Vis* (2 februari 2024, Alan Quayle)
+**URL:** https://blog.tadsummit.com/2024/02/02/robert-vis/
 **Onderwerp:** Herpositionering van MessageBird naar Bird, prijsbreuk op SMS-marges (-90%), en kritiek op traditionele CPaaS- en telecomstructuren.
 
 ---
 
 ## 1. Profiel & Kernpositie
-* **Naam:** Robert Vis
-* **Functie:** Oprichter en CEO van **Bird** (voorheen *MessageBird*)
-* **Kernstelling:** *"CPaaS is dead"* — het klassieke model van losse communicatie-API's (Communications Platform as a Service) en de zogeheten *"omnichannel lie"* (losse platforms onder één label) is volgens Vis achterhaald.
+- **Naam:** Robert Vis
+- **Functie:** Oprichter en CEO van **Bird** (voorheen *MessageBird*)
+- **Kernstelling:** *"CPaaS is dead"* — het klassieke model van losse communicatie-API's (Communications Platform as a Service) en de zogeheten *"omnichannel lie"* (losse platforms onder één label) is volgens Vis achterhaald.
 
 ## 2. Prijsstrategie: 90% Margeverlaging op SMS
-* **Inkoopprijsmodel:** Bird kondigde aan de marges op A2P-SMS (Application-to-Person) met **90% te verlagen** en SMS nagenoeg tegen kostprijs aan te bieden.
-* **Directe marktschok:** De aankondiging veroorzaakte onmiddellijke koersdruk en onrust bij concurrenten en aggregators zoals **Sinch**, **Link Mobility** en **Twilio**.
-* **Waardegedreven facturatie:** In plaats van afrekenen per verstuurd bericht of belminuut (SMS, voice, RCS, IP-messaging), verschuift Bird naar het factureren van geïntegreerde bedrijfsoplossingen waarbij transacties (zoals betalingen aan de kassa) en klantidentificatie samenkomen.
+- **Inkoopprijsmodel:** Bird kondigde aan de marges op A2P-SMS (Application-to-Person) met **90% te verlagen** en SMS nagenoeg tegen kostprijs aan te bieden.
+- **Directe marktschok:** De aankondiging veroorzaakte onmiddellijke koersdruk en onrust bij concurrenten en aggregators zoals **Sinch**, **Link Mobility** en **Twilio**.
+- **Waardegedreven facturatie:** In plaats van afrekenen per verstuurd bericht of belminuut (SMS, voice, RCS, IP-messaging), verschuift Bird naar het factureren van geïntegreerde bedrijfsoplossingen waarbij transacties en klantidentificatie samenkomen.
 
 ## 3. Analyse van Telecomfraude & AIT
-* **Artificially Inflated Traffic (AIT):** Vis en de podcast-hosts bespreken hoe kunstmatig opgeblazen verkeer en SMS-fraude de sector uithollen, vergelijkbaar met de neergang van de internationale belkaartindustrie vijftien jaar eerder.
-* **Ketenkritiek:** Telecomoperators en tussenpersonen (aggregators) zijn volgens de analyse financieel afhankelijk geworden van frauduleus verkeer en exclusieve prepay-contracten, ten koste van zakelijke afnemers en eindgebruikers.
+- **Artificially Inflated Traffic (AIT):** Vis en de podcast-hosts bespreken hoe kunstmatig opgeblazen verkeer en SMS-fraude de sector uithollen, vergelijkbaar met de neergang van de internationale belkaartindustrie vijftien jaar eerder.
+- **Ketenkritiek:** Telecomoperators en tussenpersonen (aggregators) zijn volgens de analyse financieel afhankelijk geworden van frauduleus verkeer en exclusieve prepay-contracten.
 
 ## 4. Marktverhoudingen & Concurrentiepositie (Twilio & IPO)
-* **Twilio-vergelijking:** In de analyse wordt gewezen op de circa $280 miljoen per kwartaal die concurrent Twilio uitgeeft aan sales en marketing, wat winstgevendheid onder GAAP bemoeilijkt.
-* **Strategische positionering:** Door de gevestigde orde openlijk uit te dagen profileert Bird zich in aanloop naar een mogelijke beursgang (IPO) als disruptor die klantdata, betalingen en communicatie samenbrengt.
+- **Twilio-vergelijking:** In de analyse wordt gewezen op de circa $280 miljoen per kwartaal die concurrent Twilio uitgeeft aan sales en marketing, wat winstgevendheid onder GAAP bemoeilijkt.
+- **Strategische positionering:** Door de gevestigde orde openlijk uit te dagen profileert Bird zich in aanloop naar een mogelijke beursgang (IPO) als disruptor die klantdata, betalingen en communicatie samenbrengt.
 
-> "Change is required across the ecosystem for the benefit of enterprises, innovators, and consumers alike. Else SMS will die on the vine as people continue to move away from the mess SMS has become."
-`;
-
-let documents = [
+> "Change is required across the ecosystem for the benefit of enterprises, innovators, and consumers alike. Else SMS will die on the vine as people continue to move away from the mess SMS has become."`
+      }
+    ]
+  },
   {
-    id: 'base-robert-vis',
-    name: '01-dossier-robert-vis-tadsummit.md',
-    addedAt: 'Basisdocument (2024-02-02)',
-    content: BASE_MD,
-    isBase: true
+    id: 'dossier-jan-haye',
+    slug: 'jan-haye-haije-verzet-wo2',
+    title: 'Dossier: Jan Haye / Haije (WOII & Verzet)',
+    category: 'Historisch & Archiefonderzoek',
+    tags: ['WOII', 'Verzet', 'Blaricum', 'Heino', 'Jan Baars', 'Jan Willem Haye'],
+    summary: 'Onderscheid tussen twee historische personen verbonden aan de naam Jan Haye (Haije) tijdens de Tweede Wereldoorlog.',
+    createdAt: '2026-12-07T07:00:00Z',
+    updatedAt: '2026-12-07T07:00:00Z',
+    sections: [
+      {
+        id: 'sec-jh-01',
+        name: '01-overzicht-jan-haye-haije.md',
+        addedAt: '2026-12-07',
+        content: `# Historisch Dossier: Jan Haye (ook gespeld als Haije)
+
+In de context van het Nederlands verzet tijdens de Tweede Wereldoorlog verwijst de naam **Jan Haye** (of **Haije**) naar twee verschillende personen.
+
+| Kenmerk | Jan Baars (schuilnaam 'Jan Haye') | Jan Willem Haye (Haije) |
+| --- | --- | --- |
+| Regio | Bussum / Blaricum (Het Gooi) | Heino / Zwolle (Overijssel) |
+| Achtergrond | Vooroorlogs fascist, tijdens bezetting ondergedoken in Blaricum | Jongeman uit regio Heino/Zwolle, lang als verzetsheld herdacht |
+| Kernfeiten | Speelde NSB-documenten door naar Vrij Nederland; tipte verzet over Albert Nijland; ontving in 1981 het Verzetsherdenkingskruis | Ter dood veroordeeld voor de moord op de invalide NSB'er Egbert Koopman in 1943 in Heino |
+| Bronverwijzingen | Historiek | Oorlogsgravenstichting, RTV Oost |
+
+## Vervolgonderzoek
+- Verifieer primaire archiefstukken per regio (Het Gooi vs. Overijssel) voordat bronnen worden samengevoegd.`
+      }
+    ]
   }
 ];
 
-let activeDocId = 'base-robert-vis';
-let currentFontSize = 19;
+let state = {
+  dossiers: [],
+  activeDossierId: '',
+  activeTab: 'lezen',
+  fontSize: 19,
+  podBaseUrl: 'https://pod.voorbeeld.nl/dossiers/',
+  podWebId: 'https://pod.voorbeeld.nl/profile/card#me',
+  aclPolicy: 'private',
+  aclAllowedWebIds: '',
+  redactEnabled: false,
+  redactTerms: ''
+};
+
+let currentHashCache = {
+  dossierHash: 'berekenen...',
+  sectionHashes: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.dossiers) && parsed.dossiers.length > 0) {
+        state = Object.assign(state, parsed);
+        if (!state.dossiers.some(d => d.id === state.activeDossierId)) {
+          state.activeDossierId = state.dossiers[0].id;
+        }
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn('Kon lokale opslag niet lezen:', err);
+  }
+  state.dossiers = JSON.parse(JSON.stringify(DEFAULT_DOSSIERS));
+  state.activeDossierId = state.dossiers[0].id;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    setStatus('Waarschuwing: opslag in browsergeheugen mislukt (mogelijk vol). Maak een .json back-up.', false);
+  }
+}
+
+function getActiveDossier() {
+  return state.dossiers.find(d => d.id === state.activeDossierId) || state.dossiers[0];
+}
+
+function slugify(str) {
+  return String(str || 'dossier')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'dossier';
+}
 
 function escapeHtml(str) {
-  return str
+  return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
 
+function escapeTurtle(str) {
+  return String(str || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '\\n');
+}
+
+function applyRedactionRaw(text) {
+  if (!state.redactEnabled) return text;
+  let out = String(text || '');
+  out = out.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[GEANONIMISEERD-EMAIL]');
+  out = out.replace(/(?:\+31|0031|0)[1-9](?:[\s-]*\d){8}/g, '[GEANONIMISEERD-TEL]');
+  const terms = state.redactTerms
+    .split(',')
+    .map(t => t.trim())
+    .filter(Boolean);
+  for (const term of terms) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(escaped, 'gi'), '[GEANONIMISEERD]');
+  }
+  return out;
+}
+
 function parseInline(text) {
   let out = escapeHtml(text);
+  out = out.replace(/\[(GEANONIMISEERD(?:-[A-Z]+)?)\]/g, '<span class="redacted">[$1]</span>');
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -458,11 +951,9 @@ function parseInline(text) {
 }
 
 function renderMarkdown(md) {
-  const lines = md.replace(/
-/g, '
-').split('
-');
-  let html = [];
+  const safeMd = applyRedactionRaw(md);
+  const lines = safeMd.replace(/\r\n/g, '\n').split('\n');
+  const html = [];
   let inUl = false;
   let inOl = false;
   let inCode = false;
@@ -497,8 +988,7 @@ function renderMarkdown(md) {
         inCode = true;
         codeBuffer = [];
       } else {
-        html.push('<pre><code>' + escapeHtml(codeBuffer.join('
-')) + '</code></pre>');
+        html.push('<pre><code>' + escapeHtml(codeBuffer.join('\n')) + '</code></pre>');
         inCode = false;
       }
       continue;
@@ -566,120 +1056,379 @@ function renderMarkdown(md) {
   closeLists();
   flushTable();
   if (inCode) {
-    html.push('<pre><code>' + escapeHtml(codeBuffer.join('
-')) + '</code></pre>');
+    html.push('<pre><code>' + escapeHtml(codeBuffer.join('\n')) + '</code></pre>');
   }
-  return html.join('
-');
+  return html.join('\n');
 }
 
-function updateStatus(msg) {
-  document.getElementById('statusBar').textContent = msg;
+async function sha256Hex(text) {
+  if (window.crypto && window.crypto.subtle) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await window.crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return 'web-crypto-niet-beschikbaar';
 }
 
-function renderAll() {
-  const filter = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = documents.filter(d =>
-    d.name.toLowerCase().includes(filter) || d.content.toLowerCase().includes(filter)
+function getContainerUrl(dossier) {
+  const base = (state.podBaseUrl || 'https://pod.voorbeeld.nl/dossiers/').replace(/\/+$/, '') + '/';
+  return base + slugify(dossier.slug || dossier.title) + '/';
+}
+
+function generateTurtle(dossier) {
+  const containerUrl = getContainerUrl(dossier);
+  const webId = state.podWebId || 'https://pod.voorbeeld.nl/profile/card#me';
+  const tagsList = (dossier.tags || []).map(t => `"${escapeTurtle(t)}"@nl`).join(', ');
+  const containsTriples = dossier.sections.map((s, idx) => `<#sectie-${idx + 1}>`).join(', ');
+
+  let ttl = `@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ldp: <http://www.w3.org/ns/ldp#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix solid: <http://www.w3.org/ns/solid/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<${containerUrl}>
+    a ldp:BasicContainer, schema:DigitalDocument, prov:Entity ;
+    dcterms:title "${escapeTurtle(applyRedactionRaw(dossier.title))}"@nl ;
+    dcterms:description "${escapeTurtle(applyRedactionRaw(dossier.summary || ''))}"@nl ;
+    dcterms:subject "${escapeTurtle(dossier.category || 'Algemeen')}"@nl ;
+    dcterms:creator <${webId}> ;
+    dcterms:created "${dossier.createdAt}"^^xsd:dateTime ;
+    dcterms:modified "${dossier.updatedAt}"^^xsd:dateTime ;
+    dcterms:identifier "urn:sha256:${currentHashCache.dossierHash}" ;
+    schema:sha256 "${currentHashCache.dossierHash}" ;
+    ${tagsList ? `schema:keywords ${tagsList} ;` : ''}
+    ${containsTriples ? `ldp:contains ${containsTriples} ;` : ''}
+    solid:storage <${containerUrl}> .
+`;
+
+  dossier.sections.forEach((sec, idx) => {
+    const secHash = currentHashCache.sectionHashes[sec.id] || 'pending';
+    const secText = applyRedactionRaw(sec.content);
+    ttl += `
+<#sectie-${idx + 1}>
+    a ldp:Resource, schema:CreativeWork ;
+    dcterms:title "${escapeTurtle(sec.name)}"@nl ;
+    dcterms:isPartOf <${containerUrl}> ;
+    dcterms:format "text/markdown" ;
+    dcterms:date "${escapeTurtle(sec.addedAt)}" ;
+    schema:sha256 "${secHash}" ;
+    schema:text "${escapeTurtle(secText)}"@nl .
+`;
+  });
+
+  return ttl;
+}
+
+function generateAcl(dossier) {
+  const containerUrl = getContainerUrl(dossier);
+  const webId = state.podWebId || 'https://pod.voorbeeld.nl/profile/card#me';
+  const policy = state.aclPolicy || 'private';
+
+  let acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# Eigenaar heeft volledige rechten (Read, Write, Control)
+<#owner>
+    a acl:Authorization ;
+    acl:agent <${webId}> ;
+    acl:accessTo <${containerUrl}> ;
+    acl:default <${containerUrl}> ;
+    acl:mode acl:Read, acl:Write, acl:Control .
+`;
+
+  if (policy === 'shared') {
+    const extraAgents = (state.aclAllowedWebIds || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const agentLine = extraAgents.length
+      ? extraAgents.map(a => `<${a}>`).join(', ')
+      : '<https://collega.voorbeeld.nl/profile/card#me>';
+
+    acl += `
+# Gedeeld alleen-lezen voor geselecteerde WebID's
+<#readers>
+    a acl:Authorization ;
+    acl:agent ${agentLine} ;
+    acl:accessTo <${containerUrl}> ;
+    acl:default <${containerUrl}> ;
+    acl:mode acl:Read .
+`;
+  } else if (policy === 'public-read') {
+    acl += `
+# Publiek alleen-lezen archief
+<#public>
+    a acl:Authorization ;
+    acl:agentClass foaf:Agent ;
+    acl:accessTo <${containerUrl}> ;
+    acl:default <${containerUrl}> ;
+    acl:mode acl:Read .
+`;
+  }
+
+  return acl;
+}
+
+function generateJsonLd(dossier) {
+  const containerUrl = getContainerUrl(dossier);
+  const webId = state.podWebId || 'https://pod.voorbeeld.nl/profile/card#me';
+  const obj = {
+    '@context': {
+      'dcterms': 'http://purl.org/dc/terms/',
+      'ldp': 'http://www.w3.org/ns/ldp#',
+      'schema': 'https://schema.org/',
+      'prov': 'http://www.w3.org/ns/prov#'
+    },
+    '@id': containerUrl,
+    '@type': ['ldp:BasicContainer', 'schema:DigitalDocument', 'prov:Entity'],
+    'dcterms:title': applyRedactionRaw(dossier.title),
+    'dcterms:description': applyRedactionRaw(dossier.summary || ''),
+    'dcterms:subject': dossier.category || 'Algemeen',
+    'dcterms:creator': { '@id': webId },
+    'dcterms:created': dossier.createdAt,
+    'dcterms:modified': dossier.updatedAt,
+    'schema:keywords': dossier.tags || [],
+    'schema:sha256': currentHashCache.dossierHash,
+    'ldp:contains': dossier.sections.map((sec, idx) => ({
+      '@id': `${containerUrl}#sectie-${idx + 1}`,
+      '@type': ['ldp:Resource', 'schema:CreativeWork'],
+      'dcterms:title': sec.name,
+      'dcterms:format': 'text/markdown',
+      'dcterms:date': sec.addedAt,
+      'schema:sha256': currentHashCache.sectionHashes[sec.id] || '',
+      'schema:text': applyRedactionRaw(sec.content)
+    }))
+  };
+  return JSON.stringify(obj, null, 2);
+}
+
+function setStatus(msg, isOk = false) {
+  const bar = document.getElementById('statusBar');
+  bar.textContent = msg;
+  bar.className = 'status-bar' + (isOk ? ' ok' : '');
+}
+
+async function computeHashes(dossier) {
+  const sectionHashes = {};
+  const parts = [];
+  for (const sec of dossier.sections) {
+    const clean = applyRedactionRaw(sec.content);
+    const h = await sha256Hex(sec.name + '\n' + clean);
+    sectionHashes[sec.id] = h;
+    parts.push(h);
+  }
+  const dossierHash = await sha256Hex(
+    dossier.title + '\n' + (dossier.summary || '') + '\n' + parts.join('|')
   );
+  currentHashCache = { dossierHash, sectionHashes };
+}
 
-  document.getElementById('docCount').textContent = documents.length;
+async function renderAll() {
+  const dossier = getActiveDossier();
+  await computeHashes(dossier);
 
-  const listEl = document.getElementById('docList');
-  listEl.innerHTML = '';
-  documents.forEach((doc, idx) => {
+  document.documentElement.style.setProperty('--font-size', state.fontSize + 'px');
+  document.getElementById('dossierCount').textContent = state.dossiers.length;
+  document.getElementById('sectionCount').textContent = dossier.sections.length;
+
+  // Render dossier list
+  const dList = document.getElementById('dossierList');
+  dList.innerHTML = '';
+  state.dossiers.forEach((d, idx) => {
     const li = document.createElement('li');
-    li.className = 'doc-item' + (doc.id === activeDocId ? ' active' : '');
+    li.className = 'list-card' + (d.id === dossier.id ? ' active' : '');
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'doc-link';
-    btn.textContent = `${idx + 1}. ${doc.name}`;
+    btn.className = 'list-link';
+    btn.innerHTML = `<span>${idx + 1}. ${escapeHtml(d.title)}</span><span class="list-sub">${escapeHtml(d.category || 'Algemeen')} · ${d.sections.length} sectie(s)</span>`;
     btn.onclick = () => {
-      activeDocId = doc.id;
+      state.activeDossierId = d.id;
+      saveState();
+      setStatus(`Dossier geopend: ${d.title}`);
       renderAll();
-      const target = document.getElementById('sec-' + doc.id);
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    };
+    li.appendChild(btn);
+
+    if (state.dossiers.length > 1) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-small';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', `Verwijder dossier ${d.title}`);
+      del.onclick = () => {
+        if (!confirm(`Dossier "${d.title}" definitief verwijderen uit lokale opslag?`)) return;
+        state.dossiers = state.dossiers.filter(x => x.id !== d.id);
+        state.activeDossierId = state.dossiers[0].id;
+        saveState();
+        setStatus(`Dossier "${d.title}" verwijderd.`);
+        renderAll();
+      };
+      li.appendChild(del);
+    }
+
+    dList.appendChild(li);
+  });
+
+  // Render section list
+  const sList = document.getElementById('sectionList');
+  sList.innerHTML = '';
+  dossier.sections.forEach((sec, idx) => {
+    const li = document.createElement('li');
+    li.className = 'list-card';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'list-link';
+    btn.innerHTML = `<span>${idx + 1}. ${escapeHtml(sec.name)}</span><span class="list-sub">${sec.content.length} tekens</span>`;
+    btn.onclick = () => {
+      switchTab('lezen');
+      const el = document.getElementById('sec-' + sec.id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     };
     li.appendChild(btn);
 
     if (idx > 0) {
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = 'btn-small';
-      upBtn.textContent = '↑';
-      upBtn.setAttribute('aria-label', `Verplaats ${doc.name} omhoog`);
-      upBtn.onclick = () => {
-        [documents[idx - 1], documents[idx]] = [documents[idx], documents[idx - 1]];
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'btn-small';
+      up.textContent = '↑';
+      up.setAttribute('aria-label', `Verplaats ${sec.name} omhoog`);
+      up.onclick = () => {
+        [dossier.sections[idx - 1], dossier.sections[idx]] = [dossier.sections[idx], dossier.sections[idx - 1]];
+        dossier.updatedAt = new Date().toISOString();
+        saveState();
         renderAll();
       };
-      li.appendChild(upBtn);
+      li.appendChild(up);
     }
 
-    if (!doc.isBase) {
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-small';
-      delBtn.textContent = '✕';
-      delBtn.setAttribute('aria-label', `Verwijder ${doc.name}`);
-      delBtn.onclick = () => {
-        documents = documents.filter(d => d.id !== doc.id);
-        updateStatus(`Sectie "${doc.name}" verwijderd uit het dossier.`);
-        renderAll();
-      };
-      li.appendChild(delBtn);
-    }
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn-small';
+    del.textContent = '✕';
+    del.setAttribute('aria-label', `Verwijder sectie ${sec.name}`);
+    del.onclick = () => {
+      dossier.sections = dossier.sections.filter(s => s.id !== sec.id);
+      dossier.updatedAt = new Date().toISOString();
+      saveState();
+      setStatus(`Sectie "${sec.name}" verwijderd.`);
+      renderAll();
+    };
+    li.appendChild(del);
 
-    listEl.appendChild(li);
+    sList.appendChild(li);
   });
 
-  const container = document.getElementById('dossierContainer');
+  // Render header card
+  const headerCard = document.getElementById('dossierHeaderCard');
+  const tagsHtml = (dossier.tags || []).map(t => `<span class="badge-outline">${escapeHtml(t)}</span>`).join(' ');
+  headerCard.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.75rem;">
+      <div>
+        <span class="brand-kicker">${escapeHtml(dossier.category || 'Dossier')}</span>
+        <h2 style="margin:0.15rem 0 0.35rem 0;font-size:1.45em;border:none;padding:0;">${escapeHtml(applyRedactionRaw(dossier.title))}</h2>
+        <p style="margin:0;color:var(--muted);">${escapeHtml(applyRedactionRaw(dossier.summary || 'Geen samenvatting ingevoerd.'))}</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">${tagsHtml}</div>
+    </div>
+    <div class="meta-grid">
+      <div>
+        <strong>Solid POD Container:</strong><br>
+        <span class="hash-pill">${escapeHtml(getContainerUrl(dossier))}</span>
+      </div>
+      <div>
+        <strong>SHA-256 Integriteitshash:</strong><br>
+        <span class="hash-pill">${escapeHtml(currentHashCache.dossierHash)}</span>
+      </div>
+      <div>
+        <strong>Laatst bijgewerkt:</strong><br>
+        <span>${escapeHtml(dossier.updatedAt)} · ${dossier.sections.length} sectie(s)</span>
+      </div>
+    </div>
+  `;
+
+  // Render sections in lezen view
+  const filter = document.getElementById('searchInput').value.trim().toLowerCase();
+  const container = document.getElementById('sectionsContainer');
   container.innerHTML = '';
 
-  if (filtered.length === 0) {
-    container.innerHTML = '<div class="panel"><p>Geen dossiersecties gevonden voor deze zoekterm.</p></div>';
-    return;
+  const filteredSections = dossier.sections.filter(s =>
+    s.name.toLowerCase().includes(filter) || s.content.toLowerCase().includes(filter)
+  );
+
+  if (dossier.sections.length === 0) {
+    container.innerHTML = '<div class="panel"><p>Dit dossier bevat nog geen secties. Sleep <code>.md</code> bestanden in het zijpaneel of klik op <strong>+ Plak sectie (.md)</strong>.</p></div>';
+  } else if (filteredSections.length === 0) {
+    container.innerHTML = '<div class="panel"><p>Geen secties gevonden voor deze zoekterm.</p></div>';
+  } else {
+    filteredSections.forEach((sec, idx) => {
+      const art = document.createElement('article');
+      art.className = 'dossier-section';
+      art.id = 'sec-' + sec.id;
+      const h = (currentHashCache.sectionHashes[sec.id] || '').slice(0, 16);
+      art.innerHTML = `
+        <div class="section-meta">
+          <span><strong>Sectie ${idx + 1}:</strong> ${escapeHtml(sec.name)}</span>
+          <span>Datum: ${escapeHtml(sec.addedAt)} · SHA-256: <code>${escapeHtml(h)}…</code></span>
+        </div>
+        <div class="md-content">${renderMarkdown(sec.content)}</div>
+      `;
+      container.appendChild(art);
+    });
   }
 
-  filtered.forEach((doc, idx) => {
-    const art = document.createElement('article');
-    art.className = 'dossier-section';
-    art.id = 'sec-' + doc.id;
-    art.innerHTML = `
-      <div class="section-meta">
-        <span><strong>Sectie ${idx + 1}:</strong> ${escapeHtml(doc.name)}</span>
-        <span>${escapeHtml(doc.addedAt)} · ${doc.content.length} tekens</span>
-      </div>
-      <div class="md-content">${renderMarkdown(doc.content)}</div>
-    `;
-    container.appendChild(art);
+  // Update Linked Data views
+  document.getElementById('turtleOutput').textContent = generateTurtle(dossier);
+  document.getElementById('aclOutput').textContent = generateAcl(dossier);
+  document.getElementById('jsonldOutput').textContent = generateJsonLd(dossier);
+}
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  const tabs = ['lezen', 'turtle', 'acl', 'jsonld', 'pod', 'diag'];
+  tabs.forEach(t => {
+    const btn = document.getElementById('tab-' + t);
+    const view = document.getElementById('view-' + t);
+    const isActive = t === tabName;
+    btn.classList.toggle('active-tab', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    view.style.display = isActive ? 'block' : 'none';
   });
 }
 
+document.querySelectorAll('[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+});
+
+// Import files into active dossier
 async function handleFiles(fileList) {
   const files = Array.from(fileList);
   if (!files.length) return;
+  const dossier = getActiveDossier();
   let added = 0;
 
   for (const file of files) {
     const text = await file.text();
-    const id = 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-    documents.push({
-      id,
+    dossier.sections.push({
+      id: 'sec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
       name: file.name,
-      addedAt: 'Geïmporteerd op ' + new Date().toLocaleString('nl-NL'),
-      content: text,
-      isBase: false
+      addedAt: new Date().toISOString().slice(0, 10),
+      content: text
     });
-    activeDocId = id;
     added++;
   }
 
-  renderAll();
-  updateStatus(`${added} Markdown-bestand(en) succesvol toegevoegd aan het dossier (totaal: ${documents.length} secties).`);
+  dossier.updatedAt = new Date().toISOString();
+  saveState();
+  await renderAll();
+  setStatus(`${added} bestand(en) toegevoegd aan "${dossier.title}" en SHA-256 hashes bijgewerkt.`, true);
 }
 
-document.getElementById('mdInput').addEventListener('change', e => {
+document.getElementById('fileInput').addEventListener('change', e => {
   handleFiles(e.target.files);
   e.target.value = '';
 });
@@ -696,55 +1445,160 @@ dropzone.addEventListener('drop', e => {
   handleFiles(e.dataTransfer.files);
 });
 
-document.getElementById('searchInput').addEventListener('input', renderAll);
+// New Dossier Form
+function openNewDossierForm() {
+  document.getElementById('newDossierForm').style.display = 'block';
+  document.getElementById('manualSectionForm').style.display = 'none';
+  document.getElementById('ndTitle').focus();
+}
+
+document.getElementById('newDossierBtn').onclick = openNewDossierForm;
+document.getElementById('sideNewDossierBtn').onclick = openNewDossierForm;
+document.getElementById('cancelNewDossierBtn').onclick = () => {
+  document.getElementById('newDossierForm').style.display = 'none';
+};
+
+document.getElementById('ndTitle').addEventListener('input', e => {
+  const slugField = document.getElementById('ndSlug');
+  if (!slugField.dataset.manual) {
+    slugField.value = slugify(e.target.value);
+  }
+});
+document.getElementById('ndSlug').addEventListener('input', e => {
+  e.target.dataset.manual = e.target.value.trim() ? '1' : '';
+});
+
+document.getElementById('saveNewDossierBtn').onclick = async () => {
+  const title = document.getElementById('ndTitle').value.trim();
+  if (!title) {
+    setStatus('Vul minimaal een dossiertitel in.');
+    document.getElementById('ndTitle').focus();
+    return;
+  }
+  const category = document.getElementById('ndCategory').value.trim() || 'Algemeen';
+  const slug = slugify(document.getElementById('ndSlug').value.trim() || title);
+  const tags = document.getElementById('ndTags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const summary = document.getElementById('ndSummary').value.trim();
+  const initialMd = document.getElementById('ndInitialMd').value.trim();
+  const now = new Date().toISOString();
+
+  const newDossier = {
+    id: 'dossier-' + Date.now(),
+    slug,
+    title,
+    category,
+    tags,
+    summary,
+    createdAt: now,
+    updatedAt: now,
+    sections: initialMd
+      ? [{
+          id: 'sec-' + Date.now(),
+          name: '01-inleiding.md',
+          addedAt: now.slice(0, 10),
+          content: initialMd
+        }]
+      : []
+  };
+
+  state.dossiers.push(newDossier);
+  state.activeDossierId = newDossier.id;
+  saveState();
+
+  ['ndTitle', 'ndCategory', 'ndSlug', 'ndTags', 'ndSummary', 'ndInitialMd'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('ndSlug').dataset.manual = '';
+  document.getElementById('newDossierForm').style.display = 'none';
+
+  switchTab('lezen');
+  await renderAll();
+  setStatus(`Nieuw Solid POD-dossier "${title}" aangemaakt en geopend.`, true);
+};
+
+// Manual Section Form
+document.getElementById('openManualSectionBtn').onclick = () => {
+  document.getElementById('manualSectionForm').style.display = 'block';
+  document.getElementById('newDossierForm').style.display = 'none';
+  document.getElementById('msTitle').focus();
+};
+document.getElementById('cancelManualSectionBtn').onclick = () => {
+  document.getElementById('manualSectionForm').style.display = 'none';
+};
+document.getElementById('saveManualSectionBtn').onclick = async () => {
+  const title = document.getElementById('msTitle').value.trim() || 'notitie.md';
+  const content = document.getElementById('msContent').value.trim();
+  if (!content) return;
+  const dossier = getActiveDossier();
+  dossier.sections.push({
+    id: 'sec-' + Date.now(),
+    name: title.endsWith('.md') ? title : title + '.md',
+    addedAt: new Date().toISOString().slice(0, 10),
+    content
+  });
+  dossier.updatedAt = new Date().toISOString();
+  saveState();
+  document.getElementById('msTitle').value = '';
+  document.getElementById('msContent').value = '';
+  document.getElementById('manualSectionForm').style.display = 'none';
+  switchTab('lezen');
+  await renderAll();
+  setStatus(`Sectie "${title}" toegevoegd aan "${dossier.title}".`, true);
+};
+
+// Search, Font, Redact, POD Config
+document.getElementById('searchInput').addEventListener('input', () => renderAll());
 
 document.getElementById('fontInc').onclick = () => {
-  currentFontSize = Math.min(currentFontSize + 2, 27);
-  document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+  state.fontSize = Math.min(state.fontSize + 2, 27);
+  saveState();
+  renderAll();
 };
 document.getElementById('fontDec').onclick = () => {
-  currentFontSize = Math.max(currentFontSize - 2, 15);
-  document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+  state.fontSize = Math.max(state.fontSize - 2, 15);
+  saveState();
+  renderAll();
 };
 document.getElementById('fontReset').onclick = () => {
-  currentFontSize = 19;
-  document.documentElement.style.setProperty('--font-size', '19px');
-};
-
-document.getElementById('addManualBtn').onclick = () => {
-  document.getElementById('manualEntryBox').style.display = 'block';
-  document.getElementById('manualTitle').focus();
-};
-document.getElementById('cancelManualBtn').onclick = () => {
-  document.getElementById('manualEntryBox').style.display = 'none';
-};
-document.getElementById('saveManualBtn').onclick = () => {
-  const title = document.getElementById('manualTitle').value.trim() || 'handmatige-notitie.md';
-  const content = document.getElementById('manualContent').value.trim();
-  if (!content) return;
-  const id = 'doc-' + Date.now();
-  documents.push({
-    id,
-    name: title.endsWith('.md') ? title : title + '.md',
-    addedAt: 'Handmatig toegevoegd op ' + new Date().toLocaleString('nl-NL'),
-    content,
-    isBase: false
-  });
-  document.getElementById('manualTitle').value = '';
-  document.getElementById('manualContent').value = '';
-  document.getElementById('manualEntryBox').style.display = 'none';
-  activeDocId = id;
+  state.fontSize = 19;
+  saveState();
   renderAll();
-  updateStatus(`Sectie "${title}" toegevoegd aan het dossier.`);
 };
 
-document.getElementById('clearExtraBtn').onclick = () => {
-  documents = documents.filter(d => d.isBase);
-  activeDocId = 'base-robert-vis';
+document.getElementById('redactToggle').addEventListener('change', e => {
+  state.redactEnabled = e.target.checked;
+  saveState();
   renderAll();
-  updateStatus('Extra secties gewist; alleen het basisdossier van Robert Vis wordt getoond.');
-};
+  setStatus(state.redactEnabled ? 'Client-side zwartlakken ingeschakeld voor weergave én exports.' : 'Zwartlakken uitgeschakeld.');
+});
+document.getElementById('redactTerms').addEventListener('input', e => {
+  state.redactTerms = e.target.value;
+  saveState();
+  renderAll();
+});
 
+document.getElementById('podBaseUrl').addEventListener('input', e => {
+  state.podBaseUrl = e.target.value.trim();
+  saveState();
+  renderAll();
+});
+document.getElementById('podWebId').addEventListener('input', e => {
+  state.podWebId = e.target.value.trim();
+  saveState();
+  renderAll();
+});
+document.getElementById('aclPolicy').addEventListener('change', e => {
+  state.aclPolicy = e.target.value;
+  saveState();
+  renderAll();
+});
+document.getElementById('aclAllowedWebIds').addEventListener('input', e => {
+  state.aclAllowedWebIds = e.target.value;
+  saveState();
+  renderAll();
+});
+
+// Downloads & Clipboard
 function downloadBlob(content, filename, mime) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -757,64 +1611,231 @@ function downloadBlob(content, filename, mime) {
   URL.revokeObjectURL(url);
 }
 
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus(`${label} gekopieerd naar klembord.`, true);
+  } catch (err) {
+    setStatus(`Kopiëren mislukt: ${err.message}`);
+  }
+}
+
+document.getElementById('dlTurtleBtn').onclick = () => {
+  const d = getActiveDossier();
+  downloadBlob(generateTurtle(d), `${slugify(d.slug || d.title)}.ttl`, 'text/turtle;charset=utf-8');
+  setStatus('W3C Turtle (.ttl) bestand gedownload.', true);
+};
+document.getElementById('copyTurtleBtn').onclick = () => copyText(generateTurtle(getActiveDossier()), 'Turtle (.ttl)');
+
+document.getElementById('dlAclBtn').onclick = () => {
+  const d = getActiveDossier();
+  downloadBlob(generateAcl(d), `${slugify(d.slug || d.title)}.acl`, 'text/turtle;charset=utf-8');
+  setStatus('W3C Web Access Control (.acl) bestand gedownload.', true);
+};
+document.getElementById('copyAclBtn').onclick = () => copyText(generateAcl(getActiveDossier()), 'ACL (.acl)');
+
+document.getElementById('dlJsonldBtn').onclick = () => {
+  const d = getActiveDossier();
+  downloadBlob(generateJsonLd(d), `${slugify(d.slug || d.title)}.jsonld`, 'application/ld+json;charset=utf-8');
+  setStatus('JSON-LD bestand gedownload.', true);
+};
+document.getElementById('copyJsonldBtn').onclick = () => copyText(generateJsonLd(getActiveDossier()), 'JSON-LD');
+
 document.getElementById('exportMdBtn').onclick = () => {
-  const combined = documents.map(d => `<!-- BRON: ${d.name} (${d.addedAt}) -->
+  const d = getActiveDossier();
+  const header = `<!-- SOLID POD CONTAINER: ${getContainerUrl(d)} -->\n<!-- SHA-256: ${currentHashCache.dossierHash} -->\n\n`;
+  const body = d.sections.map(s => `<!-- SECTIE: ${s.name} (${s.addedAt}) -->\n\n${applyRedactionRaw(s.content)}`).join('\n\n---\n\n');
+  downloadBlob(header + body, `${slugify(d.slug || d.title)}.md`, 'text/markdown;charset=utf-8');
+  setStatus('Samengevoegd Markdown-dossier gedownload.', true);
+};
 
-${d.content}`).join('
-
----
-
-');
-  downloadBlob(combined, 'volledig-dossier-robert-vis.md', 'text/markdown;charset=utf-8');
-  updateStatus('Samengevoegd Markdown-dossier gedownload.');
+document.getElementById('exportBundleBtn').onclick = () => {
+  const d = getActiveDossier();
+  const bundle = {
+    exportedAt: new Date().toISOString(),
+    containerUrl: getContainerUrl(d),
+    sha256: currentHashCache.dossierHash,
+    dossier: d,
+    turtle: generateTurtle(d),
+    acl: generateAcl(d),
+    jsonld: JSON.parse(generateJsonLd(d))
+  };
+  downloadBlob(JSON.stringify(bundle, null, 2), `${slugify(d.slug || d.title)}-solid-bundle.json`, 'application/json;charset=utf-8');
+  setStatus('Volledig Solid POD-pakket (.json) gedownload.', true);
 };
 
 document.getElementById('exportHtmlBtn').onclick = () => {
-  const sectionsHtml = documents.map((d, i) => `
+  const d = getActiveDossier();
+  const sectionsHtml = d.sections.map((sec, i) => `
     <article class="dossier-section">
       <div class="section-meta">
-        <span><strong>Sectie ${i + 1}:</strong> ${escapeHtml(d.name)}</span>
-        <span>${escapeHtml(d.addedAt)}</span>
+        <span><strong>Sectie ${i + 1}:</strong> ${escapeHtml(sec.name)}</span>
+        <span>${escapeHtml(sec.addedAt)}</span>
       </div>
-      <div class="md-content">${renderMarkdown(d.content)}</div>
+      <div class="md-content">${renderMarkdown(sec.content)}</div>
     </article>
-  `).join('
-');
+  `).join('\n');
 
   const standalone = `<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Volledig Dossier — Robert Vis</title>
+<title>${escapeHtml(applyRedactionRaw(d.title))}</title>
 <style>
   body { font-family: system-ui, sans-serif; font-size: 19px; line-height: 1.65; color: #111; background: #fff; max-width: 960px; margin: 0 auto; padding: 2rem; }
   header { border-bottom: 4px solid #A31C1C; padding-bottom: 1rem; margin-bottom: 2rem; }
-  h1 { margin: 0; }
-  .dossier-section { border: 2px solid #222; border-radius: 6px; padding: 1.75rem; margin-bottom: 2rem; }
+  h1 { margin: 0.25rem 0; }
+  .meta { font-size: 0.85em; color: #3b3b3b; }
+  .dossier-section { border: 2px solid #1f1f1f; border-radius: 6px; padding: 1.5rem; margin-bottom: 1.75rem; }
   .section-meta { display: flex; justify-content: space-between; font-size: 0.85em; color: #444; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; margin-bottom: 1rem; }
   h2 { border-bottom: 2px solid #A31C1C; padding-bottom: 0.25rem; }
-  blockquote { border-left: 5px solid #A31C1C; margin: 1rem 0; padding: 0.5rem 1rem; background: #f9f7f6; font-style: italic; }
+  blockquote { border-left: 5px solid #A31C1C; margin: 1rem 0; padding: 0.5rem 1rem; background: #f7f5f4; font-style: italic; }
   table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
-  th, td { border: 2px solid #222; padding: 0.6rem; text-align: left; }
+  th, td { border: 2px solid #1f1f1f; padding: 0.6rem; text-align: left; }
   th { background: #A31C1C; color: #fff; }
-  pre, code { background: #f9f7f6; padding: 0.2rem 0.4rem; }
-  pre { border: 2px solid #222; padding: 1rem; overflow-x: auto; }
+  pre, code { background: #f7f5f4; padding: 0.2rem 0.4rem; }
+  pre { border: 2px solid #1f1f1f; padding: 1rem; overflow-x: auto; }
+  .redacted { background: #111; color: #fff; padding: 0.05rem 0.35rem; font-family: monospace; }
 </style>
 </head>
 <body>
 <header>
-  <p style="color:#A31C1C;font-weight:700;margin:0;">SAMENGESTELD DOSSIER (${documents.length} SECTIES)</p>
-  <h1>Dossier: Robert Vis</h1>
+  <p style="color:#A31C1C;font-weight:700;margin:0;">SOLID POD DOSSIER · ${escapeHtml(d.category || 'Archief')}</p>
+  <h1>${escapeHtml(applyRedactionRaw(d.title))}</h1>
+  <p class="meta">Container: ${escapeHtml(getContainerUrl(d))}<br>SHA-256: ${escapeHtml(currentHashCache.dossierHash)}</p>
 </header>
 ${sectionsHtml}
 </body>
 </html>`;
 
-  downloadBlob(standalone, 'volledig-dossier-robert-vis.html', 'text/html;charset=utf-8');
-  updateStatus('Zelfstandig HTML-dossier geëxporteerd.');
+  downloadBlob(standalone, `${slugify(d.slug || d.title)}.html`, 'text/html;charset=utf-8');
+  setStatus('Zelfstandig HTML-dossier geëxporteerd.', true);
 };
 
+// Full Archive Backup & Restore
+document.getElementById('backupArchiveBtn').onclick = () => {
+  downloadBlob(JSON.stringify(state, null, 2), 'solid-pod-archief-backup.json', 'application/json;charset=utf-8');
+  setStatus('Volledige archief-back-up (.json) gedownload.', true);
+};
+
+document.getElementById('restoreArchiveInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data && Array.isArray(data.dossiers) && data.dossiers.length > 0) {
+      state = Object.assign(state, data);
+      saveState();
+      syncInputsFromState();
+      await renderAll();
+      setStatus(`Archief hersteld (${state.dossiers.length} dossiers geladen).`, true);
+    } else {
+      setStatus('Ongeldig archiefbestand: geen dossiers-array gevonden.');
+    }
+  } catch (err) {
+    setStatus('Kon JSON-archief niet inlezen: ' + err.message);
+  }
+  e.target.value = '';
+});
+
+// Live Solid POD LDP HTTP PUT / GET
+document.getElementById('pushPodBtn').onclick = async () => {
+  const d = getActiveDossier();
+  const baseUrl = getContainerUrl(d);
+  const token = document.getElementById('podToken').value.trim();
+  const headers = { 'Content-Type': 'text/turtle; charset=utf-8' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  try {
+    const resTtl = await fetch(baseUrl + 'index.ttl', {
+      method: 'PUT',
+      headers,
+      body: generateTurtle(d)
+    });
+    const resAcl = await fetch(baseUrl + '.acl', {
+      method: 'PUT',
+      headers,
+      body: generateAcl(d)
+    });
+    if (resTtl.ok && resAcl.ok) {
+      setStatus(`Succesvol gepubliceerd naar Solid POD: ${baseUrl}index.ttl en .acl`, true);
+    } else {
+      setStatus(`Solid POD antwoordde met HTTP ${resTtl.status} (.ttl) / ${resAcl.status} (.acl). Controleer CORS, authenticatie of gebruik de lokale downloadknoppen.`);
+    }
+  } catch (err) {
+    setStatus(`Geen directe verbinding met Solid POD (${err.message}). Gebruik de offline .ttl / .acl downloads om handmatig te uploaden.`);
+  }
+};
+
+document.getElementById('pullPodBtn').onclick = async () => {
+  const d = getActiveDossier();
+  const targetUrl = prompt('Voer de volledige URL in van een .md of .ttl bron op een Solid POD:', getContainerUrl(d) + 'index.ttl');
+  if (!targetUrl) return;
+  const token = document.getElementById('podToken').value.trim();
+  const headers = {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  try {
+    const res = await fetch(targetUrl, { method: 'GET', headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const name = targetUrl.split('/').pop() || 'pod-resource.ttl';
+    d.sections.push({
+      id: 'sec-' + Date.now(),
+      name,
+      addedAt: new Date().toISOString().slice(0, 10),
+      content: text
+    });
+    d.updatedAt = new Date().toISOString();
+    saveState();
+    switchTab('lezen');
+    await renderAll();
+    setStatus(`Bron opgehaald van Solid POD (${name}) en toegevoegd aan "${d.title}".`, true);
+  } catch (err) {
+    setStatus(`Ophalen van Solid POD mislukt: ${err.message}`);
+  }
+};
+
+// Zelftest Matrix
+document.getElementById('runDiagBtn').onclick = async () => {
+  const results = [];
+  const sampleHtml = renderMarkdown('# Test\n- Punt A\n| K1 | K2 |\n| --- | --- |\n| V1 | V2 |');
+  results.push({ ok: sampleHtml.includes('<table>') && sampleHtml.includes('<li>Punt A</li>'), label: 'Markdown-parser (koppen, lijsten, tabellen)' });
+
+  const h = await sha256Hex('solid-pod-test');
+  results.push({ ok: h.length === 64, label: 'Web Crypto API SHA-256 integriteitshash (' + h.slice(0, 12) + '…)' });
+
+  const ttl = generateTurtle(getActiveDossier());
+  results.push({ ok: ttl.includes('@prefix ldp:') && ttl.includes('schema:sha256'), label: 'W3C RDF Turtle (.ttl) serialisatie' });
+
+  const acl = generateAcl(getActiveDossier());
+  results.push({ ok: acl.includes('@prefix acl:') && acl.includes('acl:Control'), label: 'W3C Web Access Control (.acl) serialisatie' });
+
+  const prevRedact = state.redactEnabled;
+  state.redactEnabled = true;
+  const redactedTest = applyRedactionRaw('Contact: test@voorbeeld.nl');
+  state.redactEnabled = prevRedact;
+  results.push({ ok: redactedTest.includes('[GEANONIMISEERD-EMAIL]'), label: 'Client-side zwartlakken (PII-maskering)' });
+
+  const ul = document.getElementById('diagResults');
+  ul.innerHTML = results.map(r =>
+    `<li class="diag-item">${r.ok ? 'GESLAAGD' : 'MISLUKT'} — ${escapeHtml(r.label)}</li>`
+  ).join('');
+  setStatus(`Zelftest voltooid: ${results.filter(r => r.ok).length}/${results.length} controles geslaagd.`, true);
+};
+
+function syncInputsFromState() {
+  document.getElementById('podBaseUrl').value = state.podBaseUrl;
+  document.getElementById('podWebId').value = state.podWebId;
+  document.getElementById('aclPolicy').value = state.aclPolicy;
+  document.getElementById('aclAllowedWebIds').value = state.aclAllowedWebIds;
+  document.getElementById('redactToggle').checked = state.redactEnabled;
+  document.getElementById('redactTerms').value = state.redactTerms;
+}
+
+loadState();
+syncInputsFromState();
 renderAll();
 </script>
 </body>
