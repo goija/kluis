@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; connect-src 'self' http://127.0.0.1:*;">
+  <title>goija — Unified Suite (WCAG AAA+ Begrijpend Lezen · Zwartlakken · ECDSA · Lean 4 · Claxon Robert Vis)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #334155; /* Contrast > 9:1 op wit (AAA) */
+      --accent: #8A1414; /* Verdiept meekrap rood: contrast 8.1:1 op wit (AAA) */
+      --accent-hover: #640d0d;
+      --accent-soft: #fef2f2;
+      --accent-border: #b91c1c;
+      --border: #64748b; /* Hoog contrast randen (WCAG 1.4.11) */
+      --ok: #14532d;
+      --ok-soft: #dcfce7;
+      --warn: #78350f;
+      --warn-soft: #fef3c7;
+      --danger: #991b1b;
+      --danger-soft: #fee2e2;
+      --focus: #0f172a;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --read-lh: 1.7;
+      --read-ls: 0em;
+      --read-ws: 0em;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 19px; /* Standaard A+ (WCAG AAA) */
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    body.compact-font { font-size: 16px; }
+    body.extra-large-font { font-size: 22px; }
+
+    /* WCAG AAA+ Leesmodus (SC 1.4.8 & 1.4.12) */
+    body.reading-comfort {
+      --read-lh: 2.05;
+      --read-ls: 0.04em;
+      --read-ws: 0.14em;
+    }
+    body.reading-comfort #doc-canvas {
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+      max-width: 65ch;
+      margin: 0 auto;
+      line-height: var(--read-lh);
+      letter-spacing: var(--read-ls);
+      word-spacing: var(--read-ws);
+      padding: 1.4rem 1.6rem;
+    }
+
+    /* Rustige modus (SC 2.3.1 / 2.3.3 — geen flitsen of beweging) */
+    body.calm-mode *,
+    body.calm-mode {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Skip-link voor toetsenbord & schermlezers */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0.5rem;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      z-index: 2000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0.75rem;
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke AAA focus-indicator overal */
+    :focus-visible {
+      outline: 3px solid var(--focus) !important;
+      outline-offset: 2px !important;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 3px solid var(--accent);
+      padding: 0.7rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1.5px solid var(--accent-border);
+      white-space: nowrap;
+    }
+    .badge.ok { background-color: var(--ok-soft); color: var(--ok); border-color: #15803d; }
+    .badge.warn { background-color: var(--warn-soft); color: var(--warn); border-color: #b45309; }
+    .badge.danger { background-color: var(--danger-soft); color: var(--danger); border-color: #991b1b; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.42rem 0.65rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      min-height: 44px; /* WCAG 2.5.8 / AAA aanraakdoel >= 44px */
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.42rem 0.78rem;
+      min-height: 44px; /* WCAG AAA target size */
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); color: #ffffff; }
+    button.btn-danger { background-color: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    button.btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #ffffff; }
+    button[aria-pressed="true"] { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    /* B1 Uitlegbalk (Begrijpend Lezen) */
+    .plain-guide {
+      background-color: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    .plain-guide strong { color: var(--accent); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      flex: 1;
+      max-width: 1900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1.5px solid var(--border);
+      background-color: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .drop-zone {
+      margin: 0.65rem 0.8rem;
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      padding: 0.8rem;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background-color: var(--bg);
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0.4rem 0.65rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 290px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .file-item {
+      padding: 0.55rem 0.7rem;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      background-color: var(--bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+    .file-item:hover { border-color: var(--accent); }
+    .file-item.active { border-color: var(--accent); background-color: var(--accent-soft); }
+
+    .file-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .file-name { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; word-break: break-all; }
+    .file-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1.5px solid var(--border);
+      background-color: var(--surface);
+    }
+    .tab-btn.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .tab-pane {
+      display: none;
+      padding: 1rem;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.9rem;
+      overflow-y: auto;
+    }
+    .tab-pane.active { display: flex; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .box {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .box-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    #doc-canvas {
+      padding: 1.15rem 1.3rem;
+      min-height: 320px;
+      max-height: 52vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: var(--read-lh);
+      background-color: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    #doc-canvas img { max-width: 100%; height: auto; border-radius: 4px; display: block; }
+    #doc-canvas object { width: 100%; height: 48vh; border: 0; }
+
+    .redact-mask {
+      background-color: #000000 !important;
+      color: #000000 !important;
+      border-radius: 2px;
+      padding: 0 4px;
+      user-select: none;
+      cursor: not-allowed;
+    }
+    body.unmask-unlocked .redact-mask { cursor: pointer; }
+
+    .redact-mask::after {
+      content: " [" attr(data-reason) "]";
+      color: #ffffff;
+      background-color: #000000;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0 4px;
+    }
+
+    body.xray-mode .redact-mask {
+      background-color: #fef2f2 !important;
+      color: var(--accent) !important;
+      border: 1.5px dashed var(--accent);
+      user-select: text;
+    }
+    body.xray-mode .redact-mask::after { background-color: var(--accent); color: #ffffff; }
+
+    .sig-pad-wrap {
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    #sig-canvas {
+      display: block;
+      width: 100%;
+      height: 210px;
+      touch-action: none;
+      cursor: crosshair;
+      background-image: linear-gradient(to bottom, transparent 82%, #94a3b8 82%, #94a3b8 83%, transparent 83%);
+    }
+
+    textarea.code {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    .output-dark {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 6px;
+      padding: 0.85rem;
+      min-height: 180px;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-box {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 0.8rem;
+    }
+    .stat-box strong { display: block; font-size: 0.74rem; text-transform: uppercase; color: var(--muted); }
+    .stat-box .val { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.15rem 0.55rem;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .chip button { min-height: 26px; padding: 0 6px; border: 0; }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .step-item {
+      padding: 0.45rem 0.65rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .step-item.done {
+      border-color: #15803d;
+      background-color: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.5rem;
+    }
+    .tracker-link {
+      display: block;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+    }
+    .tracker-link:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    .tracker-link span { display: block; font-size: 0.76rem; font-weight: 400; color: var(--muted); }
+
+    .table-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 44vh;
+      background-color: var(--surface);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background-color: var(--bg); font-size: 0.76rem; text-transform: uppercase; color: var(--text); position: sticky; top: 0; border-bottom: 2px solid var(--border); }
+    td.mono { font-family: var(--font-mono); font-size: 0.78rem; word-break: break-all; }
+
+    .alert {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 4px;
+      border: 1px solid #15803d;
+      border-left: 5px solid var(--ok);
+      background-color: var(--ok-soft);
+      color: var(--ok);
+    }
+    .alert.warn { border-color: #b45309; border-left-color: var(--warn); background-color: var(--warn-soft); color: var(--warn); }
+    .alert.danger { border-color: #991b1b; border-left-color: var(--danger); background-color: var(--danger-soft); color: var(--danger); }
+
+    /* Begrijpend Lezen: Leesliniaal & Woordenlijst */
+    #reading-ruler {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 2.6em;
+      background: rgba(254, 243, 199, 0.35);
+      border-top: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      pointer-events: none;
+      z-index: 900;
+      transform: translateY(-50%);
+    }
+    body.ruler-on #reading-ruler { display: block; }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.6rem;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.88rem;
+    }
+    .glossary-card strong { display: block; color: var(--accent); font-size: 0.92rem; margin-bottom: 0.15rem; }
+
+    .long-sentence-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+    }
+    .long-sentence-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.45rem 0.65rem;
+    }
+
+    /* === CLAXON & NOTIFICATIESYSTEEM (ROBERT VIS) === */
+    body.claxon-flash:not(.calm-mode) {
+      box-shadow: inset 0 0 0 6px var(--danger);
+      animation: claxonPulse 0.45s ease-in-out 3;
+    }
+    @keyframes claxonPulse {
+      0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
+      50% { box-shadow: inset 0 0 0 10px rgba(153, 27, 27, 0.85); }
+    }
+
+    #claxon-toast-stack {
+      position: fixed;
+      right: 1rem;
+      bottom: 3.2rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: min(400px, calc(100vw - 2rem));
+      pointer-events: none;
+    }
+
+    .claxon-toast {
+      pointer-events: auto;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.7rem 0.85rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .claxon-toast.critical { border-left-color: var(--danger); background-color: var(--danger-soft); color: var(--danger); }
+    .claxon-toast.warn     { border-left-color: var(--warn); background-color: var(--warn-soft); color: var(--warn); }
+    .claxon-toast.ok       { border-left-color: var(--ok); background-color: var(--ok-soft); color: var(--ok); }
+
+    .claxon-toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .claxon-toast-close {
+      border: 0;
+      background: transparent;
+      min-height: 32px;
+      padding: 0 0.35rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 0.65rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Ga direct naar hoofdinhoud</a>
+  <div id="reading-ruler" aria-hidden="true"></div>
+  <div id="sr-live" class="skip-link" aria-live="polite" style="position:fixed; left:-9999px;"></div>
+
+  <header role="banner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">§</div>
+      <span>goija — Juridisch Zwartlakpakket</span>
+      <span class="badge ok" title="WCAG 2.2 AAA + Cognitieve Leesondersteuning">WCAG AAA+ Lezen</span>
+      <span class="badge" id="files-badge">0 bestanden</span>
+      <span class="badge danger" id="unmask-gate-badge">🔒 Ongedaan maken: VERGRENDELD</span>
+      <span class="badge ok" id="audit-badge">Audit: 0</span>
+    </div>
+
+    <div class="controls" role="toolbar" aria-label="Hoofdbediening en toegankelijkheid">
+      <input type="file" id="load-files-input" multiple style="display:none;" aria-label="Bestanden kiezen">
+      <input type="file" id="load-folder-input" webkitdirectory directory multiple style="display:none;" aria-label="Map kiezen">
+      <button type="button" id="btn-load-files" class="btn-primary">+ Bestanden</button>
+      <button type="button" id="btn-load-folder">📂 Map</button>
+      <button type="button" id="btn-xray-toggle" aria-pressed="false">👁️ X-Ray: UIT</button>
+      <button type="button" id="btn-reading-comfort" aria-pressed="false" title="Smalle leeskolom (65 tekens) en ruime regelafstand">📖 Leesmodus</button>
+      <button type="button" id="btn-ruler-toggle" aria-pressed="false" title="Leesliniaal langs de muis">📏 Liniaal</button>
+      <button type="button" id="btn-calm-toggle" aria-pressed="false" title="Schakel alle flitsen en animaties uit">🧘 Rustig</button>
+      <button type="button" id="btn-font-cycle" title="Wissel tekstgrootte: A+ (19px) / A++ (22px) / A (16px)">A+ (19px)</button>
+      <button type="button" id="btn-claxon-mute" aria-pressed="false" title="Claxon geluid aan/uit">📢 Claxon: AAN</button>
+      <button type="button" id="btn-claxon-test" class="btn-danger" title="Test claxon voor Robert Vis">🚨 Claxon</button>
+      <button type="button" id="btn-wipe-all" class="btn-danger">☢️ Wis alles</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- LINKERKOLOM: BESTANDSLIJST -->
+    <aside class="card" aria-label="Geladen dossierbestanden">
+      <div class="card-header">
+        <strong>Dossierbestanden (<span id="file-count">0</span>)</strong>
+        <input type="search" id="file-search" placeholder="Zoek bestand..." aria-label="Filter dossierbestanden" style="width:140px;">
+      </div>
+
+      <div class="summary-grid" style="padding:0.55rem 0.8rem; border-bottom:1.5px solid var(--border);">
+        <div class="stat-box"><strong>Totaal</strong><div class="val" id="stat-total">0</div></div>
+        <div class="stat-box"><strong>Lakkingen</strong><div class="val" id="stat-masks">0</div></div>
+      </div>
+
+      <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Sleep bestanden hierheen of druk op Enter om bestanden te kiezen">
+        Sleep bestanden of een map hierheen (<code>.txt</code>, <code>.md</code>, <code>.eml</code>, <code>.html</code>, <code>.json</code>, <code>.lean</code>, <code>.pdf</code>, <code>.jpg</code>, <code>.png</code>).
+      </div>
+
+      <ul class="file-list" id="file-list" aria-label="Lijst met geladen bestanden"></ul>
+    </aside>
+
+    <!-- RECHTERKOLOM: WERKRUIMTE -->
+    <main class="card" id="main-workspace" aria-label="Werkruimte">
+      <div class="tabs" role="tablist" aria-label="Werkruimte onderdelen">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-redact" id="tabbtn-redact" data-tab="redact">⬛ Zwartlakpakket</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-reading" id="tabbtn-reading" data-tab="reading">📖 Begrijpend Lezen (AAA+)</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-sign" id="tabbtn-sign" data-tab="sign">✍️ Advocaten Verificatie</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-lean" id="tabbtn-lean" data-tab="lean">λ Lean 4</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-trackers" id="tabbtn-trackers" data-tab="trackers">🌐 Bugtrackers</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-audit" id="tabbtn-audit" data-tab="audit">🛡️ Audittrail</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-claxon" id="tabbtn-claxon" data-tab="claxon">📢 Claxon (Robert Vis)</button>
+      </div>
+
+      <!-- TAB 1: ZWARTLAKPAKKET -->
+      <section class="tab-pane active" id="tab-redact" role="tabpanel" aria-labelledby="tabbtn-redact">
+        <div class="plain-guide">
+          <strong>In gewone taal (Stap 1–3):</strong> 1. Kies links een bestand. 2. Selecteer gevoelige tekst en klik op <em>Lak selectie</em> (of gebruik <em>Lak alle PII</em>). 3. Laat 2 personen controleren (<em>4-Ogen</em>) voordat je het bestand opslaat.
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span id="active-doc-title">Geen bestand geselecteerd</span>
+            <div class="controls">
+              <span class="badge" id="mask-count-badge">0 lakkingen</span>
+              <span class="badge warn" id="review-badge">4-Ogen: Open</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <label for="reason-select" style="font-size:0.84rem; font-weight:700;">Reden:</label>
+            <select id="reason-select" aria-label="Juridische grondslag voor zwartlakken">
+              <option value="Art. 11a Aw">Art. 11a Aw (Geheimhoudingsplicht)</option>
+              <option value="Gedragsregel 3">Gedragsregel 3 (Vertrouwelijkheid)</option>
+              <option value="Gedragsregel 26">Gedragsregel 26 (Confraterneel)</option>
+              <option value="AVG Art. 6/9">AVG Art. 6/9 (Persoonsgegevens)</option>
+              <option value="Woo 5.1.2.e">Woo Art. 5.1.2.e (Levenssfeer)</option>
+              <option value="Woo 5.1.1.c">Woo Art. 5.1.1.c (Bedrijfsgegevens)</option>
+            </select>
+            <button type="button" id="btn-redact-sel" class="btn-primary">⬛ Lak selectie</button>
+            <button type="button" data-auto="bsn">BSN</button>
+            <button type="button" data-auto="iban">IBAN</button>
+            <button type="button" data-auto="email">E-mail</button>
+            <button type="button" data-auto="phone">Tel</button>
+            <button type="button" data-auto="postcode">Postcode</button>
+            <button type="button" data-auto="kvk">KvK</button>
+            <button type="button" data-auto="all" class="btn-primary">⚡ Lak alle PII</button>
+          </div>
+
+          <div class="controls">
+            <input type="text" id="custom-terms" placeholder="Eigen namen/termen lakken (gescheiden door komma)..." aria-label="Eigen termen lakken" style="flex:1; min-width:210px;">
+            <button type="button" id="btn-redact-custom">Lak termen</button>
+            <input type="text" id="whitelist-input" placeholder="Uitzondering (whitelist)..." aria-label="Whitelist term" style="width:180px;">
+            <button type="button" id="btn-add-whitelist">+ Whitelist</button>
+            <button type="button" id="btn-reset-doc" class="btn-danger" disabled title="Vereist volledige advocaten-verificatie">🔒 Herstel origineel</button>
+          </div>
+          <div class="chips" id="whitelist-chips" aria-label="Whitelist uitzonderingen"></div>
+          <div id="unmask-notice" class="alert warn">🔒 Lakkingen kunnen <strong>niet</strong> ongedaan worden gemaakt zonder eerst alle 4 stappen onder <strong>✍️ Advocaten Verificatie</strong> te doorlopen.</div>
+        </div>
+
+        <article id="doc-canvas" tabindex="0" aria-label="Documentweergave">Laad één of meer bestanden (of een volledige map) via de knoppen bovenaan of sleep ze in het vak links.</article>
+
+        <div class="box">
+          <div class="box-title"><span>Vier-Ogen-Vrijgave &amp; Definitieve Export</span></div>
+          <div class="controls">
+            <label style="font-size:0.88rem; cursor:pointer;"><input type="checkbox" id="chk-eye-1" style="width:20px; height:20px; vertical-align:middle;"> <strong>1e Oog:</strong> Behandelend advocaat</label>
+            <label style="font-size:0.88rem; cursor:pointer;"><input type="checkbox" id="chk-eye-2" style="width:20px; height:20px; vertical-align:middle;"> <strong>2e Oog:</strong> Controlerend confrère (X-Ray)</label>
+          </div>
+          <div class="controls">
+            <button type="button" id="btn-export-txt" class="btn-primary" disabled>⬇ Definitief gelakt (.txt)</button>
+            <button type="button" id="btn-export-html" class="btn-primary" disabled>⬇ Printbare versie + Handtekening (.html)</button>
+            <button type="button" id="btn-export-bundle" disabled>⬇ Bewijsbundel + ECDSA (.json)</button>
+          </div>
+          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--muted); word-break:break-all;">
+            Origineel SHA-256: <span id="hash-orig">—</span> | Gelakt SHA-256: <span id="hash-red">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BEGRIJPEND LEZEN (WCAG AAA+) -->
+      <section class="tab-pane" id="tab-reading" role="tabpanel" aria-labelledby="tabbtn-reading">
+        <div class="plain-guide">
+          <strong>Begrijpend Lezen (WCAG 2.2 AAA+):</strong> Deze pagina helpt je moeilijke teksten sneller te begrijpen. Je ziet direct hoe moeilijk het document is, welke zinnen te lang zijn, wat moeilijke woorden betekenen en je kunt de veilige (gelakte) tekst laten voorlezen.
+        </div>
+
+        <div class="summary-grid" aria-label="Leesbaarheidsstatistieken">
+          <div class="stat-box"><strong>Leesniveau (CEFR)</strong><div class="val" id="read-cefr">—</div></div>
+          <div class="stat-box"><strong>Flesch-Douma (NL)</strong><div class="val" id="read-flesch">—</div></div>
+          <div class="stat-box"><strong>Woorden / Zinnen</strong><div class="val" id="read-counts">0 / 0</div></div>
+          <div class="stat-box"><strong>Gem. zinslengte</strong><div class="val" id="read-avg-sent">—</div></div>
+          <div class="stat-box"><strong>Lange zinnen (&gt;20 w.)</strong><div class="val" id="read-long-count">0</div></div>
+          <div class="stat-box"><strong>Geschatte leestijd</strong><div class="val" id="read-time">—</div></div>
+        </div>
+
+        <div class="grid-2">
+          <!-- VOORLEESFUNCTIE & LEESHULP -->
+          <div class="box">
+            <div class="box-title">
+              <span>🔊 Voorlezen &amp; Visuele Leeshulp (100% Lokaal)</span>
+              <span class="badge ok" id="tts-status-badge">Gereed</span>
+            </div>
+            <div class="controls">
+              <button type="button" id="btn-tts-play" class="btn-primary">▶ Lees gelakte tekst voor</button>
+              <button type="button" id="btn-tts-pause">⏸ Pauzeer / Hervat</button>
+              <button type="button" id="btn-tts-stop" class="btn-danger">⏹ Stop</button>
+            </div>
+            <div class="controls">
+              <label for="tts-rate" style="font-size:0.86rem; font-weight:700;">Spreeksnelheid (<span id="tts-rate-val">0.95x</span>):</label>
+              <input type="range" id="tts-rate" min="0.65" max="1.35" step="0.05" value="0.95" style="width:160px;">
+              <button type="button" id="btn-reanalyze-read">🔄 Analyseer opnieuw</button>
+            </div>
+            <div class="alert">ℹ️ Uit veiligheidsoverwegingen leest de spraakfunctie uitsluitend de <strong>gelakte</strong> versie voor; zwartgelakte persoonsgegevens worden overgeslagen als "gelakt".</div>
+          </div>
+
+          <!-- LANGE ZINNEN (VEREENVOUDIGINGSADVIES) -->
+          <div class="box">
+            <div class="box-title">
+              <span>✂️ Lange of ingewikkelde zinnen (&gt; 20 woorden)</span>
+              <span class="badge warn" id="long-sent-badge">0 gevonden</span>
+            </div>
+            <p style="margin:0; font-size:0.86rem; color:var(--muted);">Zinnen langer dan 20 woorden zijn zwaarder om te lezen. Splits ze in twee korte zinnen voor B1-niveau:</p>
+            <ol class="long-sentence-list" id="long-sentences-list">
+              <li>Laad een tekstdocument om lange zinnen automatisch op te sporen.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- WOORDENLIJST / BEGRIPPENHULP (SC 3.1.3 & 3.1.4) -->
+        <div class="box">
+          <div class="box-title">
+            <span>📚 Woordenlijst in gewone taal (WCAG 3.1.3 &amp; 3.1.4)</span>
+            <input type="search" id="glossary-search" placeholder="Zoek begrip of afkorting..." aria-label="Zoek in woordenlijst" style="width:220px;">
+          </div>
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADVOCATEN VERIFICATIE & HANDTEKENING PEN -->
+      <section class="tab-pane" id="tab-sign" role="tabpanel" aria-labelledby="tabbtn-sign">
+        <div class="plain-guide">
+          <strong>In gewone taal:</strong> Wil je een zwartgelakt woord toch weer zichtbaar maken? Dan moet je eerst alle 4 stappen hieronder invullen en met je pen ondertekenen. Zo blijft altijd bewijsbaar wie iets heeft aangepast.
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>✍️ Advocaten Verificatie &amp; Handtekening Pen</span>
+              <span class="badge" id="sig-strokes-badge">0 lijnen</span>
+            </div>
+
+            <div class="controls">
+              <input type="text" id="signer-name" placeholder="Volledige naam advocaat (verplicht)..." aria-label="Volledige naam advocaat" style="flex:1; min-width:190px;">
+              <input type="text" id="signer-bar" placeholder="BAR-nr. / Kantoor (verplicht)..." aria-label="BAR-nummer of kantoor" style="width:190px;">
+            </div>
+
+            <input type="text" id="unmask-reason" placeholder="Juridische motivering voor opheffen/herstellen lakking (verplicht, min. 10 tekens)..." aria-label="Juridische motivering">
+
+            <div class="controls">
+              <label for="pen-color" style="font-size:0.84rem;">Inkt:
+                <select id="pen-color">
+                  <option value="#0f172a">Zwart (Inkt)</option>
+                  <option value="#1d4ed8">Koningsblauw</option>
+                  <option value="#8A1414">Meekrap Rood</option>
+                </select>
+              </label>
+              <label for="pen-width" style="font-size:0.84rem;">Dikte:
+                <select id="pen-width">
+                  <option value="2">Fijn (2px)</option>
+                  <option value="3" selected>Normaal (3px)</option>
+                  <option value="5">Breed (5px)</option>
+                </select>
+              </label>
+              <button type="button" id="btn-sig-undo">↩ Ongedaan</button>
+              <button type="button" id="btn-sig-clear" class="btn-danger">Wis pen</button>
+            </div>
+
+            <div class="sig-pad-wrap">
+              <canvas id="sig-canvas" width="700" height="210" aria-label="Tekenveld voor handtekening"></canvas>
+            </div>
+
+            <div class="controls">
+              <button type="button" id="btn-sign-doc" class="btn-primary">🔏 Onderteken &amp; Verifieer (ECDSA P-256)</button>
+              <button type="button" id="btn-lock-unmask" class="btn-danger">🔒 Vergrendel ongedaan maken</button>
+              <button type="button" id="btn-download-cert" disabled>⬇ Certificaat (.sig.json)</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">
+              <span>🔐 Verificatiestatus (4 verplichte stappen)</span>
+              <span class="badge danger" id="verify-badge">VERGRENDELD</span>
+            </div>
+
+            <div class="step-list">
+              <div class="step-item" id="step-1">☐ Stap 1: Advocaat naam &amp; BAR-nummer ingevuld</div>
+              <div class="step-item" id="step-2">☐ Stap 2: 4-Ogen-controle afgetekend (1e + 2e oog op tab Zwartlakpakket)</div>
+              <div class="step-item" id="step-3">☐ Stap 3: Juridische motivering voor opheffen lakking ingevuld</div>
+              <div class="step-item" id="step-4">☐ Stap 4: Handtekening met pen gezet + ECDSA P-256 geverifieerd</div>
+            </div>
+
+            <div class="controls">
+              <input type="file" id="verify-cert-input" accept=".json" style="display:none;">
+              <button type="button" id="btn-verify-current">✓ Herverifieer ECDSA</button>
+              <button type="button" id="btn-load-cert">📂 Laad .sig.json</button>
+            </div>
+
+            <div id="verify-status" class="alert warn">Voltooi alle 4 stappen om ongedaan maken / herstellen vrij te geven.</div>
+            <div id="verify-details" class="output-dark">Cryptografische details verschijnen na ondertekening.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LEAN 4 (.lean) -->
+      <section class="tab-pane" id="tab-lean" role="tabpanel" aria-labelledby="tabbtn-lean">
+        <div class="plain-guide">
+          <strong>In gewone taal:</strong> Hier controleer je wiskundige bewijzen in Lean 4. De controle zoekt automatisch naar onafgemaakte stappen (<code>sorry</code>, <code>admit</code>) en fouten in haakjes.
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span>λ Lean 4 (.lean) Formele Verificatie &amp; TCB-Audit</span>
+            <span class="badge" id="lean-status-badge">Leeg</span>
+          </div>
+          <div class="controls">
+            <input type="text" id="lean-filename" placeholder="bestandsnaam.lean" aria-label="Lean bestandsnaam" style="width:210px;">
+            <button type="button" id="btn-verify-lean" class="btn-primary">▶ Verifieer .lean (Lokaal)</button>
+            <button type="button" id="btn-save-lean">💾 Bewaar in bestandenlijst</button>
+            <button type="button" id="btn-download-lean">⬇ Download .lean</button>
+            <input type="text" id="lean-server-url" value="http://127.0.0.1:8080/verify" aria-label="Lokale Lean server URL" style="width:220px;">
+            <button type="button" id="btn-lean-server">🔌 Lokale Lean-server</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>.lean Broncode</span></div>
+            <textarea id="lean-editor" class="code" rows="13" spellcheck="false" aria-label="Lean 4 broncode" placeholder="-- Laad een .lean bestand of typ hier Lean 4 code..."></textarea>
+          </div>
+          <div class="box">
+            <div class="box-title"><span>Lean 4 Infoview &amp; Diagnostiek</span></div>
+            <div id="lean-infoview" class="output-dark">Gereed. Laad een .lean bestand om declaraties, sorry/admit/axiom/unsafe en haakjesbalans te verifiëren.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: BUGTRACKERS -->
+      <section class="tab-pane" id="tab-trackers" role="tabpanel" aria-labelledby="tabbtn-trackers">
+        <div class="box">
+          <div class="box-title"><span>🔎 Zoekterm voor Bugtrackers &amp; Standaarden</span></div>
+          <div class="controls">
+            <input type="text" id="tracker-query" placeholder="Voer CVE, RFC, domein of zoekterm in..." aria-label="Zoekterm voor bugtrackers" style="flex:1; min-width:220px;">
+            <button type="button" id="btn-update-trackers" class="btn-primary">Update links</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>🏛️ W3C, IETF &amp; Lean 4 Bugtrackers</span></div>
+            <div class="link-grid" id="w3c-ietf-links"></div>
+          </div>
+          <div class="box">
+            <div class="box-title"><span>🛰️ Security, CVE &amp; OSINT Trackers</span></div>
+            <div class="link-grid" id="sec-osint-links"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AUDITTRAIL -->
+      <section class="tab-pane" id="tab-audit" role="tabpanel" aria-labelledby="tabbtn-audit">
+        <div class="plain-guide">
+          <strong>In gewone taal:</strong> Elke actie wordt opgeslagen in een ketting met een digitale vingerafdruk (SHA-256). Als iemand achteraf één letter verandert, breekt de ketting en gaat direct de claxon af.
+        </div>
+
+        <div class="controls">
+          <button type="button" id="btn-verify-audit" class="btn-primary">✓ Verifieer SHA-256 Keten</button>
+          <button type="button" id="btn-export-audit">⬇ Export Audit (.json)</button>
+          <button type="button" id="btn-wipe-audit" class="btn-danger">🧹 Wis alleen audittrail</button>
+          <button type="button" id="btn-wipe-all-tab" class="btn-danger">☢️ Wis alle bestanden &amp; logs</button>
+        </div>
+        <div id="audit-status" class="alert">✓ Schone start — nog geen auditregels.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:50px;">#</th>
+                <th style="width:175px;">Tijdstip (ISO)</th>
+                <th style="width:140px;">Actie</th>
+                <th>Details</th>
+                <th style="width:165px;">SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 7: CLAXON SYSTEEM ROBERT VIS -->
+      <section class="tab-pane" id="tab-claxon" role="tabpanel" aria-labelledby="tabbtn-claxon">
+        <div class="plain-guide">
+          <strong>In gewone taal:</strong> De claxon waarschuwt <strong>Robert Vis</strong> direct met geluid en een duidelijke melding als iemand zonder toestemming een lakking probeert te verwijderen, of als de beveiligingsketen breekt.
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span>📢 Notificatie- &amp; Claxonsysteem — Robert Vis</span>
+            <span class="badge ok" id="claxon-state-badge">ACTIEF</span>
+          </div>
+          <div class="controls">
+            <label for="claxon-profile" style="font-size:0.86rem; font-weight:700;">Geluid:
+              <select id="claxon-profile">
+                <option value="alarm" selected>Noodclaxon (Dubbele stoot)</option>
+                <option value="horn">Zware Claxon (Scheepshoorn)</option>
+                <option value="siren">Alarm-sirene (Puls)</option>
+              </select>
+            </label>
+            <label for="claxon-volume" style="font-size:0.86rem; font-weight:700;">Volume:
+              <input type="range" id="claxon-volume" min="0.05" max="1" step="0.05" value="0.6" style="vertical-align:middle;">
+            </label>
+            <button type="button" id="btn-claxon-fire-manual" class="btn-danger">🚨 Activeer Claxon Nu</button>
+            <button type="button" id="btn-claxon-desktop">🔔 Desktop-meldingen</button>
+            <button type="button" id="btn-claxon-clear-log">Wis meldingen</button>
+          </div>
+          <input type="text" id="claxon-custom-msg" placeholder="Eigen claxon-melding voor Robert Vis (bijv. 'Direct controleren dossier X')..." aria-label="Eigen claxon-melding">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:165px;">Tijdstip</th>
+                <th style="width:115px;">Niveau</th>
+                <th style="width:140px;">Ontvanger</th>
+                <th>Melding</th>
+              </tr>
+            </thead>
+            <tbody id="claxon-log-tbody">
+              <tr><td colspan="4" style="text-align:center; color:var(--muted);">Nog geen claxon-meldingen.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="claxon-toast-stack" aria-live="assertive"></div>
+
+  <footer role="contentinfo">
+    <span>goija · WCAG 2.2 AAA+ Begrijpend Lezen · Zwartlakpakket · ECDSA P-256 · Claxon (Robert Vis)</span>
+    <span>Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.</span>
+  </footer>
+
+  <script>
+    const PII_PATTERNS = {
+      bsn: /\b\d{9}\b/g,
+      iban: /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g,
+      email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+      phone: /(?:\+31|0)[\s-]?(?:6[\s-]?\d{8}|\d{2,3}[\s-]?\d{6,7})\b/g,
+      postcode: /\b[1-9]\d{3}\s?[A-Z]{2}\b/g,
+      kvk: /\bKvK[\s:.-]*\d{8}\b/gi
+    };
+
+    // WCAG 3.1.3 & 3.1.4: Woordenboek in begrijpelijk B1-Nederlands
+    const GLOSSARY = [
+      { term: "Art. 11a Aw", title: "Artikel 11a Advocatenwet", plain: "De wettelijke geheimhoudingsplicht: een advocaat mag vertrouwelijke informatie van een cliënt niet delen met anderen." },
+      { term: "AVG", title: "Algemene Verordening Gegevensbescherming", plain: "Europese privacywet die persoonsgegevens beschermt, zoals namen, adressen, BSN en medische gegevens." },
+      { term: "Woo", title: "Wet open overheid", plain: "Wet die regelt welke overheidsdocumenten openbaar zijn en welke persoons- of bedrijfsgegevens eerst zwartgelakt moeten worden." },
+      { term: "Confrère", title: "Collega-advocaat", plain: "Een andere advocaat. Bij de 4-ogen-controle kijkt een tweede advocaat mee om fouten te voorkomen." },
+      { term: "BAR-nummer", title: "Beheer Advocaten Registratie", plain: "Het unieke inschrijfnummer waarmee een advocaat officieel geregistreerd staat bij de Nederlandse Orde van Advocaten." },
+      { term: "BSN", title: "Burgerservicenummer", plain: "Persoonlijk 9-cijferig nummer voor contact met de overheid. Moet vrijwel altijd zwartgelakt worden." },
+      { term: "ECDSA P-256", title: "Digitale handtekening (Cryptografie)", plain: "Een wiskundig zegel dat bewijst wie het document heeft ondertekend en dat de tekst daarna niet meer is aangepast." },
+      { term: "SHA-256", title: "Digitale vingerafdruk (Hash)", plain: "Een unieke code van 64 tekens voor een bestand. Verandert er ook maar één punt of spatie, dan verandert de hele code." },
+      { term: "X-Ray modus", title: "Doorkijk-controle", plain: "Tijdelijke weergave waarmee de controleur door de zwarte balken heen kan kijken om te checken of alles goed is gelakt." },
+      { term: "Whitelist", title: "Uitzonderingenlijst", plain: "Woorden of namen die juist níét zwartgelakt mogen worden, ook niet bij automatisch lakken." },
+      { term: "PII", title: "Personally Identifiable Information", plain: "Alle gegevens waarmee iemand direct of indirect te herkennen is (naam, e-mail, telefoon, IBAN, postcode, BSN)." },
+      { term: "TCB / sorry", title: "Lean 4 bewijscontrole", plain: "In Lean 4 betekent 'sorry' dat een stap in het bewijs nog niet echt is bewezen. Een volledig bewijs heeft 0 keer 'sorry'." }
+    ];
+
+    const el = id => document.getElementById(id);
+
+    let files = [];
+    let activeFile = null;
+    let whitelist = [];
+    let auditTrail = [];
+    let auditQueue = Promise.resolve();
+
+    // Handtekening, ECDSA & Verificatie Gate
+    let strokes = [];
+    let currentStroke = null;
+    let isDrawing = false;
+    let ecdsaKeyPair = null;
+    let activeSignatureCert = null;
+    let ecdsaVerified = false;
+
+    // Claxon & Notificaties (Robert Vis)
+    const CLAXON_RECIPIENT = "Robert Vis";
+    let claxonMuted = false;
+    let claxonCtx = null;
+    let claxonLogs = [];
+
+    // Font-cyclus (standaard A+ = 19px)
+    let fontStep = 0; // 0 = 19px (A+), 1 = 22px (A++), 2 = 16px (A)
+
+    function announceSR(msg) {
+      const live = el("sr-live");
+      if (live) { live.textContent = ""; setTimeout(() => { live.textContent = msg; }, 40); }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function downloadBlob(content, mime, filename) {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function sha256Hex(data) {
+      const buf = typeof data === "string" ? new TextEncoder().encode(data) : data;
+      const hashBuffer = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function arrayBufferToBase64(buf) {
+      let bin = "";
+      new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      return Uint8Array.from(bin, c => c.charCodeAt(0));
+    }
+
+    function recordAudit(action, details) {
+      auditQueue = auditQueue.then(async () => {
+        const index = auditTrail.length + 1;
+        const timestamp = new Date().toISOString();
+        const prevHash = auditTrail.length ? auditTrail[auditTrail.length - 1].hash : "0".repeat(64);
+        const hash = await sha256Hex(`${index}|${timestamp}|${action}|${details}|${prevHash}`);
+        auditTrail.push({ index, timestamp, action, details, prevHash, hash });
+        renderAudit();
+      });
+      return auditQueue;
+    }
+
+    // ==========================================
+    // WCAG AAA+ BEGRIJPEND LEZEN ENGINE
+    // ==========================================
+    function countDutchSyllables(word) {
+      const clean = word.toLowerCase().replace(/[^a-zà-ÿ]/g, "");
+      if (!clean) return 0;
+      if (clean.length <= 3) return 1;
+      const groups = clean.match(/[aeiouyàáâäèéêëìíîïòóôöùúûü]+/g);
+      return Math.max(1, groups ? groups.length : 1);
+    }
+
+    function analyzeReadingComprehension() {
+      if (!activeFile || activeFile.binary) {
+        el("read-cefr").textContent = "—";
+        el("read-flesch").textContent = "—";
+        el("read-counts").textContent = "0 / 0";
+        el("read-avg-sent").textContent = "—";
+        el("read-long-count").textContent = "0";
+        el("read-time").textContent = "—";
+        el("long-sent-badge").textContent = "0 gevonden";
+        el("long-sentences-list").innerHTML = "<li>Laad een tekstdocument om lange zinnen automatisch op te sporen.</li>";
+        return;
+      }
+
+      // Gebruik de gelakte tekst zodat gevoelige data niet in de analyse-lijst lekt
+      const safeText = buildIrreversibleText().replace(/█+\s*\[[^\]]*\]/g, "gelakt").trim();
+      const sentences = safeText
+        .split(/(?<=[.!?])\s+|\n{2,}/)
+        .map(s => s.trim())
+        .filter(s => s.split(/\s+/).filter(Boolean).length >= 2);
+
+      const words = safeText.match(/[A-Za-zÀ-ÿ0-9'-]+/g) || [];
+      const wordCount = words.length;
+      const sentCount = Math.max(1, sentences.length);
+      const totalSyllables = words.reduce((sum, w) => sum + countDutchSyllables(w), 0);
+
+      const avgWordsPerSent = wordCount / sentCount;
+      const avgSyllablesPerWord = wordCount ? totalSyllables / wordCount : 0;
+
+      // Nederlandse Flesch-Douma formule: 206.84 - 0.77 * (lettergrepen/100 woorden) - 0.93 * (woorden/zin)
+      const fleschDouma = wordCount
+        ? Math.round(206.84 - 77 * avgSyllablesPerWord - 0.93 * avgWordsPerSent)
+        : 0;
+
+      let cefr = "B1 (Helder)";
+      if (fleschDouma >= 75) cefr = "A2 (Zeer eenvoudig)";
+      else if (fleschDouma >= 60) cefr = "B1 (Begrijpelijk)";
+      else if (fleschDouma >= 45) cefr = "B2 (Gemiddeld)";
+      else if (fleschDouma >= 30) cefr = "C1 (Moeilijk)";
+      else cefr = "C2 (Zeer complex)";
+
+      const longSentences = sentences.filter(s => (s.match(/[A-Za-zÀ-ÿ0-9'-]+/g) || []).length > 20);
+      const minutes = Math.max(1, Math.ceil(wordCount / 180));
+
+      el("read-cefr").textContent = cefr;
+      el("read-flesch").textContent = `${fleschDouma} / 100`;
+      el("read-counts").textContent = `${wordCount} / ${sentences.length}`;
+      el("read-avg-sent").textContent = `${avgWordsPerSent.toFixed(1)} w.`;
+      el("read-long-count").textContent = String(longSentences.length);
+      el("read-time").textContent = `~${minutes} min`;
+
+      el("long-sent-badge").textContent = `${longSentences.length} gevonden`;
+      el("long-sent-badge").className = longSentences.length > 0 ? "badge warn" : "badge ok";
+
+      const listEl = el("long-sentences-list");
+      if (!longSentences.length) {
+        listEl.innerHTML = "<li>✓ Uitstekend: geen zinnen langer dan 20 woorden gevonden.</li>";
+      } else {
+        listEl.innerHTML = longSentences.slice(0, 12).map(s => {
+          const wc = (s.match(/[A-Za-zÀ-ÿ0-9'-]+/g) || []).length;
+          return `<li><strong>(${wc} woorden)</strong> ${escapeHtml(s)}</li>`;
+        }).join("");
+      }
+    }
+
+    function renderGlossary() {
+      const q = (el("glossary-search")?.value || "").trim().toLowerCase();
+      const grid = el("glossary-grid");
+      if (!grid) return;
+      const items = GLOSSARY.filter(g =>
+        !q || g.term.toLowerCase().includes(q) || g.title.toLowerCase().includes(q) || g.plain.toLowerCase().includes(q)
+      );
+      if (!items.length) {
+        grid.innerHTML = `<div class="glossary-card">Geen begrippen gevonden voor "${escapeHtml(q)}".</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(g => `
+        <div class="glossary-card">
+          <strong>${escapeHtml(g.term)} — ${escapeHtml(g.title)}</strong>
+          <div>${escapeHtml(g.plain)}</div>
+        </div>
+      `).join("");
+    }
+
+    // Voorleesfunctie (100% lokaal via Web Speech API)
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        el("tts-status-badge").textContent = "Gestopt";
+        el("tts-status-badge").className = "badge";
+      }
+    }
+
+    function playSafeSpeech() {
+      if (!("speechSynthesis" in window)) {
+        el("tts-status-badge").textContent = "Niet ondersteund";
+        el("tts-status-badge").className = "badge warn";
+        return;
+      }
+      if (!activeFile || activeFile.binary) {
+        el("tts-status-badge").textContent = "Geen tekstbestand";
+        el("tts-status-badge").className = "badge warn";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const safeText = buildIrreversibleText().replace(/█+\s*\[[^\]]*\]/g, " gelakt gegeven ");
+      const utter = new SpeechSynthesisUtterance(safeText);
+      utter.lang = "nl-NL";
+      utter.rate = Number(el("tts-rate")?.value || 0.95);
+      utter.onstart = () => {
+        el("tts-status-badge").textContent = "Leest voor…";
+        el("tts-status-badge").className = "badge ok";
+      };
+      utter.onend = () => {
+        el("tts-status-badge").textContent = "Klaar";
+        el("tts-status-badge").className = "badge ok";
+      };
+      utter.onerror = () => {
+        el("tts-status-badge").textContent = "Fout bij spraak";
+        el("tts-status-badge").className = "badge danger";
+      };
+      window.speechSynthesis.speak(utter);
+      recordAudit("TTS_PLAY", `Voorlezen gestart voor gelakte versie van ${activeFile.name}`);
+    }
+
+    // Leesliniaal volgt muis
+    document.addEventListener("mousemove", e => {
+      if (document.body.classList.contains("ruler-on")) {
+        el("reading-ruler").style.top = `${e.clientY}px`;
+      }
+    });
+
+    // ==========================================
+    // NOTIFICATIE- & CLAXONSYSTEEM (ROBERT VIS)
+    // ==========================================
+    function getAudioCtx() {
+      if (!claxonCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) claxonCtx = new AudioCtor();
+      }
+      if (claxonCtx && claxonCtx.state === "suspended") claxonCtx.resume();
+      return claxonCtx;
+    }
+
+    function playClaxonSound(type = "alarm") {
+      if (claxonMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const vol = Number(el("claxon-volume")?.value || 0.6);
+      const now = ctx.currentTime;
+
+      const burst = (freqs, start, dur, wave = "sawtooth", useFilter = false) => {
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.02, vol * 0.4), start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+        let target = gain;
+        if (useFilter) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(650, start);
+          filter.connect(gain);
+          target = filter;
+        }
+        gain.connect(ctx.destination);
+
+        freqs.forEach(f => {
+          const osc = ctx.createOscillator();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(f, start);
+          osc.connect(target);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        });
+      };
+
+      if (type === "horn") {
+        burst([185, 233, 277], now, 0.75, "sawtooth", true);
+      } else if (type === "siren") {
+        burst([780, 820], now, 0.16, "square");
+        burst([620, 660], now + 0.20, 0.16, "square");
+        burst([780, 820], now + 0.40, 0.22, "square");
+      } else if (type === "warn") {
+        burst([620], now, 0.12, "triangle");
+        burst([520], now + 0.15, 0.14, "triangle");
+      } else if (type === "ok") {
+        burst([523.25], now, 0.10, "sine");
+        burst([659.25], now + 0.11, 0.16, "sine");
+      } else {
+        burst([440, 466.16], now, 0.22, "sawtooth", true);
+        burst([440, 466.16], now + 0.28, 0.30, "sawtooth", true);
+      }
+    }
+
+    function triggerClaxon(level, title, message, soundOverride = null) {
+      const profile = soundOverride || (level === "critical" ? (el("claxon-profile")?.value || "alarm") : level);
+      playClaxonSound(profile);
+
+      if (level === "critical" && !document.body.classList.contains("calm-mode")) {
+        document.body.classList.remove("claxon-flash");
+        void document.body.offsetWidth;
+        document.body.classList.add("claxon-flash");
+        setTimeout(() => document.body.classList.remove("claxon-flash"), 1400);
+      }
+
+      const stack = el("claxon-toast-stack");
+      if (stack) {
+        const toast = document.createElement("div");
+        toast.className = `claxon-toast ${level}`;
+        toast.setAttribute("role", "alert");
+        toast.innerHTML = `
+          <div class="claxon-toast-head">
+            <span>📢 ${escapeHtml(title)} · ${escapeHtml(CLAXON_RECIPIENT)}</span>
+            <button type="button" class="claxon-toast-close" aria-label="Melding sluiten">×</button>
+          </div>
+          <div>${escapeHtml(message)}</div>
+        `;
+        toast.querySelector(".claxon-toast-close").addEventListener("click", () => toast.remove());
+        stack.prepend(toast);
+        if (level !== "critical") setTimeout(() => toast.remove(), 7000);
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(`goija Claxon (${CLAXON_RECIPIENT}): ${title}`, { body: message });
+      }
+
+      claxonLogs.unshift({
+        time: new Date().toISOString().replace("T", " ").slice(0, 19),
+        level: level.toUpperCase(),
+        recipient: CLAXON_RECIPIENT,
+        message: `${title}: ${message}`
+      });
+      renderClaxonLogs();
+    }
+
+    function renderClaxonLogs() {
+      const tbody = el("claxon-log-tbody");
+      if (!tbody) return;
+      if (!claxonLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Nog geen claxon-meldingen.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = claxonLogs.map(item => `
+        <tr>
+          <td class="mono">${escapeHtml(item.time)}</td>
+          <td><span class="badge ${item.level === "CRITICAL" ? "danger" : item.level === "WARN" ? "warn" : "ok"}">${escapeHtml(item.level)}</span></td>
+          <td>${escapeHtml(item.recipient)}</td>
+          <td>${escapeHtml(item.message)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // ==========================================
+    // ADVOCATEN VERIFICATIE GATE (4 STAPPEN)
+    // ==========================================
+    function isUnmaskAuthorized() {
+      const step1 = el("signer-name").value.trim().length >= 3 && el("signer-bar").value.trim().length >= 3;
+      const step2 = el("chk-eye-1").checked && el("chk-eye-2").checked;
+      const step3 = el("unmask-reason").value.trim().length >= 10;
+      const step4 = ecdsaVerified && activeSignatureCert !== null && (strokes.length > 0 || Boolean(activeSignatureCert.signatureImagePng));
+      return { step1, step2, step3, step4, all: step1 && step2 && step3 && step4 };
+    }
+
+    function refreshUnmaskGate() {
+      const st = isUnmaskAuthorized();
+
+      const setStep = (id, ok, text) => {
+        const d = el(id);
+        if (d) {
+          d.className = "step-item" + (ok ? " done" : "");
+          d.textContent = (ok ? "✓ " : "☐ ") + text;
+        }
+      };
+
+      setStep("step-1", st.step1, "Stap 1: Advocaat naam & BAR-nummer ingevuld");
+      setStep("step-2", st.step2, "Stap 2: 4-Ogen-controle afgetekend (1e + 2e oog)");
+      setStep("step-3", st.step3, "Stap 3: Juridische motivering ingevuld (min. 10 tekens)");
+      setStep("step-4", st.step4, "Stap 4: Handtekening met pen gezet + ECDSA P-256 geverifieerd");
+
+      document.body.classList.toggle("unmask-unlocked", st.all);
+
+      const gateBadge = el("unmask-gate-badge");
+      if (gateBadge) {
+        gateBadge.className = st.all ? "badge ok" : "badge danger";
+        gateBadge.textContent = st.all ? "🔓 Ongedaan maken: VRIJGEGEVEN" : "🔒 Ongedaan maken: VERGRENDELD";
+      }
+
+      const resetBtn = el("btn-reset-doc");
+      if (resetBtn) {
+        resetBtn.disabled = !(st.all && activeFile && !activeFile.binary);
+        resetBtn.textContent = st.all ? "🔓 Herstel origineel" : "🔒 Herstel origineel";
+      }
+
+      const notice = el("unmask-notice");
+      if (notice) {
+        notice.className = st.all ? "alert" : "alert warn";
+        notice.innerHTML = st.all
+          ? "🔓 Advocaten-verificatie volledig doorlopen. Klik op een lakking om deze gemotiveerd ongedaan te maken (wordt gelogd in audittrail)."
+          : "🔒 Lakkingen kunnen <strong>niet</strong> ongedaan worden gemaakt zonder eerst alle 4 stappen onder <strong>✍️ Advocaten Verificatie</strong> te doorlopen.";
+      }
+
+      const verifyBadge = el("verify-badge");
+      if (verifyBadge) {
+        verifyBadge.className = st.all ? "badge ok" : "badge danger";
+        verifyBadge.textContent = st.all ? "VOLLEDIG GEVERIFIEERD" : "VERGRENDELD";
+      }
+    }
+
+    function revokeUnmaskVerification(reason) {
+      ecdsaVerified = false;
+      activeSignatureCert = null;
+      const certBtn = el("btn-download-cert");
+      if (certBtn) certBtn.disabled = true;
+      refreshUnmaskGate();
+      if (reason) recordAudit("GATE_LOCKED", reason);
+    }
+
+    // ==========================================
+    // BESTANDSBEHEER
+    // ==========================================
+    function isBinaryFile(name, mime = "") {
+      return /\.(pdf|jpg|jpeg|png|gif|webp|bmp)$/i.test(name) || mime.startsWith("image/") || mime === "application/pdf";
+    }
+
+    async function ingestFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      saveCurrentCanvasState();
+
+      for (const raw of Array.from(fileList)) {
+        const buf = await raw.arrayBuffer();
+        const sha256 = await sha256Hex(buf);
+        const binary = isBinaryFile(raw.name, raw.type);
+        const blobUrl = URL.createObjectURL(raw);
+        const textContent = binary ? null : new TextDecoder().decode(buf);
+
+        const existing = files.find(f => f.name === raw.name);
+        if (existing) {
+          if (existing.blobUrl) URL.revokeObjectURL(existing.blobUrl);
+          Object.assign(existing, {
+            size: raw.size, mime: raw.type, binary, blobUrl,
+            originalText: textContent, workingHtml: null, sha256, masks: 0
+          });
+          activeFile = existing;
+        } else {
+          const entry = {
+            name: raw.name, size: raw.size, mime: raw.type || "application/octet-stream",
+            binary, blobUrl, originalText: textContent, workingHtml: null, sha256, masks: 0
+          };
+          files.unshift(entry);
+          activeFile = entry;
+        }
+
+        if (raw.name.toLowerCase().endsWith(".lean") && textContent !== null) {
+          el("lean-filename").value = raw.name;
+          el("lean-editor").value = textContent;
+          verifyLean();
+        }
+
+        await recordAudit("LOAD_FILE", `${raw.name} (${(raw.size / 1024).toFixed(1)} KB, SHA-256: ${sha256.slice(0, 12)}…)`);
+      }
+
+      renderFileList();
+      selectFile(activeFile);
+      announceSR(`${fileList.length} bestand(en) geladen.`);
+    }
+
+    function saveCurrentCanvasState() {
+      if (activeFile && !activeFile.binary) {
+        activeFile.workingHtml = el("doc-canvas").innerHTML;
+        activeFile.masks = el("doc-canvas").querySelectorAll(".redact-mask").length;
+      }
+    }
+
+    function renderFileList() {
+      const q = el("file-search").value.trim().toLowerCase();
+      const filtered = files.filter(f => !q || f.name.toLowerCase().includes(q));
+      el("file-count").textContent = filtered.length;
+      el("files-badge").textContent = `${files.length} bestand(en)`;
+
+      const totalMasks = files.reduce((acc, f) => acc + (f.masks || 0), 0);
+      el("stat-total").textContent = files.length;
+      el("stat-masks").textContent = totalMasks;
+
+      const ul = el("file-list");
+      ul.innerHTML = "";
+      if (!filtered.length) {
+        ul.innerHTML = `<li style="padding:0.7rem; text-align:center; color:var(--muted); font-size:0.86rem;">Geen bestanden geladen.</li>`;
+        return;
+      }
+      filtered.forEach(f => {
+        const li = document.createElement("li");
+        li.className = "file-item" + (activeFile === f ? " active" : "");
+        li.tabIndex = 0;
+        li.setAttribute("role", "button");
+        const ext = f.name.includes(".") ? f.name.split(".").pop().toUpperCase() : "FILE";
+        li.innerHTML = `
+          <div class="file-item-top">
+            <span class="file-name">${escapeHtml(f.name)}</span>
+            <span class="badge">${escapeHtml(ext)}</span>
+          </div>
+          <div class="file-meta">
+            <span>${(f.size / 1024).toFixed(1)} KB</span>
+            <span>${f.binary ? "Binair" : f.masks + " lakking(en)"}</span>
+          </div>
+        `;
+        const openIt = () => { saveCurrentCanvasState(); selectFile(f); };
+        li.addEventListener("click", openIt);
+        li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIt(); } });
+        ul.appendChild(li);
+      });
+    }
+
+    function selectFile(file) {
+      stopSpeech();
+      activeFile = file;
+      const canvas = el("doc-canvas");
+      canvas.innerHTML = "";
+      resetReview();
+      revokeUnmaskVerification();
+
+      if (!file) {
+        el("active-doc-title").textContent = "Geen bestand geselecteerd";
+        el("hash-orig").textContent = "—";
+        el("hash-red").textContent = "—";
+        el("mask-count-badge").textContent = "0 lakkingen";
+        canvas.textContent = "Laad één of meer bestanden (of een volledige map) via de knoppen bovenaan of sleep ze in het vak links.";
+        analyzeReadingComprehension();
+        renderFileList();
+        return;
+      }
+
+      el("active-doc-title").textContent = file.name;
+      el("hash-orig").textContent = file.sha256;
+
+      if (file.binary) {
+        if (file.mime.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp)$/i.test(file.name)) {
+          const img = document.createElement("img");
+          img.src = file.blobUrl; img.alt = file.name;
+          canvas.appendChild(img);
+        } else if (file.mime === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          const obj = document.createElement("object");
+          obj.data = file.blobUrl; obj.type = "application/pdf";
+          canvas.appendChild(obj);
+        } else {
+          canvas.textContent = `Binair bestand geladen: ${file.name} (${(file.size / 1024).toFixed(1)} KB).`;
+        }
+        el("hash-red").textContent = "n.v.t. (binair)";
+        el("mask-count-badge").textContent = "Binair";
+        analyzeReadingComprehension();
+      } else {
+        if (file.workingHtml !== null) {
+          canvas.innerHTML = file.workingHtml;
+          canvas.querySelectorAll(".redact-mask").forEach(span => {
+            span.addEventListener("click", () => attemptUnmaskSpan(span));
+          });
+        } else {
+          canvas.textContent = file.originalText || "";
+        }
+        updateRedactState();
+      }
+
+      if (file.name.toLowerCase().endsWith(".lean") && file.originalText !== null) {
+        el("lean-filename").value = file.name;
+        el("lean-editor").value = file.originalText;
+        verifyLean();
+      }
+
+      renderFileList();
+    }
+
+    // ==========================================
+    // ZWARTLAKKEN
+    // ==========================================
+    function createMaskSpan(text, reason) {
+      const span = document.createElement("span");
+      span.className = "redact-mask";
+      span.dataset.reason = reason;
+      span.title = "Vergrendeld — doorloop eerst alle 4 advocaten-verificatiestappen om ongedaan te maken";
+      span.textContent = text;
+      span.addEventListener("click", () => attemptUnmaskSpan(span));
+      return span;
+    }
+
+    function attemptUnmaskSpan(span) {
+      const st = isUnmaskAuthorized();
+      if (!st.all) {
+        recordAudit("UNMASK_BLOCKED", `Poging tot opheffen lakking geblokkeerd in ${activeFile?.name || "doc"}`);
+        triggerClaxon("critical", "ONGEDAAN MAKEN GEBLOKKEERD", `Ongeautoriseerde poging tot opheffen lakking in ${activeFile?.name || "document"}.`);
+        const notice = el("unmask-notice");
+        if (notice) {
+          notice.className = "alert danger";
+          notice.innerHTML = "✗ GEBLOKKEERD: Ongedaan maken is niet toegestaan zonder alle 4 stappen onder <strong>✍️ Advocaten Verificatie</strong>.";
+        }
+        activateTab("sign");
+        return;
+      }
+
+      const reason = span.dataset.reason;
+      const motivering = el("unmask-reason").value.trim();
+      const advocaat = `${el("signer-name").value.trim()} (${el("signer-bar").value.trim()})`;
+      span.replaceWith(document.createTextNode(span.textContent));
+      el("doc-canvas").normalize();
+      updateRedactState();
+      recordAudit("UNMASK_VERIFIED", `${activeFile?.name} (${reason}) opgeheven door ${advocaat} — Motivering: ${motivering}`);
+    }
+
+    function buildIrreversibleText() {
+      const clone = el("doc-canvas").cloneNode(true);
+      clone.querySelectorAll(".redact-mask").forEach(span => {
+        const len = Math.max(4, Math.min(14, (span.textContent || "").length));
+        span.replaceWith("█".repeat(len) + ` [${span.dataset.reason || "GELAKT"}]`);
+      });
+      return clone.textContent;
+    }
+
+    async function updateRedactState() {
+      if (!activeFile || activeFile.binary) return;
+      const masks = el("doc-canvas").querySelectorAll(".redact-mask").length;
+      activeFile.masks = masks;
+      activeFile.workingHtml = el("doc-canvas").innerHTML;
+      el("mask-count-badge").textContent = `${masks} lakking(en)`;
+      el("hash-red").textContent = await sha256Hex(buildIrreversibleText());
+      analyzeReadingComprehension();
+      renderFileList();
+    }
+
+    function isWhitelisted(text) {
+      const low = text.trim().toLowerCase();
+      return whitelist.some(w => w.toLowerCase() === low);
+    }
+
+    function redactSelection() {
+      if (!activeFile || activeFile.binary) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!el("doc-canvas").contains(range.commonAncestorContainer)) return;
+
+      const startEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+      const endEl = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+      if (startEl.closest(".redact-mask") || endEl.closest(".redact-mask")) return;
+      const fragCheck = range.cloneContents();
+      if (fragCheck.querySelector && fragCheck.querySelector(".redact-mask")) return;
+
+      const text = sel.toString();
+      if (!text.trim() || isWhitelisted(text)) return;
+
+      range.deleteContents();
+      range.insertNode(createMaskSpan(text, el("reason-select").value));
+      sel.removeAllRanges();
+      resetReview();
+      revokeUnmaskVerification();
+      updateRedactState();
+      recordAudit("REDACT_MANUAL", `${activeFile.name} (${el("reason-select").value})`);
+    }
+
+    function redactByRegex(regex, reason, label) {
+      if (!activeFile || activeFile.binary) return;
+      const walker = document.createTreeWalker(el("doc-canvas"), NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.parentElement.closest(".redact-mask") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      let count = 0;
+      nodes.forEach(node => {
+        const val = node.nodeValue;
+        regex.lastIndex = 0;
+        let m, last = 0;
+        const frag = document.createDocumentFragment();
+        let matched = false;
+        while ((m = regex.exec(val)) !== null) {
+          if (isWhitelisted(m[0])) continue;
+          matched = true;
+          count++;
+          if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+          frag.appendChild(createMaskSpan(m[0], reason));
+          last = m.index + m[0].length;
+        }
+        if (matched) {
+          if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        }
+      });
+
+      if (count > 0) {
+        resetReview();
+        revokeUnmaskVerification();
+        updateRedactState();
+        recordAudit("REDACT_BULK", `${activeFile.name}: ${count}x ${label} (${reason})`);
+      }
+    }
+
+    function resetReview() {
+      el("chk-eye-1").checked = false;
+      el("chk-eye-2").checked = false;
+      updateReviewButtons();
+    }
+
+    function updateReviewButtons() {
+      const ok = Boolean(activeFile && !activeFile.binary && el("chk-eye-1").checked && el("chk-eye-2").checked);
+      el("btn-export-txt").disabled = !ok;
+      el("btn-export-html").disabled = !ok;
+      el("btn-export-bundle").disabled = !ok;
+      el("review-badge").className = ok ? "badge ok" : "badge warn";
+      el("review-badge").textContent = ok ? "4-Ogen: Vrijgegeven" : "4-Ogen: Open";
+      refreshUnmaskGate();
+    }
+
+    // ==========================================
+    // HANDTEKENING PEN & ECDSA P-256
+    // ==========================================
+    const sigCanvas = el("sig-canvas");
+    const sigCtx = sigCanvas.getContext("2d");
+
+    function getCanvasPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (sigCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (sigCanvas.height / rect.height)
+      };
+    }
+
+    function redrawSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+      strokes.forEach(st => {
+        if (st.points.length < 2) return;
+        sigCtx.strokeStyle = st.color;
+        sigCtx.lineWidth = st.width;
+        sigCtx.beginPath();
+        sigCtx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) sigCtx.lineTo(st.points[i].x, st.points[i].y);
+        sigCtx.stroke();
+      });
+      el("sig-strokes-badge").textContent = `${strokes.length} lijnen`;
+    }
+
+    sigCanvas.addEventListener("pointerdown", e => {
+      sigCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      currentStroke = { color: el("pen-color").value, width: Number(el("pen-width").value), points: [getCanvasPos(e)] };
+      strokes.push(currentStroke);
+    });
+
+    sigCanvas.addEventListener("pointermove", e => {
+      if (!isDrawing || !currentStroke) return;
+      const pt = getCanvasPos(e);
+      const prev = currentStroke.points[currentStroke.points.length - 1];
+      currentStroke.points.push(pt);
+      sigCtx.strokeStyle = currentStroke.color;
+      sigCtx.lineWidth = currentStroke.width;
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+      sigCtx.beginPath();
+      sigCtx.moveTo(prev.x, prev.y);
+      sigCtx.lineTo(pt.x, pt.y);
+      sigCtx.stroke();
+    });
+
+    function endStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      currentStroke = null;
+      el("sig-strokes-badge").textContent = `${strokes.length} lijnen`;
+      refreshUnmaskGate();
+    }
+    sigCanvas.addEventListener("pointerup", endStroke);
+    sigCanvas.addEventListener("pointercancel", endStroke);
+
+    async function ensureKeyPair() {
+      if (!ecdsaKeyPair) {
+        ecdsaKeyPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      }
+      return ecdsaKeyPair;
+    }
+
+    async function signActiveDocument() {
+      if (!activeFile) {
+        el("verify-status").className = "alert warn";
+        el("verify-status").textContent = "⚠ Laad eerst een dossierbestand.";
+        return;
+      }
+      if (el("signer-name").value.trim().length < 3 || el("signer-bar").value.trim().length < 3) {
+        el("verify-status").className = "alert warn";
+        el("verify-status").textContent = "⚠ Vul eerst naam en BAR-nummer van de advocaat in (Stap 1).";
+        return;
+      }
+      if (strokes.length === 0) {
+        el("verify-status").className = "alert warn";
+        el("verify-status").textContent = "⚠ Zet eerst een handtekening met de pen op het canvas.";
+        return;
+      }
+
+      const kp = await ensureKeyPair();
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      const sigPngDataUrl = sigCanvas.toDataURL("image/png");
+      const sigImageSha256 = await sha256Hex(sigPngDataUrl);
+      const docHash = activeFile.binary ? activeFile.sha256 : await sha256Hex(buildIrreversibleText());
+
+      const payload = {
+        documentName: activeFile.name,
+        documentSha256: docHash,
+        originalSha256: activeFile.sha256,
+        signerName: el("signer-name").value.trim(),
+        signerBar: el("signer-bar").value.trim(),
+        unmaskReason: el("unmask-reason").value.trim() || "—",
+        signedAt: new Date().toISOString(),
+        signatureImageSha256: sigImageSha256
+      };
+
+      const rawSig = await crypto.subtle.sign(
+        { name: "ECDSA", hash: { name: "SHA-256" } },
+        kp.privateKey,
+        new TextEncoder().encode(JSON.stringify(payload))
+      );
+
+      activeSignatureCert = {
+        standard: "goija-ecdsa-p256-v1",
+        payload,
+        signatureBase64: arrayBufferToBase64(rawSig),
+        publicKeyJwk: pubJwk,
+        signatureImagePng: sigPngDataUrl
+      };
+
+      el("btn-download-cert").disabled = false;
+      await recordAudit("SIGN_ECDSA", `${activeFile.name} ondertekend door ${payload.signerName} (${payload.signerBar})`);
+      await verifyCertificate(activeSignatureCert);
+    }
+
+    async function verifyCertificate(cert) {
+      if (!cert || !cert.payload || !cert.signatureBase64 || !cert.publicKeyJwk) {
+        ecdsaVerified = false;
+        refreshUnmaskGate();
+        return;
+      }
+      try {
+        const pubKey = await crypto.subtle.importKey("jwk", cert.publicKeyJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+        const cryptoOk = await crypto.subtle.verify(
+          { name: "ECDSA", hash: { name: "SHA-256" } },
+          pubKey,
+          base64ToUint8Array(cert.signatureBase64),
+          new TextEncoder().encode(JSON.stringify(cert.payload))
+        );
+        const imgOk = cert.signatureImagePng ? (await sha256Hex(cert.signatureImagePng)) === cert.payload.signatureImageSha256 : false;
+        let docOk = true;
+        if (activeFile) {
+          const curHash = activeFile.binary ? activeFile.sha256 : await sha256Hex(buildIrreversibleText());
+          docOk = curHash === cert.payload.documentSha256;
+        }
+
+        ecdsaVerified = cryptoOk && imgOk && docOk;
+        refreshUnmaskGate();
+
+        triggerClaxon(
+          ecdsaVerified ? "ok" : "critical",
+          ecdsaVerified ? "ECDSA Geverifieerd" : "ECDSA Verificatie Mislukt",
+          `${cert.payload.documentName} (${cert.payload.signerName})`
+        );
+
+        el("verify-status").className = ecdsaVerified ? "alert" : "alert danger";
+        el("verify-status").textContent = ecdsaVerified
+          ? "✓ ECDSA P-256 & SHA-256 geverifieerd. Voltooi eventuele overige stappen om ongedaan maken vrij te geven."
+          : `✗ Verificatie mislukt (ECDSA=${cryptoOk}, PNG=${imgOk}, DocMatch=${docOk}).`;
+
+        el("verify-details").textContent =
+          `Ondertekenaar: ${cert.payload.signerName} (${cert.payload.signerBar})\n` +
+          `Tijdstip:      ${cert.payload.signedAt}\n` +
+          `Document:      ${cert.payload.documentName}\n` +
+          `ECDSA P-256:   ${cryptoOk ? "✓ GELDIG" : "✗ ONGELDIG"}\n` +
+          `Document SHA:  ${cert.payload.documentSha256}`;
+      } catch (err) {
+        ecdsaVerified = false;
+        refreshUnmaskGate();
+        triggerClaxon("critical", "ECDSA Systeemfout", err.message);
+        el("verify-status").className = "alert danger";
+        el("verify-status").textContent = `✗ Fout: ${err.message}`;
+      }
+    }
+
+    // ==========================================
+    // LEAN 4, TRACKERS & AUDIT
+    // ==========================================
+    function verifyLean() {
+      const src = el("lean-editor").value;
+      if (!src.trim()) {
+        el("lean-status-badge").className = "badge"; el("lean-status-badge").textContent = "Leeg";
+        el("lean-infoview").textContent = "Geen Lean 4 code aanwezig."; return;
+      }
+      const stripped = src.replace(/\/-[\s\S]*?-\//g, m => m.replace(/[^\n]/g, " "));
+      const decls = [], warns = [], errs = [];
+      let p = 0, b = 0, k = 0;
+      stripped.split("\n").forEach((line, i) => {
+        const clean = line.replace(/--.*$/, "").replace(/"(?:\\.|[^"\\])*"/g, '""');
+        const ln = i + 1;
+        const m = clean.match(/^\s*(theorem|lemma|def|structure|inductive|axiom|example)\s+([A-Za-z0-9_']+)?/);
+        if (m) decls.push(`[r.${ln}] ${m[1]} ${m[2] || ""}`);
+        ["sorry", "admit", "axiom", "unsafe"].forEach(w => { if (new RegExp(`\\b${w}\\b`).test(clean)) warns.push(`r.${ln}: '${w}'`); });
+        for (const ch of clean) {
+          if (ch === "(") p++; else if (ch === ")") p--;
+          if (ch === "{") b++; else if (ch === "}") b--;
+          if (ch === "[") k++; else if (ch === "]") k--;
+        }
+      });
+      if (p !== 0 || b !== 0 || k !== 0) errs.push(`Ongebalanceerde haakjes: ()=${p}, {}=${b}, []=${k}`);
+      const badge = el("lean-status-badge");
+      badge.className = errs.length ? "badge danger" : warns.length ? "badge warn" : "badge ok";
+      badge.textContent = errs.length ? "Fout" : warns.length ? `${warns.length} TCB/sorry` : "0 sorry · OK";
+      el("lean-infoview").textContent = `Declaraties (${decls.length}):\n${decls.join("\n") || "—"}\n\nFouten: ${errs.join("; ") || "Geen"}\nWaarschuwingen: ${warns.join(", ") || "Geen"}`;
+      recordAudit("LEAN_VERIFY", `${el("lean-filename").value || "naamloos.lean"}`);
+    }
+
+    function renderTrackers() {
+      const q = el("tracker-query").value.trim(), enc = encodeURIComponent(q);
+      const fill = (id, list) => {
+        const box = el(id); box.innerHTML = "";
+        list.forEach(([t, s, h]) => {
+          const a = document.createElement("a"); a.className = "tracker-link"; a.href = h; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.innerHTML = `${escapeHtml(t)} ↗<span>${escapeHtml(s)}</span>`; box.appendChild(a);
+        });
+      };
+      fill("w3c-ietf-links", [
+        ["W3C TR", "Specificaties", "https://www.w3.org/TR/"],
+        ["W3C WCAG 2.2", "Toegankelijkheid", "https://www.w3.org/TR/WCAG22/"],
+        ["W3C WebAppSec CSP", "Issues & bugs", "https://github.com/w3c/webappsec-csp/issues"],
+        ["IETF Datatracker", q || "RFC/Drafts", q ? `https://datatracker.ietf.org/doc/search?name=${enc}` : "https://datatracker.ietf.org/"],
+        ["IETF RFC Errata", "Errata", "https://www.rfc-editor.org/errata.php"],
+        ["Lean 4 Issues", "leanprover/lean4", "https://github.com/leanprover/lean4/issues"]
+      ]);
+      fill("sec-osint-links", [
+        ["NIST NVD (CVE)", q || "CVE Database", q ? `https://nvd.nist.gov/vuln/search/results?query=${enc}` : "https://nvd.nist.gov/"],
+        ["CISA KEV", "Exploited CVEs", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"],
+        ["HackerOne", "Hacktivity", "https://hackerone.com/hacktivity"],
+        ["Bugcrowd", "Programs", "https://bugcrowd.com/engagements"],
+        ["SIDN RDAP", q || "NL-domein", q ? `https://rdap.sidn.nl/domain/${enc}` : "https://www.sidn.nl/"],
+        ["crt.sh", q || "CT Logs", q ? `https://crt.sh/?q=%25.${enc}` : "https://crt.sh/"]
+      ]);
+    }
+
+    function renderAudit() {
+      el("audit-badge").textContent = `Audit: ${auditTrail.length}`;
+      const tbody = el("audit-tbody"); tbody.innerHTML = "";
+      if (!auditTrail.length) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Audittrail is leeg.</td></tr>`; return; }
+      [...auditTrail].reverse().forEach(e => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="mono">${e.index}</td><td class="mono">${e.timestamp.replace("T", " ").slice(0, 19)}</td><td><span class="badge">${escapeHtml(e.action)}</span></td><td>${escapeHtml(e.details)}</td><td class="mono">${e.hash.slice(0, 14)}…</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderWhitelist() {
+      const box = el("whitelist-chips"); box.innerHTML = "";
+      whitelist.forEach((term, idx) => {
+        const chip = document.createElement("span"); chip.className = "chip";
+        chip.innerHTML = `<span>${escapeHtml(term)}</span><button type="button" aria-label="Verwijder ${escapeHtml(term)}">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => { whitelist.splice(idx, 1); renderWhitelist(); });
+        box.appendChild(chip);
+      });
+    }
+
+    // ==========================================
+    // TOEGANKELIJKE TABS (KLIK + PIJLTJESTOETSEN)
+    // ==========================================
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    function activateTab(tabKey) {
+      tabButtons.forEach(b => {
+        const isTarget = b.dataset.tab === tabKey;
+        b.classList.toggle("active", isTarget);
+        b.setAttribute("aria-selected", String(isTarget));
+      });
+      document.querySelectorAll(".tab-pane").forEach(p => {
+        p.classList.toggle("active", p.id === "tab-" + tabKey);
+      });
+      if (tabKey === "reading") analyzeReadingComprehension();
+    }
+
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+      btn.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { e.preventDefault(); const n = tabButtons[(idx + 1) % tabButtons.length]; n.focus(); activateTab(n.dataset.tab); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); const p = tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length]; p.focus(); activateTab(p.dataset.tab); }
+      });
+    });
+
+    // EVENTS: BESTANDEN & TOEGANKELIJKHEID
+    el("btn-load-files").addEventListener("click", () => el("load-files-input").click());
+    el("btn-load-folder").addEventListener("click", () => el("load-folder-input").click());
+    el("drop-zone").addEventListener("click", () => el("load-files-input").click());
+    el("drop-zone").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el("load-files-input").click(); } });
+    el("load-files-input").addEventListener("change", async e => { await ingestFiles(e.target.files); e.target.value = ""; });
+    el("load-folder-input").addEventListener("change", async e => { await ingestFiles(e.target.files); e.target.value = ""; });
+    el("drop-zone").addEventListener("dragover", e => { e.preventDefault(); el("drop-zone").classList.add("dragover"); });
+    el("drop-zone").addEventListener("dragleave", () => el("drop-zone").classList.remove("dragover"));
+    el("drop-zone").addEventListener("drop", async e => { e.preventDefault(); el("drop-zone").classList.remove("dragover"); await ingestFiles(e.dataTransfer.files); });
+    el("file-search").addEventListener("input", renderFileList);
+
+    el("btn-reading-comfort").addEventListener("click", () => {
+      const on = document.body.classList.toggle("reading-comfort");
+      el("btn-reading-comfort").setAttribute("aria-pressed", String(on));
+      announceSR(on ? "Leesmodus met ruime regelafstand ingeschakeld." : "Leesmodus uitgeschakeld.");
+    });
+
+    el("btn-ruler-toggle").addEventListener("click", () => {
+      const on = document.body.classList.toggle("ruler-on");
+      el("btn-ruler-toggle").setAttribute("aria-pressed", String(on));
+      announceSR(on ? "Leesliniaal ingeschakeld." : "Leesliniaal uitgeschakeld.");
+    });
+
+    el("btn-calm-toggle").addEventListener("click", () => {
+      const on = document.body.classList.toggle("calm-mode");
+      el("btn-calm-toggle").setAttribute("aria-pressed", String(on));
+      announceSR(on ? "Rustige modus zonder flitsen en animaties ingeschakeld." : "Rustige modus uitgeschakeld.");
+    });
+
+    el("btn-font-cycle").addEventListener("click", () => {
+      fontStep = (fontStep + 1) % 3;
+      document.body.classList.remove("compact-font", "extra-large-font");
+      if (fontStep === 0) el("btn-font-cycle").textContent = "A+ (19px)";
+      else if (fontStep === 1) { document.body.classList.add("extra-large-font"); el("btn-font-cycle").textContent = "A++ (22px)"; }
+      else { document.body.classList.add("compact-font"); el("btn-font-cycle").textContent = "A (16px)"; }
+    });
+
+    // EVENTS: BEGRIJPEND LEZEN & TTS
+    el("btn-tts-play").addEventListener("click", playSafeSpeech);
+    el("btn-tts-pause").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); el("tts-status-badge").textContent = "Leest voor…"; }
+      else if (window.speechSynthesis.speaking) { window.speechSynthesis.pause(); el("tts-status-badge").textContent = "Gepauzeerd"; }
+    });
+    el("btn-tts-stop").addEventListener("click", stopSpeech);
+    el("tts-rate").addEventListener("input", () => { el("tts-rate-val").textContent = `${Number(el("tts-rate").value).toFixed(2)}x`; });
+    el("btn-reanalyze-read").addEventListener("click", analyzeReadingComprehension);
+    el("glossary-search").addEventListener("input", renderGlossary);
+
+    el("btn-xray-toggle").addEventListener("click", () => {
+      const a = document.body.classList.toggle("xray-mode");
+      el("btn-xray-toggle").setAttribute("aria-pressed", String(a));
+      el("btn-xray-toggle").textContent = a ? "👁️ X-Ray: AAN" : "👁️ X-Ray: UIT";
+      recordAudit("XRAY_MODE", a ? "AAN" : "UIT");
+      if (a) triggerClaxon("warn", "X-RAY MODUS AAN", "Verborgen lakkingen zijn tijdelijk zichtbaar op het scherm.");
+    });
+
+    // Claxon bediening
+    el("btn-claxon-mute").addEventListener("click", () => {
+      claxonMuted = !claxonMuted;
+      el("btn-claxon-mute").setAttribute("aria-pressed", String(claxonMuted));
+      el("btn-claxon-mute").textContent = claxonMuted ? "🔇 Claxon: STIL" : "📢 Claxon: AAN";
+      el("claxon-state-badge").className = claxonMuted ? "badge warn" : "badge ok";
+      el("claxon-state-badge").textContent = claxonMuted ? "GEDEMPT" : "ACTIEF";
+      recordAudit("CLAXON_MUTE", claxonMuted ? "Gedempt" : "Actief");
+    });
+
+    const fireManualClaxon = () => {
+      const msg = el("claxon-custom-msg")?.value.trim() || "Handmatige aandachtsmelding geactiveerd.";
+      const prof = el("claxon-profile")?.value || "alarm";
+      triggerClaxon("critical", "CLAXON SIGNALEERT", msg, prof);
+      recordAudit("CLAXON_MANUAL", `Voor ${CLAXON_RECIPIENT} (${prof}): ${msg}`);
+    };
+    el("btn-claxon-test").addEventListener("click", fireManualClaxon);
+    el("btn-claxon-fire-manual").addEventListener("click", fireManualClaxon);
+
+    el("btn-claxon-desktop").addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      triggerClaxon(perm === "granted" ? "ok" : "warn", "Desktop-meldingen", `Status: ${perm}`);
+    });
+
+    el("btn-claxon-clear-log").addEventListener("click", () => { claxonLogs = []; renderClaxonLogs(); });
+
+    el("btn-redact-sel").addEventListener("click", redactSelection);
+    document.querySelectorAll("[data-auto]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.auto, reason = el("reason-select").value;
+        if (key === "all") Object.entries(PII_PATTERNS).forEach(([k, rx]) => redactByRegex(rx, reason, k.toUpperCase()));
+        else redactByRegex(PII_PATTERNS[key], reason, key.toUpperCase());
+      });
+    });
+    el("btn-redact-custom").addEventListener("click", () => {
+      const terms = el("custom-terms").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!terms.length) return;
+      const esc = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+      redactByRegex(new RegExp(`(${esc})`, "gi"), el("reason-select").value, "TERMEN");
+      el("custom-terms").value = "";
+    });
+    el("btn-add-whitelist").addEventListener("click", () => {
+      const v = el("whitelist-input").value.trim();
+      if (v && !whitelist.includes(v)) { whitelist.push(v); renderWhitelist(); el("whitelist-input").value = ""; }
+    });
+
+    el("btn-reset-doc").addEventListener("click", () => {
+      if (!activeFile || activeFile.binary) return;
+      const st = isUnmaskAuthorized();
+      if (!st.all) {
+        recordAudit("RESET_BLOCKED", `Herstel origineel geblokkeerd voor ${activeFile.name}`);
+        triggerClaxon("critical", "HERSTEL GEBLOKKEERD", `Ongeautoriseerde poging om ${activeFile.name} te herstellen.`);
+        return;
+      }
+      const motivering = el("unmask-reason").value.trim();
+      const advocaat = `${el("signer-name").value.trim()} (${el("signer-bar").value.trim()})`;
+      activeFile.workingHtml = null;
+      selectFile(activeFile);
+      recordAudit("RESET_VERIFIED", `${activeFile.name} hersteld door ${advocaat} — Motivering: ${motivering}`);
+    });
+
+    ["signer-name", "signer-bar", "unmask-reason"].forEach(id => {
+      el(id).addEventListener("input", () => {
+        if (ecdsaVerified) revokeUnmaskVerification("Gegevens gewijzigd na ondertekening");
+        else refreshUnmaskGate();
+      });
+    });
+    el("chk-eye-1").addEventListener("change", updateReviewButtons);
+    el("chk-eye-2").addEventListener("change", updateReviewButtons);
+
+    el("btn-sig-undo").addEventListener("click", () => { strokes.pop(); redrawSignature(); revokeUnmaskVerification(); });
+    el("btn-sig-clear").addEventListener("click", () => { strokes = []; redrawSignature(); revokeUnmaskVerification(); });
+    el("btn-sign-doc").addEventListener("click", signActiveDocument);
+    el("btn-lock-unmask").addEventListener("click", () => revokeUnmaskVerification("Handmatig vergrendeld"));
+    el("btn-download-cert").addEventListener("click", () => {
+      if (!activeSignatureCert) return;
+      downloadBlob(JSON.stringify(activeSignatureCert, null, 2), "application/json", `${activeSignatureCert.payload.documentName}.sig.json`);
+    });
+    el("btn-verify-current").addEventListener("click", () => verifyCertificate(activeSignatureCert));
+    el("btn-load-cert").addEventListener("click", () => el("verify-cert-input").click());
+    el("verify-cert-input").addEventListener("change", async e => {
+      const f = e.target.files[0];
+      if (f) {
+        try {
+          activeSignatureCert = JSON.parse(await f.text());
+          el("btn-download-cert").disabled = false;
+          await verifyCertificate(activeSignatureCert);
+        } catch (err) {
+          el("verify-status").className = "alert danger"; el("verify-status").textContent = `✗ Ongeldige JSON: ${err.message}`;
+        }
+      }
+      e.target.value = "";
+    });
+
+    el("btn-export-txt").addEventListener("click", () => {
+      if (!activeFile || activeFile.binary) return;
+      downloadBlob(buildIrreversibleText(), "text/plain;charset=utf-8", `gelakt_${activeFile.name}.txt`);
+      recordAudit("EXPORT_TXT", activeFile.name);
+    });
+    el("btn-export-html").addEventListener("click", () => {
+      if (!activeFile || activeFile.binary) return;
+      const clean = escapeHtml(buildIrreversibleText());
+      const sigBlock = activeSignatureCert
+        ? `<hr><div style="font-family:sans-serif;font-size:15px;"><strong>Ondertekend</strong><br>${escapeHtml(activeSignatureCert.payload.signerName)} (${escapeHtml(activeSignatureCert.payload.signerBar)}) · ${escapeHtml(activeSignatureCert.payload.signedAt)}<br><img src="${activeSignatureCert.signatureImagePng}" style="max-width:340px;border:1px solid #64748b;margin-top:8px;"></div>`
+        : "";
+      downloadBlob(`<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Gelakt</title><style>body{font-family:Verdana,sans-serif;font-size:19px;max-width:65ch;margin:2rem auto;line-height:1.8;white-space:pre-wrap;color:#0f172a;}</style></head><body>${clean}${sigBlock}</body></html>`, "text/html;charset=utf-8", `gelakt_${activeFile.name}.html`);
+      recordAudit("EXPORT_HTML", activeFile.name);
+    });
+    el("btn-export-bundle").addEventListener("click", () => {
+      if (!activeFile || activeFile.binary) return;
+      downloadBlob(JSON.stringify({ exportedAt: new Date().toISOString(), file: activeFile.name, sha256Original: el("hash-orig").textContent, sha256Redacted: el("hash-red").textContent, redactedText: buildIrreversibleText(), signatureCertificate: activeSignatureCert, auditTrail }, null, 2), "application/json", `bewijsbundel_${activeFile.name}.json`);
+      recordAudit("EXPORT_BUNDLE", activeFile.name);
+    });
+
+    el("btn-verify-lean").addEventListener("click", verifyLean);
+    el("btn-save-lean").addEventListener("click", async () => {
+      let name = el("lean-filename").value.trim() || "specificatie.lean";
+      if (!name.endsWith(".lean")) name += ".lean";
+      const text = el("lean-editor").value;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const sha256 = await sha256Hex(await blob.arrayBuffer());
+      let target = files.find(f => f.name === name);
+      if (target) {
+        if (target.blobUrl) URL.revokeObjectURL(target.blobUrl);
+        Object.assign(target, { size: blob.size, originalText: text, workingHtml: null, blobUrl: URL.createObjectURL(blob), sha256, masks: 0 });
+      } else {
+        target = { name, size: blob.size, mime: "text/plain", binary: false, blobUrl: URL.createObjectURL(blob), originalText: text, workingHtml: null, sha256, masks: 0 };
+        files.unshift(target);
+      }
+      selectFile(target);
+      recordAudit("LEAN_SAVE", name);
+    });
+    el("btn-download-lean").addEventListener("click", () => {
+      let name = el("lean-filename").value.trim() || "specificatie.lean";
+      if (!name.endsWith(".lean")) name += ".lean";
+      downloadBlob(el("lean-editor").value, "text/plain;charset=utf-8", name);
+    });
+    el("btn-lean-server").addEventListener("click", async () => {
+      const url = el("lean-server-url").value.trim();
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: el("lean-editor").value }) });
+        el("lean-infoview").textContent = await r.text();
+      } catch (e) { el("lean-infoview").textContent = `Geen lokale Lean 4 server bereikbaar op ${url} (${e.message}).`; }
+    });
+
+    el("btn-update-trackers").addEventListener("click", renderTrackers);
+
+    el("btn-verify-audit").addEventListener("click", async () => {
+      await auditQueue;
+      for (let i = 0; i < auditTrail.length; i++) {
+        const e = auditTrail[i], prev = i === 0 ? "0".repeat(64) : auditTrail[i - 1].hash;
+        if (e.prevHash !== prev || e.hash !== await sha256Hex(`${e.index}|${e.timestamp}|${e.action}|${e.details}|${prev}`)) {
+          el("audit-status").className = "alert danger"; el("audit-status").textContent = `⚠ Hash-fout bij regel #${e.index}`;
+          triggerClaxon("critical", "AUDITTRAIL INTEGRITEITSFOUT", `SHA-256 breuk gedetecteerd bij regel #${e.index}.`, "horn");
+          return;
+        }
+      }
+      el("audit-status").className = "alert"; el("audit-status").textContent = `✓ Alle ${auditTrail.length} regels cryptografisch intact.`;
+    });
+    el("btn-export-audit").addEventListener("click", () => downloadBlob(JSON.stringify(auditTrail, null, 2), "application/json", "goija-audittrail.json"));
+    el("btn-wipe-audit").addEventListener("click", async () => { await auditQueue; auditTrail = []; renderAudit(); el("audit-status").textContent = "✓ Audittrail gewist."; });
+
+    async function wipeAll() {
+      stopSpeech();
+      await auditQueue;
+      files.forEach(f => { if (f.blobUrl) URL.revokeObjectURL(f.blobUrl); });
+      files = []; activeFile = null; auditTrail = []; strokes = []; ecdsaKeyPair = null; claxonLogs = [];
+      revokeUnmaskVerification();
+      redrawSignature();
+      el("signer-name").value = ""; el("signer-bar").value = ""; el("unmask-reason").value = "";
+      el("verify-details").textContent = "Gewist.";
+      el("lean-filename").value = ""; el("lean-editor").value = ""; el("lean-infoview").textContent = "Gewist.";
+      el("tracker-query").value = "";
+      el("claxon-custom-msg").value = "";
+      el("claxon-toast-stack").innerHTML = "";
+      el("audit-status").textContent = "✓ Alle bestanden, sleutels en logs gewist.";
+      selectFile(null); renderTrackers(); renderAudit(); renderClaxonLogs();
+    }
+
+    el("btn-wipe-all").addEventListener("click", wipeAll);
+    el("btn-wipe-all-tab").addEventListener("click", wipeAll);
+
+    // Schone start
+    renderFileList();
+    renderTrackers();
+    renderAudit();
+    renderClaxonLogs();
+    renderGlossary();
+    analyzeReadingComprehension();
+    refreshUnmaskGate();
+  </script>
+</body>
+</html>
