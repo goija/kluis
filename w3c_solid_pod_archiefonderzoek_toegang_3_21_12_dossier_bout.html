@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>W3C Solid POD &amp; Archiefonderzoek — NL-HaNA 3.21.12 (Dossier Bout)</title>
+  <style>
+    /* ==========================================================================
+       WCAG 2.2 Level AAA Design Tokens & Theming (Zero-CDN, Local-First)
+       ========================================================================== */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-card: #F7F6F4;
+      --bg-card-alt: #EFECE8;
+      --bg-code: #F4F2EE;
+      --text-main: #1A1A1A;        /* Contrast op #FFFFFF = 17.4:1 (AAA) */
+      --text-muted: #4A4A4A;       /* Contrast op #FFFFFF = 8.9:1 (AAA) */
+      --accent: #A31C1C;           /* Zeelands meekrab rood, contrast op #FFF = 7.4:1 (AAA) */
+      --accent-hover: #7E1414;     /* Contrast op #FFF = 10.2:1 (AAA) */
+      --accent-soft: #FCECEC;
+      --border-color: #D2CEC8;
+      --border-strong: #8F8A82;
+      --status-ok-bg: #E7F5EC;
+      --status-ok-text: #0F5132;
+      --status-warn-bg: #FFF4E5;
+      --status-warn-text: #7A4100;
+      --status-info-bg: #EAF2FB;
+      --status-info-text: #0C3E73;
+      --focus-ring: 3px solid #A31C1C;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+      --font-size-base: 19px;
+      --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    /* Hoog-contrast / Donkere modus */
+    [data-theme="dark"] {
+      --bg-page: #111111;
+      --bg-card: #1C1C1C;
+      --bg-card-alt: #262626;
+      --bg-code: #181818;
+      --text-main: #F7F7F7;        /* Contrast op #111111 = 17.6:1 (AAA) */
+      --text-muted: #CCCCCC;       /* Contrast op #111111 = 11.7:1 (AAA) */
+      --accent: #FF6B6B;           /* Contrast op #111111 = 7.6:1 (AAA) */
+      --accent-hover: #FF8E8E;
+      --accent-soft: #3A1616;
+      --border-color: #444444;
+      --border-strong: #777777;
+      --status-ok-bg: #123322;
+      --status-ok-text: #9CE6B8;
+      --status-warn-bg: #3B280A;
+      --status-warn-text: #FFD28A;
+      --status-info-bg: #112A45;
+      --status-info-text: #A8D1FF;
+      --focus-ring: 3px solid #FF6B6B;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Skip-to-content link (WCAG 2.2) */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 1rem;
+      outline: var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Focus-ringen */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Layout containers */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    header.site-header {
+      background-color: var(--bg-card);
+      border-bottom: 3px solid var(--accent);
+      padding: 1.25rem 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .brand-block h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .badge-accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .badge-accent {
+      color: #111111;
+    }
+
+    /* A11y Toolbar */
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .font-size-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    .font-btn {
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      border-right: 1px solid var(--border-color);
+      padding: 0.45rem 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .font-btn:last-child {
+      border-right: none;
+    }
+    .font-btn:hover {
+      background: var(--bg-card-alt);
+    }
+    .font-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .font-btn[aria-pressed="true"] {
+      color: #111111;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      min-height: 44px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--bg-card-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #111111;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      min-height: 38px;
+      font-size: 0.82rem;
+    }
+
+    /* Hoofdnavigatie (Tabbladen) */
+    nav.tab-nav {
+      background: var(--bg-page);
+      border-bottom: 2px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      padding: 0.5rem 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-main);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1rem;
+      min-height: 46px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: var(--bg-card);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .tab-btn[aria-selected="true"] {
+      color: #111111;
+    }
+
+    /* Live Status Toast (vervangt alert/confirm) */
+    #live-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      max-width: 420px;
+      background: var(--text-main);
+      color: var(--bg-page);
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border-left: 6px solid var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    #live-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Main Content */
+    main {
+      padding: 1.75rem 0 3.5rem 0;
+    }
+
+    .tabpanel {
+      display: none;
+    }
+    .tabpanel.active {
+      display: block;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 0 0 1rem 0;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.45rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin: 0 0 0.6rem 0;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Status Banners */
+    .status-banner {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      border-left: 6px solid var(--accent);
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      margin-bottom: 1.5rem;
+    }
+    .status-banner strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok-text); }
+    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn-text); }
+    .pill-info { background: var(--status-info-bg); color: var(--status-info-text); }
+
+    /* Bout Cards */
+    .bout-card {
+      border-top: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .bout-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+    .bout-ref {
+      margin-top: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .checklist li:last-child {
+      border-bottom: none;
+    }
+    .checklist input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 0.15rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist label {
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"]:checked + label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label.field-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      min-height: 44px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .chip {
+      padding: 0.45rem 0.9rem;
+      min-height: 42px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .chip[aria-pressed="true"] {
+      color: #111111;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-page);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-card-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr.highlight-bout {
+      background: var(--accent-soft);
+    }
+
+    /* Timeline */
+    .timeline {
+      list-style: none;
+      padding: 0 0 0 1.5rem;
+      margin: 0;
+      border-left: 4px solid var(--accent);
+    }
+    .timeline li {
+      position: relative;
+      margin-bottom: 1.15rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -2.05rem;
+      top: 1.05rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-page);
+    }
+    .timeline-year {
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 0.5rem;
+    }
+
+    /* Code / Export Previews */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    pre.code-box {
+      background: var(--bg-code);
+      color: var(--text-main);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      max-height: 460px;
+      margin: 0;
+      white-space: pre;
+    }
+
+    .hash-box {
+      background: var(--bg-card-alt);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      word-break: break-all;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 2px solid var(--border-color);
+      background: var(--bg-card);
+      padding: 1.25rem 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .brand-block h1 { font-size: 1.3rem; }
+      .tab-btn { flex: 1 1 auto; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- ========================================================================
+       HEADER MET ARCHIEFTITEL & WCAG AAA TOEGANKELIJKHEIDSCONTROLES
+       ======================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-block">
+          <h1>W3C Solid POD &amp; Archiefonderzoek — NL-HaNA 3.21.12</h1>
+          <p class="brand-subtitle">
+            NV Maatschappij van Nassau la Lecq, (1274) 1888–1947 &bull; Onderzoeksdossier Familie Bout
+          </p>
+          <div class="badge-row" aria-label="Systeemkenmerken">
+            <span class="badge badge-accent">Zero-Cloud &bull; Local-First</span>
+            <span class="badge">WCAG 2.2 AAA</span>
+            <span class="badge">W3C Solid (Turtle / ACL / JSON-LD)</span>
+            <span class="badge">SHA-256 Auditspoor</span>
+          </div>
+        </div>
+
+        <div class="a11y-controls" aria-label="Weergave-instellingen">
+          <div class="font-size-group" role="group" aria-label="Lettergrootte aanpassen">
+            <button type="button" class="font-btn" data-size="16px" aria-pressed="false" title="16 pixels">A-</button>
+            <button type="button" class="font-btn" data-size="19px" aria-pressed="true" title="19 pixels (standaard A+)">A+</button>
+            <button type="button" class="font-btn" data-size="22px" aria-pressed="false" title="22 pixels">A++</button>
+            <button type="button" class="font-btn" data-size="25px" aria-pressed="false" title="25 pixels">A+++</button>
+          </div>
+          <button type="button" id="theme-toggle" class="btn" aria-pressed="false">
+            Donkere modus
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HOOFDNAVIGATIE (5 TABBLADEN MET VOLLEDIGE ARIA-ONDERSTEUNING)
+       ======================================================================== -->
+  <nav class="tab-nav" aria-label="Onderzoekssecties">
+    <div class="container">
+      <div class="tablist" role="tablist" aria-label="Dossieronderdelen">
+        <button type="button" role="tab" id="tab-bout" aria-controls="panel-bout" aria-selected="true" class="tab-btn">
+          1. Dossier Bout &amp; Onderzoeksvraag
+        </button>
+        <button type="button" role="tab" id="tab-inventaris" aria-controls="panel-inventaris" aria-selected="false" tabindex="-1" class="tab-btn">
+          2. Inventarisverkenner (3.21.12)
+        </button>
+        <button type="button" role="tab" id="tab-context" aria-controls="panel-context" aria-selected="false" tabindex="-1" class="tab-btn">
+          3. Context: Lek, Visserij &amp; Tijdlijn
+        </button>
+        <button type="button" role="tab" id="tab-notities" aria-controls="panel-notities" aria-selected="false" tabindex="-1" class="tab-btn">
+          4. Eigen Onderzoek &amp; Notities
+        </button>
+        <button type="button" role="tab" id="tab-solid" aria-controls="panel-solid" aria-selected="false" tabindex="-1" class="tab-btn">
+          5. W3C Solid POD Export &amp; SHA-256
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main id="main-content" class="container" role="main">
+
+    <!-- ======================================================================
+         TAB 1: DOSSIER BOUT & ONDERZOEKSVRAAG
+         ====================================================================== -->
+    <section id="panel-bout" role="tabpanel" aria-labelledby="tab-bout" class="tabpanel active">
+      <h2>Dossier Bout &amp; Onderzoeksvraag</h2>
+
+      <div class="status-banner" role="region" aria-label="Status zoekvraag Abraham Cornelis Bout">
+        <strong>Zoekvraag: &ldquo;Abraham Cornelis Bout&rdquo; in NL-HaNA 3.21.12</strong>
+        <span>
+          <strong>Uitgelezen (p. 1&ndash;211):</strong> Volledig ge&iuml;ndexeerd &mdash; geen directe treffer op <em>Abraham Cornelis Bout</em>, wel 4 directe vermeldingen van de familie <em>Bout</em> en plaatsnaam <em>de Bout</em>.<br>
+          <strong>Openstaand vervolgonderzoek (p. 212&ndash;311):</strong> Regesten 54 t/m 330 en concordanties II&ndash;IX zijn nog te controleren op eventuele vermeldingen.
+        </span>
+      </div>
+
+      <h3>Gevonden vermeldingen van &ldquo;Bout&rdquo; in toegang 3.21.12 (p. 1&ndash;211)</h3>
+      <div class="grid-2">
+        <article class="card bout-card">
+          <div>
+            <span class="pill pill-ok">Geverifieerd &bull; p. 22</span>
+            <h3>1. Adriaan Bout (1722)</h3>
+            <p class="bout-meta">Ambachtsheerlijkheid Krimpen aan de IJssel</p>
+            <p>
+              Bij de executoriale verkoop in <strong>1722</strong> van de heerlijkheden binnen de heerlijkheid de Lek werd de ambachtsheerlijkheid <strong>Krimpen aan de IJssel</strong> gekocht door <strong>Adriaan Bout</strong>. Deze heerlijkheid was eerder in 1613 door Prins Maurits teruggekocht voor de Nassaus.
+            </p>
+          </div>
+          <div class="bout-ref">
+            Bron: 3.21.12, inleiding p. 22 &bull; Verwante bron: LRK 231 f 477/2 &bull; Inv.nr. 205
+          </div>
+        </article>
+
+        <article class="card bout-card">
+          <div>
+            <span class="pill pill-ok">Geverifieerd &bull; p. 22</span>
+            <h3>2. Anna Bout van Lieshout (tot 1797)</h3>
+            <p class="bout-meta">Weduwe van Jan van Hogendorp &bull; Vererving 1797</p>
+            <p>
+              Krimpen aan de IJssel bleef in het bezit van de familie Bout tot <strong>1797</strong>, toen <strong>Jan Arnoud de Hochepied</strong> de heerlijkheid erfde van zijn tante <strong>Anna Bout van Lieshout</strong>, weduwe van Jan van Hogendorp.
+            </p>
+          </div>
+          <div class="bout-ref">
+            Bron: 3.21.12, inleiding p. 22 &bull; Zie ook inv.nr. 1046 (Stamboom Van Hogendorp vanaf 1323)
+          </div>
+        </article>
+
+        <article class="card bout-card">
+          <div>
+            <span class="pill pill-ok">Geverifieerd &bull; p. 75</span>
+            <h3>3. Mr. Jan Bout, heer van Lieshout (1739)</h3>
+            <p class="bout-meta">Heerlijkheid Stormpolder &bull; Inv.nr. 215</p>
+            <p>
+              Akte van volmacht van Maurits Lodewijk van Nassau aan Bastiaan Ruybroek tot verkoop van de heerlijkheid <strong>Stormpolder</strong> aan <strong>mr. Jan Bout, heer van Lieshout</strong> (1 stuk). Blijkens opschrift is deze volmacht <em>ingetrokken</em>; Stormpolder ging in 1739 naar Cornelis van der Hoop en keerde in 1749&ndash;1750 terug naar de familie Van Nassau (inv.nrs. 216&ndash;217).
+            </p>
+          </div>
+          <div class="bout-ref">
+            Citeer: NL-HaNA, Nassau La Lecq, 3.21.12, inv.nr. 215 (microfiche/microfilm)
+          </div>
+        </article>
+
+        <article class="card bout-card">
+          <div>
+            <span class="pill pill-info">Toponiem &bull; p. 187</span>
+            <h3>4. De Bout bij Hardinxveld (1703)</h3>
+            <p class="bout-meta">Verzamelde stukken &bull; Inv.nr. 1008</p>
+            <p>
+              Bestek van landmeter <strong>Mattheus van Nispen</strong> voor de aanleg van een dam boven <strong>de Bout</strong> aan het boveneinde van Hardinxveld (1 stuk). Opgenomen onder de verzamelde stukken in het archief.
+            </p>
+          </div>
+          <div class="bout-ref">
+            Citeer: NL-HaNA, Nassau La Lecq, 3.21.12, inv.nr. 1008 (microfiche/microfilm)
+          </div>
+        </article>
+      </div>
+
+      <div class="card">
+        <h3>Checklist vervolgonderzoek (lokaal opgeslagen)</h3>
+        <p style="margin-top:0; color: var(--text-muted);">Vink voltooide stappen af. De voortgang wordt automatisch bewaard in uw browser.</p>
+        <ul class="checklist" id="checklist-items">
+          <li>
+            <input type="checkbox" id="chk-1">
+            <label for="chk-1"><strong>Pagina 212&ndash;311 van 3.21.12.pdf controleren</strong> (regesten 54 t/m 330 en concordanties II&ndash;IX) op <em>Abraham Cornelis Bout</em>.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="chk-2">
+            <label for="chk-2"><strong>Inv.nr. 205 raadplegen</strong> (verkoop heerlijkheden van de Lek in 1717 en 1722, inclusief Krimpen aan de IJssel aan Adriaan Bout).</label>
+          </li>
+          <li>
+            <input type="checkbox" id="chk-3">
+            <label for="chk-3"><strong>Inv.nr. 215 raadplegen</strong> (ingetrokken volmacht 1739 tot verkoop Stormpolder aan mr. Jan Bout, heer van Lieshout) en vergelijken met inv.nrs. 216&ndash;217.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="chk-4">
+            <label for="chk-4"><strong>Inv.nr. 1046 raadplegen</strong> (Stamboom familie Van Hogendorp vanaf 1323) voor familierelaties rond Anna Bout van Lieshout.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="chk-5">
+            <label for="chk-5"><strong>Leen- en Registerkamer (LRK 231 f 477/2)</strong> controleren in het Nationaal Archief voor de formele beleningsakten van Krimpen aan de IJssel (1722&ndash;1797).</label>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: INVENTARISVERKENNER (3.21.12)
+         ====================================================================== -->
+    <section id="panel-inventaris" role="tabpanel" aria-labelledby="tab-inventaris" class="tabpanel">
+      <h2>Inventarisverkenner — Toegang 3.21.12</h2>
+
+      <div class="card">
+        <h3>Archiefmetadata &amp; Citeerinstructie</h3>
+        <div class="grid-3">
+          <div>
+            <strong>Archiefdienst:</strong> Nationaal Archief, Den Haag<br>
+            <strong>Toegangsnummer:</strong> 3.21.12 (Archiefblok 32996)<br>
+            <strong>Periodisering:</strong> (1274) 1888&ndash;1947
+          </div>
+          <div>
+            <strong>Omvang:</strong> 1077 inventarisnummers (9,40 meter)<br>
+            <strong>Bewerker:</strong> G.M. van Aalst (1985 / versie 16-03-2021)<br>
+            <strong>Openbaarheid:</strong> Volledig openbaar (microfiche/microfilm)
+          </div>
+          <div>
+            <strong>Verkorte citeerwijze:</strong><br>
+            <code id="cite-text" style="font-family: var(--font-mono); font-size: 0.85rem;">NL-HaNA, Nassau La Lecq, 3.21.12, inv.nr. ...</code>
+            <div style="margin-top: 0.5rem;">
+              <button type="button" class="btn btn-sm" id="copy-cite-btn">Kopieer citeerinstructie</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="inv-search" class="field-label">Zoek in uitgelezen inventarisnummers en regesten</label>
+          <input type="search" id="inv-search" placeholder="Zoek op trefwoord, naam (bijv. Bout, Stormpolder, Kijkuit, Zeeland, 1722)...">
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter op categorie" id="inv-filters">
+          <button type="button" class="chip" data-cat="Alle" aria-pressed="true">Alle</button>
+          <button type="button" class="chip" data-cat="Bout-dossier" aria-pressed="false">Bout-dossier</button>
+          <button type="button" class="chip" data-cat="Familie & N.V." aria-pressed="false">Familie &amp; N.V.</button>
+          <button type="button" class="chip" data-cat="Heerlijkheid de Lek" aria-pressed="false">Heerlijkheid de Lek</button>
+          <button type="button" class="chip" data-cat="Visserijen & Platen" aria-pressed="false">Visserijen &amp; Platen</button>
+          <button type="button" class="chip" data-cat="Zeeland & Overig" aria-pressed="false">Zeeland &amp; Overig</button>
+          <button type="button" class="chip" data-cat="Regesten 1-53" aria-pressed="false">Regesten 1&ndash;53</button>
+        </div>
+
+        <p id="inv-count" aria-live="polite" style="font-size: 0.88rem; color: var(--text-muted); margin: 0.5rem 0;"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Inv.nr. / Regest</th>
+                <th>Periode</th>
+                <th>Categorie</th>
+                <th>Beschrijving</th>
+                <th>Pag.</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: CONTEXT: LEK, VISSERIJ & TIJDLIJN
+         ====================================================================== -->
+    <section id="panel-context" role="tabpanel" aria-labelledby="tab-context" class="tabpanel">
+      <h2>Context: Heerlijkheid de Lek, Visserij &amp; Tijdlijn</h2>
+
+      <div class="card">
+        <h3>Executoriale verkoop van de heerlijkheden in 1722</h3>
+        <p style="margin-top: 0;">
+          Door zware hypotheken onder Maurits Lodewijk graaf van Nassau la Lecq (1670&ndash;1740) werden in 1722 de tot de heerlijkheid de Lek behorende ambachten executoriaal verkocht:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Heerlijkheid</th>
+                <th>Koper in 1722</th>
+                <th>Vervolg / Bijzonderheden</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-bout">
+                <td><strong>Krimpen aan de IJssel</strong></td>
+                <td><strong>Adriaan Bout</strong></td>
+                <td>Bleef in de familie Bout tot 1797 (vererving van Anna Bout van Lieshout op Jan Arnoud de Hochepied; LRK 231 f 477/2).</td>
+              </tr>
+              <tr>
+                <td><strong>Lekkerkerk en Zuidbroek</strong></td>
+                <td>François Constantijn Pielat de Blagny</td>
+                <td>Inclusief hoge jurisdictie (sinds 1413); leidde tot langdurige processen met Nassau la Lecq over titel, rivierjurisdictie en lenen.</td>
+              </tr>
+              <tr>
+                <td><strong>Krimpen aan de Lek</strong></td>
+                <td>Martinus van Barnevelt</td>
+                <td>Heer van Noordeloos; in 1751 geërfd door dochter Anna, gehuwd met Abraham del Court (inv.nr. 213).</td>
+              </tr>
+              <tr>
+                <td><strong>Ouderkerk aan de IJssel</strong></td>
+                <td>Floris Camper (Leiden)</td>
+                <td>In 1749 teruggekocht door Willem Maurits van Nassau Ouwerkerk (wegens het familiegraf in de kerk aldaar).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Riviervisserijen, Vroon &amp; Kapittels</h3>
+          <p>
+            De visserijen in de Lek en de Merwede vormden de belangrijkste economische pijler van het beheer van de heren van de Lek.
+          </p>
+          <ul>
+            <li><strong>Vroon (percentage van bruto-opbrengst):</strong> 5e penning (<strong>20%</strong>) voor zalm en elft; 4e penning (<strong>25%</strong>) voor steur.</li>
+            <li><strong>Kapittel van Oudmunster (Sint Salvator):</strong> Visserij vanaf Schoonhoven tot de Schonenberger zijdewinde (grens Streefkerk/Nieuw-Lekkerland). Erfpacht in 1648 afgekocht door Lodewijk van Nassau voor f 15.000,-.</li>
+            <li><strong>Kapittel van de Dom (Sint Maarten):</strong> Visserij tussen Lekkerkerk en de Schonenberger zijdewinde (o.a. de Kerkworp). Na opheffing in 1811 naar Staatsdomeinen; erfpacht afgekocht in 1840&ndash;1841.</li>
+            <li><strong>Graaf van Holland (1318):</strong> Visserij beneden Lekkerkerk tot Bolnessersloot en in de Merwede tot Waalsmonde.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>De zes zegenworpen in de Lek</h3>
+          <ul>
+            <li><strong>De Vooruit</strong> (1725&ndash;1793, schepen: <em>de Lek, de Beverweerd, de Hoop</em>; hervat als <strong>De Hoop</strong>, 1843&ndash;1854).</li>
+            <li><strong>De Kijkuit</strong> (voor Lekkerkerk; vermeld vanaf 1568, geliquideerd 1850; schepen: <em>de France, de Looye, de Barentse</em>).</li>
+            <li><strong>Het Kortezand</strong> (beneden Streefkerk; opgericht 1486, hersteld 1822&ndash;1844).</li>
+            <li><strong>De Naaldwijk</strong> (voor Streefkerk; genoemd 1626&ndash;1799).</li>
+            <li><strong>De Kortenes of Oudenoord</strong> (boven Streefkerk / beneden Ammerstol; genoemd 1491&ndash;1674).</li>
+            <li><strong>De Snackert</strong> (beneden Ammerstol; 1491&ndash;1921; 4 schepen in Hoofdentij en Vroeterstij; later geëxploiteerd door de N.V.).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Chronologische tijdlijn (944&ndash;1947)</h3>
+        <ol class="timeline">
+          <li><span class="timeline-year">944</span> Koning Otto I schenkt goederen in de gouw Lek-en-IJssel aan de Utrechtse kapittels van de Dom en Oudmunster.</li>
+          <li><span class="timeline-year">1274</span> Oudste stuk in het archief (Regest nr. 1): uitgifte in erfpacht van de visserijen in IJssel en Lek door proost Dirk van Wickradt aan het kapittel van Oudmunster.</li>
+          <li><span class="timeline-year">1318</span> Graaf Willem III verkoopt de visserij van Lekmonde tussen Lekkerkerk, Bolnessersloot en Waalsmonde (Regest nr. 3, inv.nr. 471).</li>
+          <li><span class="timeline-year">1342</span> Uitsterven van het oude geslacht Van de Lek (Hendrik III); graaf Willem IV verkoopt de heerlijkheid de Lek als recht leen aan Jan II van Polanen (Regest nr. 14).</li>
+          <li><span class="timeline-year">1404</span> Huwelijk van Johanna van Polanen met Engelbert I van Nassau; de heerlijkheid de Lek komt in het huis Nassau (Regest nr. 52).</li>
+          <li><span class="timeline-year">1413</span> Verheffing van Lekkerkerk tot hoge heerlijkheid (inv.nr. 209).</li>
+          <li><span class="timeline-year">1429</span> Engelbert van Nassau geeft de Krimpenerwaard met heerlijkheden en visserijen in leen aan Albrecht van Naaldwijk.</li>
+          <li><span class="timeline-year">1440</span> Afstand van de Alblasserwaardse heerlijkheden (Streefkerk, Nieuw-Lekkerland, Brandwijk, Gijbeland, Bleskensgraaf) door spasteking.</li>
+          <li><span class="timeline-year">1613</span> Prins Maurits koopt de heerlijkheid Krimpen aan de IJssel terug (inv.nr. 341).</li>
+          <li><span class="timeline-year">1625</span> Codicil van Prins Maurits: Willem van Nassau erft de heerlijkheid de Lek en visserijen (na zijn sneuvelen in 1627 naar broer Lodewijk van Nassau).</li>
+          <li><span class="timeline-year">1648</span> Lodewijk van Nassau koopt de erfpacht van het kapittel van Oudmunster af voor f 15.000,- (inv.nr. 447).</li>
+          <li><span class="timeline-year">1722</span> Executoriale verkoop van de ambachtsheerlijkheden: <strong>Adriaan Bout</strong> koopt Krimpen aan de IJssel (inv.nr. 205).</li>
+          <li><span class="timeline-year">1739</span> Ingetrokken volmacht tot verkoop van Stormpolder aan <strong>mr. Jan Bout, heer van Lieshout</strong> (inv.nr. 215); verkoop aan Cornelis van der Hoop.</li>
+          <li><span class="timeline-year">1797</span> Jan Arnoud de Hochepied erft Krimpen aan de IJssel van zijn tante <strong>Anna Bout van Lieshout</strong>, weduwe van Jan van Hogendorp.</li>
+          <li><span class="timeline-year">1841</span> Afkoop van de erfpachten aan de Staatsdomeinen voor de visserij in de mond van de Lek en de platen in de Merwede.</li>
+          <li><span class="timeline-year">1847</span> Opheffing van de onbewoonde gemeente de Lek en verdeling van de watervlakte over aangrenzende gemeenten (inv.nr. 184).</li>
+          <li><span class="timeline-year">1888</span> Oprichting van de <strong>N.V. Maatschappij van Nassau la Lecq</strong> voor gezamenlijk beheer door de erfgenamen (inv.nrs. 123&ndash;125).</li>
+          <li><span class="timeline-year">1946&ndash;1947</span> Overdracht van het archief aan het Rijksarchief in Zuid-Holland (thans Nationaal Archief) en statutenwijziging van de N.V.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: EIGEN ONDERZOEK & NOTITIES
+         ====================================================================== -->
+    <section id="panel-notities" role="tabpanel" aria-labelledby="tab-notities" class="tabpanel">
+      <h2>Eigen Onderzoek &amp; Notities</h2>
+
+      <div class="card">
+        <h3 id="note-form-title">Nieuwe onderzoeksnotitie of bevinding toevoegen</h3>
+        <form id="note-form">
+          <input type="hidden" id="note-edit-id" value="">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="note-title" class="field-label">Titel *</label>
+              <input type="text" id="note-title" required placeholder="Bijv. Regest 198 controle op naam Bout">
+            </div>
+            <div class="form-group">
+              <label for="note-category" class="field-label">Categorie</label>
+              <select id="note-category">
+                <option value="Dossier Bout">Dossier Bout</option>
+                <option value="Regesten p. 212-311">Regesten p. 212&ndash;311</option>
+                <option value="Transcriptie">Transcriptie</option>
+                <option value="Genealogie">Genealogie</option>
+                <option value="Bronverwijzing">Bronverwijzing</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="note-period" class="field-label">Jaartal / Periode</label>
+              <input type="text" id="note-period" placeholder="Bijv. 1722 of 1739">
+            </div>
+            <div class="form-group">
+              <label for="note-source" class="field-label">Inv.nr. / Bron</label>
+              <input type="text" id="note-source" placeholder="Bijv. 3.21.12, inv.nr. 215">
+            </div>
+            <div class="form-group">
+              <label for="note-status" class="field-label">Status</label>
+              <select id="note-status">
+                <option value="Geverifieerd">Geverifieerd</option>
+                <option value="Te controleren">Te controleren</option>
+                <option value="Hypothese">Hypothese</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note-content" class="field-label">Inhoud / Bevinding *</label>
+            <textarea id="note-content" required placeholder="Noteer hier uw transcriptie, archiefbevinding of vervolgvraag..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" id="note-submit-btn">Notitie opslaan</button>
+            <button type="button" class="btn" id="note-cancel-btn" style="display: none;">Annuleer bewerken</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Opgeslagen notities (<span id="notes-count">0</span>)</h3>
+        <p style="margin-top:0; color: var(--text-muted); font-size: 0.9rem;">
+          Alle notities worden lokaal opgeslagen in <code>localStorage</code> en automatisch verwerkt in de W3C Solid Turtle-, JSON-LD- en Markdown-exporten.
+        </p>
+        <div id="notes-list"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 5: W3C SOLID POD EXPORT & SHA-256
+         ====================================================================== -->
+    <section id="panel-solid" role="tabpanel" aria-labelledby="tab-solid" class="tabpanel">
+      <h2>W3C Solid POD Export &amp; SHA-256 Auditspoor</h2>
+
+      <div class="card">
+        <h3>Lokale Solid POD-configuratie (geen netwerkverzoeken)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="solid-webid" class="field-label">Solid WebID (eigenaar)</label>
+            <input type="url" id="solid-webid" value="https://pod.example.org/profile/card#me">
+          </div>
+          <div class="form-group">
+            <label for="solid-baseuri" class="field-label">Solid POD Basis-URI (container)</label>
+            <input type="url" id="solid-baseuri" value="https://pod.example.org/archief/3-21-12/">
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem;">
+          <input type="checkbox" id="acl-public" style="width: 22px; height: 22px; accent-color: var(--accent);">
+          <label for="acl-public" style="cursor: pointer; font-weight: 600;">
+            Voeg publieke leesrechten (<code>foaf:Agent</code> &rarr; <code>acl:Read</code>) toe aan het <code>.acl</code>-bestand
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cryptografisch SHA-256 Auditspoor (over gegenereerde Turtle-data)</h3>
+        <div class="hash-box" aria-live="polite">
+          <div><strong>SHA-256:</strong> <span id="sha256-output">Berekenen...</span></div>
+          <div style="margin-top: 0.35rem;"><strong>Tijdstempel (ISO 8601):</strong> <span id="sha256-time">&mdash;</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Live Export-preview &amp; Downloads</h3>
+        <div class="subtab-bar" role="tablist" aria-label="Exportformaten">
+          <button type="button" class="chip" data-export="ttl" aria-pressed="true">W3C Turtle (.ttl)</button>
+          <button type="button" class="chip" data-export="acl" aria-pressed="false">Web Access Control (.acl)</button>
+          <button type="button" class="chip" data-export="jsonld" aria-pressed="false">JSON-LD (.jsonld)</button>
+          <button type="button" class="chip" data-export="md" aria-pressed="false">Markdown Rapport (.md)</button>
+        </div>
+
+        <pre class="code-box" id="export-preview" tabindex="0" aria-label="Voorbeeld van gegenereerd bestand"></pre>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-download-current">Download huidig bestand</button>
+          <button type="button" class="btn" id="btn-copy-current">Kopieer naar klembord</button>
+          <button type="button" class="btn" id="btn-download-ttl">.ttl</button>
+          <button type="button" class="btn" id="btn-download-acl">.acl</button>
+          <button type="button" class="btn" id="btn-download-jsonld">.jsonld</button>
+          <button type="button" class="btn" id="btn-download-md">.md</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <strong>Lokale Archiefwerkruimte &bull; NL-HaNA 3.21.12 (NV Maatschappij van Nassau la Lecq)</strong> &mdash;
+      Volledig offline, zonder externe scripts of trackers. Alle wijzigingen blijven lokaal in uw browser.
+    </div>
+  </footer>
+
+  <div id="live-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. DATASETS (UITGELEZEN UIT 3.21.12.PDF, P. 1–211)
+         ====================================================================== */
+      const INVENTORY_ITEMS = [
+        { id: "Inleiding (p. 22)", period: "1722–1797", cat: "Bout-dossier", page: "22", bout: true,
+          desc: "Krimpen aan de IJssel: in 1722 bij executoriale verkoop gekocht door Adriaan Bout; bleef in familie Bout tot 1797 (vererving van Anna Bout van Lieshout, wed. Jan van Hogendorp, op neef Jan Arnoud de Hochepied; LRK 231 f 477/2)." },
+        { id: "Inv.nr. 215", period: "1739", cat: "Bout-dossier", page: "75", bout: true,
+          desc: "Akte van volmacht van Maurits Lodewijk van Nassau aan Bastiaan Ruybroek tot verkoop van de heerlijkheid Stormpolder aan mr. Jan Bout, heer van Lieshout (1 stuk; blijkens opschrift ingetrokken)." },
+        { id: "Inv.nr. 1008", period: "1703", cat: "Bout-dossier", page: "187", bout: true,
+          desc: "Bestek van landmeter Mattheus van Nispen van de aanleg van een dam boven de Bout aan het boveneinde van Hardinxveld (1 stuk, Verzamelde stukken)." },
+        { id: "Inv.nr. 1046", period: "18e eeuw", cat: "Bout-dossier", page: "193", bout: true,
+          desc: "Stamboom van de familie Van Hogendorp vanaf 1323 (1 stuk; relevant voor Anna Bout van Lieshout, weduwe van Jan van Hogendorp)." },
+        { id: "Inv.nr. 1", period: "1584–1806", cat: "Familie & N.V.", page: "43", bout: false,
+          desc: "Genealogieën van de familie Van Nassau la Lecq, Oranje Nassau en Emilia van Oranje Nassau, gehuwd met Emanuel prins van Portugal." },
+        { id: "Inv.nr. 2", period: "1679", cat: "Familie & N.V.", page: "43", bout: false,
+          desc: "Akte van wapenverlening door keizer Leopold I aan Maurits, Willem en Hendrik van Nassau (Rijksgravenstand, afschrift)." },
+        { id: "Inv.nrs. 123–125", period: "1888–1947", cat: "Familie & N.V.", page: "63", bout: false,
+          desc: "Oprichting van de N.V. Maatschappij van Nassau la Lecq: circulaire, oprichtingsakte (1888) en statutenwijzigingen (1891–1947)." },
+        { id: "Inv.nrs. 169–170", period: "1293–1810", cat: "Familie & N.V.", page: "68", bout: false,
+          desc: "Chronologische registers van akten (cartularium, samengesteld 1893–1894) van de heren van de Lek over de jaren 1293–1500 en 1505–1810." },
+        { id: "Inv.nrs. 176–178", period: "1346–1625", cat: "Heerlijkheid de Lek", page: "69", bout: false,
+          desc: "Bevestiging Jan II van Polanen (1346), vidimus gewaarde rechters (1358/1419) en codicil van prins Maurits (1625) ten gunste van Willem van Nassau." },
+        { id: "Inv.nr. 205", period: "1717, 1722", cat: "Heerlijkheid de Lek", page: "73", bout: true,
+          desc: "Stukken betreffende de executoriale verkoop van de heerlijkheden Lekkerkerk en Zuidbroek, Ouderkerk aan de IJssel, Krimpen aan de IJssel en Krimpen aan de Lek (met retroakten 1419, 1709)." },
+        { id: "Inv.nr. 213", period: "1772", cat: "Heerlijkheid de Lek", page: "74", bout: false,
+          desc: "Akte van verkoop bij onwillig decreet van de heerlijkheid Krimpen aan de Lek aan mr. Martinus van Barnevelt (afschrift)." },
+        { id: "Inv.nrs. 216–217", period: "1739–1751", cat: "Heerlijkheid de Lek", page: "75", bout: false,
+          desc: "Verkoop van Stormpolder aan Cornelis van der Hoop (1739) en overeenkomst voor het Hof van Holland tot terugkeer naar de familie Van Nassau (1749–1750)." },
+        { id: "Inv.nr. 224", period: "1293–1795", cat: "Heerlijkheid de Lek", page: "76", bout: false,
+          desc: "Processtukken tussen Jacob Hop (heer van Lekkerkerk) en Hendrik Carel van Nassau c.s. over de jurisdictie van de Lek en eigendom van visserij en platen." },
+        { id: "Inv.nr. 227", period: "1719–1722", cat: "Heerlijkheid de Lek", page: "77", bout: false,
+          desc: "Geschil over de eigendom van de lenen en leenregisters bij de verkoop van de heerlijkheden binnen de heerlijkheid de Lek." },
+        { id: "Inv.nrs. 239–240", period: "1631, 1671", cat: "Heerlijkheid de Lek", page: "79", bout: false,
+          desc: "Sententies van Hof van Holland en Hoge Raad waarbij Stormpolder (verbeurd verklaard van Willem van Oldenbarnevelt) wordt toegewezen aan Lodewijk van Nassau." },
+        { id: "Inv.nrs. 310–316", period: "1660–1807", cat: "Heerlijkheid de Lek", page: "89", bout: false,
+          desc: "Leenregisters van de heren van de Lek (6 delen) en 18e-eeuws repertorium op de leenregisters." },
+        { id: "Inv.nrs. 341–367", period: "1676, 1722–1888", cat: "Heerlijkheid de Lek", page: "93–96", bout: false,
+          desc: "Rekeningen van de rentmeesters van de heerlijkheid de Lek, inclusief visserijen, platen, Stormpolder (vanaf 1751) en Merwede (vanaf 1755)." },
+        { id: "Inv.nrs. 439–471", period: "1304–1944", cat: "Visserijen & Platen", page: "106–110", bout: false,
+          desc: "Verwerving visserij en platen in de Lek: erfpachten van het kapittel van Oudmunster (afgekocht 1648) en de Dom, plus verkoopakte graaf Willem III (1318)." },
+        { id: "Inv.nr. 537", period: "z.j.", cat: "Visserijen & Platen", page: "120", bout: false,
+          desc: "Kaart van een gedeelte van de Lek, Merwede, Oude en Nieuwe Maas met aanwijzingen van de visserijen en platen van Nassau la Lecq." },
+        { id: "Inv.nrs. 546–548", period: "1750–1940", cat: "Visserijen & Platen", page: "121", bout: false,
+          desc: "Registers van de zegen- en drijfvisserijen in de Lek (3 delen)." },
+        { id: "Inv.nrs. 585–699", period: "1486–1928", cat: "Visserijen & Platen", page: "125–143", bout: false,
+          desc: "Zegenvisserijen afzonderlijk: De Vooruit, De Hoop, De Kijkuit, Het Kortezand, De Naaldwijk, De Kortenes/Oudenoord en De Snackert." },
+        { id: "Inv.nrs. 700–822", period: "1430–1942", cat: "Visserijen & Platen", page: "144–159", bout: false,
+          desc: "Drijfvisserij (o.a. Vuilpook, Hoog/Uil & Keizer, Ackerelijs, Barreveld, Kerkworp, Knippelaar, Hoos, Oudenoord, Maas/Snackert), steek-, wit- en prikvisserij." },
+        { id: "Inv.nrs. 823–857", period: "1437–1900", cat: "Visserijen & Platen", page: "159–163", bout: false,
+          desc: "Visafslagen te Krimpen aan de Lek, Lekkerkerk, Schoonhoven en Klein Ammers/Ammerstol (jaar-, maand- en weekstaten, vroonboek 1569)." },
+        { id: "Inv.nrs. 885–979", period: "1521–1907", cat: "Visserijen & Platen", page: "168–181", bout: false,
+          desc: "Visserij en platen in de Merwede (tussen mond van de Lek, Waalsmonde en Papendrecht): verwerving, processen, aardhaling en financiën." },
+        { id: "Inv.nrs. 997–1000", period: "1705–1737", cat: "Zeeland & Overig", page: "185–186", bout: false,
+          desc: "Goederen in Zeeland: testamentaire stukken, proces voor Hof van Holland en overdracht vruchtgebruik binnen familie Van Nassau." },
+        { id: "Regest nr. 1", period: "1274 juni 22", cat: "Regesten 1-53", page: "201", bout: false,
+          desc: "Dirk van Wickradt geeft de visserijen in de IJssel en de Lek (tussen Schoonhoven en de zijdewinde boven Schonenberg) in erfpacht aan het kapittel van Sint Salvator (Oudmunster)." },
+        { id: "Regest nr. 3", period: "1318 juli 4", cat: "Regesten 1-53", page: "201", bout: false,
+          desc: "Graaf Willem III verkoopt aan Willem Dukinc en Jan Malegijs de visserij van Lekmonde vanaf Lekkerkerk tot Bolnessersloot en in de Merwede tot Waalsmonde." },
+        { id: "Regest nr. 14", period: "1342 april 29", cat: "Regesten 1-53", page: "203", bout: false,
+          desc: "Graaf Willem IV verkoopt na overlijden van Hendrik van de Lek de heerlijkheid de Lek c.a. aan Jan van Polanen voor 12.400 zwarte tournoois." },
+        { id: "Regest nr. 52", period: "1404 nov 11", cat: "Regesten 1-53", page: "211", bout: false,
+          desc: "Hoge Vierschaar van Zuid-Holland bevestigt Engelbert van Nassau en Johanna van Polanen in het bezit van de heerlijkheid de Lek tegenover Jan van Arkel." }
+      ];
+
+      /* ======================================================================
+         2. STATE & LOCALSTORAGE KEYS
+         ====================================================================== */
+      const STORAGE_KEYS = {
+        notes: "solid_3_21_12_notes_v1",
+        checklist: "solid_3_21_12_checklist_v1",
+        theme: "solid_3_21_12_theme_v1",
+        fontSize: "solid_3_21_12_fontsize_v1",
+        webId: "solid_3_21_12_webid_v1",
+        baseUri: "solid_3_21_12_baseuri_v1"
+      };
+
+      let activeCategory = "Alle";
+      let activeExportFormat = "ttl";
+      let pendingDeleteId = null;
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          showToast("Opslaan in localStorage mislukt (opslag mogelijk beperkt).");
+        }
+      }
+
+      /* ======================================================================
+         3. TOAST MELDINGEN & KLEMBOORD (ZONDER ALERT/CONFIRM)
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("live-toast");
+        el.textContent = msg;
+        el.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("visible"), 3200);
+      }
+
+      function copyToClipboard(text, label) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(label + " gekopieerd naar klembord.");
+        } catch (e) {
+          showToast("Kopiëren mislukt; selecteer de tekst handmatig.");
+        }
+      }
+
+      /* ======================================================================
+         4. TOEGANKELIJKHEID: LETTERGROOTTE & DONKERE MODUS
+         ====================================================================== */
+      const fontBtns = document.querySelectorAll(".font-btn");
+      function applyFontSize(size) {
+        document.documentElement.style.setProperty("--font-size-base", size);
+        fontBtns.forEach(btn => {
+          btn.setAttribute("aria-pressed", btn.dataset.size === size ? "true" : "false");
+        });
+        try { localStorage.setItem(STORAGE_KEYS.fontSize, size); } catch (e) {}
+      }
+
+      fontBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyFontSize(btn.dataset.size);
+          showToast("Lettergrootte ingesteld op " + btn.dataset.size + ".");
+        });
+      });
+
+      const themeBtn = document.getElementById("theme-toggle");
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        themeBtn.textContent = isDark ? "Lichte modus" : "Donkere modus";
+        try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (e) {}
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        showToast(next === "dark" ? "Donkere hoog-contrast modus actief." : "Lichte hoog-contrast modus actief.");
+      });
+
+      /* ======================================================================
+         5. TABBLADNAVIGATIE (INCL. PIJLTJESTOETSEN VOLGENS ARIA APG)
+         ====================================================================== */
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateTab(tab) {
+        tabs.forEach(t => {
+          const selected = t === tab;
+          t.setAttribute("aria-selected", selected ? "true" : "false");
+          t.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach(p => {
+          p.classList.toggle("active", p.id === tab.getAttribute("aria-controls"));
+        });
+        if (tab.id === "tab-solid") {
+          updateSolidExports();
+        }
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => activateTab(tab));
+        tab.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            activateTab(tabs[nextIdx]);
+          }
+        });
+      });
+
+      /* ======================================================================
+         6. CHECKLIST OPSLAAN IN LOCALSTORAGE
+         ====================================================================== */
+      const chkInputs = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+      function initChecklist() {
+        const saved = loadJSON(STORAGE_KEYS.checklist, {});
+        chkInputs.forEach(chk => {
+          chk.checked = Boolean(saved[chk.id]);
+          chk.addEventListener("change", () => {
+            const current = loadJSON(STORAGE_KEYS.checklist, {});
+            current[chk.id] = chk.checked;
+            saveJSON(STORAGE_KEYS.checklist, current);
+          });
+        });
+      }
+
+      /* ======================================================================
+         7. INVENTARISVERKENNER (ZOEKEN & FILTEREN)
+         ====================================================================== */
+      const invSearch = document.getElementById("inv-search");
+      const invTbody = document.getElementById("inv-tbody");
+      const invCount = document.getElementById("inv-count");
+      const filterChips = document.querySelectorAll("#inv-filters .chip");
+
+      function renderInventory() {
+        const q = (invSearch.value || "").trim().toLowerCase();
+        const filtered = INVENTORY_ITEMS.filter(item => {
+          const catMatch = activeCategory === "Alle" || item.cat === activeCategory;
+          const qMatch = !q ||
+            item.id.toLowerCase().includes(q) ||
+            item.period.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.cat.toLowerCase().includes(q);
+          return catMatch && qMatch;
+        });
+
+        invCount.textContent = filtered.length + " van " + INVENTORY_ITEMS.length + " kernvermeldingen getoond.";
+        invTbody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.textContent = "Geen inventarisnummers gevonden voor deze zoekopdracht.";
+          tr.appendChild(td);
+          invTbody.appendChild(tr);
+          return;
+        }
+
+        filtered.forEach(item => {
+          const tr = document.createElement("tr");
+          if (item.bout) tr.className = "highlight-bout";
+
+          const tdId = document.createElement("td");
+          tdId.innerHTML = "<strong>" + escapeHTML(item.id) + "</strong>";
+
+          const tdPer = document.createElement("td");
+          tdPer.textContent = item.period;
+
+          const tdCat = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = item.bout ? "pill pill-warn" : "pill pill-info";
+          pill.textContent = item.cat;
+          tdCat.appendChild(pill);
+
+          const tdDesc = document.createElement("td");
+          tdDesc.textContent = item.desc;
+
+          const tdPage = document.createElement("td");
+          tdPage.textContent = "p. " + item.page;
+
+          tr.append(tdId, tdPer, tdCat, tdDesc, tdPage);
+          invTbody.appendChild(tr);
+        });
+      }
+
+      invSearch.addEventListener("input", renderInventory);
+      filterChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeCategory = chip.dataset.cat;
+          filterChips.forEach(c => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+          renderInventory();
+        });
+      });
+
+      document.getElementById("copy-cite-btn").addEventListener("click", () => {
+        copyToClipboard("NL-HaNA, Nassau La Lecq, 3.21.12, inv.nr. ...", "Citeerinstructie");
+      });
+
+      /* ======================================================================
+         8. EIGEN ONDERZOEK & NOTITIES (CRUD IN LOCALSTORAGE)
+         ====================================================================== */
+      let notes = loadJSON(STORAGE_KEYS.notes, []);
+
+      const noteForm = document.getElementById("note-form");
+      const noteEditId = document.getElementById("note-edit-id");
+      const noteTitle = document.getElementById("note-title");
+      const noteCategory = document.getElementById("note-category");
+      const notePeriod = document.getElementById("note-period");
+      const noteSource = document.getElementById("note-source");
+      const noteStatus = document.getElementById("note-status");
+      const noteContent = document.getElementById("note-content");
+      const noteFormTitle = document.getElementById("note-form-title");
+      const noteSubmitBtn = document.getElementById("note-submit-btn");
+      const noteCancelBtn = document.getElementById("note-cancel-btn");
+      const notesListEl = document.getElementById("notes-list");
+      const notesCountEl = document.getElementById("notes-count");
+
+      function resetNoteForm() {
+        noteEditId.value = "";
+        noteForm.reset();
+        noteFormTitle.textContent = "Nieuwe onderzoeksnotitie of bevinding toevoegen";
+        noteSubmitBtn.textContent = "Notitie opslaan";
+        noteCancelBtn.style.display = "none";
+      }
+
+      noteCancelBtn.addEventListener("click", resetNoteForm);
+
+      noteForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = noteTitle.value.trim();
+        const content = noteContent.value.trim();
+        if (!title || !content) return;
+
+        const nowIso = new Date().toISOString();
+        const existingId = noteEditId.value;
+
+        if (existingId) {
+          notes = notes.map(n => n.id === existingId ? {
+            ...n,
+            title,
+            category: noteCategory.value,
+            period: notePeriod.value.trim(),
+            source: noteSource.value.trim(),
+            status: noteStatus.value,
+            content,
+            updatedAt: nowIso
+          } : n);
+          showToast("Notitie bijgewerkt.");
+        } else {
+          notes.unshift({
+            id: "note-" + Date.now(),
+            title,
+            category: noteCategory.value,
+            period: notePeriod.value.trim(),
+            source: noteSource.value.trim(),
+            status: noteStatus.value,
+            content,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          });
+          showToast("Nieuwe onderzoeksnotitie opgeslagen.");
+        }
+
+        saveJSON(STORAGE_KEYS.notes, notes);
+        resetNoteForm();
+        renderNotes();
+        updateSolidExports();
+      });
+
+      function renderNotes() {
+        notesCountEl.textContent = String(notes.length);
+        notesListEl.innerHTML = "";
+
+        if (notes.length === 0) {
+          const p = document.createElement("p");
+          p.style.color = "var(--text-muted)";
+          p.textContent = "Nog geen eigen notities toegevoegd. Gebruik het formulier hierboven om bevindingen uit bijv. p. 212–311 vast te leggen.";
+          notesListEl.appendChild(p);
+          return;
+        }
+
+        notes.forEach(note => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.style.marginBottom = "0.85rem";
+
+          const statusClass = note.status === "Geverifieerd" ? "pill-ok" :
+                              note.status === "Hypothese" ? "pill-info" : "pill-warn";
+
+          card.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+              <strong>${escapeHTML(note.title)}</strong>
+              <div>
+                <span class="pill ${statusClass}">${escapeHTML(note.status)}</span>
+                <span class="badge">${escapeHTML(note.category)}</span>
+              </div>
+            </div>
+            <div class="bout-meta">
+              ${note.period ? "Periode: " + escapeHTML(note.period) + " &bull; " : ""}
+              ${note.source ? "Bron: " + escapeHTML(note.source) + " &bull; " : ""}
+              Bijgewerkt: ${escapeHTML(note.updatedAt.slice(0, 10))}
+            </div>
+            <p style="margin:0.4rem 0 0.8rem 0; white-space: pre-wrap;">${escapeHTML(note.content)}</p>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "action-row";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-sm";
+          editBtn.textContent = "Bewerken";
+          editBtn.addEventListener("click", () => {
+            noteEditId.value = note.id;
+            noteTitle.value = note.title;
+            noteCategory.value = note.category;
+            notePeriod.value = note.period;
+            noteSource.value = note.source;
+            noteStatus.value = note.status;
+            noteContent.value = note.content;
+            noteFormTitle.textContent = "Notitie bewerken";
+            noteSubmitBtn.textContent = "Wijzigingen opslaan";
+            noteCancelBtn.style.display = "inline-flex";
+            noteTitle.focus();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-sm";
+          delBtn.textContent = pendingDeleteId === note.id ? "Bevestig verwijderen" : "Verwijderen";
+          if (pendingDeleteId === note.id) {
+            delBtn.classList.add("btn-primary");
+          }
+          delBtn.addEventListener("click", () => {
+            if (pendingDeleteId === note.id) {
+              notes = notes.filter(n => n.id !== note.id);
+              pendingDeleteId = null;
+              saveJSON(STORAGE_KEYS.notes, notes);
+              renderNotes();
+              updateSolidExports();
+              showToast("Notitie verwijderd.");
+            } else {
+              pendingDeleteId = note.id;
+              renderNotes();
+              showToast("Klik nogmaals op 'Bevestig verwijderen' om definitief te wissen.");
+            }
+          });
+
+          actions.append(editBtn, delBtn);
+          card.appendChild(actions);
+          notesListEl.appendChild(card);
+        });
+      }
+
+      /* ======================================================================
+         9. W3C SOLID POD EXPORT GENERATOREN & SHA-256
+         ====================================================================== */
+      const webIdInput = document.getElementById("solid-webid");
+      const baseUriInput = document.getElementById("solid-baseuri");
+      const aclPublicChk = document.getElementById("acl-public");
+      const exportPreview = document.getElementById("export-preview");
+      const sha256Output = document.getElementById("sha256-output");
+      const sha256Time = document.getElementById("sha256-time");
+      const exportChips = document.querySelectorAll("[data-export]");
+
+      function ttlEscape(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r?\n/g, "\\n");
+      }
+
+      function getBaseUri() {
+        let uri = (baseUriInput.value || "https://pod.example.org/archief/3-21-12/").trim();
+        if (!uri.endsWith("/")) uri += "/";
+        return uri;
+      }
+
+      function getWebId() {
+        return (webIdInput.value || "https://pod.example.org/profile/card#me").trim();
+      }
+
+      function generateTurtle() {
+        const base = getBaseUri();
+        const webId = getWebId();
+        const now = new Date().toISOString();
+
+        let ttl = `@prefix ldp: <http://www.w3.org/ns/ldp#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rico: <https://www.ica.org/standards/RiC/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<${base}>
+  a ldp:BasicContainer, rico:RecordSet ;
+  dcterms:identifier "NL-HaNA 3.21.12" ;
+  dcterms:title "Inventaris van het archief van de NV Maatschappij van Nassau la Lecq, (1274) 1888-1947 — Dossier Bout"@nl ;
+  dcterms:publisher "Nationaal Archief, Den Haag"@nl ;
+  dcterms:creator "G.M. van Aalst (1985 / versie 16-03-2021)"@nl ;
+  dcterms:extent "1077 inventarisnummers; 9,40 meter"@nl ;
+  dcterms:temporal "(1274) 1888-1947" ;
+  dcterms:rights "Volledig openbaar"@nl ;
+  prov:wasAttributedTo <${webId}> ;
+  prov:generatedAtTime "${now}"^^xsd:dateTime ;
+  rico:hasOrHadIdentifier "32996" ;
+  ldp:contains <${base}#bout-adriaan-1722>,
+               <${base}#bout-anna-1797>,
+               <${base}#bout-jan-1739>,
+               <${base}#plaats-de-bout-1703> .
+
+# --- Onderzoeksvraag ---
+<${base}#onderzoeksvraag-abraham-cornelis-bout>
+  a prov:Activity ;
+  dcterms:title "Zoekvraag Abraham Cornelis Bout in NL-HaNA 3.21.12"@nl ;
+  dcterms:description "p. 1-211 volledig uitgelezen (geen directe treffer); p. 212-311 (regesten 54+ en concordanties) openstaand vervolgonderzoek."@nl ;
+  prov:wasAssociatedWith <${webId}> .
+
+# --- Gevonden vermeldingen Familie & Plaatsnaam Bout ---
+<${base}#bout-adriaan-1722>
+  a foaf:Person, rico:Person ;
+  foaf:name "Adriaan Bout" ;
+  dcterms:date "1722" ;
+  dcterms:source "NL-HaNA, 3.21.12, p. 22; inv.nr. 205; LRK 231 f 477/2" ;
+  dcterms:description "Kocht bij de executoriale verkoop in 1722 de ambachtsheerlijkheid Krimpen aan de IJssel."@nl .
+
+<${base}#bout-anna-1797>
+  a foaf:Person, rico:Person ;
+  foaf:name "Anna Bout van Lieshout" ;
+  dcterms:date "tot 1797" ;
+  dcterms:source "NL-HaNA, 3.21.12, p. 22; inv.nr. 1046" ;
+  dcterms:description "Weduwe van Jan van Hogendorp. Krimpen aan de IJssel vererfde in 1797 op haar neef Jan Arnoud de Hochepied."@nl .
+
+<${base}#bout-jan-1739>
+  a foaf:Person, rico:Person ;
+  foaf:name "mr. Jan Bout, heer van Lieshout" ;
+  dcterms:date "1739" ;
+  dcterms:source "NL-HaNA, 3.21.12, inv.nr. 215 (p. 75)" ;
+  dcterms:description "Akte van volmacht tot verkoop van de heerlijkheid Stormpolder aan mr. Jan Bout (ingetrokken; Stormpolder ging naar Cornelis van der Hoop)."@nl .
+
+<${base}#plaats-de-bout-1703>
+  a rico:Place ;
+  dcterms:title "De Bout bij Hardinxveld"@nl ;
+  dcterms:date "1703" ;
+  dcterms:source "NL-HaNA, 3.21.12, inv.nr. 1008 (p. 187)" ;
+  dcterms:description "Bestek van landmeter Mattheus van Nispen voor de aanleg van een dam boven de Bout aan het boveneinde van Hardinxveld."@nl .
+`;
+
+        if (notes.length > 0) {
+          ttl += `\n# --- Eigen Onderzoeksnotities (${notes.length}) ---\n`;
+          notes.forEach((n, idx) => {
+            ttl += `
+<${base}#notitie-${idx + 1}>
+  a rico:Record, prov:Entity ;
+  dcterms:title "${ttlEscape(n.title)}"@nl ;
+  dcterms:subject "${ttlEscape(n.category)}"@nl ;
+  dcterms:temporal "${ttlEscape(n.period || "onbekend")}" ;
+  dcterms:source "${ttlEscape(n.source || "eigen onderzoek")}" ;
+  dcterms:description "${ttlEscape(n.content)}"@nl ;
+  prov:wasAttributedTo <${webId}> ;
+  dcterms:modified "${n.updatedAt}"^^xsd:dateTime .
+`;
+          });
+        }
+        return ttl;
+      }
+
+      function generateACL() {
+        const base = getBaseUri();
+        const webId = getWebId();
+        let acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# Eigenaarsrechten op de archiefcontainer en onderliggende bestanden
+<#owner>
+  a acl:Authorization ;
+  acl:agent <${webId}> ;
+  acl:accessTo <${base}> ;
+  acl:default <${base}> ;
+  acl:mode acl:Read, acl:Write, acl:Control .
+`;
+        if (aclPublicChk.checked) {
+          acl += `
+# Publieke leesrechten (optioneel ingeschakeld)
+<#public-read>
+  a acl:Authorization ;
+  acl:agentClass foaf:Agent ;
+  acl:accessTo <${base}> ;
+  acl:default <${base}> ;
+  acl:mode acl:Read .
+`;
+        }
+        return acl;
+      }
+
+      function generateJSONLD() {
+        const base = getBaseUri();
+        const webId = getWebId();
+        const doc = {
+          "@context": {
+            "dcterms": "http://purl.org/dc/terms/",
+            "foaf": "http://xmlns.com/foaf/0.1/",
+            "prov": "http://www.w3.org/ns/prov#",
+            "rico": "https://www.ica.org/standards/RiC/ontology#",
+            "ldp": "http://www.w3.org/ns/ldp#"
+          },
+          "@id": base,
+          "@type": ["ldp:BasicContainer", "rico:RecordSet"],
+          "dcterms:identifier": "NL-HaNA 3.21.12",
+          "dcterms:title": "NV Maatschappij van Nassau la Lecq, (1274) 1888-1947 — Dossier Bout",
+          "dcterms:publisher": "Nationaal Archief, Den Haag",
+          "prov:wasAttributedTo": webId,
+          "prov:generatedAtTime": new Date().toISOString(),
+          "onderzoeksvraag": {
+            "zoekterm": "Abraham Cornelis Bout",
+            "status_p1_211": "Uitgelezen — geen directe treffer",
+            "status_p212_311": "Openstaand vervolgonderzoek (regesten 54+ en concordanties)"
+          },
+          "boutVermeldingen": INVENTORY_ITEMS.filter(i => i.bout),
+          "eigenNotities": notes
+        };
+        return JSON.stringify(doc, null, 2);
+      }
+
+      function generateMarkdown() {
+        const now = new Date().toISOString();
+        let md = `# Onderzoeksdossier NL-HaNA 3.21.12 — Dossier Bout\n\n`;
+        md += `- **Archief:** Nationaal Archief, Den Haag — NV Maatschappij van Nassau la Lecq (toegang 3.21.12, archiefblok 32996)\n`;
+        md += `- **Periodisering:** (1274) 1888–1947 | **Omvang:** 1077 inv.nrs. (9,40 m)\n`;
+        md += `- **Solid WebID:** ${getWebId()}\n`;
+        md += `- **Gegenereerd op:** ${now}\n\n`;
+        md += `## 1. Status zoekvraag "Abraham Cornelis Bout"\n`;
+        md += `- **p. 1–211:** Volledig uitgelezen; geen directe treffer op *Abraham Cornelis Bout*.\n`;
+        md += `- **p. 212–311:** Nog te controleren (regesten 54–330 en concordanties II–IX).\n\n`;
+        md += `## 2. Gevonden vermeldingen van "Bout" in 3.21.12\n`;
+        md += `1. **Adriaan Bout (1722, p. 22):** Kocht bij executoriale verkoop de ambachtsheerlijkheid Krimpen aan de IJssel (LRK 231 f 477/2; inv.nr. 205).\n`;
+        md += `2. **Anna Bout van Lieshout (tot 1797, p. 22):** Weduwe van Jan van Hogendorp; Krimpen aan de IJssel vererfde in 1797 op neef Jan Arnoud de Hochepied (zie ook inv.nr. 1046).\n`;
+        md += `3. **Mr. Jan Bout, heer van Lieshout (1739, inv.nr. 215, p. 75):** Ingetrokken volmacht tot verkoop van Stormpolder.\n`;
+        md += `4. **De Bout bij Hardinxveld (1703, inv.nr. 1008, p. 187):** Bestek van landmeter Mattheus van Nispen voor een dam boven de Bout.\n\n`;
+        md += `## 3. Eigen onderzoeksnotities (${notes.length})\n`;
+        if (notes.length === 0) {
+          md += `_Geen eigen notities toegevoegd._\n`;
+        } else {
+          notes.forEach((n, i) => {
+            md += `### ${i + 1}. ${n.title} (${n.status})\n`;
+            md += `- **Categorie:** ${n.category} | **Periode:** ${n.period || "—"} | **Bron:** ${n.source || "—"}\n\n`;
+            md += `${n.content}\n\n`;
+          });
+        }
+        return md;
+      }
+
+      function getExportPayload(fmt) {
+        if (fmt === "acl") return { content: generateACL(), filename: "3-21-12-dossier-bout.acl", mime: "text/turtle" };
+        if (fmt === "jsonld") return { content: generateJSONLD(), filename: "3-21-12-dossier-bout.jsonld", mime: "application/ld+json" };
+        if (fmt === "md") return { content: generateMarkdown(), filename: "3-21-12-dossier-bout.md", mime: "text/markdown" };
+        return { content: generateTurtle(), filename: "3-21-12-dossier-bout.ttl", mime: "text/turtle" };
+      }
+
+      async function computeSHA256(text) {
+        try {
+          if (!window.crypto || !window.crypto.subtle) {
+            sha256Output.textContent = "Web Crypto API niet beschikbaar in deze context.";
+            return;
+          }
+          const data = new TextEncoder().encode(text);
+          const hashBuf = await window.crypto.subtle.digest("SHA-256", data);
+          const hashHex = Array.from(new Uint8Array(hashBuf))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+          sha256Output.textContent = hashHex;
+          sha256Time.textContent = new Date().toISOString();
+        } catch (e) {
+          sha256Output.textContent = "Fout bij berekenen SHA-256 hash.";
+        }
+      }
+
+      function updateSolidExports() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.webId, webIdInput.value);
+          localStorage.setItem(STORAGE_KEYS.baseUri, baseUriInput.value);
+        } catch (e) {}
+
+        const payload = getExportPayload(activeExportFormat);
+        exportPreview.textContent = payload.content;
+        computeSHA256(generateTurtle());
+      }
+
+      function downloadFile(fmt) {
+        const { content, filename, mime } = getExportPayload(fmt);
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Bestand " + filename + " gedownload.");
+      }
+
+      exportChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeExportFormat = chip.dataset.export;
+          exportChips.forEach(c => c.setAttribute("aria-pressed", c === chip ? "true" : "false"));
+          updateSolidExports();
+        });
+      });
+
+      webIdInput.addEventListener("input", updateSolidExports);
+      baseUriInput.addEventListener("input", updateSolidExports);
+      aclPublicChk.addEventListener("change", updateSolidExports);
+
+      document.getElementById("btn-download-current").addEventListener("click", () => downloadFile(activeExportFormat));
+      document.getElementById("btn-copy-current").addEventListener("click", () => {
+        const { content, filename } = getExportPayload(activeExportFormat);
+        copyToClipboard(content, filename);
+      });
+      document.getElementById("btn-download-ttl").addEventListener("click", () => downloadFile("ttl"));
+      document.getElementById("btn-download-acl").addEventListener("click", () => downloadFile("acl"));
+      document.getElementById("btn-download-jsonld").addEventListener("click", () => downloadFile("jsonld"));
+      document.getElementById("btn-download-md").addEventListener("click", () => downloadFile("md"));
+
+      /* ======================================================================
+         10. INITIALISATIE
+         ====================================================================== */
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+          if (savedTheme) applyTheme(savedTheme);
+          const savedFont = localStorage.getItem(STORAGE_KEYS.fontSize);
+          if (savedFont) applyFontSize(savedFont);
+          const savedWebId = localStorage.getItem(STORAGE_KEYS.webId);
+          if (savedWebId) webIdInput.value = savedWebId;
+          const savedBaseUri = localStorage.getItem(STORAGE_KEYS.baseUri);
+          if (savedBaseUri) baseUriInput.value = savedBaseUri;
+        } catch (e) {}
+
+        initChecklist();
+        renderInventory();
+        renderNotes();
+        updateSolidExports();
+      });
+    })();
+  </script>
+</body>
+</html>
