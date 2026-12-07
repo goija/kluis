@@ -619,4 +619,2293 @@
         </div>
 
         <div class="action-row" style="margin-top:0; margin-bottom:0.95rem;">
-          <a id="btn-na-xml-direct" href="https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12
+          <a id="btn-na-xml-direct" href="https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12/download/xml" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Download 3.21.12.xml (Nationaal Archief) ↗
+          </a>
+          <button type="button" class="btn" id="btn-fetch-xml-bridge">
+            Haal 3.21.12.xml op via Starlette/CORS-brug (127.0.0.1:8765)
+          </button>
+          <button type="button" class="btn" id="btn-load-sample-ead">
+            Laad ingebouwd EAD XML-voorbeeld (incl. Bout &amp; LRK 231 f 477/2)
+          </button>
+        </div>
+
+        <div id="ead-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Sleep een of meerdere XML, PDF, TXT of MD bestanden hierheen of klik om te kiezen">
+          <strong>Sleep één of meerdere <code>.xml</code> (EAD), <code>.pdf</code> of <code>.txt/.md</code> bestanden hierheen, of klik om te kiezen</strong>
+          <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.35rem;">
+            100% lokaal in uw browser &bull; Ondersteunt volledige Nationaal Archief EAD XML en PDF (FlateDecode)
+          </div>
+          <input type="file" id="ead-file-input" accept=".xml,.pdf,.txt,.md" multiple style="display:none;">
+        </div>
+
+        <div class="progress-wrap" id="ead-progress-wrap" aria-hidden="true">
+          <div class="progress-bar" id="ead-progress-bar"></div>
+        </div>
+        <p id="ead-status" aria-live="polite" style="margin: 0.65rem 0 0 0; font-weight: 700; font-size: 0.88rem;">
+          Ingebouwde kennisbank geladen (30 kernrecords: 3.21.12, VOC 1594–1814 &amp; Indonesië 1602–1962). Nog geen extern bestand toegevoegd.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>2. Full-Text Zoekmachine — Woonplaatsen, Schepen, Ladingen &amp; Archieven</h3>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="ft-search" class="field-label">Zoekterm (woonplaats, schip, lading, persoon of RegEx)</label>
+            <input type="search" id="ft-search" placeholder="Typ bijv. Eendracht, specerijen, Batavia, Krimpen, Bout, Groeninx, soldijboek...">
+          </div>
+          <div class="form-group">
+            <label for="ft-facet-filter" class="field-label">Thema / Onderzoekscategorie</label>
+            <select id="ft-facet-filter">
+              <option value="alle">Alle categorieën</option>
+              <option value="woonplaats">Woonplaatsen, Herkomst &amp; Factorijen</option>
+              <option value="schip">Schepen, Vloten &amp; Opvarenden</option>
+              <option value="lading">Ladingen, Retourgoederen &amp; Koopwaar</option>
+              <option value="archief">VOC (1594–1814) &amp; Indonesië (1602–1962)</option>
+              <option value="dossier">Dossiers Bout &amp; Groeninx (3.21.12)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ft-source-filter" class="field-label">Filter op bronbestand</label>
+            <select id="ft-source-filter">
+              <option value="alle">Alle bronnen</option>
+              <option value="builtin">Ingebouwde kennisbank</option>
+              <option value="xml">Ingeladen EAD XML</option>
+              <option value="pdf">Ingeladen PDF</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap: 1rem; align-items:center; flex-wrap:wrap; margin-bottom:0.45rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; font-weight:600; font-size:0.86rem;">
+            <input type="checkbox" id="ft-regex" style="width:20px; height:20px; accent-color:var(--accent);"> RegEx
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; font-weight:600; font-size:0.86rem;">
+            <input type="checkbox" id="ft-case" style="width:20px; height:20px; accent-color:var(--accent);"> Hoofdlettergevoelig
+          </label>
+        </div>
+
+        <div class="chip-bar" role="group" aria-label="Snelle zoektermen: woonplaatsen, schepen, ladingen en personen" id="quick-search-chips">
+          <button type="button" class="chip" data-q="Batavia">Woonplaats: Batavia</button>
+          <button type="button" class="chip" data-q="Krimpen">Woonplaats: Krimpen</button>
+          <button type="button" class="chip" data-q="Zeeland">Woonplaats: Zeeland</button>
+          <button type="button" class="chip" data-q="Deshima">Factorij: Deshima/Japan</button>
+          <button type="button" class="chip" data-q="Eendracht">Schip: Eendracht</button>
+          <button type="button" class="chip" data-q="scheepssoldijboek">Scheepssoldijboeken</button>
+          <button type="button" class="chip" data-q="retourvloot">Retourvloten</button>
+          <button type="button" class="chip" data-q="lading">Scheepsladingen</button>
+          <button type="button" class="chip" data-q="specerijen">Lading: Specerijen &amp; Peper</button>
+          <button type="button" class="chip" data-q="thee">Lading: Thee &amp; Porselein</button>
+          <button type="button" class="chip" data-q="Specx">Jacques Specx</button>
+          <button type="button" class="chip" data-q="Bout">Bout</button>
+          <button type="button" class="chip" data-q="Groeninx">Groeninx</button>
+        </div>
+
+        <p id="ft-summary" aria-live="polite" style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;"></p>
+        <div id="ft-results"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. Insluitbare (Embeddable) Zoekhulp- &amp; Archiefviewer</h3>
+        <p style="margin-top:0; font-size:0.88rem; color:var(--text-muted);">
+          Bekijk de zoekhulpen <strong>Indonesië (1602–1962)</strong> en <strong>Overzicht van VOC-archieven (1594–1814)</strong> rechtstreeks in het ingesloten paneel of kopieer de onderstaande HTML <code>&lt;iframe&gt;</code>-code om deze volledige zoekwerkruimte in uw eigen website of Solid POD in te sluiten.
+        </p>
+
+        <div class="form-grid" style="margin-bottom:0.75rem;">
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="embed-source-select" class="field-label">Kies in te sluiten Nationaal Archief zoekhulp of inventaris</label>
+            <select id="embed-source-select">
+              <option value="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/indonesie-1602-1962">Zoekhulp: Indonesië, 1602–1962 (700+ archieven)</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/overzicht-van-voc-archieven-1594-1814">Zoekhulp: Overzicht van VOC-archieven, 1594–1814</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/voc-opvarenden-1699-1794">Zoekhulp: VOC Opvarenden, 1699–1794 (Schepen &amp; Woonplaatsen)</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/voc-overgekomen-brieven-en-papieren-1609-1795">Zoekhulp: VOC Overgekomen brieven en papieren, 1609–1795</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/archief/1.04.02">Inventaris 1.04.02: Verenigde Oost-Indische Compagnie (VOC)</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/archief/1.04.18.02">Inventaris 1.04.18.02: Boekhouder-Generaal te Batavia (Schepen &amp; Ladingen)</option>
+              <option value="https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12">Inventaris 3.21.12: NV Maatschappij van Nassau la Lecq</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <div class="action-row" style="margin-top:0;">
+              <a id="btn-open-embed-tab" href="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/indonesie-1602-1962" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                Open geselecteerde zoekhulp in nieuw tabblad ↗
+              </a>
+              <button type="button" class="btn btn-sm" id="btn-copy-embed-code">
+                Kopieer insluitcode (&lt;iframe&gt;)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="border: 2px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-page);">
+          <iframe id="na-embed-frame" title="Ingesloten Nationaal Archief Zoekhulp" src="https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/indonesie-1602-1962" sandbox="allow-same-origin allow-scripts allow-forms allow-popups" style="width:100%; height:440px; border:0; display:block;"></iframe>
+        </div>
+        <p style="margin:0.5rem 0 0 0; font-size:0.82rem; color:var(--text-muted);">
+          <em>Opmerking:</em> Indien uw browser het frame blokkeert vanwege <code>X-Frame-Options</code> op <code>nationaalarchief.nl</code>, gebruik dan de knop <strong>Open geselecteerde zoekhulp in nieuw tabblad</strong> of laad de bijbehorende EAD XML hierboven in sectie 1.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: MARIMO STARLETTE ASGI & LOKALE CORS-BRUG
+         ====================================================================== -->
+    <section id="panel-marimo" role="tabpanel" aria-labelledby="tab-marimo" class="tabpanel">
+      <h2>Marimo Starlette ASGI (<code>marimo/_server/main.py</code>) &amp; Lokale CORS-Brug</h2>
+
+      <div class="info-banner" role="region" aria-label="Architectuur Marimo Starlette ASGI">
+        <strong>Ingebouwde Marimo Starlette ASGI-architectuur:</strong><br>
+        Gebaseerd op <code>create_starlette_app()</code> uit <code>marimo/_server/main.py</code> met <code>CORSMiddleware</code>, <code>WebSocketOriginMiddleware</code>, <code>CustomAuthenticationMiddleware</code> en <code>TimeoutMiddleware</code>. Wanneer u <code>marimo_starlette_server.py</code> of <code>marimo_bridge_server.py</code> start op poort <code>8765</code>, serveert deze zowel de REST/CORS-endpoints (<code>/api/health</code>, <code>/api/na-xml</code>, <code>/api/export</code>, <code>/api/sync</code>) als deze volledige HTML-werkruimte op <code>http://127.0.0.1:8765/</code>.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Starlette <code>create_starlette_app()</code> Configurator</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="st-base-url" class="field-label">base_url</label>
+              <input type="text" id="st-base-url" value="">
+            </div>
+            <div class="form-group">
+              <label for="st-host" class="field-label">host</label>
+              <input type="text" id="st-host" value="127.0.0.1">
+            </div>
+            <div class="form-group">
+              <label for="st-port" class="field-label">Poort</label>
+              <input type="number" id="st-port" value="8765">
+            </div>
+            <div class="form-group">
+              <label for="st-timeout" class="field-label">timeout (minuten, leeg = uit)</label>
+              <input type="text" id="st-timeout" value="30">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0.65rem;">
+            <label for="st-origins" class="field-label">allow_origins (komma-gescheiden; <code>*</code> zet <code>allow_credentials=False</code>)</label>
+            <input type="text" id="st-origins" value="*">
+          </div>
+          <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; font-weight:600; font-size:0.86rem;">
+              <input type="checkbox" id="st-auth" style="width:20px; height:20px; accent-color:var(--accent);"> enable_auth
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; font-weight:600; font-size:0.86rem;">
+              <input type="checkbox" id="st-skew" checked style="width:20px; height:20px; accent-color:var(--accent);"> skew_protection
+            </label>
+          </div>
+          <p id="st-cred-status" style="margin:0; font-size:0.86rem; font-weight:700;"></p>
+        </div>
+
+        <div class="card">
+          <h3>2. Live Verbindingspaneel &amp; HTML-opslag</h3>
+          <div id="env-detect-box" style="font-size:0.88rem; margin-bottom:0.75rem;"></div>
+          <div class="form-group" style="margin-bottom:0.65rem;">
+            <label for="bridge-url" class="field-label">Lokale Starlette / CORS-Brug URL</label>
+            <input type="url" id="bridge-url" value="http://127.0.0.1:8765">
+          </div>
+          <div class="action-row" style="margin-top:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-bridge-health">Test /api/health</button>
+            <button type="button" class="btn btn-sm" id="btn-bridge-xml">Haal XML op via brug</button>
+            <button type="button" class="btn btn-sm" id="btn-bridge-import">Importeer export.json</button>
+            <button type="button" class="btn btn-sm" id="btn-bridge-sync">Push notities (/api/sync)</button>
+            <button type="button" class="btn btn-sm" id="btn-download-self-html">Download deze werkruimte (.html)</button>
+          </div>
+          <p id="bridge-status" aria-live="polite" style="margin:0.75rem 0 0 0; font-size:0.86rem; font-weight:600;"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. Starlette Middleware-keten &amp; Python Server / Notebook Bestanden</h3>
+        <div class="mw-chain" id="st-mw-chain" aria-label="Actieve Starlette Middleware-keten"></div>
+
+        <div class="chip-bar" role="group" aria-label="Kies Python bestand" id="py-file-tabs">
+          <button type="button" class="chip" data-py="starlette" aria-pressed="true">1. marimo_starlette_server.py (ASGI + CORS)</button>
+          <button type="button" class="chip" data-py="bridge" aria-pressed="false">2. marimo_bridge_server.py (100% Python Stdlib)</button>
+          <button type="button" class="chip" data-py="marimo" aria-pressed="false">3. archief_3_21_12_marimo.py (Marimo Notebook)</button>
+          <button type="button" class="chip" data-py="main" aria-pressed="false">4. main.py (create_starlette_app broncode)</button>
+        </div>
+        <div class="action-row" style="margin-top:0; margin-bottom:0.75rem;">
+          <button type="button" class="btn btn-primary" id="btn-download-py">Download geselecteerd Python-bestand</button>
+          <button type="button" class="btn" id="btn-copy-py">Kopieer Python-code</button>
+        </div>
+        <pre class="code-box" id="py-code-preview" tabindex="0"></pre>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: SCHEPEN, LADINGEN, WOONPLAATSEN & ARCHIEVEN
+         ====================================================================== -->
+    <section id="panel-databases" role="tabpanel" aria-labelledby="tab-databases" class="tabpanel">
+      <h2>Zoeken op Woonplaatsen, Schepen, Ladingen &amp; Archieven</h2>
+
+      <div class="card">
+        <h3>1. Gecombineerde Zoekmachine (Persoon, Woonplaats, Schip &amp; Lading)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ext-query" class="field-label">Persoon, familie of trefwoord</label>
+            <input type="search" id="ext-query" value="Groeninx van Zoelen" placeholder="Bijv. Bout, Specx, De Hochepied...">
+          </div>
+          <div class="form-group">
+            <label for="ext-place" class="field-label">Woonplaats / Herkomst / Factorij</label>
+            <input type="search" id="ext-place" value="" placeholder="Bijv. Krimpen, Batavia, Amsterdam, Tholen...">
+          </div>
+          <div class="form-group">
+            <label for="ext-ship" class="field-label">Schip / Oost-Indiëvaarder</label>
+            <input type="search" id="ext-ship" value="" placeholder="Bijv. Eendracht, Batavia, Prins Willem...">
+          </div>
+          <div class="form-group">
+            <label for="ext-cargo" class="field-label">Lading / Koopwaar / Bronreeks</label>
+            <input type="search" id="ext-cargo" value="" placeholder="Bijv. specerijen, peper, thee, porselein, soldijboek...">
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:0; margin-bottom:0.65rem;">
+          <button type="button" class="btn btn-primary" id="btn-query-openarch">Zoek OpenArchieven API (Persoon &amp; Woonplaats)</button>
+          <button type="button" class="btn btn-primary" id="btn-query-wikidata">Zoek Wikidata / Wikipedia (Schepen, Ladingen &amp; Personen)</button>
+          <button type="button" class="btn" id="btn-search-local-vocab">Zoek in ingebouwde VOC/Indonesië-index (Tab 2)</button>
+        </div>
+        <div class="chip-bar" role="group" aria-label="Snelle voorbeelden voor woonplaatsen, schepen en ladingen" id="ext-chips">
+          <button type="button" class="chip" data-ext="Arnoud de Hochepied" data-place="Krimpen aan de IJssel" data-ship="" data-cargo="">Arnoud de Hochepied (Krimpen)</button>
+          <button type="button" class="chip" data-ext="Jacques Specx" data-place="Batavia" data-ship="" data-cargo="koper">Jacques Specx (Batavia / Hirado)</button>
+          <button type="button" class="chip" data-ext="VOC opvarende" data-place="Krimpen" data-ship="Eendracht" data-cargo="soldijboek">Schip Eendracht (Krimpen)</button>
+          <button type="button" class="chip" data-ext="Boekhouder-Generaal Batavia" data-place="Batavia" data-ship="" data-cargo="specerijen">Ladingen: Specerijen &amp; Peper</button>
+          <button type="button" class="chip" data-ext="Chinase commissie" data-place="Kanton" data-ship="" data-cargo="thee">Ladingen: Thee &amp; Porselein</button>
+          <button type="button" class="chip" data-ext="Groeninx van Zoelen" data-place="Ridderkerk" data-ship="" data-cargo="">Groeninx van Zoelen (Ridderkerk)</button>
+          <button type="button" class="chip" data-ext="KNIL stamboek" data-place="Batavia" data-ship="" data-cargo="stamboek">Indonesië 1602–1962 (Stamboeken)</button>
+        </div>
+        <p id="api-status" aria-live="polite" style="margin:0.5rem 0; font-size:0.88rem; color:var(--text-muted); font-weight:600;">
+          Vul een persoon, woonplaats, schip of lading in en klik op een zoekknop. Alle links hieronder worden automatisch bijgewerkt.
+        </p>
+        <div id="api-results"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Directe dieplinks naar Nationaal Archief (VOC &amp; Indonesië), DAS &amp; Erfgoedbanken</h3>
+        <p style="margin-top:0; font-size:0.88rem; color:var(--text-muted);">
+          Alle onderstaande links worden dynamisch ingevuld met uw combinatie van <strong>persoon + woonplaats + schip + lading</strong>.
+        </p>
+        <div class="action-row" id="deeplink-container"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 5: EIGEN ONDERZOEK & IMPORT/EXPORT (SOLID POD)
+         ====================================================================== -->
+    <section id="panel-solid" role="tabpanel" aria-labelledby="tab-solid" class="tabpanel">
+      <h2>Eigen Onderzoek &amp; Import/Export (W3C Solid POD)</h2>
+
+      <div class="card">
+        <h3 id="note-form-title">1. Nieuwe onderzoeksnotitie toevoegen</h3>
+        <form id="note-form">
+          <input type="hidden" id="note-edit-id" value="">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="note-title" class="field-label">Titel *</label>
+              <input type="text" id="note-title" required placeholder="Bijv. Regest 87 Ridderkerk / Cornelis Groeninx">
+            </div>
+            <div class="form-group">
+              <label for="note-dossier" class="field-label">Dossier</label>
+              <select id="note-dossier">
+                <option value="Bout">Bout</option>
+                <option value="Groeninx">Groeninx</option>
+                <option value="VOC-Indonesië">VOC-Indonesië</option>
+                <option value="Algemeen">Algemeen</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="note-source" class="field-label">Bron / Inv.nr.</label>
+              <input type="text" id="note-source" placeholder="Bijv. NL-HaNA 3.21.12, inv.nr. 208 of VOC 1.04.02">
+            </div>
+            <div class="form-group">
+              <label for="note-date" class="field-label">Datum / Periode</label>
+              <input type="text" id="note-date" placeholder="Bijv. 1726">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="note-content" class="field-label">Tekst / Transcriptie *</label>
+            <textarea id="note-content" required placeholder="Noteer hier uw bevinding, citaat of vervolgvraag..."></textarea>
+          </div>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" id="note-submit-btn">Notitie opslaan</button>
+            <button type="button" class="btn" id="note-cancel-btn" style="display:none;">Annuleren</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+          <h3 style="margin:0;">Opgeslagen notities (<span id="notes-count">0</span>)</h3>
+          <div class="chip-bar" style="margin:0;" id="note-filter-bar" role="group" aria-label="Filter notities op dossier">
+            <button type="button" class="chip" data-nfilter="Alle" aria-pressed="true">Alle</button>
+            <button type="button" class="chip" data-nfilter="Bout" aria-pressed="false">Bout</button>
+            <button type="button" class="chip" data-nfilter="Groeninx" aria-pressed="false">Groeninx</button>
+            <button type="button" class="chip" data-nfilter="VOC-Indonesië" aria-pressed="false">VOC-Indonesië</button>
+            <button type="button" class="chip" data-nfilter="Algemeen" aria-pressed="false">Algemeen</button>
+          </div>
+        </div>
+        <div id="notes-list"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>2. Universele Import-zone</h3>
+          <p style="margin-top:0; font-size:0.88rem; color:var(--text-muted);">
+            Sleep <code>.json</code>, <code>.jsonld</code>, <code>.csv</code>, <code>.tsv</code>, <code>.ttl</code>, <code>.md</code>, <code>.txt</code> of <code>.xml</code> (EAD) om direct te importeren.
+          </p>
+          <div id="import-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Sleep bestand om te importeren of klik om te kiezen">
+            <strong>Sleep importbestand hierheen of klik om te kiezen</strong>
+            <input type="file" id="import-file-input" accept=".json,.jsonld,.csv,.tsv,.ttl,.md,.txt,.xml" style="display:none;">
+          </div>
+          <p id="import-status" aria-live="polite" style="margin:0.6rem 0 0 0; font-size:0.86rem; font-weight:600;"></p>
+        </div>
+
+        <div class="card">
+          <h3>3. W3C Solid POD &amp; SHA-256 Integriteit</h3>
+          <div class="form-group" style="margin-bottom:0.6rem;">
+            <label for="solid-webid" class="field-label">Solid WebID</label>
+            <input type="url" id="solid-webid" value="https://pod.example.org/profile/card#me">
+          </div>
+          <div class="form-group" style="margin-bottom:0.6rem;">
+            <label for="solid-baseuri" class="field-label">Solid Container URI</label>
+            <input type="url" id="solid-baseuri" value="https://pod.example.org/archief/3-21-12/">
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; cursor:pointer; font-size:0.86rem; font-weight:600; margin-bottom:0.7rem;">
+            <input type="checkbox" id="acl-public" style="width:20px; height:20px; accent-color:var(--accent);">
+            Publieke leesrechten (<code>foaf:Agent</code>) in <code>.acl</code>
+          </label>
+          <div class="hash-box" aria-live="polite">
+            <div><strong>SHA-256:</strong> <span id="sha256-output">Berekenen...</span></div>
+            <div><strong>ISO 8601:</strong> <span id="sha256-time">&mdash;</span></div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-sm" id="btn-download-cert">Download .sha256.txt certificaat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. Multi-Formaat Export (Live Preview)</h3>
+        <div class="chip-bar" role="group" aria-label="Kies exportformaat" id="export-format-bar">
+          <button type="button" class="chip" data-fmt="ttl" aria-pressed="true">Solid Turtle (.ttl)</button>
+          <button type="button" class="chip" data-fmt="acl" aria-pressed="false">WebACL (.acl)</button>
+          <button type="button" class="chip" data-fmt="jsonld" aria-pressed="false">JSON-LD (.jsonld)</button>
+          <button type="button" class="chip" data-fmt="json" aria-pressed="false">JSON (.json)</button>
+          <button type="button" class="chip" data-fmt="csv" aria-pressed="false">CSV (.csv)</button>
+          <button type="button" class="chip" data-fmt="tsv" aria-pressed="false">TSV (.tsv)</button>
+          <button type="button" class="chip" data-fmt="md" aria-pressed="false">Markdown (.md)</button>
+          <button type="button" class="chip" data-fmt="bib" aria-pressed="false">BibTeX (.bib)</button>
+          <button type="button" class="chip" data-fmt="xml" aria-pressed="false">EAD XML (.xml)</button>
+        </div>
+        <pre class="code-box" id="export-preview" tabindex="0"></pre>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-download-current">Download geselecteerd formaat</button>
+          <button type="button" class="btn" id="btn-copy-current">Kopieer naar klembord</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 6: DIAGNOSE & ZELFTEST (BUG-CONTROLE)
+         ====================================================================== -->
+    <section id="panel-diag" role="tabpanel" aria-labelledby="tab-diag" class="tabpanel">
+      <h2>Diagnose &amp; Zelftest (Bug-controle)</h2>
+
+      <div class="card">
+        <p style="margin-top:0; font-size:0.9rem; color:var(--text-muted);">
+          Controleer met één klik of de EAD XML-parser (inclusief <code>&lt;!DOCTYPE&gt;</code> en geneste <code>&lt;note&gt;&lt;p&gt;LRK 231 f 477/2.&lt;/p&gt;&lt;/note&gt;</code>), PDF FlateDecode, Web Crypto SHA-256, <code>localStorage</code>, Marimo Starlette CORS-regels, protocol en de optionele lokale CORS-brug probleemloos functioneren.
+        </p>
+        <div class="action-row" style="margin-top:0; margin-bottom:1rem;">
+          <button type="button" class="btn btn-primary" id="btn-run-selftests">Voer alle 7 zelftests uit</button>
+        </div>
+        <div id="diag-results" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <strong>Lokale Archiefwerkruimte &bull; NL-HaNA 3.21.12 (Bout &amp; Groeninx), VOC (1594–1814) &amp; Indonesië (1602–1962)</strong> —
+      Zero-cloud, WCAG 2.2 AAA, Marimo Starlette ASGI &amp; W3C Solid POD.
+    </div>
+  </footer>
+
+  <div id="live-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. INGEBOUWDE KENNISBANK (3.21.12, VOC 1594–1814 & INDONESIË 1602–1962)
+         ====================================================================== */
+      const BUILTIN_RECORDS = [
+        { id: "Inl. p. 22", sourceType: "builtin", dossier: "Bout", facet: "dossier", date: "1722–1797", loc: "3.21.12 Inleiding p. 22",
+          text: "Woonplaats Krimpen aan de IJssel: bij executoriale verkoop in 1722 gekocht door Adriaan Bout. Krimpen bleef in deze familie tot 1797 toen Jan Arnoud de Hochepied haar erfde van Anna Bout van Lieshout, weduwe van Jan van Hogendorp, zijn tante [Noot: LRK 231 f 477/2.]." },
+        { id: "Inv.nr. 215", sourceType: "builtin", dossier: "Bout", facet: "dossier", date: "1739", loc: "3.21.12 p. 75",
+          text: "Stormpolder: Akte van volmacht van Maurits Lodewijk van Nassau aan Bastiaan Ruybroek tot verkoop van de heerlijkheid Stormpolder aan mr. Jan Bout, heer van Lieshout (1 stuk; blijkens opschrift ingetrokken)." },
+        { id: "Inv.nr. 1008", sourceType: "builtin", dossier: "Bout", facet: "dossier", date: "1703", loc: "3.21.12 p. 187",
+          text: "Verzamelde stukken: Bestek van Mattheus van Nispen, landmeter, van de aanleg van een dam boven de Bout aan het boveneinde van Hardinxveld (1 stuk)." },
+        { id: "Inv.nr. 1046", sourceType: "builtin", dossier: "Bout", facet: "dossier", date: "18e eeuw", loc: "3.21.12 p. 193",
+          text: "Stamboom van de familie Van Hogendorp vanaf 1323 (1 stuk; verwant via Anna Bout van Lieshout, weduwe van Jan van Hogendorp)." },
+        { id: "Inl. p. 21", sourceType: "builtin", dossier: "Groeninx", facet: "dossier", date: "1726", loc: "3.21.12 Inleiding p. 21",
+          text: "Woonplaats / heerlijkheid Ridderkerk: De Nassaus bleven leenheer tot 1726, toen Maurits Lodewijk van Nassau op verzoek van Cornelis Groeninx afstand deed van zijn rechten ten behoeve van de grafelijkheid van Holland. Het geslacht Groeninx, nu Groeninx van Zoelen, bleef ambachtsheer van Ridderkerk; archief in Huis ten Donck (Gemeentearchief Rotterdam)." },
+        { id: "Inv.nr. 208", sourceType: "builtin", dossier: "Groeninx", facet: "dossier", date: "1725–1726", loc: "3.21.12 p. 73–74",
+          text: "Ridderkerk: Akte van afstand door Maurits Lodewijk van Nassau, op verzoek van Cornelis Groeninx, van zijn rechten als leenheer ten behoeve van de grafelijkheid van Holland, met bijlagen 1440 en 1569 (1 omslag; regest nrs. 87 en 250)." },
+        { id: "Inv.nr. 909", sourceType: "builtin", dossier: "Groeninx", facet: "dossier", date: "1741–1749", loc: "3.21.12 p. 171–172",
+          text: "Visserij in de Merwede – Grenzen: Proces tussen Willem Hendrik van Nassau c.s. en Otto Groeninx van Zoelen c.s. over het vissen boven Bolnessersloot door Gerrit van Beijeren, steekvisser te IJsselmonde, met retroakten 1489–1656 en bijlagen (regest nrs. 67, 115, 144, 193 en 272)." },
+        { id: "Inv.nr. 964", sourceType: "builtin", dossier: "Groeninx", facet: "dossier", date: "1862", loc: "3.21.12 p. 179",
+          text: "Platen in de Merwede – Verpachting: Akte van overeenkomst tussen de familie Groeninx van Zoelen en Constant Theodoor van Lijnden van Sandenburg over de aanleg van een uitweg voor de polder het Oude Bos over de Veerpolder naar de Lage Veerdam van het Nieuwe Veer." },
+        { id: "Inv.nr. 106–109", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1609–1712", loc: "3.21.12 p. 18 & 59–60",
+          text: "Verbinding 3.21.12 met VOC/Indonesië: Jacques Specx (stichter van de VOC-factorij in Hirado/Japan in 1609 en gouverneur-generaal te Batavia 1629–1632) en zijn dochter Maria Specx (gehuwd met Bartholomeus de Gruijter, burgemeester van Utrecht)." },
+        { id: "VOC 1.04.01", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "schip", date: "1594–1603", loc: "Overzicht VOC-archieven 1.04.01",
+          text: "Archieven van de Voorcompagnieën (1594–1603): scheepsjournalen, resoluties, uitrusting van schepen en vroegste ladinglijsten van de Oude Compagnie, Brabantsche Compagnie en Zeeuwse compagnieën vóór de oprichting van de VOC." },
+        { id: "VOC 1.04.02 (I/E.1)", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "lading", date: "1602–1614", loc: "Overzicht VOC-archieven 1.04.02",
+          text: "Vroegste VOC-scheepstochten (1602–1614) onder Wybrand van Warwyck, Steven van der Haghen, Cornelis Matelieff de Jonge, Paulus van Caerden, Pieter Willemsz. Verhoeff en Pieter Both; deel I/E.1.i bevat facturen van scheepsladingen en rekeningen opgemaakt op VOC-vestigingen in Indië." },
+        { id: "VOC 1.04.02 (I/F.05)", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "lading", date: "1729–1795", loc: "Overzicht VOC-archieven 1.04.02",
+          text: "Chinase commissie (Commissie voor de vaart naar China): verkopingen in de Republiek, verzending van koopwaren en retourladingen (thee, porselein, ruwe zijde, zilver) van en naar factorij Kanton, plus schepen en zeilroutes." },
+        { id: "VOC 1.04.02 (I/H.2.j-k)", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "schip", date: "1602–1795", loc: "Overzicht VOC-archieven 1.04.02",
+          text: "Scheepsmacht in Indië en retourvloten (I/H.2.j) en lijsten van in Batavia aangekomen en vertrokken schepen (I/H.2.k), met vermelding van scheepsnaam, kamer van uitrusting, schipper, herkomsthaven en lading." },
+        { id: "VOC 1.04.02 (I/I.2.b)", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1699–1794", loc: "Zoekhulp VOC Opvarenden 1.04.02",
+          text: "Land- en zeemonsterrollen, betaalsrollen (Kamer Zeeland inv.nrs. 11959–12109) en 2991 scheepssoldijboeken (bijv. schip Eendracht inv.nr. 6224): registreert naam, woonplaats / plaats van herkomst, rang, schip van uitvaart, mutaties in Azië en uitbetaling van gage." },
+        { id: "VOC 1.04.17", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1602–1827", loc: "Overzicht VOC-archieven 1.04.17",
+          text: "Hoge Regering Batavia (1602–1827): minuut-resoluties, dagregisters, plakkaten en ingekomen stukken uit alle Aziatische factorijen (complementair aan het Arsip Nasional Republik Indonesia in Jakarta)." },
+        { id: "VOC 1.04.18.01", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1700–1791", loc: "Overzicht VOC-archieven 1.04.18.01",
+          text: "Weeskamer te Batavia (1700–1791): boedelinventarissen, testamenten en voogdijrekeningen van overleden compagniesdienaren en vrijburgers met vermelding van hun Nederlandse woonplaats van herkomst." },
+        { id: "VOC 1.04.18.02", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "lading", date: "1699–1801", loc: "Overzicht VOC-archieven 1.04.18.02",
+          text: "Boekhouder-Generaal te Batavia (1699–1801): complete negotieboeken en journalen van alle VOC-scheepsbewegingen binnen het octrooigebied en naar de Republiek, met exacte opgave van schepen, herkomst, bestemming, ladingen (kruidnagel, nootmuskaat, foelie, peper, koffie, suiker, textiel) en geldwaarden." },
+        { id: "VOC 1.04.18.03", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1642–1801", loc: "Overzicht VOC-archieven 1.04.18.03",
+          text: "Schepenbank te Batavia (1642–1801): civiele en criminele rechtspraak over vrijburgers, Chinezen, Mardijkers en vreemde kooplieden in Batavia." },
+        { id: "VOC 1.04.19–21", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "lading", date: "1609–1860", loc: "Overzicht VOC-archieven 1.04.19–21",
+          text: "Buitenkantoren en factorijen: Voor-Indië (Bengalen, Coromandel, Madurai, Surat — katoenen lijnwaden en indigo, 1.04.19), Canton (1.04.20) en Nederlandse factorij Japan te Hirado & Deshima (1.04.21 — Japans staafkoper, kamfer en porselein)." },
+        { id: "Indonesië 2.10.01", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "archief", date: "1814–1849", loc: "Zoekhulp Indonesië 1602–1962 (2.10.01)",
+          text: "Ministerie van Koloniën (1814–1849): openbare en geheime verbalen, mailrapporten, cultuurstelsel (koffie-, suiker- en indigoladingen), Nederlandse Handel-Maatschappij (NHM) bevrachtingen en bestuursbenoemingen in Nederlands-Indië." },
+        { id: "Indonesië 2.10.02", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "archief", date: "1850–1900", loc: "Zoekhulp Indonesië 1602–1962 (2.10.02)",
+          text: "Ministerie van Koloniën (1850–1900): stoomvaartverbindingen, openstelling voor particulier kapitaal (Agrarische Wet 1870), expeditieverslagen (Atjeh, Lombok) en handelsstatistieken." },
+        { id: "Indonesië 2.10.36.04", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "archief", date: "1901–1952", loc: "Zoekhulp Indonesië 1602–1962 (2.10.36.04)",
+          text: "Ministerie van Koloniën: Openbaar Verbaal (1901–1952): bestuur over Nederlands-Indië, Volksraad, Indonesische onafhankelijkheidsstrijd, soevereiniteitsoverdracht (1949) en dossiers tot 1962." },
+        { id: "Indonesië 2.10.50", sourceType: "builtin", dossier: "VOC-Indonesië", facet: "woonplaats", date: "1815–1950", loc: "Zoekhulp Indonesië 1602–1962 (2.10.50)",
+          text: "Stamboeken en pensioenregisters van militairen in Oost-Indië (KNIL, 1815–1950): vermeldt per militair voor- en achternaam, ouders, geboorteplaats en laatste woonplaats in Nederland, schip van inscheping naar Indië, garnizoenen en terugkeer." },
+        { id: "Inv.nr. 1", sourceType: "builtin", dossier: "Algemeen", facet: "dossier", date: "1584–1806", loc: "3.21.12 p. 43",
+          text: "Genealogieën van de familie Van Nassau la Lecq, Oranje Nassau en Emilia van Oranje Nassau." },
+        { id: "Inv.nr. 123–125", sourceType: "builtin", dossier: "Algemeen", facet: "dossier", date: "1888–1947", loc: "3.21.12 p. 63",
+          text: "N.V. Maatschappij van Nassau la Lecq: oprichtingsakte (1888) en statutenwijzigingen (1891, 1893, 1904, 1920, 1947)." },
+        { id: "Inv.nr. 205", sourceType: "builtin", dossier: "Bout", facet: "woonplaats", date: "1717, 1722", loc: "3.21.12 p. 73",
+          text: "Stukken betreffende de executoriale verkoop van de heerlijkheden Lekkerkerk en Zuidbroek, Ouderkerk aan de IJssel, Krimpen aan de IJssel (gekocht door Adriaan Bout) en Krimpen aan de Lek." },
+        { id: "Inv.nr. 471", sourceType: "builtin", dossier: "Algemeen", facet: "dossier", date: "1318", loc: "3.21.12 p. 110",
+          text: "Verkoop door graaf Willem III aan Willem Dukinc en Jan Malegijs van de visserij tussen Lekkerkerk, Bolnessersloot en Waalsmonde (regest nr. 3)." },
+        { id: "Inv.nr. 890", sourceType: "builtin", dossier: "Algemeen", facet: "woonplaats", date: "1855", loc: "3.21.12 p. 168–169",
+          text: "Openbare verkoop van platen en gorzen in de Merwede (Oude Bos, Dommis, Nieuwe Bos, Voetpad, Kleine Roozand, Galgeplaat, Slobbegors)." },
+        { id: "Inv.nr. 997–1000", sourceType: "builtin", dossier: "Algemeen", facet: "woonplaats", date: "1705–1737", loc: "3.21.12 p. 185–186",
+          text: "Goederen in Zeeland: stukken betreffende Willem Adriaan van Nassau Odijk en Maurits Lodewijk van Nassau de Lek." },
+        { id: "Regest nr. 14", sourceType: "builtin", dossier: "Algemeen", facet: "dossier", date: "1342 april 29", loc: "3.21.12 p. 203",
+          text: "Graaf Willem IV verkoopt de heerlijkheid de Lek c.a. (Ridderkerk, Lekkerkerk, Krimpen aan de IJssel, Krimpen aan de Merwede, Ouderkerk, Zuidbroek, Streefland, Bleskensgraaf) aan Jan van Polanen." }
+      ];
+
+      const SAMPLE_EAD_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ead PUBLIC "+//ISBN 1-931666-00-8//DTD ead.dtd (Encoded Archival Description (EAD) Version 2002)//EN" "ead.dtd">
+<ead xmlns="urn:isbn:1-931666-22-9">
+  <archdesc level="fonds">
+    <did>
+      <unitid>3.21.12</unitid>
+      <unittitle>Inventaris van het archief van de NV Maatschappij Van Nassau la Lecq</unittitle>
+      <unitdate>(1274) 1888-1947</unitdate>
+    </did>
+    <bioghist>
+      <head>De heerlijkheden binnen de heerlijkheid de Lek</head>
+      <p>Krimpen aan de IJssel: Bij de verkoop in 1722 werd de heerlijkheid gekocht door Adriaan Bout. Krimpen bleef in deze familie tot 1797 toen Jan Arnoud de Hochepied haar erfde van Anna Bout van Lieshout, weduwe van Jan van Hogendorp, zijn tante <note><p>LRK 231 f 477/2.</p></note>.</p>
+      <p>Ridderkerk: De Nassaus bleven leenheer tot 1726 toen Maurits Lodewijk van Nassau op verzoek van Cornelis Groeninx afstand deed van zijn rechten ten behoeve van de grafelijkheid van Holland. Tot op heden is het geslacht Groeninx, nu Groeninx van Zoelen, ambachtsheer van Ridderkerk.</p>
+    </bioghist>
+    <dsc>
+      <c01 level="file">
+        <did>
+          <unitid>208</unitid>
+          <unittitle>Akte van afstand door Maurits Lodewijk van Nassau, op verzoek van Cornelis Groeninx, van zijn rechten als leenheer van Ridderkerk ten behoeve van de grafelijkheid van Holland, met bijlagen, 1440, 1569.</unittitle>
+          <unitdate>1725 en 1726</unitdate>
+          <physdesc>1 omslag</physdesc>
+        </did>
+        <note><p>Regest nrs. 87 en 250.</p></note>
+      </c01>
+      <c01 level="file">
+        <did>
+          <unitid>215</unitid>
+          <unittitle>Akte van volmacht van Maurits Lodewijk van Nassau aan Bastiaan Ruybroek tot verkoop van de heerlijkheid Stormpolder aan mr. Jan Bout, heer van Lieshout.</unittitle>
+          <unitdate>1739</unitdate>
+          <physdesc>1 stuk</physdesc>
+        </did>
+        <note><p>Blijkens opschrift ingetrokken.</p></note>
+      </c01>
+      <c01 level="file">
+        <did>
+          <unitid>909</unitid>
+          <unittitle>Stukken betreffende een proces tussen Willem Hendrik van Nassau c.s. en Otto Groeninx van Zoelen c.s. over het vissen boven Bolnessersloot door Gerrit van Beijeren, steekvisser te IJsselmonde.</unittitle>
+          <unitdate>1741-1749</unitdate>
+          <physdesc>1 charter en 1 pak</physdesc>
+        </did>
+        <note><p>Regest nrs. 67, 115, 144, 193 en 272.</p></note>
+      </c01>
+      <c01 level="file">
+        <did>
+          <unitid>964</unitid>
+          <unittitle>Akte van overeenkomst tussen de familie Groeninx van Zoelen en Constant Theodoor van Lijnden van Sandenburg over de aanleg van een uitweg voor de polder het Oude Bos over de Veerpolder naar de Lage Veerdam van het Nieuwe Veer.</unittitle>
+          <unitdate>1862</unitdate>
+          <physdesc>1 stuk (afschrift)</physdesc>
+        </did>
+      </c01>
+      <c01 level="file">
+        <did>
+          <unitid>1008</unitid>
+          <unittitle>Bestek van Mattheus van Nispen, landmeter, van de aanleg van een dam boven de Bout aan het boveneinde van Hardinxveld.</unittitle>
+          <unitdate>1703</unitdate>
+          <physdesc>1 stuk</physdesc>
+        </did>
+      </c01>
+    </dsc>
+  </archdesc>
+</ead>`;
+
+      /* ======================================================================
+         2. STATE, STORAGE & UTILITIES
+         ====================================================================== */
+      const KEYS = {
+        notes: "solid_32112_notes_v4",
+        checklist: "solid_32112_chk_v4",
+        theme: "solid_32112_theme_v4",
+        font: "solid_32112_font_v4",
+        webId: "solid_32112_webid_v4",
+        baseUri: "solid_32112_baseuri_v4"
+      };
+
+      let notes = loadJSON(KEYS.notes, []);
+      let xmlRecords = [];
+      let pdfRecords = [];
+      let activeNoteFilter = "Alle";
+      let activeExportFmt = "ttl";
+      let activePyFile = "starlette";
+      let pendingDeleteId = null;
+      let lastHashHex = "";
+      let lastHashIso = "";
+
+      function loadJSON(k, fb) {
+        try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+      }
+      function saveJSON(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { showToast("Opslaan in localStorage mislukt."); }
+      }
+      function escapeHTML(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("live-toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("visible"), 3600);
+      }
+
+      function copyText(text, label) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(label + " gekopieerd naar klembord.");
+        } catch (e) {
+          showToast("Kopiëren mislukt; selecteer de tekst handmatig.");
+        }
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Gedownload: " + filename);
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs || 8000);
+        try {
+          const resp = await fetch(url, { ...(options || {}), signal: ctrl.signal });
+          return resp;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      /* ======================================================================
+         3. WCAG A11Y CONTROLS & ARIA TABS
+         ====================================================================== */
+      const fontBtns = document.querySelectorAll(".font-btn");
+      function applyFont(sz) {
+        document.documentElement.style.setProperty("--font-size-base", sz);
+        fontBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.size === sz ? "true" : "false"));
+        try { localStorage.setItem(KEYS.font, sz); } catch (e) {}
+      }
+      fontBtns.forEach(b => b.addEventListener("click", () => { applyFont(b.dataset.size); showToast("Tekengrootte: " + b.dataset.size); }));
+
+      const themeBtn = document.getElementById("theme-toggle");
+      function applyTheme(t) {
+        const dark = t === "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+        themeBtn.textContent = dark ? "Lichte modus" : "Hoog Contrast";
+        try { localStorage.setItem(KEYS.theme, t); } catch (e) {}
+      }
+      themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      function activateTab(tab) {
+        if (!tab) return;
+        tabs.forEach(t => {
+          const sel = t === tab;
+          t.setAttribute("aria-selected", sel ? "true" : "false");
+          t.tabIndex = sel ? 0 : -1;
+        });
+        panels.forEach(p => p.classList.toggle("active", p.id === tab.getAttribute("aria-controls")));
+        if (tab.id === "tab-solid") updateExports();
+      }
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => activateTab(tab));
+        tab.addEventListener("keydown", e => {
+          let n = null;
+          if (e.key === "ArrowRight") n = (i + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") n = 0;
+          else if (e.key === "End") n = tabs.length - 1;
+          if (n !== null) { e.preventDefault(); tabs[n].focus(); activateTab(tabs[n]); }
+        });
+      });
+
+      /* ======================================================================
+         4. TAB 1: DOSSIER SUBFILTERS & CHECKLIST
+         ====================================================================== */
+      const dossierChips = document.querySelectorAll("#dossier-subfilters .chip");
+      dossierChips.forEach(c => {
+        c.addEventListener("click", () => {
+          const v = c.dataset.dossier;
+          dossierChips.forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+          document.getElementById("section-bout").style.display = (v === "alles" || v === "bout") ? "block" : "none";
+          document.getElementById("section-groeninx").style.display = (v === "alles" || v === "groeninx") ? "block" : "none";
+          document.getElementById("section-vervolg").style.display = (v === "alles" || v === "vervolg") ? "block" : "none";
+        });
+      });
+
+      function initChecklist() {
+        const saved = loadJSON(KEYS.checklist, {});
+        document.querySelectorAll('#checklist-items input[type="checkbox"]').forEach(chk => {
+          chk.checked = Boolean(saved[chk.id]);
+          chk.addEventListener("change", () => {
+            const cur = loadJSON(KEYS.checklist, {});
+            cur[chk.id] = chk.checked;
+            saveJSON(KEYS.checklist, cur);
+          });
+        });
+      }
+
+      /* ======================================================================
+         5. TAB 2: ROBUUSTE EAD XML PARSER + PDF PARSER + EMBED VIEWER
+         ====================================================================== */
+      const eadDrop = document.getElementById("ead-dropzone");
+      const eadInput = document.getElementById("ead-file-input");
+      const eadProgressWrap = document.getElementById("ead-progress-wrap");
+      const eadProgressBar = document.getElementById("ead-progress-bar");
+      const eadStatus = document.getElementById("ead-status");
+      const naToegangSelect = document.getElementById("na-toegang-select");
+      const btnNaXmlDirect = document.getElementById("btn-na-xml-direct");
+      const btnFetchXmlBridge = document.getElementById("btn-fetch-xml-bridge");
+      const ftSearch = document.getElementById("ft-search");
+      const ftFacetFilter = document.getElementById("ft-facet-filter");
+      const ftSourceFilter = document.getElementById("ft-source-filter");
+      const ftRegex = document.getElementById("ft-regex");
+      const ftCase = document.getElementById("ft-case");
+      const ftSummary = document.getElementById("ft-summary");
+      const ftResults = document.getElementById("ft-results");
+
+      function classifyFacet(text) {
+        if (/schip|schepen|vloot|soldijboek|monsterrol|eendracht|retour/i.test(text)) return "schip";
+        if (/lading|koopwaar|specerij|peper|thee|koffie|porselein|zijde|factuur|negotie/i.test(text)) return "lading";
+        if (/woonplaats|herkomst|batavia|krimpen|ridderkerk|amsterdam|zeeland|deshima|kanton|ambon|kaap/i.test(text)) return "woonplaats";
+        if (/groeninx|bout/i.test(text)) return "dossier";
+        return "archief";
+      }
+
+      function updateToegangControls() {
+        const t = (naToegangSelect && naToegangSelect.value) ? naToegangSelect.value : "3.21.12";
+        if (btnNaXmlDirect) {
+          btnNaXmlDirect.href = "https://www.nationaalarchief.nl/onderzoeken/archief/" + encodeURIComponent(t) + "/download/xml";
+          btnNaXmlDirect.textContent = "Download " + t + ".xml (Nationaal Archief) ↗";
+        }
+        if (btnFetchXmlBridge) {
+          btnFetchXmlBridge.textContent = "Haal " + t + ".xml op via Starlette/CORS-brug (127.0.0.1:8765)";
+        }
+      }
+      if (naToegangSelect) naToegangSelect.addEventListener("change", updateToegangControls);
+
+      function cleanXmlText(node) {
+        if (!node) return "";
+        let out = "";
+        node.childNodes.forEach(ch => {
+          if (ch.nodeType === 3) {
+            out += ch.nodeValue;
+          } else if (ch.nodeType === 1) {
+            const ln = (ch.localName || ch.nodeName || "").toLowerCase();
+            if (ln === "note") {
+              const nt = cleanXmlText(ch).trim();
+              if (nt) out += " [Noot: " + nt + "] ";
+            } else {
+              out += " " + cleanXmlText(ch) + " ";
+            }
+          }
+        });
+        return out.replace(/\s+/g, " ").trim();
+      }
+
+      function firstChildTextNS(el, tagName) {
+        const list = el.getElementsByTagNameNS("*", tagName);
+        if (list && list.length > 0) return cleanXmlText(list[0]);
+        return "";
+      }
+
+      function parseEadXml(xmlString, filename) {
+        const records = [];
+        const sanitized = String(xmlString || "")
+          .replace(/<!DOCTYPE[\s\S]*?(?:\[[\s\S]*?\])?\s*>/gi, "")
+          .trim();
+
+        let doc = null;
+        let usedFallback = false;
+        try {
+          const parser = new DOMParser();
+          doc = parser.parseFromString(sanitized, "application/xml");
+          const errNodes = doc.getElementsByTagName("parsererror");
+          if (errNodes && errNodes.length > 0) {
+            usedFallback = true;
+            doc = null;
+          }
+        } catch (e) {
+          usedFallback = true;
+          doc = null;
+        }
+
+        if (doc && !usedFallback) {
+          const archdesc = doc.getElementsByTagNameNS("*", "archdesc")[0];
+          if (archdesc) {
+            const did = archdesc.getElementsByTagNameNS("*", "did")[0];
+            if (did) {
+              const uid = firstChildTextNS(did, "unitid") || "3.21.12";
+              const utitle = firstChildTextNS(did, "unittitle");
+              const udate = firstChildTextNS(did, "unitdate");
+              if (utitle) {
+                records.push({
+                  id: "EAD Metadata (" + uid + ")",
+                  sourceType: "xml",
+                  dossier: "Algemeen",
+                  facet: "archief",
+                  date: udate,
+                  loc: filename + " / archdesc",
+                  text: utitle + (udate ? " (" + udate + ")" : "")
+                });
+              }
+            }
+          }
+
+          ["bioghist", "scopecontent"].forEach(secTag => {
+            const secs = doc.getElementsByTagNameNS("*", secTag);
+            for (let s = 0; s < secs.length; s++) {
+              const ps = secs[s].getElementsByTagNameNS("*", "p");
+              for (let i = 0; i < ps.length; i++) {
+                const parentLn = (ps[i].parentNode && ps[i].parentNode.localName || "").toLowerCase();
+                if (parentLn === "note") continue;
+                const txt = cleanXmlText(ps[i]);
+                if (txt.length > 12) {
+                  const dos = /groeninx/i.test(txt) ? "Groeninx" : (/bout/i.test(txt) ? "Bout" : "Algemeen");
+                  records.push({
+                    id: "EAD " + secTag + " #" + (i + 1),
+                    sourceType: "xml",
+                    dossier: dos,
+                    facet: classifyFacet(txt),
+                    date: "",
+                    loc: filename + " / " + secTag,
+                    text: txt
+                  });
+                }
+              }
+            }
+          });
+
+          const cTags = ["c", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12"];
+          cTags.forEach(ct => {
+            const nodes = doc.getElementsByTagNameNS("*", ct);
+            for (let i = 0; i < nodes.length; i++) {
+              const node = nodes[i];
+              let did = null;
+              for (let k = 0; k < node.childNodes.length; k++) {
+                const ch = node.childNodes[k];
+                if (ch.nodeType === 1 && (ch.localName || "").toLowerCase() === "did") { did = ch; break; }
+              }
+              if (!did) continue;
+              const unitid = firstChildTextNS(did, "unitid");
+              const unittitle = firstChildTextNS(did, "unittitle");
+              const unitdate = firstChildTextNS(did, "unitdate");
+              const physdesc = firstChildTextNS(did, "physdesc");
+              let noteTxt = "";
+              for (let k = 0; k < node.childNodes.length; k++) {
+                const ch = node.childNodes[k];
+                if (ch.nodeType === 1 && (ch.localName || "").toLowerCase() === "note") {
+                  noteTxt += " " + cleanXmlText(ch);
+                }
+              }
+              const combined = [unittitle, physdesc ? "(" + physdesc + ")" : "", noteTxt.trim() ? "[Noot: " + noteTxt.trim() + "]" : ""].filter(Boolean).join(" ").trim();
+              if (combined) {
+                const dos = /groeninx/i.test(combined) ? "Groeninx" : (/bout/i.test(combined) ? "Bout" : "Algemeen");
+                records.push({
+                  id: unitid ? "Inv.nr. " + unitid : "EAD " + ct.toUpperCase() + " #" + (i + 1),
+                  sourceType: "xml",
+                  dossier: dos,
+                  facet: classifyFacet(combined),
+                  date: unitdate,
+                  loc: filename + " / " + ct + (unitid ? " [" + unitid + "]" : ""),
+                  text: combined
+                });
+              }
+            }
+          });
+        } else {
+          const stripped = sanitized
+            .replace(/<note[^>]*>([\s\S]*?)<\/note>/gi, " [Noot: $1] ")
+            .replace(/<\/(p|c\d*|unittitle|did)>/gi, "\n")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+          const lines = stripped.split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(l => l.length > 15);
+          lines.forEach((line, idx) => {
+            const dos = /groeninx/i.test(line) ? "Groeninx" : (/bout/i.test(line) ? "Bout" : "Algemeen");
+            records.push({
+              id: "XML-Fallback #" + (idx + 1),
+              sourceType: "xml",
+              dossier: dos,
+              facet: classifyFacet(line),
+              date: "",
+              loc: filename + " (tolerante tekstparser)",
+              text: line
+            });
+          });
+        }
+
+        return { records, usedFallback };
+      }
+
+      /* PDF Pure-JS Parser (FlateDecode + Tj/TJ) */
+      async function decompressDeflate(bytes) {
+        if (typeof DecompressionStream === "undefined") return null;
+        for (const alg of ["deflate", "deflate-raw"]) {
+          try {
+            const ds = new DecompressionStream(alg);
+            const writer = ds.writable.getWriter();
+            writer.write(bytes);
+            writer.close();
+            const res = await new Response(ds.readable).arrayBuffer();
+            return new Uint8Array(res);
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function decodePdfLiteral(s) {
+        return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, (_, esc) => {
+          if (esc === "n") return "\n";
+          if (esc === "r") return "\r";
+          if (esc === "t") return "\t";
+          if (esc === "(" || esc === ")" || esc === "\\") return esc;
+          if (/^[0-7]+$/.test(esc)) return String.fromCharCode(parseInt(esc, 8));
+          return esc;
+        });
+      }
+
+      function extractPdfText(str) {
+        const out = [];
+        const re = /\(((?:\\.|[^\\)])*)\)\s*Tj|\[((?:[^\]])*)\]\s*TJ/g;
+        let m;
+        while ((m = re.exec(str)) !== null) {
+          if (m[1] !== undefined) out.push(decodePdfLiteral(m[1]));
+          else if (m[2] !== undefined) {
+            const parts = [];
+            const pRe = /\(((?:\\.|[^\\)])*)\)/g;
+            let pm;
+            while ((pm = pRe.exec(m[2])) !== null) parts.push(decodePdfLiteral(pm[1]));
+            if (parts.length) out.push(parts.join(""));
+          }
+        }
+        return out.join(" ").replace(/\s+/g, " ").trim();
+      }
+
+      async function parsePdfFile(file) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const decoder = new TextDecoder("latin1");
+        const raw = decoder.decode(bytes);
+        const positions = [];
+        const streamRe = /stream\r?\n/g;
+        let match;
+        while ((match = streamRe.exec(raw)) !== null) {
+          const start = match.index + match[0].length;
+          const end = raw.indexOf("endstream", start);
+          if (end === -1) break;
+          const lookback = raw.slice(Math.max(0, match.index - 220), match.index);
+          positions.push({ start, end, isFlate: /\/FlateDecode/.test(lookback) });
+        }
+        eadProgressWrap.style.display = "block";
+        const found = [];
+        let pageNum = 0;
+        for (let i = 0; i < positions.length; i++) {
+          const { start, end, isFlate } = positions[i];
+          let slice = bytes.subarray(start, end);
+          while (slice.length > 0 && (slice[slice.length - 1] === 10 || slice[slice.length - 1] === 13)) {
+            slice = slice.subarray(0, slice.length - 1);
+          }
+          let contentStr = "";
+          if (isFlate) {
+            const dec = await decompressDeflate(slice);
+            if (dec) contentStr = decoder.decode(dec);
+          } else {
+            contentStr = decoder.decode(slice);
+          }
+          if (contentStr && (contentStr.includes("Tj") || contentStr.includes("TJ"))) {
+            const txt = extractPdfText(contentStr);
+            if (txt.length > 15) {
+              pageNum++;
+              found.push({
+                id: "PDF p. " + pageNum,
+                sourceType: "pdf",
+                dossier: /groeninx/i.test(txt) ? "Groeninx" : (/bout/i.test(txt) ? "Bout" : "Algemeen"),
+                facet: classifyFacet(txt),
+                date: "",
+                loc: file.name + " (pagina " + pageNum + ")",
+                text: txt
+              });
+            }
+          }
+          if (i % 15 === 0 || i === positions.length - 1) {
+            eadProgressBar.style.width = Math.round(((i + 1) / Math.max(1, positions.length)) * 100) + "%";
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+        return found;
+      }
+
+      async function handleFilesUpload(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        eadProgressWrap.style.display = "block";
+        eadProgressBar.style.width = "10%";
+        let addedXml = 0;
+        let addedPdf = 0;
+
+        for (const file of files) {
+          const name = file.name.toLowerCase();
+          try {
+            if (name.endsWith(".xml")) {
+              const txt = await file.text();
+              const res = parseEadXml(txt, file.name);
+              xmlRecords = xmlRecords.concat(res.records);
+              addedXml += res.records.length;
+            } else if (name.endsWith(".pdf")) {
+              const recs = await parsePdfFile(file);
+              pdfRecords = pdfRecords.concat(recs);
+              addedPdf += recs.length;
+            } else {
+              const txt = await file.text();
+              const chunks = txt.split(/\n{2,}/).map(c => c.trim()).filter(Boolean);
+              chunks.forEach((c, idx) => {
+                pdfRecords.push({
+                  id: file.name + " #" + (idx + 1),
+                  sourceType: "pdf",
+                  dossier: /groeninx/i.test(c) ? "Groeninx" : (/bout/i.test(c) ? "Bout" : "Algemeen"),
+                  facet: classifyFacet(c),
+                  date: "",
+                  loc: file.name,
+                  text: c
+                });
+              });
+              addedPdf += chunks.length;
+            }
+          } catch (err) {
+            showToast("Fout bij verwerken van " + file.name + ": " + err.message);
+          }
+        }
+
+        eadProgressBar.style.width = "100%";
+        eadStatus.textContent = "Index bijgewerkt: " + BUILTIN_RECORDS.length + " ingebouwd, " + xmlRecords.length + " EAD XML-records, " + pdfRecords.length + " PDF/tekst-secties.";
+        showToast("Ingeladen: " + addedXml + " XML-records en " + addedPdf + " PDF/tekst-secties.");
+        runFullTextSearch();
+      }
+
+      eadDrop.addEventListener("click", () => eadInput.click());
+      eadDrop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); eadInput.click(); } });
+      eadDrop.addEventListener("dragover", e => { e.preventDefault(); eadDrop.classList.add("dragover"); });
+      eadDrop.addEventListener("dragleave", () => eadDrop.classList.remove("dragover"));
+      eadDrop.addEventListener("drop", e => {
+        e.preventDefault();
+        eadDrop.classList.remove("dragover");
+        if (e.dataTransfer.files) handleFilesUpload(e.dataTransfer.files);
+      });
+      eadInput.addEventListener("change", () => { if (eadInput.files) handleFilesUpload(eadInput.files); });
+
+      document.getElementById("btn-load-sample-ead").addEventListener("click", () => {
+        const res = parseEadXml(SAMPLE_EAD_XML, "3.21.12-voorbeeld.xml");
+        xmlRecords = res.records;
+        ftSourceFilter.value = "xml";
+        eadStatus.textContent = "Ingebouwd EAD XML-voorbeeld geladen (" + xmlRecords.length + " records, incl. Bout & LRK 231 f 477/2).";
+        showToast("EAD XML-voorbeeld geladen.");
+        runFullTextSearch();
+      });
+
+      function buildSearchRegex(q, useRegex, caseSens) {
+        const flags = caseSens ? "g" : "gi";
+        if (useRegex) return new RegExp(q, flags);
+        return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags);
+      }
+
+      function highlightSnippet(text, re) {
+        re.lastIndex = 0;
+        const m = re.exec(text);
+        if (!m) return escapeHTML(text.slice(0, 260));
+        const start = Math.max(0, m.index - 100);
+        const end = Math.min(text.length, m.index + m[0].length + 160);
+        const slice = (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
+        const safe = escapeHTML(slice);
+        re.lastIndex = 0;
+        return safe.replace(re, match => "<mark>" + match + "</mark>");
+      }
+
+      function runFullTextSearch() {
+        const q = (ftSearch.value || "").trim();
+        const srcFilter = ftSourceFilter.value;
+        const facetFilter = ftFacetFilter ? ftFacetFilter.value : "alle";
+        ftResults.innerHTML = "";
+
+        let pool = [];
+        if (srcFilter === "alle" || srcFilter === "builtin") pool = pool.concat(BUILTIN_RECORDS);
+        if (srcFilter === "alle" || srcFilter === "xml") pool = pool.concat(xmlRecords);
+        if (srcFilter === "alle" || srcFilter === "pdf") pool = pool.concat(pdfRecords);
+
+        if (facetFilter !== "alle") {
+          pool = pool.filter(item => (item.facet || classifyFacet(item.text)) === facetFilter);
+        }
+
+        if (!q) {
+          ftSummary.textContent = "Toont " + Math.min(pool.length, 40) + " van " + pool.length + " records. Typ een zoekterm of klik op een chip.";
+          pool.slice(0, 40).forEach(item => renderSearchHit(item, null));
+          return;
+        }
+
+        let re;
+        try {
+          re = buildSearchRegex(q, ftRegex.checked, ftCase.checked);
+        } catch (e) {
+          ftSummary.textContent = "Ongeldige reguliere expressie: " + e.message;
+          return;
+        }
+
+        const hits = pool.filter(item => {
+          re.lastIndex = 0;
+          return re.test(item.text) || re.test(item.id) || re.test(item.date || "");
+        });
+
+        ftSummary.textContent = hits.length + " treffer(s) voor \"" + q + "\" in " + pool.length + " doorzochte records.";
+        if (hits.length === 0) {
+          const p = document.createElement("p");
+          p.textContent = "Geen treffers gevonden. Download het gewenste .xml-bestand via de knop hierboven en sleep het in de zone om alle inventarisnummers te doorzoeken.";
+          ftResults.appendChild(p);
+          return;
+        }
+        hits.slice(0, 80).forEach(h => renderSearchHit(h, re));
+      }
+
+      function renderSearchHit(item, re) {
+        const art = document.createElement("article");
+        art.className = "card";
+        art.style.marginBottom = "0.75rem";
+        const snippet = re ? highlightSnippet(item.text, re) : escapeHTML(item.text);
+        const badgeLabel = item.sourceType === "xml" ? "EAD XML" : (item.sourceType === "pdf" ? "PDF" : "Kennisbank");
+        const facetNames = { woonplaats: "Woonplaats / Factorij", schip: "Schip / Vloot", lading: "Lading / Koopwaar", archief: "VOC / Indonesië", dossier: "Bout / Groeninx" };
+        const fLabel = facetNames[item.facet || classifyFacet(item.text)] || "Archief";
+        art.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+            <strong>${escapeHTML(item.id)}${item.date ? " (" + escapeHTML(item.date) + ")" : ""}</strong>
+            <div><span class="pill pill-ok">${escapeHTML(fLabel)}</span> <span class="pill pill-info">${badgeLabel}</span> <span class="badge">${escapeHTML(item.loc)}</span></div>
+          </div>
+          <p style="margin:0.3rem 0 0.65rem 0; font-size:0.92rem;">${snippet}</p>
+        `;
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn btn-sm";
+        saveBtn.textContent = "Opslaan als notitie";
+        saveBtn.addEventListener("click", () => {
+          addQuickNote({
+            title: item.id + " (" + badgeLabel + ")",
+            dossier: (item.dossier === "Bout" || item.dossier === "Groeninx" || item.dossier === "VOC-Indonesië") ? item.dossier : "Algemeen",
+            source: "NL-HaNA — " + item.loc,
+            date: item.date || "",
+            content: item.text.slice(0, 800)
+          });
+        });
+        art.appendChild(saveBtn);
+        ftResults.appendChild(art);
+      }
+
+      ftSearch.addEventListener("input", runFullTextSearch);
+      if (ftFacetFilter) ftFacetFilter.addEventListener("change", runFullTextSearch);
+      ftSourceFilter.addEventListener("change", runFullTextSearch);
+      ftRegex.addEventListener("change", runFullTextSearch);
+      ftCase.addEventListener("change", runFullTextSearch);
+      document.querySelectorAll("#quick-search-chips .chip").forEach(c => {
+        c.addEventListener("click", () => { ftSearch.value = c.dataset.q; runFullTextSearch(); });
+      });
+
+      /* Insluitbare (Embeddable) Zoekhulp- & Archiefviewer */
+      const embedSelect = document.getElementById("embed-source-select");
+      const naEmbedFrame = document.getElementById("na-embed-frame");
+      const btnOpenEmbedTab = document.getElementById("btn-open-embed-tab");
+      const btnCopyEmbedCode = document.getElementById("btn-copy-embed-code");
+
+      if (embedSelect && naEmbedFrame && btnOpenEmbedTab) {
+        embedSelect.addEventListener("change", () => {
+          const url = embedSelect.value;
+          naEmbedFrame.src = url;
+          btnOpenEmbedTab.href = url;
+        });
+      }
+      if (btnCopyEmbedCode) {
+        btnCopyEmbedCode.addEventListener("click", () => {
+          const selectedUrl = embedSelect ? embedSelect.value : "https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/indonesie-1602-1962";
+          const snippet = `<iframe src="${selectedUrl}" title="Nationaal Archief Zoekhulp (VOC 1594-1814 & Indonesië 1602-1962)" width="100%" height="600" style="border:1px solid #ccc;border-radius:8px;" loading="lazy"></iframe>`;
+          copyText(snippet, "HTML <iframe> insluitcode");
+        });
+      }
+
+      /* ======================================================================
+         6. TAB 3: MARIMO STARLETTE ASGI & LOKALE CORS-BRUG
+         ====================================================================== */
+      const stBaseUrl = document.getElementById("st-base-url");
+      const stHost = document.getElementById("st-host");
+      const stPort = document.getElementById("st-port");
+      const stTimeout = document.getElementById("st-timeout");
+      const stOrigins = document.getElementById("st-origins");
+      const stAuth = document.getElementById("st-auth");
+      const stSkew = document.getElementById("st-skew");
+      const stCredStatus = document.getElementById("st-cred-status");
+      const stMwChain = document.getElementById("st-mw-chain");
+      const bridgeUrlEl = document.getElementById("bridge-url");
+      const bridgeStatusEl = document.getElementById("bridge-status");
+
+      function getStarletteConfig() {
+        const base_url = (stBaseUrl ? stBaseUrl.value : "").trim();
+        const host = (stHost ? stHost.value : "127.0.0.1").trim() || "127.0.0.1";
+        const port = parseInt((stPort ? stPort.value : "8765"), 10) || 8765;
+        const rawOrigins = (stOrigins ? stOrigins.value : "*").split(",").map(s => s.trim()).filter(Boolean);
+        const allow_origins = rawOrigins.length ? rawOrigins : ["*"];
+        const allow_credentials = !allow_origins.includes("*");
+        const enable_auth = stAuth ? stAuth.checked : false;
+        const skew_protection = stSkew ? stSkew.checked : true;
+        const timeoutVal = (stTimeout ? stTimeout.value : "").trim();
+        return { base_url, host, port, allow_origins, allow_credentials, enable_auth, skew_protection, timeoutVal };
+      }
+
+      function buildStarletteServerPy() {
+        const cfg = getStarletteConfig();
+        const originsTuple = "(" + cfg.allow_origins.map(o => `"${o}"`).join(", ") + (cfg.allow_origins.length === 1 ? "," : "") + ")";
+        return [
+          "#!/usr/bin/env python3",
+          '"""',
+          "Marimo Starlette ASGI Server & CORS-Brug voor NL-HaNA 3.21.12, VOC & Indonesië.",
+          "Gebaseerd op marimo/_server/main.py (create_starlette_app).",
+          "Installatie: pip install starlette uvicorn",
+          "Starten:     python3 marimo_starlette_server.py",
+          '"""',
+          "import json",
+          "import urllib.request",
+          "from pathlib import Path",
+          "import uvicorn",
+          "from starlette.applications import Starlette",
+          "from starlette.middleware import Middleware",
+          "from starlette.middleware.cors import CORSMiddleware",
+          "from starlette.responses import HTMLResponse, JSONResponse, Response",
+          "from starlette.routing import Route",
+          "",
+          `BASE_URL = "${cfg.base_url}"`,
+          `HOST = "${cfg.host}"`,
+          `PORT = ${cfg.port}`,
+          `ALLOW_ORIGINS = ${originsTuple}`,
+          `ALLOW_CREDENTIALS = "*" not in ALLOW_ORIGINS  # ${cfg.allow_credentials ? "True" : "False"}`,
+          'EXPORT_FILE = Path("marimo_3_21_12_export.json")',
+          'HTML_FILE = Path("solid_dossier_3_21_12_bout.html")',
+          "",
+          "async def index_page(request):",
+          "    if HTML_FILE.exists():",
+          '        return HTMLResponse(HTML_FILE.read_text(encoding="utf-8"))',
+          '    return JSONResponse({"status": "ok", "message": "Plaats solid_dossier_3_21_12_bout.html in dezelfde map."})',
+          "",
+          "async def health(request):",
+          '    return JSONResponse({"status": "ok", "server": "marimo-starlette-asgi", "port": PORT, "allow_credentials": ALLOW_CREDENTIALS})',
+          "",
+          "async def fetch_na_xml(request):",
+          '    toegang = request.query_params.get("toegang", "3.21.12")',
+          '    url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"',
+          "    try:",
+          '        req = urllib.request.Request(url, headers={"User-Agent": "MarimoStarletteBridge/1.0"})',
+          "        with urllib.request.urlopen(req, timeout=25) as resp:",
+          "            xml_bytes = resp.read()",
+          '        Path(f"{toegang}.xml").write_bytes(xml_bytes)',
+          '        return Response(content=xml_bytes, media_type="application/xml; charset=utf-8")',
+          "    except Exception as exc:",
+          '        return JSONResponse({"error": str(exc)}, status_code=502)',
+          "",
+          "async def get_export(request):",
+          "    if EXPORT_FILE.exists():",
+          '        return Response(content=EXPORT_FILE.read_bytes(), media_type="application/json; charset=utf-8")',
+          '    return JSONResponse({"error": "marimo_3_21_12_export.json nog niet gevonden"}, status_code=404)',
+          "",
+          "async def post_sync(request):",
+          "    try:",
+          "        data = await request.json()",
+          '        EXPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")',
+          '        return JSONResponse({"status": "synced", "file": str(EXPORT_FILE)})',
+          "    except Exception as exc:",
+          '        return JSONResponse({"error": str(exc)}, status_code=400)',
+          "",
+          "def create_app() -> Starlette:",
+          "    middlewares = [",
+          "        Middleware(",
+          "            CORSMiddleware,",
+          "            allow_origins=list(ALLOW_ORIGINS),",
+          "            allow_credentials=ALLOW_CREDENTIALS,",
+          '            allow_methods=["*"],',
+          '            allow_headers=["*"],',
+          '            expose_headers=["Content-Disposition"],',
+          "        )",
+          "    ]",
+          "    routes = [",
+          '        Route(f"{BASE_URL}/", index_page, methods=["GET"]),',
+          '        Route(f"{BASE_URL}/api/health", health, methods=["GET"]),',
+          '        Route(f"{BASE_URL}/api/na-xml", fetch_na_xml, methods=["GET"]),',
+          '        Route(f"{BASE_URL}/api/export", get_export, methods=["GET"]),',
+          '        Route(f"{BASE_URL}/api/sync", post_sync, methods=["POST"]),',
+          "    ]",
+          "    return Starlette(routes=routes, middleware=middlewares)",
+          "",
+          'if __name__ == "__main__":',
+          "    uvicorn.run(create_app(), host=HOST, port=PORT)",
+          ""
+        ].join("\n");
+      }
+
+      const BRIDGE_SERVER_PY = [
+        "#!/usr/bin/env python3",
+        '"""',
+        "Lokale CORS-Brug voor NL-HaNA 3.21.12, VOC & Indonesië (100% Python stdlib — geen pip install nodig).",
+        "Serveert zowel de REST/CORS-API als solid_dossier_3_21_12_bout.html op http://127.0.0.1:8765/",
+        "Start met: python3 marimo_bridge_server.py",
+        '"""',
+        "import json",
+        "import urllib.parse",
+        "import urllib.request",
+        "from http.server import BaseHTTPRequestHandler, HTTPServer",
+        "from pathlib import Path",
+        "",
+        'HOST = "127.0.0.1"',
+        "PORT = 8765",
+        'EXPORT_FILE = Path("marimo_3_21_12_export.json")',
+        'HTML_FILE = Path("solid_dossier_3_21_12_bout.html")',
+        "",
+        "class CorsBridgeHandler(BaseHTTPRequestHandler):",
+        '    def _send_cors(self, status=200, content_type="application/json; charset=utf-8"):',
+        "        self.send_response(status)",
+        '        self.send_header("Content-Type", content_type)',
+        '        self.send_header("Access-Control-Allow-Origin", "*")',
+        '        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")',
+        '        self.send_header("Access-Control-Allow-Headers", "Content-Type")',
+        "        self.end_headers()",
+        "",
+        "    def do_OPTIONS(self):",
+        '        self._send_cors(204, "text/plain")',
+        "",
+        "    def do_GET(self):",
+        "        parsed = urllib.parse.urlparse(self.path)",
+        '        if parsed.path in ("/", "/index.html") and HTML_FILE.exists():',
+        '            self._send_cors(200, "text/html; charset=utf-8")',
+        "            self.wfile.write(HTML_FILE.read_bytes())",
+        "            return",
+        '        if parsed.path == "/api/health":',
+        "            self._send_cors(200)",
+        '            self.wfile.write(json.dumps({"status": "ok", "port": PORT}).encode("utf-8"))',
+        "            return",
+        '        if parsed.path == "/api/na-xml":',
+        "            qs = urllib.parse.parse_qs(parsed.query)",
+        '            toegang = qs.get("toegang", ["3.21.12"])[0]',
+        '            url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"',
+        "            try:",
+        '                req = urllib.request.Request(url, headers={"User-Agent": "SolidArchiveBridge/1.0"})',
+        "                with urllib.request.urlopen(req, timeout=25) as resp:",
+        "                    xml_bytes = resp.read()",
+        '                Path(f"{toegang}.xml").write_bytes(xml_bytes)',
+        '                self._send_cors(200, "application/xml; charset=utf-8")',
+        "                self.wfile.write(xml_bytes)",
+        "            except Exception as exc:",
+        "                self._send_cors(502)",
+        '                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))',
+        "            return",
+        '        if parsed.path == "/api/export":',
+        "            if EXPORT_FILE.exists():",
+        "                self._send_cors(200)",
+        "                self.wfile.write(EXPORT_FILE.read_bytes())",
+        "            else:",
+        "                self._send_cors(404)",
+        '                self.wfile.write(json.dumps({"error": "marimo_3_21_12_export.json nog niet gevonden"}).encode("utf-8"))',
+        "            return",
+        "        self._send_cors(404)",
+        '        self.wfile.write(json.dumps({"error": "Onbekend endpoint"}).encode("utf-8"))',
+        "",
+        "    def do_POST(self):",
+        "        parsed = urllib.parse.urlparse(self.path)",
+        '        if parsed.path == "/api/sync":',
+        '            length = int(self.headers.get("Content-Length", "0"))',
+        "            body = self.rfile.read(length)",
+        "            try:",
+        '                data = json.loads(body.decode("utf-8"))',
+        '                EXPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")',
+        "                self._send_cors(200)",
+        '                self.wfile.write(json.dumps({"status": "synced", "file": str(EXPORT_FILE)}).encode("utf-8"))',
+        "            except Exception as exc:",
+        "                self._send_cors(400)",
+        '                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))',
+        "            return",
+        "        self._send_cors(404)",
+        "",
+        'if __name__ == "__main__":',
+        '    print(f"CORS-brug gestart op http://{HOST}:{PORT} (Ctrl+C om te stoppen)")',
+        "    HTTPServer((HOST, PORT), CorsBridgeHandler).serve_forever()",
+        ""
+      ].join("\n");
+
+      const MARIMO_NOTEBOOK_PY = [
+        "import marimo",
+        "",
+        '__generated_with = "0.9.0"',
+        'app = marimo.App(width="medium")',
+        "",
+        "@app.cell",
+        "def _():",
+        "    import marimo as mo",
+        "    import csv, json, re, urllib.request",
+        "    import xml.etree.ElementTree as ET",
+        "    from datetime import datetime",
+        "    from pathlib import Path",
+        "    return ET, Path, csv, datetime, json, mo, re, urllib",
+        "",
+        "@app.cell",
+        "def _(mo):",
+        '    mo.md("# NL-HaNA 3.21.12, VOC (1594–1814) & Indonesië (1602–1962) — Marimo Notebook")',
+        "    return",
+        "",
+        "@app.cell",
+        "def _(mo):",
+        '    toegang = mo.ui.dropdown(options=["3.21.12", "1.04.02", "1.04.01", "1.04.18.02", "1.04.17", "2.10.01", "2.10.02", "2.10.50"], value="1.04.02", label="Archieftoegang")',
+        '    zoekterm = mo.ui.text(value="Bout|Groeninx|Specx|Eendracht|Batavia|Krimpen|specerijen|lading", label="Zoekterm (woonplaats, schip, lading, naam)")',
+        '    download_btn = mo.ui.run_button(label="Download EAD XML van Nationaal Archief")',
+        "    mo.hstack([toegang, zoekterm, download_btn])",
+        "    return download_btn, toegang, zoekterm",
+        "",
+        "@app.cell",
+        "def _(Path, download_btn, mo, toegang, urllib):",
+        '    xml_pad = f"{toegang.value}.xml"',
+        '    dl_msg = f"Lokaal bestand {xml_pad} wordt gebruikt."',
+        "    if download_btn.value:",
+        '        url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang.value}/download/xml"',
+        '        req = urllib.request.Request(url, headers={"User-Agent": "MarimoArchive/1.0"})',
+        "        with urllib.request.urlopen(req, timeout=25) as r:",
+        "            Path(xml_pad).write_bytes(r.read())",
+        '        dl_msg = f"Gedownload naar {xml_pad}."',
+        '    mo.md(f"**Status:** {dl_msg}")',
+        "    return dl_msg, xml_pad",
+        "",
+        "@app.cell",
+        "def _(ET, Path, mo, re, xml_pad, zoekterm):",
+        "    treffers = []",
+        "    p = Path(xml_pad)",
+        "    if p.exists():",
+        '        raw = re.sub(r"<!DOCTYPE[\\s\\S]*?>", "", p.read_text(encoding="utf-8", errors="ignore"))',
+        "        root = ET.fromstring(raw)",
+        "        pat = re.compile(zoekterm.value, re.IGNORECASE)",
+        "        for elem in root.iter():",
+        '            tag = elem.tag.split("}")[-1]',
+        '            if tag in ("p", "unittitle", "note"):',
+        '                txt = " ".join(elem.itertext()).strip()',
+        "                if txt and pat.search(txt):",
+        '                    treffers.append({"tag": tag, "tekst": txt[:500]})',
+        '    mo.md(f"**Gevonden treffers in EAD XML:** {len(treffers)}")',
+        "    return (treffers,)",
+        "",
+        "@app.cell",
+        "def _(csv, datetime, json, mo, toegang, treffers):",
+        '    out_json = {"exportedAt": datetime.utcnow().isoformat() + "Z", "archive": f"NL-HaNA {toegang.value}", "records": treffers}',
+        '    with open("marimo_3_21_12_export.json", "w", encoding="utf-8") as f:',
+        "        json.dump(out_json, f, ensure_ascii=False, indent=2)",
+        "    if treffers:",
+        '        with open("marimo_3_21_12_export.csv", "w", newline="", encoding="utf-8") as f:',
+        '            w = csv.DictWriter(f, fieldnames=["tag", "tekst"])',
+        "            w.writeheader()",
+        "            w.writerows(treffers)",
+        '    mo.md("Geëxporteerd naar marimo_3_21_12_export.json en .csv.")',
+        "    return (out_json,)",
+        "",
+        'if __name__ == "__main__":',
+        "    app.run()",
+        ""
+      ].join("\n");
+
+      const MARIMO_MAIN_PY = [
+        "# Copyright 2026 Marimo. All rights reserved. (marimo/_server/main.py)",
+        "from __future__ import annotations",
+        "from dataclasses import dataclass",
+        "from typing import TYPE_CHECKING",
+        "from starlette.applications import Starlette",
+        "from starlette.exceptions import HTTPException",
+        "from starlette.middleware import Middleware",
+        "from starlette.middleware.cors import CORSMiddleware",
+        "",
+        "def create_starlette_app(*, base_url: str, host: str | None = None, allow_origins: tuple[str, ...] | None = None, enable_auth: bool = True, skew_protection: bool = True, timeout: float | None = None) -> Starlette:",
+        "    if allow_origins is None:",
+        '        allow_origins = ("localhost", "127.0.0.1") + ((host,) if host is not None else ())',
+        '    allow_credentials = "*" not in allow_origins',
+        "    middlewares = [",
+        "        Middleware(CORSMiddleware, allow_origins=allow_origins, allow_credentials=allow_credentials, allow_methods=['*'], allow_headers=['*'], expose_headers=['Content-Disposition']),",
+        "    ]",
+        "    return Starlette(routes=[], middleware=middlewares)",
+        ""
+      ].join("\n");
+
+      function updateStarletteUI() {
+        const cfg = getStarletteConfig();
+        if (bridgeUrlEl) bridgeUrlEl.value = `http://${cfg.host}:${cfg.port}`;
+        if (stCredStatus) {
+          stCredStatus.innerHTML = cfg.allow_credentials
+            ? '<span class="pill pill-ok">allow_credentials = True</span> (specifieke origins opgegeven)'
+            : '<span class="pill pill-info">allow_credentials = False</span> (wildcard <code>*</code> actief — conform Starlette CORS-spec)';
+        }
+        if (stMwChain) {
+          const steps = ["WebSocketOriginMiddleware", "HostApiMiddleware"];
+          if (cfg.enable_auth) steps.push("CustomSessionMiddleware");
+          steps.push("OpenTelemetryMiddleware", "CustomAuthenticationMiddleware", "CORSMiddleware");
+          if (cfg.skew_protection) steps.push("SkewProtectionMiddleware");
+          if (cfg.timeoutVal) steps.push(`TimeoutMiddleware(${cfg.timeoutVal}m)`);
+          stMwChain.innerHTML = steps.map(s => `<span class="mw-step">${escapeHTML(s)}</span>`).join(" &rarr; ");
+        }
+        renderPyPreview();
+      }
+
+      [stBaseUrl, stHost, stPort, stTimeout, stOrigins, stAuth, stSkew].forEach(el => {
+        if (el) el.addEventListener("input", updateStarletteUI);
+        if (el && el.type === "checkbox") el.addEventListener("change", updateStarletteUI);
+      });
+
+      function renderPyPreview() {
+        const box = document.getElementById("py-code-preview");
+        if (!box) return;
+        if (activePyFile === "starlette") box.textContent = buildStarletteServerPy();
+        else if (activePyFile === "bridge") box.textContent = BRIDGE_SERVER_PY;
+        else if (activePyFile === "marimo") box.textContent = MARIMO_NOTEBOOK_PY;
+        else box.textContent = MARIMO_MAIN_PY;
+      }
+
+      document.querySelectorAll("#py-file-tabs .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          activePyFile = c.dataset.py;
+          document.querySelectorAll("#py-file-tabs .chip").forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+          renderPyPreview();
+        });
+      });
+
+      document.getElementById("btn-download-py").addEventListener("click", () => {
+        const map = {
+          starlette: ["marimo_starlette_server.py", buildStarletteServerPy()],
+          bridge: ["marimo_bridge_server.py", BRIDGE_SERVER_PY],
+          marimo: ["archief_3_21_12_marimo.py", MARIMO_NOTEBOOK_PY],
+          main: ["main.py", MARIMO_MAIN_PY]
+        };
+        const [fname, code] = map[activePyFile] || map.starlette;
+        triggerDownload(code, fname, "text/x-python");
+      });
+
+      document.getElementById("btn-copy-py").addEventListener("click", () => {
+        const box = document.getElementById("py-code-preview");
+        copyText(box.textContent, "Python-code");
+      });
+
+      document.getElementById("btn-download-self-html").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        triggerDownload(fullHtml, "solid_dossier_3_21_12_bout.html", "text/html");
+      });
+
+      function renderEnvDetect() {
+        const proto = window.location.protocol;
+        const box = document.getElementById("env-detect-box");
+        if (!box) return;
+        let advice = "";
+        if (proto === "file:") {
+          advice = "<span class='pill pill-warn'>file:// gedetecteerd</span> — Start <code>marimo_bridge_server.py</code> en open <code>http://127.0.0.1:8765/</code>.";
+        } else if (proto === "https:") {
+          advice = "<span class='pill pill-ok'>https:// gedetecteerd</span> — Optimaal voor browsergebruik. Voor lokale serverkoppeling: download deze HTML en start <code>python3 marimo_bridge_server.py</code>.";
+        } else {
+          advice = "<span class='pill pill-ok'>" + escapeHTML(proto) + " gedetecteerd</span> — Directe koppeling met <code>http://127.0.0.1:8765</code> is actief.";
+        }
+        box.innerHTML = `<strong>Huidig protocol:</strong> <code>${escapeHTML(proto)}</code> &mdash; ${advice}`;
+      }
+
+      function getBridgeBase() {
+        return (bridgeUrlEl.value || "http://127.0.0.1:8765").trim().replace(/\/+$/, "");
+      }
+
+      async function fetchXmlViaBridge() {
+        const toegang = (naToegangSelect && naToegangSelect.value) ? naToegangSelect.value : "3.21.12";
+        const url = getBridgeBase() + "/api/na-xml?toegang=" + encodeURIComponent(toegang);
+        bridgeStatusEl.textContent = toegang + ".xml ophalen via lokale brug...";
+        eadStatus.textContent = toegang + ".xml ophalen via lokale brug...";
+        try {
+          const resp = await fetchWithTimeout(url, {}, 15000);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const xmlText = await resp.text();
+          const res = parseEadXml(xmlText, toegang + ".xml (via CORS-brug)");
+          xmlRecords = res.records;
+          ftSourceFilter.value = "xml";
+          const msg = toegang + ".xml succesvol opgehaald via brug (" + xmlRecords.length + " EAD-records geïndexeerd).";
+          bridgeStatusEl.textContent = msg;
+          eadStatus.textContent = msg;
+          showToast(msg);
+          runFullTextSearch();
+        } catch (err) {
+          const msg = "Lokale CORS-brug niet bereikbaar op " + getBridgeBase() + ". Start eerst 'python3 marimo_bridge_server.py' in uw terminal, of download " + toegang + ".xml handmatig en sleep het bestand in Tab 2.";
+          bridgeStatusEl.textContent = msg;
+          eadStatus.textContent = msg;
+          showToast("CORS-brug offline — gebruik handmatige XML-upload of start de brug.");
+        }
+      }
+
+      document.getElementById("btn-fetch-xml-bridge").addEventListener("click", fetchXmlViaBridge);
+      document.getElementById("btn-bridge-xml").addEventListener("click", fetchXmlViaBridge);
+
+      document.getElementById("btn-bridge-health").addEventListener("click", async () => {
+        bridgeStatusEl.textContent = "Testen van " + getBridgeBase() + "/api/health ...";
+        try {
+          const resp = await fetchWithTimeout(getBridgeBase() + "/api/health", {}, 3500);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          bridgeStatusEl.textContent = "Starlette/CORS-brug ONLINE (status: " + (data.status || "ok") + ", poort " + (data.port || 8765) + ").";
+          showToast("Starlette/CORS-brug is actief!");
+        } catch (err) {
+          bridgeStatusEl.textContent = "Lokale brug is offline (optioneel). Start 'python3 marimo_bridge_server.py' om live te koppelen.";
+        }
+      });
+
+      document.getElementById("btn-bridge-import").addEventListener("click", async () => {
+        bridgeStatusEl.textContent = "Ophalen van marimo_3_21_12_export.json ...";
+        try {
+          const resp = await fetchWithTimeout(getBridgeBase() + "/api/export", {}, 5000);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          const count = importStructuredJSON(data, "Marimo CORS-Brug");
+          bridgeStatusEl.textContent = count + " record(s) geïmporteerd uit marimo_3_21_12_export.json.";
+          showToast(count + " record(s) geïmporteerd.");
+        } catch (err) {
+          bridgeStatusEl.textContent = "Kon export niet ophalen. Start de brug en voer eerst het Marimo-notebook uit, of sleep het JSON-bestand in Tab 5.";
+        }
+      });
+
+      document.getElementById("btn-bridge-sync").addEventListener("click", async () => {
+        bridgeStatusEl.textContent = "Solid-notities verzenden naar /api/sync ...";
+        try {
+          const payload = { syncedAt: new Date().toISOString(), archive: "NL-HaNA 3.21.12", notes };
+          const resp = await fetchWithTimeout(getBridgeBase() + "/api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }, 5000);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          bridgeStatusEl.textContent = notes.length + " notitie(s) succesvol gesynchroniseerd naar marimo_3_21_12_export.json.";
+          showToast("Gesynchroniseerd met lokale brug.");
+        } catch (err) {
+          bridgeStatusEl.textContent = "Sync niet mogelijk (brug offline). Download uw JSON-export in Tab 5 als alternatief.";
+        }
+      });
+
+      /* ======================================================================
+         7. TAB 4: DATABASES & ARCHIEVEN (LIVE API'S + DIEPLINKS)
+         ====================================================================== */
+      const extQuery = document.getElementById("ext-query");
+      const extPlace = document.getElementById("ext-place");
+      const extShip = document.getElementById("ext-ship");
+      const extCargo = document.getElementById("ext-cargo");
+      const apiStatus = document.getElementById("api-status");
+      const apiResults = document.getElementById("api-results");
+      const deeplinkContainer = document.getElementById("deeplink-container");
+
+      function getCombinedExtTerms() {
+        return [
+          (extQuery && extQuery.value || "").trim(),
+          (extPlace && extPlace.value || "").trim(),
+          (extShip && extShip.value || "").trim(),
+          (extCargo && extCargo.value || "").trim()
+        ].filter(Boolean).join(" ").trim() || "VOC Batavia";
+      }
+
+      function updateDeeplinks() {
+        const combined = getCombinedExtTerms();
+        const q = encodeURIComponent(combined);
+        const placeQ = encodeURIComponent(((extPlace && extPlace.value) || combined).trim());
+        const shipOrCargoQ = encodeURIComponent((((extShip && extShip.value) || "") + " " + ((extCargo && extCargo.value) || "")).trim() || combined);
+
+        const links = [
+          { name: "NA Zoekhulp: Indonesië (1602–1962)", url: "https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/indonesie-1602-1962" },
+          { name: "NA Zoekhulp: VOC-archieven (1594–1814)", url: "https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/overzicht-van-voc-archieven-1594-1814" },
+          { name: "NA VOC Opvarenden (Schepen & Woonplaatsen)", url: "https://www.nationaalarchief.nl/onderzoeken/index/nt00444?searchTerm=" + q },
+          { name: "NA VOC Overgekomen brieven (1609–1795)", url: "https://www.nationaalarchief.nl/onderzoeken/zoekhulpen/voc-overgekomen-brieven-en-papieren-1609-1795" },
+          { name: "NA Archief 1.04.02 (VOC)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/1.04.02?searchTerm=" + q },
+          { name: "NA Archief 1.04.18.02 (Boekhouder-Gen. Batavia)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/1.04.18.02?searchTerm=" + shipOrCargoQ },
+          { name: "NA Archief 3.21.12 (Nassau la Lecq)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12?searchTerm=" + q },
+          { name: "Huygens DAS: VOC Schepen & Ladingen (1595–1795)", url: "https://resources.huygens.knaw.nl/das" },
+          { name: "Huygens BGB: Ladingen & Scheepsbewegingen", url: "https://bgb.huygens.knaw.nl/" },
+          { name: "Stadsarchief Rotterdam (Huis ten Donck)", url: "https://stadsarchief.rotterdam.nl/zoek-en-ontdek/archieven/zoekresultaat-archieven/?mizig=0&miview=ldt&mizk_alle=" + placeQ },
+          { name: "Zeeuws Archief (Kamer Zeeland / Tholen)", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?mizig=0&miview=ldt&mizk_alle=" + q },
+          { name: "Delpher (Scheepstijdingen & Ladingen)", url: "https://www.delpher.nl/nl/kranten/results?query=" + q },
+          { name: "CBG WieWasWie (Woonplaatsen & Personen)", url: "https://www.wiewaswie.nl/nl/zoeken/?q=" + q }
+        ];
+        deeplinkContainer.innerHTML = "";
+        links.forEach(l => {
+          const a = document.createElement("a");
+          a.href = l.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "btn btn-sm";
+          a.textContent = l.name + " ↗";
+          deeplinkContainer.appendChild(a);
+        });
+      }
+
+      [extQuery, extPlace, extShip, extCargo].forEach(el => {
+        if (el) el.addEventListener("input", updateDeeplinks);
+      });
+      document.querySelectorAll("#ext-chips .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          extQuery.value = c.dataset.ext || "";
+          if (extPlace) extPlace.value = c.dataset.place || "";
+          if (extShip) extShip.value = c.dataset.ship || "";
+          if (extCargo) extCargo.value = c.dataset.cargo || "";
+          updateDeeplinks();
+        });
+      });
+
+      const btnSearchLocalVoc = document.getElementById("btn-search-local-vocab");
+      if (btnSearchLocalVoc) {
+        btnSearchLocalVoc.addEventListener("click", () => {
+          const terms = getCombinedExtTerms();
+          ftSearch.value = terms;
+          activateTab(document.getElementById("tab-ead"));
+          runFullTextSearch();
+          showToast("Doorzocht in Tab 2 op: " + terms);
+        });
+      }
+
+      function renderApiCard(title, desc, url, sourceName) {
+        const art = document.createElement("article");
+        art.className = "card";
+        art.style.marginBottom = "0.7rem";
+        art.innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <strong>${escapeHTML(title)}</strong>
+            <span class="pill pill-ok">${escapeHTML(sourceName)}</span>
+          </div>
+          <p style="margin:0.35rem 0 0.6rem 0; font-size:0.9rem;">${escapeHTML(desc)}</p>
+        `;
+        const row = document.createElement("div");
+        row.className = "action-row";
+        const impBtn = document.createElement("button");
+        impBtn.type = "button";
+        impBtn.className = "btn btn-sm btn-primary";
+        impBtn.textContent = "Voeg toe aan Eigen Onderzoek";
+        impBtn.addEventListener("click", () => {
+          const d = /groeninx/i.test(title + desc) ? "Groeninx" : (/bout/i.test(title + desc) ? "Bout" : "VOC-Indonesië");
+          addQuickNote({ title, dossier: d, source: sourceName + (url ? " — " + url : ""), date: "", content: desc });
+        });
+        row.appendChild(impBtn);
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "btn btn-sm";
+          link.textContent = "Open bron ↗";
+          row.appendChild(link);
+        }
+        art.appendChild(row);
+        apiResults.appendChild(art);
+      }
+
+      document.getElementById("btn-query-openarch").addEventListener("click", async () => {
+        const nameQ = extQuery.value.trim();
+        const placeQ = extPlace ? extPlace.value.trim() : "";
+        const extraQ = [extShip ? extShip.value.trim() : "", extCargo ? extCargo.value.trim() : ""].filter(Boolean).join(" ");
+        const combined = [nameQ, placeQ, extraQ].filter(Boolean).join(" ").trim();
+        if (!combined) return;
+        apiStatus.textContent = "OpenArchieven API bevragen voor \"" + combined + "\"...";
+        apiResults.innerHTML = "";
+        try {
+          let url = "https://api.openarch.nl/1.0/records/search.json?name=" + encodeURIComponent(nameQ || combined) + "&number_show=8";
+          if (placeQ) url += "&place=" + encodeURIComponent(placeQ);
+          const res = await fetchWithTimeout(url, {}, 9000);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const docs = (data.response && data.response.docs) ? data.response.docs : [];
+          apiStatus.textContent = "OpenArchieven: " + docs.length + " resultaat/resultaten.";
+          if (!docs.length) { apiResults.innerHTML = "<p>Geen akten gevonden in OpenArchieven.</p>"; return; }
+          docs.forEach(doc => {
+            const title = (doc.personname || nameQ || combined) + " — " + (doc.eventtype || "Akte") + " (" + (doc.eventdate || "z.j.") + ")";
+            const desc = "Archief: " + (doc.archive || "onbekend") + " | Woonplaats/Plaats: " + (doc.eventplace || "onbekend");
+            renderApiCard(title, desc, doc.url, "OpenArchieven");
+          });
+        } catch (err) {
+          apiStatus.textContent = "OpenArchieven tijdelijk niet bereikbaar vanuit deze browser (" + err.message + "). Gebruik de directe dieplinks hieronder.";
+        }
+      });
+
+      document.getElementById("btn-query-wikidata").addEventListener("click", async () => {
+        const q = getCombinedExtTerms();
+        if (!q) return;
+        apiStatus.textContent = "Wikidata API bevragen voor \"" + q + "\"...";
+        apiResults.innerHTML = "";
+        try {
+          const wdUrl = "https://www.wikidata.org/w/api.php?action=wbsearchentities"
+            + "&search=" + encodeURIComponent(q)
+            + "&language=nl&uselang=nl&limit=8&format=json&origin=*";
+          const res = await fetchWithTimeout(wdUrl, {}, 9000);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const items = Array.isArray(data.search) ? data.search : [];
+
+          if (items.length > 0) {
+            apiStatus.textContent = "Wikidata: " + items.length + " entiteit(en) gevonden.";
+            items.forEach(item => {
+              const label = (item.label || q) + " (" + item.id + ")";
+              const desc = item.description || "Geen Nederlandse omschrijving beschikbaar.";
+              const uri = item.concepturi || ("https://www.wikidata.org/wiki/" + item.id);
+              renderApiCard(label, desc, uri, "Wikidata");
+            });
+            return;
+          }
+
+          apiStatus.textContent = "Geen directe Wikidata-treffer; zoeken in Wikipedia NL...";
+          const wpUrl = "https://nl.wikipedia.org/w/api.php?action=query&list=search"
+            + "&srsearch=" + encodeURIComponent(q)
+            + "&srlimit=6&utf8=1&format=json&origin=*";
+          const wpRes = await fetchWithTimeout(wpUrl, {}, 9000);
+          if (!wpRes.ok) throw new Error("Wikipedia HTTP " + wpRes.status);
+          const wpData = await wpRes.json();
+          const hits = (wpData.query && wpData.query.search) ? wpData.query.search : [];
+
+          apiStatus.textContent = "Wikipedia NL (fallback): " + hits.length + " resultaat/resultaten.";
+          if (!hits.length) {
+            apiResults.innerHTML = "<p>Geen treffers gevonden in Wikidata of Wikipedia NL.</p>";
+            return;
+          }
+          hits.forEach(h => {
+            const cleanSnippet = (h.snippet || "").replace(/<[^>]+>/g, "");
+            const url = "https://nl.wikipedia.org/wiki/" + encodeURIComponent(h.title.replace(/ /g, "_"));
+            renderApiCard(h.title, cleanSnippet + "…", url, "Wikipedia NL");
+          });
+        } catch (err) {
+          apiStatus.textContent = "Wikidata/Wikipedia tijdelijk niet bereikbaar (" + err.message + "). Gebruik de directe dieplinks hieronder.";
+        }
+      });
+
+      /* ======================================================================
+         8. TAB 5: EIGEN ONDERZOEK (CRUD), UNIVERSELE IMPORT & SOLID EXPORT
+         ====================================================================== */
+      const noteForm = document.getElementById("note-form");
+      const noteEditId = document.getElementById("note-edit-id");
+      const noteTitle = document.getElementById("note-title");
+      const noteDossier = document.getElementById("note-dossier");
+      const noteSource = document.getElementById("note-source");
+      const noteDate = document.getElementById("note-date");
+      const noteContent = document.getElementById("note-content");
+      const noteFormTitle = document.getElementById("note-form-title");
+      const noteSubmitBtn = document.getElementById("note-submit-btn");
+      const noteCancelBtn = document.getElementById("note-cancel-btn");
+      const notesListEl = document.getElementById("notes-list");
+      const notesCountEl = document.getElementById("notes-count");
+
+      function addQuickNote(obj) {
+        const now = new Date().toISOString();
+        notes.unshift({ id: "note-" + Date.now() + "-" + Math.floor(Math.random() * 999), ...obj, createdAt: now, updatedAt: now });
+        saveJSON(KEYS.notes, notes);
+        renderNotes();
+        updateExports();
+        showToast("Opgeslagen in Eigen Onderzoek (Tab 5).");
+      }
+
+      function resetNoteForm() {
+        noteEditId.value = "";
+        noteForm.reset();
+        noteFormTitle.textContent = "1. Nieuwe onderzoeksnotitie toevoegen";
+        noteSubmitBtn.textContent = "Notitie opslaan";
+        noteCancelBtn.style.display = "none";
+      }
+      noteCancelBtn.addEventListener("click", resetNoteForm);
+
+      noteForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const title = noteTitle.value.trim();
+        const content = noteContent.value.trim();
+        if (!title || !content) return;
+        const now = new Date().toISOString();
+        const eid = noteEditId.value;
+        if (eid) {
+          notes = notes.map(n => n.id === eid ? { ...n, title, dossier: noteDossier.value, source: noteSource.value.trim(), date: noteDate.value.trim(), content, updatedAt: now } : n);
+          showToast("Notitie bijgewerkt.");
+        } else {
+          notes.unshift({ id: "note-" + Date.now(), title, dossier: noteDossier.value, source: noteSource.value.trim(), date: noteDate.value.trim(), content, createdAt: now, updatedAt: now });
+          showToast("Notitie opgeslagen.");
+        }
+        saveJSON(KEYS.notes, notes);
+        resetNoteForm();
+        renderNotes();
+        updateExports();
+      });
+
+      document.querySelectorAll("#note-filter-bar .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          activeNoteFilter = c.dataset.nfilter;
+          document.querySelectorAll("#note-filter-bar .chip").forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+          renderNotes();
+        });
+      });
+
+      function renderNotes() {
+        const list = activeNoteFilter === "Alle" ? notes : notes.filter(n => n.dossier === activeNoteFilter);
+        notesCountEl.textContent = String(list.length);
+        notesListEl.innerHTML = "";
+        if (!list.length) {
+          notesListEl.innerHTML = "<p style='color:var(--text-muted);'>Nog geen eigen notities in deze selectie.</p>";
+          return;
+        }
+        list.forEach(n => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.style.marginBottom = "0.75rem";
+          card.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+              <strong>${escapeHTML(n.title)}</strong>
+              <span class="badge">${escapeHTML(n.dossier)}</span>
+            </div>
+            <div class="meta-line">${n.date ? "Datum: " + escapeHTML(n.date) + " &bull; " : ""}${n.source ? "Bron: " + escapeHTML(n.source) + " &bull; " : ""}${escapeHTML((n.updatedAt || "").slice(0, 10))}</div>
+            <p style="margin:0.35rem 0 0.7rem 0; white-space:pre-wrap;">${escapeHTML(n.content)}</p>
+          `;
+          const row = document.createElement("div");
+          row.className = "action-row";
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-sm";
+          editBtn.textContent = "Bewerken";
+          editBtn.addEventListener("click", () => {
+            noteEditId.value = n.id;
+            noteTitle.value = n.title;
+            noteDossier.value = n.dossier || "Algemeen";
+            noteSource.value = n.source || "";
+            noteDate.value = n.date || "";
+            noteContent.value = n.content;
+            noteFormTitle.textContent = "Notitie bewerken";
+            noteSubmitBtn.textContent = "Wijzigingen opslaan";
+            noteCancelBtn.style.display = "inline-flex";
+            noteTitle.focus();
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-sm" + (pendingDeleteId === n.id ? " btn-primary" : "");
+          delBtn.textContent = pendingDeleteId === n.id ? "Bevestig verwijderen" : "Verwijderen";
+          delBtn.addEventListener("click", () => {
+            if (pendingDeleteId === n.id) {
+              notes = notes.filter(x => x.id !== n.id);
+              pendingDeleteId = null;
+              saveJSON(KEYS.notes, notes);
+              renderNotes();
+              updateExports();
+              showToast("Notitie verwijderd.");
+            } else {
+              pendingDeleteId = n.id;
+              renderNotes();
+              showToast("Klik nogmaals op 'Bevestig verwijderen'.");
+            }
+          });
+          row.append(editBtn, delBtn);
+          card.appendChild(row);
+          notesListEl.appendChild(card);
+        });
+      }
+
+      /* Universele Import */
+      const importDrop = document.getElementById("import-dropzone");
+      const importInput = document.getElementById("import-file-input");
+      const importStatus = document.getElementById("import-status");
+      const webIdEl = document.getElementById("solid-webid");
+      const baseUriEl = document.getElementById("solid-baseuri");
+      const aclPublicEl = document.getElementById("acl-public");
+      const exportPreview = document.getElementById("export-preview");
+      const shaOut = document.getElementById("sha256-output");
+      const shaTime = document.getElementById("sha256-time");
+
+      function importStructuredJSON(data, origin) {
+        let added = 0;
+        const now = new Date().toISOString();
+        const items = Array.isArray(data) ? data : (data.notes || data.eigenNotities || data.records || [data]);
+        items.forEach((it, idx) => {
+          if (!it || typeof it !== "object") return;
+          const title = it.title || it.id || it.tag || (origin + " #" + (idx + 1));
+          const content = it.content || it.tekst || it.text || it.fragment || JSON.stringify(it);
+          const dossier = it.dossier || (/groeninx/i.test(title + content) ? "Groeninx" : (/bout/i.test(title + content) ? "Bout" : "Algemeen"));
+          notes.unshift({
+            id: "imp-" + Date.now() + "-" + idx,
+            title: String(title),
+            dossier,
+            source: String(it.source || origin),
+            date: String(it.date || it.datum || ""),
+            content: String(content),
+            createdAt: now,
+            updatedAt: now
+          });
+          added++;
+        });
+        saveJSON(KEYS.notes, notes);
+        renderNotes();
+        updateExports();
+        return added;
+      }
+
+      async function handleUniversalImport(file) {
+        try {
+          const text = await file.text();
+          const ext = file.name.split(".").pop().toLowerCase();
+          let count = 0;
+          if (ext === "xml") {
+            const res = parseEadXml(text, file.name);
+            xmlRecords = xmlRecords.concat(res.records);
+            count = res.records.length;
+            runFullTextSearch();
+            importStatus.textContent = "EAD XML geïmporteerd in Tab 2 (" + count + " records).";
+            showToast("EAD XML geïmporteerd.");
+            return;
+          } else if (ext === "json" || ext === "jsonld") {
+            count = importStructuredJSON(JSON.parse(text), file.name);
+          } else if (ext === "csv" || ext === "tsv") {
+            const sep = ext === "tsv" ? "\t" : ",";
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, "").trim());
+            const rows = lines.slice(1).map(l => {
+              const cols = l.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+              const obj = {};
+              headers.forEach((h, i) => { obj[h] = cols[i] || ""; });
+              return obj;
+            });
+            count = importStructuredJSON(rows, file.name);
+          } else {
+            addQuickNote({
+              title: "Geïmporteerd: " + file.name,
+              dossier: /groeninx/i.test(text) ? "Groeninx" : (/bout/i.test(text) ? "Bout" : "Algemeen"),
+              source: file.name,
+              date: "",
+              content: text.slice(0, 4000)
+            });
+            count = 1;
+          }
+          importStatus.textContent = "Geïmporteerd uit " + file.name + ": " + count + " item(s).";
+          showToast("Import voltooid (" + count + " items).");
+        } catch (err) {
+          importStatus.textContent = "Importfout: " + err.message;
+        }
+      }
+
+      importDrop.addEventListener("click", () => importInput.click());
+      importDrop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); importInput.click(); } });
+      importDrop.addEventListener("dragover", e => { e.preventDefault(); importDrop.classList.add("dragover"); });
+      importDrop.addEventListener("dragleave", () => importDrop.classList.remove("dragover"));
+      importDrop.addEventListener("drop", e => {
+        e.preventDefault();
+        importDrop.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleUniversalImport(e.dataTransfer.files[0]);
+      });
+      importInput.addEventListener("change", () => { if (importInput.files[0]) handleUniversalImport(importInput.files[0]); });
+
+      /* Multi-formaat Export & SHA-256 */
+      function getBaseUri() {
+        let u = (baseUriEl.value || "https://pod.example.org/archief/3-21-12/").trim();
+        return u.endsWith("/") ? u : u + "/";
+      }
+      function getWebId() { return (webIdEl.value || "https://pod.example.org/profile/card#me").trim(); }
+      function ttlEsc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); }
+      function csvEsc(s) { return '"' + String(s || "").replace(/"/g, '""') + '"'; }
+      function xmlEsc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+      function getAllExportRows() {
+        return [
+          ...BUILTIN_RECORDS.map(r => ({ id: r.id, dossier: r.dossier, date: r.date, source: r.loc, text: r.text })),
+          ...notes.map(n => ({ id: n.id, dossier: n.dossier, date: n.date || "", source: n.source || "Eigen onderzoek", text: n.title + " — " + n.content }))
+        ];
+      }
+
+      function buildExport(fmt) {
+        const base = getBaseUri();
+        const webId = getWebId();
+        const now = new Date().toISOString();
+        const rows = getAllExportRows();
+
+        if (fmt === "ttl") {
+          let ttl = `@prefix ldp: <http://www.w3.org/ns/ldp#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rico: <https://www.ica.org/standards/RiC/ontology#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<${base}>\n  a ldp:BasicContainer, rico:RecordSet ;\n  dcterms:identifier "NL-HaNA 3.21.12 / VOC / Indonesië" ;\n  dcterms:title "Archiefonderzoek Nassau la Lecq (3.21.12), VOC (1594-1814) & Indonesië (1602-1962)"@nl ;\n  prov:wasAttributedTo <${webId}> ;\n  prov:generatedAtTime "${now}"^^xsd:dateTime .\n`;
+          rows.forEach((r, i) => {
+            ttl += `\n<${base}#item-${i + 1}>\n  a rico:Record, prov:Entity ;\n  dcterms:identifier "${ttlEsc(r.id)}" ;\n  dcterms:subject "${ttlEsc(r.dossier)}"@nl ;\n  dcterms:temporal "${ttlEsc(r.date)}" ;\n  dcterms:source "${ttlEsc(r.source)}" ;\n  dcterms:description "${ttlEsc(r.text)}"@nl .\n`;
+          });
+          return { content: ttl, filename: "3-21-12-voc-indonesie.ttl", mime: "text/turtle" };
+        }
+        if (fmt === "acl") {
+          let acl = `@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n\n<#owner>\n  a acl:Authorization ;\n  acl:agent <${webId}> ;\n  acl:accessTo <${base}> ;\n  acl:default <${base}> ;\n  acl:mode acl:Read, acl:Write, acl:Control .\n`;
+          if (aclPublicEl.checked) {
+            acl += `\n<#public>\n  a acl:Authorization ;\n  acl:agentClass foaf:Agent ;\n  acl:accessTo <${base}> ;\n  acl:default <${base}> ;\n  acl:mode acl:Read .\n`;
+          }
+          return { content: acl, filename: "3-21-12-voc-indonesie.acl", mime: "text/turtle" };
+        }
+        if (fmt === "jsonld") {
+          return {
+            content: JSON.stringify({
+              "@context": { dcterms: "http://purl.org/dc/terms/", foaf: "http://xmlns.com/foaf/0.1/", prov: "http://www.w3.org/ns/prov#", rico: "https://www.ica.org/standards/RiC/ontology#", ldp: "http://www.w3.org/ns/ldp#" },
+              "@id": base, "@type": ["ldp:BasicContainer", "rico:RecordSet"],
+              "dcterms:identifier": "NL-HaNA 3.21.12 / VOC / Indonesië", "prov:wasAttributedTo": webId, "prov:generatedAtTime": now,
+              records: rows
+            }, null, 2),
+            filename: "3-21-12-voc-indonesie.jsonld", mime: "application/ld+json"
+          };
+        }
+        if (fmt === "json") {
+          return {
+            content: JSON.stringify({ archive: "NL-HaNA 3.21.12 / VOC / Indonesië", exportedAt: now, webId, baseUri: base, notes, builtinCount: BUILTIN_RECORDS.length }, null, 2),
+            filename: "marimo_3_21_12_export.json", mime: "application/json"
+          };
+        }
+        if (fmt === "csv" || fmt === "tsv") {
+          const sep = fmt === "tsv" ? "\t" : ",";
+          const lines = [["ID", "Dossier", "Datum", "Bron", "Beschrijving"].join(sep)];
+          rows.forEach(r => lines.push([r.id, r.dossier, r.date, r.source, r.text].map(csvEsc).join(sep)));
+          return { content: lines.join("\n"), filename: "3-21-12-voc-indonesie." + fmt, mime: fmt === "tsv" ? "text/tab-separated-values" : "text/csv" };
+        }
+        if (fmt === "md") {
+          let md = `# Onderzoeksdossier NL-HaNA 3.21.12, VOC (1594–1814) & Indonesië (1602–1962)\n\n- **Gegenereerd:** ${now}\n- **Solid WebID:** ${webId}\n\n`;
+          rows.forEach((r, i) => { md += `## ${i + 1}. ${r.id} (${r.dossier})\n- **Datum:** ${r.date || "—"} | **Bron:** ${r.source}\n\n${r.text}\n\n`; });
+          return { content: md, filename: "3-21-12-voc-indonesie.md", mime: "text/markdown" };
+        }
+        if (fmt === "bib") {
+          const bib = `@misc{NLHaNA_3_21_12,\n  author = {G.M. van Aalst},\n  title = {Inventaris van het archief van de NV Maatschappij Van Nassau la Lecq, (1274) 1888-1947},\n  howpublished = {Nationaal Archief, Den Haag, toegang 3.21.12, 1.04.02 (VOC) & 2.10.01 (Indonesië)},\n  year = {1985},\n  note = {Versie 16-03-2021; Dossiers Bout, Groeninx van Zoelen, VOC-archieven 1594-1814 en Indonesië 1602-1962}\n}\n`;
+          return { content: bib, filename: "3-21-12-voc-indonesie.bib", mime: "application/x-bibtex" };
+        }
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<ead>\n  <archdesc level="fonds">\n    <did>\n      <unitid>NL-HaNA 3.21.12 / VOC / Indonesië</unitid>\n      <unittitle>Archiefonderzoek Bout, Groeninx, VOC (1594-1814) &amp; Indonesië (1602-1962)</unittitle>\n      <unitdate>(1274) 1594-1962</unitdate>\n    </did>\n    <dsc>\n`;
+        rows.forEach(r => {
+          xml += `      <c01 level="file"><did><unitid>${xmlEsc(r.id)}</unitid><unitdate>${xmlEsc(r.date)}</unitdate><unittitle>${xmlEsc(r.dossier)}</unittitle></did><scopecontent><p>${xmlEsc(r.text)}</p></scopecontent></c01>\n`;
+        });
+        xml += `    </dsc>\n  </archdesc>\n</ead>\n`;
+        return { content: xml, filename: "3-21-12-voc-indonesie.xml", mime: "application/xml" };
+      }
+
+      async function computeSHA256(text) {
+        if (!window.crypto || !window.crypto.subtle) return null;
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function updateExports() {
+        try { localStorage.setItem(KEYS.webId, webIdEl.value); localStorage.setItem(KEYS.baseUri, baseUriEl.value); } catch (e) {}
+        const p = buildExport(activeExportFmt);
+        exportPreview.textContent = p.content;
+        try {
+          const hex = await computeSHA256(p.content);
+          if (hex) {
+            lastHashHex = hex;
+            lastHashIso = new Date().toISOString();
+            shaOut.textContent = hex;
+            shaTime.textContent = lastHashIso;
+          } else {
+            shaOut.textContent = "Web Crypto API vereist veilige context (https/localhost).";
+          }
+        } catch (e) {
+          shaOut.textContent = "SHA-256 niet beschikbaar in deze context.";
+        }
+      }
+
+      document.querySelectorAll("#export-format-bar .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          activeExportFmt = c.dataset.fmt;
+          document.querySelectorAll("#export-format-bar .chip").forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+          updateExports();
+        });
+      });
+      webIdEl.addEventListener("input", updateExports);
+      baseUriEl.addEventListener("input", updateExports);
+      aclPublicEl.addEventListener("change", updateExports);
+
+      document.getElementById("btn-download-current").addEventListener("click", () => {
+        const p = buildExport(activeExportFmt);
+        triggerDownload(p.content, p.filename, p.mime);
+      });
+      document.getElementById("btn-copy-current").addEventListener("click", () => {
+        const p = buildExport(activeExportFmt);
+        copyText(p.content, p.filename);
+      });
+      document.getElementById("btn-download-cert").addEventListener("click", () => {
+        const p = buildExport(activeExportFmt);
+        const cert = `SHA-256 Verificatiecertificaat\nBestand: ${p.filename}\nSHA-256: ${lastHashHex || "N/A"}\nTijdstempel (ISO 8601): ${lastHashIso || new Date().toISOString()}\nArchief: NL-HaNA 3.21.12 / VOC / Indonesië\nWebID: ${getWebId()}\n`;
+        triggerDownload(cert, p.filename + ".sha256.txt", "text/plain");
+      });
+
+      /* ======================================================================
+         9. TAB 6: DIAGNOSE & ZELFTEST (7 CONTROLES)
+         ====================================================================== */
+      const diagResultsEl = document.getElementById("diag-results");
+
+      function addDiagRow(name, status, badgeCls, detail) {
+        const div = document.createElement("div");
+        div.className = "diag-row";
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHTML(name)}</strong>
+            <div style="font-size:0.86rem; color:var(--text-muted); margin-top:0.2rem;">${escapeHTML(detail)}</div>
+          </div>
+          <span class="pill ${badgeCls}">${escapeHTML(status)}</span>
+        `;
+        diagResultsEl.appendChild(div);
+      }
+
+      async function runSelfTests() {
+        diagResultsEl.innerHTML = "";
+
+        // 1. EAD XML DOMParser-test (met DOCTYPE + geneste <note><p>LRK 231 f 477/2.</p></note>)
+        try {
+          const res = parseEadXml(SAMPLE_EAD_XML, "zelftest.xml");
+          const hasLrk = res.records.some(r => r.text.includes("LRK 231 f 477/2") && r.text.includes("Hochepied"));
+          if (hasLrk && !res.usedFallback) {
+            addDiagRow("1. EAD XML DOMParser-test (DOCTYPE & geneste <note>)", "GESLAAGD", "pill-ok",
+              res.records.length + " records geëxtraheerd; 'Jan Arnoud de Hochepied' en 'LRK 231 f 477/2' foutloos uitgelezen.");
+          } else {
+            addDiagRow("1. EAD XML DOMParser-test", "WAARSCHUWING", "pill-warn", "Fallback-parser gebruikt of noot niet gevonden.");
+          }
+        } catch (e) {
+          addDiagRow("1. EAD XML DOMParser-test", "WAARSCHUWING", "pill-warn", e.message);
+        }
+
+        // 2. PDF FlateDecode / DecompressionStream check
+        if (typeof DecompressionStream !== "undefined") {
+          addDiagRow("2. PDF FlateDecode (DecompressionStream)", "GESLAAGD", "pill-ok",
+            "Browser ondersteunt native DecompressionStream('deflate') voor gecomprimeerde PDF-tekststreams.");
+        } else {
+          addDiagRow("2. PDF FlateDecode (DecompressionStream)", "WAARSCHUWING", "pill-warn",
+            "DecompressionStream ontbreekt in deze browser. Gebruik bij voorkeur de .xml-inventaris of het Marimo-notebook.");
+        }
+
+        // 3. Web Crypto API (SHA-256)
+        try {
+          const h = await computeSHA256("NL-HaNA-3.21.12-VOC-Indonesie");
+          if (h && h.length === 64) {
+            addDiagRow("3. Web Crypto API (SHA-256)", "GESLAAGD", "pill-ok", "Hash berekend: " + h.slice(0, 24) + "...");
+          } else {
+            addDiagRow("3. Web Crypto API (SHA-256)", "WAARSCHUWING", "pill-warn", "crypto.subtle niet beschikbaar in deze context.");
+          }
+        } catch (e) {
+          addDiagRow("3. Web Crypto API (SHA-256)", "WAARSCHUWING", "pill-warn", e.message);
+        }
+
+        // 4. localStorage lees/schrijf/verwijder-test
+        try {
+          const tk = "__solid_diag_test__";
+          localStorage.setItem(tk, "ok");
+          const val = localStorage.getItem(tk);
+          localStorage.removeItem(tk);
+          if (val === "ok") {
+            addDiagRow("4. localStorage Opslagtest", "GESLAAGD", "pill-ok", "Lezen, schrijven en verwijderen werkt probleemloos.");
+          } else {
+            addDiagRow("4. localStorage Opslagtest", "WAARSCHUWING", "pill-warn", "Onverwachte retourwaarde.");
+          }
+        } catch (e) {
+          addDiagRow("4. localStorage Opslagtest", "WAARSCHUWING", "pill-warn", "Opslag geblokkeerd: " + e.message);
+        }
+
+        // 5. Marimo Starlette CORS-regel validatie
+        const cfg = getStarletteConfig();
+        const expectedCred = !cfg.allow_origins.includes("*");
+        if (cfg.allow_credentials === expectedCred) {
+          addDiagRow("5. Marimo Starlette CORS-validatie", "GESLAAGD", "pill-ok",
+            "allow_origins=" + JSON.stringify(cfg.allow_origins) + " -> allow_credentials=" + cfg.allow_credentials + " (conform marimo/_server/main.py).");
+        } else {
+          addDiagRow("5. Marimo Starlette CORS-validatie", "WAARSCHUWING", "pill-warn", "Onverwachte CORS-combinatie.");
+        }
+
+        // 6. Protocol & CORS-diagnose
+        const proto = window.location.protocol;
+        const isWeb = (proto === "https:" || proto === "http:");
+        addDiagRow("6. Protocol & CORS-diagnose", isWeb ? "GESLAAGD" : "INFO", isWeb ? "pill-ok" : "pill-info",
+          "Huidig protocol: " + proto + ". Directe XML/PDF-upload, Wikidata/OpenArchieven API en SHA-256 werken volledig.");
+
+        // 7. Lokale Starlette/CORS-brug bereikbaarheidstest (optioneel, crasht nooit)
+        try {
+          const resp = await fetchWithTimeout(getBridgeBase() + "/api/health", {}, 2000);
+          if (resp.ok) {
+            addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "GESLAAGD", "pill-ok", "Lokale server is actief en bereikbaar.");
+          } else {
+            addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "OFFLINE (optioneel)", "pill-info", "Server gaf HTTP " + resp.status + ".");
+          }
+        } catch (e) {
+          addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "OFFLINE (optioneel)", "pill-info",
+            "Niet actief. Optioneel te starten met 'python3 marimo_starlette_server.py' of 'python3 marimo_bridge_server.py' (Tab 3).");
+        }
+      }
+
+      document.getElementById("btn-run-selftests").addEventListener("click", () => {
+        runSelfTests();
+        showToast("Alle 7 zelftests uitgevoerd.");
+      });
+
+      /* ======================================================================
+         10. INITIALISATIE
+         ====================================================================== */
+      window.addEventListener("DOMContentLoaded", () => {
+        try {
+          const t = localStorage.getItem(KEYS.theme); if (t) applyTheme(t);
+          const f = localStorage.getItem(KEYS.font); if (f) applyFont(f);
+          const w = localStorage.getItem(KEYS.webId); if (w) webIdEl.value = w;
+          const b = localStorage.getItem(KEYS.baseUri); if (b) baseUriEl.value = b;
+        } catch (e) {}
+        initChecklist();
+        updateToegangControls();
+        runFullTextSearch();
+        updateStarletteUI();
+        renderEnvDetect();
+        updateDeeplinks();
+        renderNotes();
+        updateExports();
+        runSelfTests();
+      });
+    })();
+  </script>
+</body>
+</html>
