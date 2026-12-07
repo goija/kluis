@@ -718,7 +718,7 @@
       <h2>Zoeken in Databases &amp; Archieven</h2>
 
       <div class="card">
-        <h3>1. Live API-zoekfunctie (Wikidata SPARQL &amp; OpenArchieven)</h3>
+        <h3>1. Live API-zoekfunctie (Wikidata, Wikipedia NL &amp; OpenArchieven)</h3>
         <div class="form-grid">
           <div class="form-group" style="grid-column: span 2;">
             <label for="ext-query" class="field-label">Persoon, familie, heerlijkheid of plaats</label>
@@ -727,17 +727,18 @@
           <div class="form-group" style="justify-content: flex-end;">
             <div class="action-row" style="margin-top:0;">
               <button type="button" class="btn btn-primary" id="btn-query-openarch">Zoek OpenArchieven API</button>
-              <button type="button" class="btn btn-primary" id="btn-query-wikidata">Zoek Wikidata SPARQL</button>
+              <button type="button" class="btn btn-primary" id="btn-query-wikidata">Zoek Wikidata / Wikipedia</button>
             </div>
           </div>
         </div>
         <div class="chip-bar" role="group" aria-label="Snelle API-termen" id="ext-chips">
-          <button type="button" class="chip" data-ext="Abraham Cornelis Bout">Abraham Cornelis Bout</button>
+          <button type="button" class="chip" data-ext="Arnoud de Hochepied">Arnoud de Hochepied</button>
           <button type="button" class="chip" data-ext="Adriaan Bout">Adriaan Bout</button>
           <button type="button" class="chip" data-ext="Groeninx van Zoelen">Groeninx van Zoelen</button>
           <button type="button" class="chip" data-ext="Nassau la Lecq">Nassau la Lecq</button>
           <button type="button" class="chip" data-ext="Ridderkerk">Ridderkerk</button>
           <button type="button" class="chip" data-ext="Krimpen aan de IJssel">Krimpen aan de IJssel</button>
+          <button type="button" class="chip" data-ext="Abraham Cornelis Bout">Abraham Cornelis Bout</button>
         </div>
         <p id="api-status" aria-live="polite" style="margin:0.5rem 0; font-size:0.88rem; color:var(--text-muted); font-weight:600;">
           Klik op een API-knop om live resultaten op te halen en met 1 klik toe te voegen aan Eigen Onderzoek.
@@ -2008,35 +2009,52 @@ if __name__ == "__main__":
       document.getElementById("btn-query-wikidata").addEventListener("click", async () => {
         const q = extQuery.value.trim();
         if (!q) return;
-        apiStatus.textContent = "Wikidata SPARQL bevragen voor \"" + q + "\"...";
+        apiStatus.textContent = "Wikidata API bevragen voor \"" + q + "\"...";
         apiResults.innerHTML = "";
+
         try {
-          const safeQ = q.replace(/"/g, "");
-          const sparql = `SELECT ?item ?itemLabel ?itemDescription WHERE {
-            SERVICE wikibase:mwapi {
-              bd:serviceParam wikibase:endpoint "www.wikidata.org";
-              wikibase:api "EntitySearch";
-              mwapi:search "${safeQ}";
-              mwapi:language "nl".
-              ?item wikibase:apiOutputItem mwapi:item.
-            }
-            SERVICE wikibase:label { bd:serviceParam wikibase:language "nl,en". }
-          } LIMIT 8`;
-          const url = "https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql);
-          const res = await fetchWithTimeout(url, { headers: { "Accept": "application/sparql-results+json" } }, 9000);
+          // 1. Primair: directe Wikidata Action API (geen SPARQL 502-timeouts, native CORS via origin=*)
+          const wdUrl = "https://www.wikidata.org/w/api.php?action=wbsearchentities"
+            + "&search=" + encodeURIComponent(q)
+            + "&language=nl&uselang=nl&limit=8&format=json&origin=*";
+          const res = await fetchWithTimeout(wdUrl, {}, 9000);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          const rows = (data.results && data.results.bindings) ? data.results.bindings : [];
-          apiStatus.textContent = "Wikidata SPARQL: " + rows.length + " entiteit(en) gevonden.";
-          if (!rows.length) { apiResults.innerHTML = "<p>Geen Wikidata-entiteiten gevonden.</p>"; return; }
-          rows.forEach(r => {
-            const label = r.itemLabel ? r.itemLabel.value : q;
-            const desc = r.itemDescription ? r.itemDescription.value : "Geen Nederlandse omschrijving beschikbaar.";
-            const uri = r.item ? r.item.value : "";
-            renderApiCard(label, desc, uri, "Wikidata");
+          const items = Array.isArray(data.search) ? data.search : [];
+
+          if (items.length > 0) {
+            apiStatus.textContent = "Wikidata: " + items.length + " entiteit(en) gevonden.";
+            items.forEach(item => {
+              const label = (item.label || q) + " (" + item.id + ")";
+              const desc = item.description || "Geen Nederlandse omschrijving beschikbaar.";
+              const uri = item.concepturi || ("https://www.wikidata.org/wiki/" + item.id);
+              renderApiCard(label, desc, uri, "Wikidata");
+            });
+            return;
+          }
+
+          // 2. Automatische fallback: Nederlandse Wikipedia API als Wikidata geen directe treffer geeft
+          apiStatus.textContent = "Geen directe Wikidata-treffer; zoeken in Wikipedia NL...";
+          const wpUrl = "https://nl.wikipedia.org/w/api.php?action=query&list=search"
+            + "&srsearch=" + encodeURIComponent(q)
+            + "&srlimit=6&utf8=1&format=json&origin=*";
+          const wpRes = await fetchWithTimeout(wpUrl, {}, 9000);
+          if (!wpRes.ok) throw new Error("Wikipedia HTTP " + wpRes.status);
+          const wpData = await wpRes.json();
+          const hits = (wpData.query && wpData.query.search) ? wpData.query.search : [];
+
+          apiStatus.textContent = "Wikipedia NL (fallback): " + hits.length + " resultaat/resultaten.";
+          if (!hits.length) {
+            apiResults.innerHTML = "<p>Geen treffers gevonden in Wikidata of Wikipedia NL.</p>";
+            return;
+          }
+          hits.forEach(h => {
+            const cleanSnippet = (h.snippet || "").replace(/<[^>]+>/g, "");
+            const url = "https://nl.wikipedia.org/wiki/" + encodeURIComponent(h.title.replace(/ /g, "_"));
+            renderApiCard(h.title, cleanSnippet + "…", url, "Wikipedia NL");
           });
         } catch (err) {
-          apiStatus.textContent = "Wikidata SPARQL niet bereikbaar (" + err.message + "). Probeer opnieuw of gebruik de dieplinks.";
+          apiStatus.textContent = "Wikidata/Wikipedia tijdelijk niet bereikbaar (" + err.message + "). Gebruik de directe dieplinks hieronder.";
         }
       });
 
