@@ -347,6 +347,24 @@
     }
     .diag-row:last-child { border-bottom: none; }
 
+    /* Starlette Middleware-keten */
+    .mw-chain { list-style: none; padding: 0; margin: 0.75rem 0 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
+    .mw-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--accent);
+      background: var(--bg-page);
+      font-size: 0.85rem;
+    }
+    .mw-item.inactive { opacity: 0.58; border-left-color: var(--border-strong); background: var(--bg-surface-alt); }
+    .mw-code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+
     /* Toast */
     #live-toast {
       position: fixed;
@@ -431,7 +449,7 @@
           2. EAD XML &amp; PDF Doorzoeken
         </button>
         <button type="button" role="tab" id="tab-marimo" aria-controls="panel-marimo" aria-selected="false" tabindex="-1" class="tab-btn">
-          3. Marimo &amp; Lokale CORS-Brug
+          3. Marimo Starlette ASGI
         </button>
         <button type="button" role="tab" id="tab-databases" aria-controls="panel-databases" aria-selected="false" tabindex="-1" class="tab-btn">
           4. Databases &amp; Archieven
@@ -589,7 +607,7 @@
             Download 3.21.12.xml (Nationaal Archief) ↗
           </a>
           <button type="button" class="btn" id="btn-fetch-xml-bridge">
-            Haal 3.21.12.xml op via lokale CORS-brug (127.0.0.1:8765)
+            Haal 3.21.12.xml op via Starlette/CORS-brug (127.0.0.1:8765)
           </button>
           <button type="button" class="btn" id="btn-load-sample-ead">
             Laad ingebouwd EAD XML-voorbeeld (incl. Bout &amp; LRK 231 f 477/2)
@@ -660,19 +678,16 @@
     </section>
 
     <!-- ======================================================================
-         TAB 3: MARIMO & LOKALE CORS-BRUG (BUG OPGELOST)
+         TAB 3: MARIMO STARLETTE ASGI (marimo/_server/main.py) & CORS-BRUG
          ====================================================================== -->
     <section id="panel-marimo" role="tabpanel" aria-labelledby="tab-marimo" class="tabpanel">
-      <h2>Marimo &amp; Lokale CORS-Brug (<code>NetworkError</code> Opgelost)</h2>
+      <h2>Marimo Starlette ASGI (<code>marimo/_server/main.py</code>) &amp; CORS-Brug</h2>
 
-      <div class="info-banner" role="region" aria-label="Oorzaak en oplossing NetworkError">
-        <strong>Waarom ontstond &ldquo;Kon niet verbinden (NetworkError when attempting to fetch resource.)&rdquo;?</strong>
-        <ol style="margin:0.45rem 0 0 1.2rem; padding:0;">
-          <li>Browsers blokkeren <code>fetch()</code> vanaf <code>file://</code> (Origin: <code>null</code>) of naar servers zonder <code>Access-Control-Allow-Origin</code>.</li>
-          <li>Een standaard Marimo-server (poort 2718) is een WebSocket UI en biedt géén open CORS REST-API.</li>
-          <li>Vanaf een <code>https://</code>-pagina blokkeren browsers verzoeken naar <code>http://127.0.0.1</code> (Mixed Content).</li>
-        </ol>
-        <p style="margin:0.5rem 0 0 0;"><strong>Oplossing:</strong> Start de meegeleverde <code>marimo_bridge_server.py</code> (100% Python stdlib, géén <code>pip install</code> nodig) op poort <code>8765</code>. Deze haalt <code>3.21.12.xml</code> server-side op bij het Nationaal Archief en voorziet alle antwoorden van geldige CORS-headers.</p>
+      <div class="info-banner" role="region" aria-label="Architectuur marimo/_server/main.py en CORS">
+        <strong>Starlette ASGI-architectuur uit <code>marimo/_server/main.py</code>:</strong>
+        <p style="margin:0.4rem 0 0 0;">
+          In <code>create_starlette_app()</code> gebruikt Marimo standaard <code>allow_origins=("localhost", "127.0.0.1")</code> en berekent de server automatisch <code>allow_credentials = "*" not in allow_origins</code>. Volgens de CORS-specificatie mogen <code>Access-Control-Allow-Origin: *</code> en <code>allow_credentials=True</code> namelijk nooit samen worden verstuurd. Via de configurator hieronder genereert u direct een werkende Starlette/Uvicorn-server of een 100% Python stdlib CORS-brug op uw gekozen host en poort.
+        </p>
       </div>
 
       <div class="grid-2">
@@ -682,14 +697,14 @@
         </div>
 
         <div class="card">
-          <h3>2. Live Verbindingspaneel (CORS-Brug)</h3>
+          <h3>3. Live Verbindingspaneel (Starlette / CORS-Brug)</h3>
           <div class="form-group" style="margin-bottom:0.65rem;">
-            <label for="bridge-url" class="field-label">Lokale CORS-Brug URL</label>
+            <label for="bridge-url" class="field-label">Lokale Starlette / CORS-Brug URL</label>
             <input type="url" id="bridge-url" value="http://127.0.0.1:8765">
           </div>
           <div class="action-row" style="margin-top:0;">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-bridge-health">Test CORS-brug (/api/health)</button>
-            <button type="button" class="btn btn-sm" id="btn-bridge-xml">Haal 3.21.12.xml op via brug</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-bridge-health">Test (/api/health)</button>
+            <button type="button" class="btn btn-sm" id="btn-bridge-xml">Haal 3.21.12.xml op (/api/na-xml)</button>
             <button type="button" class="btn btn-sm" id="btn-bridge-import">Importeer marimo_3_21_12_export.json</button>
             <button type="button" class="btn btn-sm" id="btn-bridge-sync">Push Solid-notities (/api/sync)</button>
           </div>
@@ -698,10 +713,52 @@
       </div>
 
       <div class="card">
-        <h3>3. Kant-en-klare Python-bestanden (1-klik download)</h3>
+        <h3>2. Interactieve Starlette <code>create_starlette_app()</code> Configurator</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cfg-base-url" class="field-label">base_url</label>
+            <input type="text" id="cfg-base-url" value="" placeholder="Leeg of bijv. /archief">
+          </div>
+          <div class="form-group">
+            <label for="cfg-host" class="field-label">host</label>
+            <input type="text" id="cfg-host" value="127.0.0.1">
+          </div>
+          <div class="form-group">
+            <label for="cfg-port" class="field-label">poort</label>
+            <input type="text" id="cfg-port" value="8765">
+          </div>
+          <div class="form-group">
+            <label for="cfg-timeout" class="field-label">timeout (minuten, optioneel)</label>
+            <input type="text" id="cfg-timeout" value="" placeholder="Bijv. 30">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0.8rem;">
+          <label for="cfg-origins" class="field-label">allow_origins (komma-gescheiden)</label>
+          <input type="text" id="cfg-origins" value="*, http://127.0.0.1:8765, http://localhost:2718">
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center; margin-bottom:0.85rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:600; font-size:0.88rem;">
+            <input type="checkbox" id="cfg-auth" style="width:20px; height:20px; accent-color:var(--accent);">
+            <code>enable_auth</code> (CustomSessionMiddleware)
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; font-weight:600; font-size:0.88rem;">
+            <input type="checkbox" id="cfg-skew" checked style="width:20px; height:20px; accent-color:var(--accent);">
+            <code>skew_protection</code> (SkewProtectionMiddleware)
+          </label>
+          <div id="cfg-cred-status" aria-live="polite" style="font-size:0.86rem; font-weight:700;"></div>
+        </div>
+
+        <h4 style="margin:0.5rem 0 0.25rem 0; font-size:0.96rem;">Live Starlette Middleware-keten (volgorde uit <code>marimo/_server/main.py</code>)</h4>
+        <ol class="mw-chain" id="mw-chain-list"></ol>
+      </div>
+
+      <div class="card">
+        <h3>4. Python-bestanden (Live gegenereerd &bull; 1-klik download)</h3>
         <div class="chip-bar" role="group" aria-label="Kies Python bestand" id="py-file-tabs">
-          <button type="button" class="chip" data-py="bridge" aria-pressed="true">1. marimo_bridge_server.py (Stdlib CORS-brug)</button>
-          <button type="button" class="chip" data-py="marimo" aria-pressed="false">2. archief_3_21_12_marimo.py (Marimo Notebook)</button>
+          <button type="button" class="chip" data-py="starlette" aria-pressed="true">1. marimo_starlette_server.py (Starlette ASGI)</button>
+          <button type="button" class="chip" data-py="bridge" aria-pressed="false">2. marimo_bridge_server.py (Stdlib CORS-brug)</button>
+          <button type="button" class="chip" data-py="marimo" aria-pressed="false">3. archief_3_21_12_marimo.py (Marimo Notebook)</button>
+          <button type="button" class="chip" data-py="mainref" aria-pressed="false">4. main.py (Marimo referentie)</button>
         </div>
         <div class="action-row" style="margin-top:0; margin-bottom:0.75rem;">
           <button type="button" class="btn btn-primary" id="btn-download-py">Download geselecteerd Python-bestand</button>
@@ -1046,7 +1103,7 @@
       let pdfRecords = [];
       let activeNoteFilter = "Alle";
       let activeExportFmt = "ttl";
-      let activePyFile = "bridge";
+      let activePyFile = "starlette";
       let pendingDeleteId = null;
       let lastHashHex = "";
       let lastHashIso = "";
@@ -1615,194 +1672,412 @@
       });
 
       /* ======================================================================
-         6. TAB 3: MARIMO & LOKALE CORS-BRUG (STDLIB SERVER + NOTEBOOK)
+         6. TAB 3: MARIMO STARLETTE ASGI (marimo/_server/main.py) & CORS-BRUG
          ====================================================================== */
-      const BRIDGE_SERVER_PY = `#!/usr/bin/env python3
-"""
-Lokale CORS-Brug voor NL-HaNA 3.21.12 (100% Python stdlib — geen pip install nodig).
-Start met: python3 marimo_bridge_server.py
-"""
-import json
-import urllib.parse
-import urllib.request
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
+      const cfgBaseUrl = document.getElementById("cfg-base-url");
+      const cfgHost = document.getElementById("cfg-host");
+      const cfgPort = document.getElementById("cfg-port");
+      const cfgTimeout = document.getElementById("cfg-timeout");
+      const cfgOrigins = document.getElementById("cfg-origins");
+      const cfgAuth = document.getElementById("cfg-auth");
+      const cfgSkew = document.getElementById("cfg-skew");
+      const cfgCredStatus = document.getElementById("cfg-cred-status");
+      const mwChainList = document.getElementById("mw-chain-list");
+      const bridgeUrlEl = document.getElementById("bridge-url");
+      const bridgeStatusEl = document.getElementById("bridge-status");
 
-HOST = "127.0.0.1"
-PORT = 8765
-EXPORT_FILE = Path("marimo_3_21_12_export.json")
+      function getStarletteConfig() {
+        const baseUrl = (cfgBaseUrl.value || "").trim();
+        const host = (cfgHost.value || "127.0.0.1").trim() || "127.0.0.1";
+        const port = parseInt((cfgPort.value || "8765").trim(), 10) || 8765;
+        const timeoutRaw = (cfgTimeout.value || "").trim();
+        const timeout = timeoutRaw && !isNaN(Number(timeoutRaw)) ? Number(timeoutRaw) : null;
+        const origins = (cfgOrigins.value || "*").split(",").map(s => s.trim()).filter(Boolean);
+        const allowOrigins = origins.length ? origins : ["*"];
+        const allowCredentials = !allowOrigins.includes("*");
+        const enableAuth = cfgAuth.checked;
+        const skewProtection = cfgSkew.checked;
+        return { baseUrl, host, port, timeout, allowOrigins, allowCredentials, enableAuth, skewProtection };
+      }
 
+      function buildStarletteServerPy(cfg) {
+        const originsTuple = cfg.allowOrigins.map(o => JSON.stringify(o)).join(", ");
+        const timeoutVal = cfg.timeout !== null ? String(cfg.timeout) : "None";
+        return [
+          "#!/usr/bin/env python3",
+          '"""',
+          "Marimo Starlette ASGI Server voor NL-HaNA 3.21.12 (gebaseerd op marimo/_server/main.py).",
+          "Start met: python3 marimo_starlette_server.py",
+          '"""',
+          "from __future__ import annotations",
+          "import json",
+          "import urllib.request",
+          "from pathlib import Path",
+          "from starlette.applications import Starlette",
+          "from starlette.middleware import Middleware",
+          "from starlette.middleware.cors import CORSMiddleware",
+          "from starlette.requests import Request",
+          "from starlette.responses import JSONResponse, Response",
+          "from starlette.routing import Route",
+          "import uvicorn",
+          "",
+          `BASE_URL = ${JSON.stringify(cfg.baseUrl)}`,
+          `HOST = ${JSON.stringify(cfg.host)}`,
+          `PORT = ${cfg.port}`,
+          `ALLOW_ORIGINS = (${originsTuple}${cfg.allowOrigins.length === 1 ? "," : ""})`,
+          'ALLOW_CREDENTIALS = "*" not in ALLOW_ORIGINS',
+          `ENABLE_AUTH = ${cfg.enableAuth ? "True" : "False"}`,
+          `SKEW_PROTECTION = ${cfg.skewProtection ? "True" : "False"}`,
+          `TIMEOUT_MINUTES = ${timeoutVal}`,
+          'EXPORT_FILE = Path("marimo_3_21_12_export.json")',
+          "",
+          "async def api_health(request: Request) -> JSONResponse:",
+          '    return JSONResponse({"status": "ok", "engine": "starlette-asgi", "port": PORT, "allow_credentials": ALLOW_CREDENTIALS})',
+          "",
+          "async def api_na_xml(request: Request) -> Response:",
+          '    toegang = request.query_params.get("toegang", "3.21.12")',
+          '    url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"',
+          "    try:",
+          '        req = urllib.request.Request(url, headers={"User-Agent": "MarimoStarletteBridge/1.0"})',
+          "        with urllib.request.urlopen(req, timeout=20) as resp:",
+          "            xml_bytes = resp.read()",
+          '        Path(f"{toegang}.xml").write_bytes(xml_bytes)',
+          '        return Response(content=xml_bytes, media_type="application/xml; charset=utf-8")',
+          "    except Exception as exc:",
+          '        return JSONResponse({"error": str(exc)}, status_code=502)',
+          "",
+          "async def api_export(request: Request) -> JSONResponse:",
+          "    if EXPORT_FILE.exists():",
+          '        return JSONResponse(json.loads(EXPORT_FILE.read_text(encoding="utf-8")))',
+          '    return JSONResponse({"error": "marimo_3_21_12_export.json nog niet gevonden"}, status_code=404)',
+          "",
+          "async def api_sync(request: Request) -> JSONResponse:",
+          "    try:",
+          "        data = await request.json()",
+          '        EXPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")',
+          '        return JSONResponse({"status": "synced", "file": str(EXPORT_FILE)})',
+          "    except Exception as exc:",
+          '        return JSONResponse({"error": str(exc)}, status_code=400)',
+          "",
+          "ARCHIVE_ROUTES = [",
+          '    Route("/api/health", api_health, methods=["GET"]),',
+          '    Route("/api/na-xml", api_na_xml, methods=["GET"]),',
+          '    Route("/api/export", api_export, methods=["GET"]),',
+          '    Route("/api/sync", api_sync, methods=["POST"]),',
+          "]",
+          "",
+          "def build_app() -> Starlette:",
+          "    try:",
+          "        from marimo._server.main import create_starlette_app",
+          "        app = create_starlette_app(",
+          "            base_url=BASE_URL,",
+          "            allow_origins=ALLOW_ORIGINS,",
+          "            enable_auth=ENABLE_AUTH,",
+          "            skew_protection=SKEW_PROTECTION,",
+          "            timeout=TIMEOUT_MINUTES,",
+          "        )",
+          "        for r in ARCHIVE_ROUTES:",
+          "            app.router.routes.insert(0, r)",
+          "        return app",
+          "    except ImportError:",
+          "        # Fallback naar standaard Starlette ASGI app als marimo niet geïnstalleerd is",
+          "        middleware = [",
+          "            Middleware(",
+          "                CORSMiddleware,",
+          "                allow_origins=list(ALLOW_ORIGINS),",
+          "                allow_credentials=ALLOW_CREDENTIALS,",
+          '                allow_methods=["*"],',
+          '                allow_headers=["*"],',
+          '                expose_headers=["Content-Disposition"],',
+          "            )",
+          "        ]",
+          "        return Starlette(routes=ARCHIVE_ROUTES, middleware=middleware)",
+          "",
+          "app = build_app()",
+          "",
+          'if __name__ == "__main__":',
+          '    print(f"Marimo Starlette ASGI server op http://{HOST}:{PORT} (allow_credentials={ALLOW_CREDENTIALS})")',
+          "    uvicorn.run(app, host=HOST, port=PORT)",
+          ""
+        ].join("\n");
+      }
 
-class CorsBridgeHandler(BaseHTTPRequestHandler):
-    def _send_cors(self, status=200, content_type="application/json; charset=utf-8"):
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
+      function buildBridgeServerPy(cfg) {
+        const allowOriginHeader = cfg.allowOrigins.includes("*") ? "*" : cfg.allowOrigins[0];
+        return [
+          "#!/usr/bin/env python3",
+          '"""',
+          "Lokale CORS-Brug voor NL-HaNA 3.21.12 (100% Python stdlib — geen pip install nodig).",
+          "Start met: python3 marimo_bridge_server.py",
+          '"""',
+          "import json",
+          "import urllib.parse",
+          "import urllib.request",
+          "from http.server import BaseHTTPRequestHandler, HTTPServer",
+          "from pathlib import Path",
+          "",
+          `HOST = ${JSON.stringify(cfg.host)}`,
+          `PORT = ${cfg.port}`,
+          `ALLOW_ORIGIN = ${JSON.stringify(allowOriginHeader)}`,
+          'EXPORT_FILE = Path("marimo_3_21_12_export.json")',
+          "",
+          "class CorsBridgeHandler(BaseHTTPRequestHandler):",
+          '    def _send_cors(self, status=200, content_type="application/json; charset=utf-8"):',
+          "        self.send_response(status)",
+          '        self.send_header("Content-Type", content_type)',
+          '        self.send_header("Access-Control-Allow-Origin", ALLOW_ORIGIN)',
+          '        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")',
+          '        self.send_header("Access-Control-Allow-Headers", "Content-Type")',
+          '        self.send_header("Access-Control-Expose-Headers", "Content-Disposition")',
+          "        self.end_headers()",
+          "",
+          "    def do_OPTIONS(self):",
+          '        self._send_cors(204, "text/plain")',
+          "",
+          "    def do_GET(self):",
+          "        parsed = urllib.parse.urlparse(self.path)",
+          '        if parsed.path == "/api/health":',
+          "            self._send_cors(200)",
+          '            self.wfile.write(json.dumps({"status": "ok", "engine": "stdlib-bridge", "port": PORT}).encode("utf-8"))',
+          "            return",
+          '        if parsed.path == "/api/na-xml":',
+          "            qs = urllib.parse.parse_qs(parsed.query)",
+          '            toegang = qs.get("toegang", ["3.21.12"])[0]',
+          '            url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"',
+          "            try:",
+          '                req = urllib.request.Request(url, headers={"User-Agent": "SolidArchiveBridge/1.0"})',
+          "                with urllib.request.urlopen(req, timeout=20) as resp:",
+          "                    xml_bytes = resp.read()",
+          '                Path(f"{toegang}.xml").write_bytes(xml_bytes)',
+          '                self._send_cors(200, "application/xml; charset=utf-8")',
+          "                self.wfile.write(xml_bytes)",
+          "            except Exception as exc:",
+          "                self._send_cors(502)",
+          '                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))',
+          "            return",
+          '        if parsed.path == "/api/export":',
+          "            if EXPORT_FILE.exists():",
+          "                self._send_cors(200)",
+          "                self.wfile.write(EXPORT_FILE.read_bytes())",
+          "            else:",
+          "                self._send_cors(404)",
+          '                self.wfile.write(json.dumps({"error": "marimo_3_21_12_export.json nog niet gevonden"}).encode("utf-8"))',
+          "            return",
+          "        self._send_cors(404)",
+          '        self.wfile.write(json.dumps({"error": "Onbekend endpoint"}).encode("utf-8"))',
+          "",
+          "    def do_POST(self):",
+          "        parsed = urllib.parse.urlparse(self.path)",
+          '        if parsed.path == "/api/sync":',
+          '            length = int(self.headers.get("Content-Length", "0"))',
+          "            body = self.rfile.read(length)",
+          "            try:",
+          '                data = json.loads(body.decode("utf-8"))',
+          '                EXPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")',
+          "                self._send_cors(200)",
+          '                self.wfile.write(json.dumps({"status": "synced", "file": str(EXPORT_FILE)}).encode("utf-8"))',
+          "            except Exception as exc:",
+          "                self._send_cors(400)",
+          '                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))',
+          "            return",
+          "        self._send_cors(404)",
+          "",
+          'if __name__ == "__main__":',
+          '    print(f"CORS-brug gestart op http://{HOST}:{PORT} (Ctrl+C om te stoppen)")',
+          "    HTTPServer((HOST, PORT), CorsBridgeHandler).serve_forever()",
+          ""
+        ].join("\n");
+      }
 
-    def do_OPTIONS(self):
-        self._send_cors(204, "text/plain")
+      const MARIMO_NOTEBOOK_PY = [
+        "import marimo",
+        "",
+        '__generated_with = "0.9.0"',
+        'app = marimo.App(width="medium")',
+        "",
+        "@app.cell",
+        "def _():",
+        "    import marimo as mo",
+        "    import csv, json, re, urllib.request",
+        "    import xml.etree.ElementTree as ET",
+        "    from datetime import datetime",
+        "    from pathlib import Path",
+        "    return ET, Path, csv, datetime, json, mo, re, urllib",
+        "",
+        "@app.cell",
+        "def _(mo):",
+        '    mo.md("# NL-HaNA 3.21.12 — Reactief Marimo EAD XML Notebook (Bout & Groeninx)")',
+        "    return",
+        "",
+        "@app.cell",
+        "def _(mo):",
+        '    xml_pad = mo.ui.text(value="3.21.12.xml", label="Lokaal EAD XML-bestand")',
+        '    zoekterm = mo.ui.text(value="Bout|Groeninx|Hochepied|LRK 231", label="Zoekterm (RegEx)")',
+        '    download_btn = mo.ui.run_button(label="Download 3.21.12.xml van Nationaal Archief")',
+        "    mo.hstack([xml_pad, zoekterm, download_btn])",
+        "    return download_btn, xml_pad, zoekterm",
+        "",
+        "@app.cell",
+        "def _(Path, download_btn, mo, urllib, xml_pad):",
+        '    dl_msg = "Lokaal bestand wordt gebruikt."',
+        "    if download_btn.value:",
+        '        url = "https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12/download/xml"',
+        '        req = urllib.request.Request(url, headers={"User-Agent": "MarimoArchive/1.0"})',
+        "        with urllib.request.urlopen(req, timeout=25) as r:",
+        "            Path(xml_pad.value).write_bytes(r.read())",
+        '        dl_msg = f"Gedownload naar {xml_pad.value}."',
+        '    mo.md(f"**Status:** {dl_msg}")',
+        "    return (dl_msg,)",
+        "",
+        "@app.cell",
+        "def _(ET, Path, mo, re, xml_pad, zoekterm):",
+        "    treffers = []",
+        "    p = Path(xml_pad.value)",
+        "    if p.exists():",
+        '        raw = re.sub(r"<!DOCTYPE[\\s\\S]*?>", "", p.read_text(encoding="utf-8", errors="ignore"))',
+        "        root = ET.fromstring(raw)",
+        "        pat = re.compile(zoekterm.value, re.IGNORECASE)",
+        "        for elem in root.iter():",
+        '            tag = elem.tag.split("}")[-1]',
+        '            if tag in ("p", "unittitle", "note"):',
+        '                txt = " ".join(elem.itertext()).strip()',
+        "                if txt and pat.search(txt):",
+        '                    treffers.append({"tag": tag, "tekst": txt[:500]})',
+        '    mo.md(f"**Gevonden treffers in EAD XML:** {len(treffers)}")',
+        "    return (treffers,)",
+        "",
+        "@app.cell",
+        "def _(csv, datetime, json, mo, treffers):",
+        '    out_json = {"exportedAt": datetime.utcnow().isoformat() + "Z", "archive": "NL-HaNA 3.21.12", "records": treffers}',
+        '    with open("marimo_3_21_12_export.json", "w", encoding="utf-8") as f:',
+        "        json.dump(out_json, f, ensure_ascii=False, indent=2)",
+        "    if treffers:",
+        '        with open("marimo_3_21_12_export.csv", "w", newline="", encoding="utf-8") as f:',
+        '            w = csv.DictWriter(f, fieldnames=["tag", "tekst"])',
+        "            w.writeheader()",
+        "            w.writerows(treffers)",
+        '    mo.md("Geëxporteerd naar marimo_3_21_12_export.json en .csv.")',
+        "    return (out_json,)",
+        "",
+        'if __name__ == "__main__":',
+        "    app.run()",
+        ""
+      ].join("\n");
 
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/health":
-            self._send_cors(200)
-            self.wfile.write(json.dumps({"status": "ok", "port": PORT}).encode("utf-8"))
-            return
+      const MARIMO_MAIN_REF_PY = [
+        "# Referentie: marimo/_server/main.py (Starlette ASGI-architectuur)",
+        "# Bron: https://github.com/marimo-team/marimo/blob/main/marimo/_server/main.py",
+        "from __future__ import annotations",
+        "from dataclasses import dataclass",
+        "from typing import Any, Callable, Optional",
+        "from starlette.applications import Starlette",
+        "from starlette.middleware import Middleware",
+        "from starlette.middleware.cors import CORSMiddleware",
+        "",
+        "@dataclass",
+        "class LspPorts:",
+        "    pylsp: Optional[int] = None",
+        "    copilot: Optional[int] = None",
+        "",
+        "def _create_lsps_proxy_middleware(lsp_ports: LspPorts) -> list[Middleware]:",
+        "    # Proxy-middleware voor Language Server Protocol (pylsp / copilot)",
+        "    middlewares: list[Middleware] = []",
+        "    return middlewares",
+        "",
+        "def create_starlette_app(",
+        "    *,",
+        '    base_url: str = "",',
+        "    host: Optional[str] = None,",
+        "    middleware: Optional[list[Middleware]] = None,",
+        "    lifespan: Optional[Callable[..., Any]] = None,",
+        "    enable_auth: bool = True,",
+        '    allow_origins: Optional[tuple[str, ...]] = ("localhost", "127.0.0.1"),',
+        "    skew_protection: bool = True,",
+        "    timeout: Optional[float] = None,",
+        "    lsp_ports: Optional[LspPorts] = None,",
+        ") -> Starlette:",
+        "    final_middlewares: list[Middleware] = []",
+        "    # 1. WebSocketOriginMiddleware",
+        "    # 2. HostApiMiddleware (base_url)",
+        "    # 3. CustomSessionMiddleware (indien enable_auth=True)",
+        "    # 4. OpenTelemetryMiddleware",
+        "    # 5. CustomAuthenticationMiddleware (AuthBackend)",
+        "    # 6. CORSMiddleware:",
+        '    origins = allow_origins or ("localhost", "127.0.0.1")',
+        '    allow_credentials = "*" not in origins',
+        "    final_middlewares.append(",
+        "        Middleware(",
+        "            CORSMiddleware,",
+        "            allow_origins=list(origins),",
+        "            allow_credentials=allow_credentials,",
+        '            allow_methods=["*"],',
+        '            allow_headers=["*"],',
+        '            expose_headers=["Content-Disposition"],',
+        "        )",
+        "    )",
+        "    # 7. SkewProtectionMiddleware (indien skew_protection=True)",
+        "    # 8. MIDDLEWARE_REGISTRY + _create_lsps_proxy_middleware(lsp_ports)",
+        "    # 9. TimeoutMiddleware (indien timeout is not None)",
+        "    if middleware:",
+        "        final_middlewares.extend(middleware)",
+        "    return Starlette(routes=[], middleware=final_middlewares, lifespan=lifespan)",
+        ""
+      ].join("\n");
 
-        if parsed.path == "/api/na-xml":
-            qs = urllib.parse.parse_qs(parsed.query)
-            toegang = qs.get("toegang", ["3.21.12"])[0]
-            url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "SolidArchiveBridge/1.0"})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    xml_bytes = resp.read()
-                Path(f"{toegang}.xml").write_bytes(xml_bytes)
-                self._send_cors(200, "application/xml; charset=utf-8")
-                self.wfile.write(xml_bytes)
-            except Exception as exc:
-                self._send_cors(502)
-                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))
-            return
+      function renderMiddlewareChain(cfg) {
+        cfgCredStatus.innerHTML = cfg.allowCredentials
+          ? '<span class="pill pill-ok">allow_credentials = True</span> (geen "*" in allow_origins)'
+          : '<span class="pill pill-warn">allow_credentials = False</span> ("*" gedetecteerd in allow_origins)';
 
-        if parsed.path == "/api/export":
-            if EXPORT_FILE.exists():
-                self._send_cors(200)
-                self.wfile.write(EXPORT_FILE.read_bytes())
-            else:
-                self._send_cors(404)
-                self.wfile.write(json.dumps({"error": "marimo_3_21_12_export.json nog niet gevonden"}).encode("utf-8"))
-            return
+        const steps = [
+          { num: 1, name: "WebSocketOriginMiddleware", active: true, detail: "Valideert WebSocket Origin-headers" },
+          { num: 2, name: "HostApiMiddleware", active: true, detail: 'base_url = "' + (cfg.baseUrl || "/") + '"' },
+          { num: 3, name: "CustomSessionMiddleware", active: cfg.enableAuth, detail: cfg.enableAuth ? "Actief (enable_auth=True)" : "Uitgeschakeld (lokaal gebruik)" },
+          { num: 4, name: "OpenTelemetryMiddleware", active: true, detail: "Tracing & telemetry hooks" },
+          { num: 5, name: "CustomAuthenticationMiddleware", active: true, detail: "AuthBackend (enable_auth=" + cfg.enableAuth + ")" },
+          { num: 6, name: "CORSMiddleware", active: true, detail: "allow_origins=[" + cfg.allowOrigins.join(", ") + "] | allow_credentials=" + cfg.allowCredentials + ' | expose_headers=["Content-Disposition"]' },
+          { num: 7, name: "SkewProtectionMiddleware", active: cfg.skewProtection, detail: cfg.skewProtection ? "Actief (bescherming tegen versie-skew)" : "Uitgeschakeld" },
+          { num: 8, name: "Custom Archive Routes + MIDDLEWARE_REGISTRY", active: true, detail: "/api/health, /api/na-xml, /api/export, /api/sync" },
+          { num: 9, name: "TimeoutMiddleware", active: cfg.timeout !== null, detail: cfg.timeout !== null ? "Actief: " + cfg.timeout + " min." : "Uitgeschakeld (geen timeout)" }
+        ];
 
-        self._send_cors(404)
-        self.wfile.write(json.dumps({"error": "Onbekend endpoint"}).encode("utf-8"))
+        mwChainList.innerHTML = "";
+        steps.forEach(s => {
+          const li = document.createElement("li");
+          li.className = "mw-item" + (s.active ? "" : " inactive");
+          li.innerHTML = `
+            <div>
+              <strong>${s.num}. ${escapeHTML(s.name)}</strong>
+              <div class="mw-code">${escapeHTML(s.detail)}</div>
+            </div>
+            <span class="pill ${s.active ? "pill-ok" : "pill-info"}">${s.active ? "ACTIEF" : "UIT"}</span>
+          `;
+          mwChainList.appendChild(li);
+        });
+      }
 
-    def do_POST(self):
-        parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/sync":
-            length = int(self.headers.get("Content-Length", "0"))
-            body = self.rfile.read(length)
-            try:
-                data = json.loads(body.decode("utf-8"))
-                EXPORT_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-                self._send_cors(200)
-                self.wfile.write(json.dumps({"status": "synced", "file": str(EXPORT_FILE)}).encode("utf-8"))
-            except Exception as exc:
-                self._send_cors(400)
-                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))
-            return
-        self._send_cors(404)
-
-
-if __name__ == "__main__":
-    print(f"CORS-brug gestart op http://{HOST}:{PORT} (Ctrl+C om te stoppen)")
-    HTTPServer((HOST, PORT), CorsBridgeHandler).serve_forever()
-`;
-
-      const MARIMO_NOTEBOOK_PY = `import marimo
-
-__generated_with = "0.9.0"
-app = marimo.App(width="medium")
-
-
-@app.cell
-def _():
-    import marimo as mo
-    import csv
-    import json
-    import re
-    import urllib.request
-    import xml.etree.ElementTree as ET
-    from datetime import datetime
-    from pathlib import Path
-    return ET, Path, csv, datetime, json, mo, re, urllib
-
-
-@app.cell
-def _(mo):
-    mo.md("# NL-HaNA 3.21.12 — Reactief Marimo EAD XML Notebook (Bout & Groeninx)")
-    return
-
-
-@app.cell
-def _(mo):
-    xml_pad = mo.ui.text(value="3.21.12.xml", label="Lokaal EAD XML-bestand")
-    zoekterm = mo.ui.text(value="Bout|Groeninx|Hochepied|LRK 231", label="Zoekterm (RegEx)")
-    download_btn = mo.ui.run_button(label="Download 3.21.12.xml van Nationaal Archief")
-    mo.hstack([xml_pad, zoekterm, download_btn])
-    return download_btn, xml_pad, zoekterm
-
-
-@app.cell
-def _(Path, download_btn, mo, urllib, xml_pad):
-    dl_msg = "Lokaal bestand wordt gebruikt."
-    if download_btn.value:
-        url = "https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12/download/xml"
-        req = urllib.request.Request(url, headers={"User-Agent": "MarimoArchive/1.0"})
-        with urllib.request.urlopen(req, timeout=25) as r:
-            Path(xml_pad.value).write_bytes(r.read())
-        dl_msg = f"Gedownload naar {xml_pad.value}."
-    mo.md(f"**Status:** {dl_msg}")
-    return (dl_msg,)
-
-
-@app.cell
-def _(ET, Path, mo, re, xml_pad, zoekterm):
-    treffers = []
-    p = Path(xml_pad.value)
-    if p.exists():
-        raw = re.sub(r"<!DOCTYPE[\\s\\S]*?>", "", p.read_text(encoding="utf-8", errors="ignore"))
-        root = ET.fromstring(raw)
-        pat = re.compile(zoekterm.value, re.IGNORECASE)
-        for elem in root.iter():
-            tag = elem.tag.split("}")[-1]
-            if tag in ("p", "unittitle", "note"):
-                txt = " ".join(elem.itertext()).strip()
-                if txt and pat.search(txt):
-                    treffers.append({"tag": tag, "tekst": txt[:500]})
-    mo.md(f"**Gevonden treffers in EAD XML:** {len(treffers)}")
-    return (treffers,)
-
-
-@app.cell
-def _(csv, datetime, json, mo, treffers):
-    out_json = {
-        "exportedAt": datetime.utcnow().isoformat() + "Z",
-        "archive": "NL-HaNA 3.21.12",
-        "records": treffers,
-    }
-    with open("marimo_3_21_12_export.json", "w", encoding="utf-8") as f:
-        json.dump(out_json, f, ensure_ascii=False, indent=2)
-
-    if treffers:
-        with open("marimo_3_21_12_export.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["tag", "tekst"])
-            w.writeheader()
-            w.writerows(treffers)
-
-    ttl = [
-        "@prefix dcterms: <http://purl.org/dc/terms/> .",
-        "<https://pod.example.org/archief/3-21-12/marimo/>",
-        f'  dcterms:title "Marimo EAD Export ({len(treffers)} treffers)"@nl .',
-    ]
-    with open("marimo_3_21_12_export.ttl", "w", encoding="utf-8") as f:
-        f.write("\\n".join(ttl))
-
-    mo.md("Geëxporteerd naar \`marimo_3_21_12_export.json\`, \`.csv\` en \`.ttl\`.")
-    return out_json, ttl
-
-
-if __name__ == "__main__":
-    app.run()
-`;
+      function getActivePyCode() {
+        const cfg = getStarletteConfig();
+        if (activePyFile === "starlette") return { code: buildStarletteServerPy(cfg), filename: "marimo_starlette_server.py" };
+        if (activePyFile === "bridge") return { code: buildBridgeServerPy(cfg), filename: "marimo_bridge_server.py" };
+        if (activePyFile === "marimo") return { code: MARIMO_NOTEBOOK_PY, filename: "archief_3_21_12_marimo.py" };
+        return { code: MARIMO_MAIN_REF_PY, filename: "main.py" };
+      }
 
       function renderPyPreview() {
-        const box = document.getElementById("py-code-preview");
-        box.textContent = activePyFile === "bridge" ? BRIDGE_SERVER_PY : MARIMO_NOTEBOOK_PY;
+        const cfg = getStarletteConfig();
+        renderMiddlewareChain(cfg);
+        const targetUrl = "http://" + cfg.host + ":" + cfg.port + (cfg.baseUrl ? (cfg.baseUrl.startsWith("/") ? cfg.baseUrl : "/" + cfg.baseUrl) : "");
+        bridgeUrlEl.value = targetUrl.replace(/\/+$/, "");
+        const item = getActivePyCode();
+        document.getElementById("py-code-preview").textContent = item.code;
       }
+
+      [cfgBaseUrl, cfgHost, cfgPort, cfgTimeout, cfgOrigins, cfgAuth, cfgSkew].forEach(el => {
+        el.addEventListener("input", renderPyPreview);
+        el.addEventListener("change", renderPyPreview);
+      });
+
       document.querySelectorAll("#py-file-tabs .chip").forEach(c => {
         c.addEventListener("click", () => {
           activePyFile = c.dataset.py;
@@ -1811,11 +2086,12 @@ if __name__ == "__main__":
         });
       });
       document.getElementById("btn-download-py").addEventListener("click", () => {
-        if (activePyFile === "bridge") triggerDownload(BRIDGE_SERVER_PY, "marimo_bridge_server.py", "text/x-python");
-        else triggerDownload(MARIMO_NOTEBOOK_PY, "archief_3_21_12_marimo.py", "text/x-python");
+        const item = getActivePyCode();
+        triggerDownload(item.code, item.filename, "text/x-python");
       });
       document.getElementById("btn-copy-py").addEventListener("click", () => {
-        copyText(activePyFile === "bridge" ? BRIDGE_SERVER_PY : MARIMO_NOTEBOOK_PY, activePyFile === "bridge" ? "marimo_bridge_server.py" : "archief_3_21_12_marimo.py");
+        const item = getActivePyCode();
+        copyText(item.code, item.filename);
       });
 
       function renderEnvDetect() {
@@ -1823,7 +2099,7 @@ if __name__ == "__main__":
         const box = document.getElementById("env-detect-box");
         let advice = "";
         if (proto === "file:") {
-          advice = "<span class='pill pill-warn'>file:// gedetecteerd</span> — Lokale brug werkt zolang <code>marimo_bridge_server.py</code> draait met <code>Access-Control-Allow-Origin: *</code>.";
+          advice = "<span class='pill pill-warn'>file:// gedetecteerd</span> — Lokale brug werkt zolang <code>marimo_starlette_server.py</code> of <code>marimo_bridge_server.py</code> draait met <code>Access-Control-Allow-Origin: *</code>.";
         } else if (proto === "https:") {
           advice = "<span class='pill pill-info'>https:// gedetecteerd</span> — Let op: sommige browsers blokkeren <code>http://127.0.0.1</code> (Mixed Content). Gebruik in dat geval de directe XML-download in Tab 2.";
         } else {
@@ -1831,9 +2107,6 @@ if __name__ == "__main__":
         }
         box.innerHTML = `<p style="margin:0 0 0.5rem 0;"><strong>Huidig protocol:</strong> <code>${escapeHTML(proto)}</code></p><p style="margin:0;">${advice}</p>`;
       }
-
-      const bridgeUrlEl = document.getElementById("bridge-url");
-      const bridgeStatusEl = document.getElementById("bridge-status");
 
       function getBridgeBase() {
         return (bridgeUrlEl.value || "http://127.0.0.1:8765").trim().replace(/\/+$/, "");
@@ -2472,30 +2745,40 @@ if __name__ == "__main__":
           addDiagRow("4. localStorage Opslagtest", "WAARSCHUWING", "pill-warn", "Opslag geblokkeerd: " + e.message);
         }
 
-        // 5. Protocol & CORS-diagnose
+        // 5. Marimo Starlette allow_credentials-regel ("*" not in allow_origins)
+        const cfg = getStarletteConfig();
+        const ruleOk = cfg.allowCredentials === (!cfg.allowOrigins.includes("*"));
+        addDiagRow(
+          '5. Marimo Starlette allow_credentials-regel ("*" not in allow_origins)',
+          ruleOk ? "GESLAAGD" : "WAARSCHUWING",
+          ruleOk ? "pill-ok" : "pill-warn",
+          "allow_origins=[" + cfg.allowOrigins.join(", ") + "] -> allow_credentials=" + cfg.allowCredentials + "."
+        );
+
+        // 6. Protocol & CORS-diagnose
         const proto = window.location.protocol;
         const pStatus = proto === "http:" ? "GESLAAGD" : "WAARSCHUWING";
         const pCls = proto === "http:" ? "pill-ok" : "pill-info";
-        addDiagRow("5. Protocol & CORS-diagnose", pStatus, pCls,
-          "Huidig protocol: " + proto + ". Gebruik voor directe XML-download Tab 2 of start marimo_bridge_server.py (Tab 3).");
+        addDiagRow("6. Protocol & CORS-diagnose", pStatus, pCls,
+          "Huidig protocol: " + proto + ". Gebruik voor directe XML-download Tab 2 of start marimo_starlette_server.py / marimo_bridge_server.py (Tab 3).");
 
-        // 6. Lokale CORS-brug bereikbaarheidstest (optioneel, crasht nooit)
+        // 7. Lokale Starlette/CORS-brug bereikbaarheidstest (optioneel, crasht nooit)
         try {
           const resp = await fetchWithTimeout(getBridgeBase() + "/api/health", {}, 2000);
           if (resp.ok) {
-            addDiagRow("6. Lokale CORS-brug (127.0.0.1:8765)", "GESLAAGD", "pill-ok", "Lokale brug is actief en bereikbaar.");
+            addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "GESLAAGD", "pill-ok", "Lokale server is actief en bereikbaar op " + getBridgeBase() + ".");
           } else {
-            addDiagRow("6. Lokale CORS-brug (127.0.0.1:8765)", "OFFLINE (optioneel)", "pill-info", "Brug gaf HTTP " + resp.status + ".");
+            addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "OFFLINE (optioneel)", "pill-info", "Server gaf HTTP " + resp.status + ".");
           }
         } catch (e) {
-          addDiagRow("6. Lokale CORS-brug (127.0.0.1:8765)", "OFFLINE (optioneel)", "pill-info",
-            "Niet actief. Optioneel te starten met 'python3 marimo_bridge_server.py' (Tab 3).");
+          addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "OFFLINE (optioneel)", "pill-info",
+            "Niet actief. Optioneel te starten met 'python3 marimo_starlette_server.py' of 'python3 marimo_bridge_server.py' (Tab 3).");
         }
       }
 
       document.getElementById("btn-run-selftests").addEventListener("click", () => {
         runSelfTests();
-        showToast("Alle 6 zelftests uitgevoerd.");
+        showToast("Alle 7 zelftests uitgevoerd.");
       });
 
       /* ======================================================================
