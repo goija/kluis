@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSINT & Notebook Onderzoekshub</title>
+  <!--
+    Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van mijn code.
+    Architect-developer-dataanalyse: R. Goijarts
+    Lokaal-eerst, zero-cloud, WCAG 2.2 Level AAA.
+  -->
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f6f4;
+      --border: #333333;
+      --border-soft: #b8b2ac;
+      --text: #111111;
+      --text-muted: #444444;
+      --accent: #A31C1C; /* Meekrab rood */
+      --accent-hover: #7a1212;
+      --focus: #005fcc;
+      --font-size-base: 19px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 16px;
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 16px; }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.8rem;
+      color: var(--accent);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      display: grid;
+      gap: 2.5rem;
+    }
+
+    section {
+      border: 2px solid var(--border);
+      padding: 1.5rem;
+      background: var(--bg);
+    }
+
+    h2 {
+      margin-top: 0;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.4rem;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select {
+      font-size: 1rem;
+      padding: 0.55rem 0.75rem;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    input:focus, select:focus, button:focus, a:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.55rem 1.1rem;
+      min-height: 44px;
+      cursor: pointer;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--accent);
+    }
+    button.secondary:hover { background: var(--surface); }
+
+    button.danger {
+      border-color: #555555;
+      background: #ffffff;
+      color: #111111;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.7rem;
+      min-height: 36px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      border: 2px solid var(--border-soft);
+      padding: 1rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .card h3 {
+      margin: 0.25rem 0;
+      font-size: 1.08rem;
+    }
+
+    .card h3 a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .dork-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+      min-height: 36px;
+    }
+    .preset-btn:hover { background: #e8e2dc; color: #000; border-color: #000; }
+
+    .status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 1.4em;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 2px solid var(--border-soft);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar inhoud</a>
+
+  <header>
+    <h1>OSINT &amp; Notebook Onderzoekshub</h1>
+    <p>Lokaal beheerde koppelingen naar notebooks, archiefdatabases en gerichte Google Dorks.</p>
+  </header>
+
+  <main id="main-content">
+
+    <!-- 1. LIVE OSINT & DORK LAUNCHER -->
+    <section aria-labelledby="heading-launcher">
+      <h2 id="heading-launcher">1. Directe OSINT- &amp; Archief-Zoekbouwer</h2>
+      <div class="toolbar">
+        <label style="flex: 1; min-width: 260px;">
+          Zoekterm, naam of Booleaanse string
+          <input type="text" id="osintQuery" value='"Groep-Gerretson" OR "Groeninx van Zoelen"' placeholder='Bijv. "Derk Hoek" AND "Frank Gericke"'>
+        </label>
+      </div>
+
+      <div class="preset-bar" aria-label="Vooraf ingestelde onderzoekstermen">
+        <button type="button" class="preset-btn" data-q='"Groep-Gerretson" OR "Groep Gerretson"'>Groep-Gerretson</button>
+        <button type="button" class="preset-btn" data-q='"R.F. Groeninx van Zoelen" AND "Breyster"'>Groeninx / Breyster</button>
+        <button type="button" class="preset-btn" data-q='"Jan Jacob ten Hove" AND "Bezige Bij"'>Ten Hove / Bezige Bij</button>
+        <button type="button" class="preset-btn" data-q='"De Vlaamsche Stem" 1915'>De Vlaamsche Stem</button>
+        <button type="button" class="preset-btn" data-q='"Mouton Rothschild" 1970 Chagall'>Mouton Rothschild 1970</button>
+        <button type="button" class="preset-btn" data-q='"The House of Rothschild" 1934'>House of Rothschild 1934</button>
+      </div>
+
+      <div class="dork-buttons" aria-label="Zoekopdracht uitvoeren in externe bron">
+        <button type="button" data-engine="google_niod">Dork: NIOD PDF</button>
+        <button type="button" data-engine="google_na">Dork: Nationaal Archief PDF</button>
+        <button type="button" data-engine="google_index">Dork: intitle:"index of"</button>
+        <button type="button" data-engine="google_dbnl">Dork: DBNL</button>
+        <button type="button" data-engine="delpher">Delpher Kranten</button>
+        <button type="button" data-engine="niod">NIOD Catalogus</button>
+        <button type="button" data-engine="na">Nationaal Archief</button>
+        <button type="button" data-engine="arolsen">Arolsen Archives</button>
+        <button type="button" data-engine="notebooklm" class="secondary">NotebookLM Zoeken</button>
+      </div>
+    </section>
+
+    <!-- 2. LINKBEHEER: TOEVOEGEN & FILTEREN -->
+    <section aria-labelledby="heading-links">
+      <h2 id="heading-links">2. Notebooks, Kluis &amp; OSINT-Tools</h2>
+
+      <form id="addLinkForm" aria-label="Nieuwe link toevoegen">
+        <div class="form-grid">
+          <label>
+            Titel
+            <input type="text" id="linkTitle" required placeholder="Bijv. NotebookLM - December 2026">
+          </label>
+          <label>
+            URL (https://...)
+            <input type="url" id="linkUrl" required placeholder="https://...">
+          </label>
+          <label>
+            Categorie
+            <select id="linkCategory">
+              <option value="Notebook">Notebook / Kluis</option>
+              <option value="OSINT">OSINT &amp; Zoekportaal</option>
+              <option value="Archief NL">Archief (NL)</option>
+              <option value="Archief Int">Archief (Internationaal)</option>
+              <option value="Dossier">Dossier / Bron</option>
+            </select>
+          </label>
+          <label>
+            Korte toelichting
+            <input type="text" id="linkDesc" placeholder="Optionele notitie">
+          </label>
+        </div>
+        <div class="toolbar">
+          <button type="submit">Link opslaan</button>
+          <button type="button" id="exportBtn" class="secondary">Exporteer JSON</button>
+          <button type="button" id="importBtn" class="secondary">Importeer JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none">
+          <button type="button" id="resetBtn" class="danger">Herstel standaardlinks</button>
+        </div>
+        <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="toolbar" style="margin-top: 1.25rem;">
+        <label style="flex:1; min-width:220px;">
+          Filter op trefwoord
+          <input type="text" id="filterText" placeholder="Zoek in opgeslagen links...">
+        </label>
+        <label>
+          Filter op categorie
+          <select id="filterCat">
+            <option value="ALL">Alle categorieën</option>
+            <option value="Notebook">Notebook / Kluis</option>
+            <option value="OSINT">OSINT &amp; Zoekportaal</option>
+            <option value="Archief NL">Archief (NL)</option>
+            <option value="Archief Int">Archief (Internationaal)</option>
+            <option value="Dossier">Dossier / Bron</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="linksGrid" class="grid" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    Lokaal opgeslagen in <code>localStorage</code>. Geen externe trackers of cloud-afhankelijkheden.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'osint_notebook_hub_v1';
+
+    const DEFAULT_LINKS = [
+      // Notebooks & Kluis
+      { id: 'nb-5', title: 'Uitspraakregels voor Griekse en Latijnse namen', url: 'https://notebooklm.google.com/notebook/d78e42ec-54b7-451c-9db5-31424c9b6ff6', category: 'Notebook', desc: 'NotebookLM-dossier (111 bronnen).' },
+      { id: 'nb-1', title: 'Kluis Nine (Hoofdpagina)', url: 'https://kluis-nine.vercel.app/', category: 'Notebook', desc: 'Persoonlijke kluis en onderzoeksomgeving.' },
+      { id: 'nb-2', title: 'Kluis Nine — Robert Vis', url: 'https://kluis-nine.vercel.app/robertvis.html', category: 'Notebook', desc: 'Specifiek dossier binnen Kluis Nine.' },
+      { id: 'nb-3', title: 'NotebookLM — December 2026', url: 'https://notebook.google.com/search?q=december%202026', category: 'Notebook', desc: 'Directe zoekopdracht in Google NotebookLM.' },
+      { id: 'nb-4', title: 'Notion — Réserve du Château', url: 'https://app.notion.com/p/R-serve-du-Ch-teau-3f4dfcf9ea33806cb906f89c89dfdeea', category: 'Notebook', desc: 'Notion-werkblad gekoppeld aan Mouton Rothschild 1970.' },
+
+      // OSINT & Zoekportalen
+      { id: 'os-1', title: 'Gerretson Zoekportaal', url: 'https://mastodon-rouge.vercel.app/geritson-zoekportaal.html', category: 'OSINT', desc: 'Specifiek zoekportaal voor Groep-Gerretson.' },
+      { id: 'os-2', title: 'Groep-Gerretson Overzicht', url: 'https://mastodon-rouge.vercel.app/groep-gerretson.html', category: 'OSINT', desc: 'Netwerk- en bronnenpagina.' },
+      { id: 'os-3', title: 'Google Dorks Portaal', url: 'https://mastodon-rouge.vercel.app/dorks.html', category: 'OSINT', desc: 'Verzameling tactische dork-patronen.' },
+      { id: 'os-4', title: 'Baudet / Netwerk Portaal', url: 'https://mastodon-rouge.vercel.app/baudet.html', category: 'OSINT', desc: 'Verwijzing naar hedendaagse erfgoed- en archiefrelaties.' },
+      { id: 'os-5', title: 'Google Geavanceerd Zoeken', url: 'https://www.google.com/advanced_search', category: 'OSINT', desc: 'Directe interface voor complexe Booleaanse queries.' },
+
+      // Archieven NL
+      { id: 'nl-1', title: 'Oorlogsbronnen.nl', url: 'https://www.oorlogsbronnen.nl', category: 'Archief NL', desc: 'Overkoepelende WOII-aggregator (NIOD, NA, RHC).' },
+      { id: 'nl-2', title: 'NIOD Catalogus', url: 'https://www.niod.nl', category: 'Archief NL', desc: 'Bezettingsdocumentatie, illegale pers en correspondentie.' },
+      { id: 'nl-3', title: 'Oorlog voor de Rechter (CABR)', url: 'https://oorlogvoorderechter.nl', category: 'Archief NL', desc: 'Index op het Centraal Archief Bijzondere Rechtspleging.' },
+      { id: 'nl-4', title: 'Nationaal Archief — F.C. Gerretson (2.21.246)', url: 'https://www.nationaalarchief.nl/onderzoeken/archief/2.21.246', category: 'Archief NL', desc: 'Persoonlijk archief van prof. dr. F.C. Gerretson.' },
+      { id: 'nl-5', title: 'Nationaal Archief — Han Baudet (2.21.305)', url: 'https://www.nationaalarchief.nl/onderzoeken/archief/2.21.305', category: 'Archief NL', desc: 'Correspondentie rondom de Groep-Gerretson.' },
+      { id: 'nl-6', title: 'Delpher (KB)', url: 'https://www.delpher.nl', category: 'Archief NL', desc: 'Historische kranten, boeken en tijdschriften (o.a. De Vlaamsche Stem).' },
+      { id: 'nl-7', title: 'Archieven.nl', url: 'https://www.archieven.nl', category: 'Archief NL', desc: 'Regionale archieven en Literatuurmuseum.' },
+
+      // Archieven Internationaal
+      { id: 'in-1', title: 'Arolsen Archives', url: 'https://collections.arolsen-archives.org/nl/search', category: 'Archief Int', desc: '17,5+ miljoen dossiers over nazivervolging en dwangarbeid.' },
+      { id: 'in-2', title: 'USHMM Survivors & Victims Database', url: 'https://www.ushmm.org/online/hsv/', category: 'Archief Int', desc: 'United States Holocaust Memorial Museum.' },
+      { id: 'in-3', title: 'Yad Vashem', url: 'https://www.yadvashem.org', category: 'Archief Int', desc: 'Central Database of Shoah Victims Names.' },
+      { id: 'in-4', title: 'Rijksarchief België', url: 'https://www.arch.be', category: 'Archief Int', desc: 'WOI-vluchtelingen en Vlaamse Beweging.' },
+      { id: 'in-5', title: 'Encyclopedie Vlaamse Beweging (De Vlaamsche Stem)', url: 'https://encyclopedievlaamsebeweging.be/nl/de-vlaamsche-stem-1915-1916', category: 'Archief Int', desc: 'Achtergrond over Flamenpolitik en persfinanciering (1915-1916).' },
+
+      // Dossiers
+      { id: 'ds-1', title: 'Substack — Onderzoek Groep-Gerretson', url: 'https://goija.substack.com/p/onderzoek-naar-de-groep-gerretson', category: 'Dossier', desc: 'Historiografische analyse (1915-1955) en zoekmodel.' },
+      { id: 'ds-2', title: 'Substack — Mouton Rothschild 1970', url: 'https://goija.substack.com/p/mouton-rothschild-1970-chagall-macht', category: 'Dossier', desc: 'Chagall, macht, mythe en bronnenkritiek.' }
+    ];
+
+    let links = loadLinks();
+
+    function loadLinks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_LINKS];
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved)) return [...DEFAULT_LINKS];
+        const existingIds = new Set(saved.map(item => item.id));
+        const missingDefaults = DEFAULT_LINKS.filter(item => !existingIds.has(item.id));
+        return [...missingDefaults, ...saved];
+      } catch {
+        return [...DEFAULT_LINKS];
+      }
+    }
+
+    function saveLinks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    }
+
+    function setStatus(msg) {
+      document.getElementById('statusMsg').textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderLinks() {
+      const grid = document.getElementById('linksGrid');
+      const q = document.getElementById('filterText').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCat').value;
+
+      const filtered = links.filter(item => {
+        const matchCat = cat === 'ALL' || item.category === cat;
+        const matchText = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.url.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p>Geen links gevonden voor dit filter.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div>
+            <div class="card-header">
+              <span class="badge">${escapeHtml(item.category)}</span>
+              <button type="button" class="danger" onclick="deleteLink('${escapeHtml(item.id)}')" aria-label="Verwijder ${escapeHtml(item.title)}">Verwijder</button>
+            </div>
+            <h3><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a></h3>
+            <p>${escapeHtml(item.desc || item.url)}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.deleteLink = function(id) {
+      links = links.filter(l => l.id !== id);
+      saveLinks();
+      renderLinks();
+      setStatus('Link verwijderd.');
+    };
+
+    document.getElementById('addLinkForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('linkTitle').value.trim();
+      const url = document.getElementById('linkUrl').value.trim();
+      const category = document.getElementById('linkCategory').value;
+      const desc = document.getElementById('linkDesc').value.trim();
+
+      if (!title || !url) return;
+
+      links.unshift({
+        id: 'custom-' + Date.now(),
+        title, url, category, desc
+      });
+      saveLinks();
+      renderLinks();
+      e.target.reset();
+      setStatus(`"${title}" toegevoegd aan ${category}.`);
+    });
+
+    document.getElementById('filterText').addEventListener('input', renderLinks);
+    document.getElementById('filterCat').addEventListener('change', renderLinks);
+
+    // Export / Import / Reset
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(links, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'osint-notebook-links.json';
+      a.click();
+      setStatus('JSON-export gedownload.');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            links = parsed;
+            saveLinks();
+            renderLinks();
+            setStatus(`${parsed.length} links geïmporteerd.`);
+          }
+        } catch {
+          setStatus('Ongeldig JSON-bestand.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      links = [...DEFAULT_LINKS];
+      saveLinks();
+      renderLinks();
+      setStatus('Standaardlinks hersteld.');
+    });
+
+    // OSINT & Dork Launcher
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('osintQuery').value = btn.dataset.q;
+      });
+    });
+
+    document.querySelectorAll('[data-engine]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = document.getElementById('osintQuery').value.trim();
+        if (!q) return;
+        const enc = encodeURIComponent(q);
+        const urls = {
+          google_niod: `https://www.google.com/search?q=${encodeURIComponent('site:niod.nl filetype:pdf ' + q)}`,
+          google_na: `https://www.google.com/search?q=${encodeURIComponent('site:nationaalarchief.nl filetype:pdf ' + q)}`,
+          google_index: `https://www.google.com/search?q=${encodeURIComponent('intitle:"index of" ' + q)}`,
+          google_dbnl: `https://www.google.com/search?q=${encodeURIComponent('site:dbnl.org ' + q)}`,
+          delpher: `https://www.delpher.nl/nl/kranten/results?query=${enc}`,
+          niod: `https://www.niod.nl/zoeken/?search=${enc}`,
+          na: `https://www.nationaalarchief.nl/onderzoeken/zoeken?q=${enc}`,
+          arolsen: `https://collections.arolsen-archives.org/nl/search?s=${enc}`,
+          notebooklm: `https://notebook.google.com/search?q=${enc}`
+        };
+        window.open(urls[btn.dataset.engine], '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    renderLinks();
+  </script>
+</body>
+</html>
