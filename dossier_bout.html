@@ -694,6 +694,9 @@
         <div class="card">
           <h3>1. Automatische Omgevingsdetectie</h3>
           <div id="env-detect-box" style="font-size:0.9rem;"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-sm" id="btn-download-self">Download deze werkruimte (.html)</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1734,6 +1737,12 @@
           "async def api_health(request: Request) -> JSONResponse:",
           '    return JSONResponse({"status": "ok", "engine": "starlette-asgi", "port": PORT, "allow_credentials": ALLOW_CREDENTIALS})',
           "",
+          "async def serve_workspace(request: Request) -> Response:",
+          '    html_file = Path("solid_dossier_3_21_12_bout.html")',
+          "    if html_file.exists():",
+          '        return Response(content=html_file.read_bytes(), media_type="text/html; charset=utf-8")',
+          '    return JSONResponse({"info": "Plaats solid_dossier_3_21_12_bout.html in deze map en herlaad /"}, status_code=404)',
+          "",
           "async def api_na_xml(request: Request) -> Response:",
           '    toegang = request.query_params.get("toegang", "3.21.12")',
           '    url = f"https://www.nationaalarchief.nl/onderzoeken/archief/{toegang}/download/xml"',
@@ -1760,6 +1769,7 @@
           '        return JSONResponse({"error": str(exc)}, status_code=400)',
           "",
           "ARCHIVE_ROUTES = [",
+          '    Route("/", serve_workspace, methods=["GET"]),',
           '    Route("/api/health", api_health, methods=["GET"]),',
           '    Route("/api/na-xml", api_na_xml, methods=["GET"]),',
           '    Route("/api/export", api_export, methods=["GET"]),',
@@ -1836,6 +1846,15 @@
           "",
           "    def do_GET(self):",
           "        parsed = urllib.parse.urlparse(self.path)",
+          '        if parsed.path in ("/", "/index.html"):',
+          '            html_file = Path("solid_dossier_3_21_12_bout.html")',
+          "            if html_file.exists():",
+          '                self._send_cors(200, "text/html; charset=utf-8")',
+          "                self.wfile.write(html_file.read_bytes())",
+          "            else:",
+          "                self._send_cors(404)",
+          '                self.wfile.write(json.dumps({"error": "Plaats solid_dossier_3_21_12_bout.html in deze map"}).encode("utf-8"))',
+          "            return",
           '        if parsed.path == "/api/health":',
           "            self._send_cors(200)",
           '            self.wfile.write(json.dumps({"status": "ok", "engine": "stdlib-bridge", "port": PORT}).encode("utf-8"))',
@@ -2099,14 +2118,19 @@
         const box = document.getElementById("env-detect-box");
         let advice = "";
         if (proto === "file:") {
-          advice = "<span class='pill pill-warn'>file:// gedetecteerd</span> — Lokale brug werkt zolang <code>marimo_starlette_server.py</code> of <code>marimo_bridge_server.py</code> draait met <code>Access-Control-Allow-Origin: *</code>.";
+          advice = "<span class='pill pill-warn'>file:// gedetecteerd</span> — Lokale brug werkt met <code>Access-Control-Allow-Origin: *</code>, maar voor optimale werking opent u <code>http://127.0.0.1:8765/</code> nadat u het Python-script start.";
         } else if (proto === "https:") {
-          advice = "<span class='pill pill-info'>https:// gedetecteerd</span> — Let op: sommige browsers blokkeren <code>http://127.0.0.1</code> (Mixed Content). Gebruik in dat geval de directe XML-download in Tab 2.";
+          advice = "<span class='pill pill-ok'>https:// gedetecteerd</span> — Optimaal voor SHA-256, EAD XML/PDF-upload en Wikidata/OpenArchieven. Wilt u ook de lokale Python-server koppelen (Test 7 groen)? Sla deze werkruimte én <code>marimo_bridge_server.py</code> op in dezelfde map, start het script en open <code>http://127.0.0.1:8765/</code>.";
         } else {
-          advice = "<span class='pill pill-ok'>" + escapeHTML(proto) + " gedetecteerd</span> — Optimaal voor directe koppeling met <code>http://127.0.0.1:8765</code>.";
+          advice = "<span class='pill pill-ok'>" + escapeHTML(proto) + " gedetecteerd</span> — Optimaal voor directe koppeling met <code>http://127.0.0.1:8765</code> zonder Mixed Content.";
         }
         box.innerHTML = `<p style="margin:0 0 0.5rem 0;"><strong>Huidig protocol:</strong> <code>${escapeHTML(proto)}</code></p><p style="margin:0;">${advice}</p>`;
       }
+
+      document.getElementById("btn-download-self").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        triggerDownload(fullHtml, "solid_dossier_3_21_12_bout.html", "text/html");
+      });
 
       function getBridgeBase() {
         return (bridgeUrlEl.value || "http://127.0.0.1:8765").trim().replace(/\/+$/, "");
@@ -2757,10 +2781,16 @@
 
         // 6. Protocol & CORS-diagnose
         const proto = window.location.protocol;
-        const pStatus = proto === "http:" ? "GESLAAGD" : "WAARSCHUWING";
-        const pCls = proto === "http:" ? "pill-ok" : "pill-info";
-        addDiagRow("6. Protocol & CORS-diagnose", pStatus, pCls,
-          "Huidig protocol: " + proto + ". Gebruik voor directe XML-download Tab 2 of start marimo_starlette_server.py / marimo_bridge_server.py (Tab 3).");
+        if (proto === "https:") {
+          addDiagRow("6. Protocol & CORS-diagnose", "GESLAAGD (HTTPS)", "pill-ok",
+            "Veilige HTTPS-context actief: Web Crypto (SHA-256), lokale XML/PDF-upload en externe API's werken volledig. Voor een lokale Python-server zonder Mixed Content: open via http://127.0.0.1:8765/ (zie Tab 3).");
+        } else if (proto === "http:") {
+          addDiagRow("6. Protocol & CORS-diagnose", "GESLAAGD (HTTP)", "pill-ok",
+            "Lokale HTTP-context actief: directe koppeling met marimo_starlette_server.py / marimo_bridge_server.py werkt zonder Mixed Content.");
+        } else {
+          addDiagRow("6. Protocol & CORS-diagnose", "INFO (" + proto + ")", "pill-info",
+            "Bestand geopend via " + proto + ". Gebruik Tab 2 voor directe XML/PDF-upload of open via http://127.0.0.1:8765/ (Tab 3).");
+        }
 
         // 7. Lokale Starlette/CORS-brug bereikbaarheidstest (optioneel, crasht nooit)
         try {
@@ -2772,7 +2802,7 @@
           }
         } catch (e) {
           addDiagRow("7. Lokale Starlette/CORS-brug (/api/health)", "OFFLINE (optioneel)", "pill-info",
-            "Niet actief. Optioneel te starten met 'python3 marimo_starlette_server.py' of 'python3 marimo_bridge_server.py' (Tab 3).");
+            "Alleen nodig voor automatische XML-fetch/Marimo-sync. Download de werkruimte + marimo_bridge_server.py in Tab 3, start 'python3 marimo_bridge_server.py' en open http://127.0.0.1:8765/.");
         }
       }
 
