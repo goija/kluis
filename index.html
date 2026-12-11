@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Archief Tholen &amp; Rechterlijke Archieven — Volle Breedte</title>
+  <title>Archief Tholen &amp; Rechterlijke Archieven — Lees- &amp; Vertaalhulpen</title>
   <style>
     /* ==========================================================================
        WCAG 2.2 LEVEL AAA — ZUIVERE NEUTRALE GRIJSTINTEN (ZERO-CDN)
@@ -20,6 +20,8 @@
       --border-strong: #595959;
       --focus-ring: 3px solid #141414;
       --font-size-base: 19px;
+      --line-height-base: 1.7;
+      --letter-spacing-base: 0em;
       --radius: 10px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
@@ -45,294 +47,231 @@
       background-color: var(--bg-page);
       color: var(--text-main);
       font-family: var(--font-sans);
-      line-height: 1.7;
+      line-height: var(--line-height-base);
+      letter-spacing: var(--letter-spacing-base);
     }
+
+    /* Extra ruime tekst (Leeshulp) */
+    body.reading-spacious {
+      --line-height-base: 2.05;
+      --letter-spacing-base: 0.04em;
+    }
+
+    /* Leesliniaal (standaard UIT) */
+    #reading-ruler {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(89, 89, 89, 0.14);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong);
+      pointer-events: none;
+      z-index: 900;
+      transform: translateY(-50%);
+    }
+    body.ruler-on #reading-ruler { display: block; }
 
     /* Volle breedte van het beeldscherm */
-    .container {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 0 1.25rem;
-    }
+    .container { width: 100%; max-width: none; margin: 0; padding: 0 1.25rem; }
 
-    /* Mobiele weergave (blijft smal wanneer gekozen) */
+    /* Mobiele weergave */
     body.mode-mobile .container { max-width: 440px; margin: 0 auto; padding: 0 0.75rem; }
     body.mode-mobile .reader-layout { grid-template-columns: 1fr; }
     body.mode-mobile button, body.mode-mobile .btn-link { width: 100%; justify-content: center; }
-    body.mode-mobile .easy-controls { width: 100%; }
 
-    /* Kiosk-modus (volle breedte + extra grote knoppen) */
+    /* Kiosk-modus */
     body.mode-kiosk { font-size: 22px; }
     body.mode-kiosk button, body.mode-kiosk .btn-link { min-height: 58px; font-size: 1.05rem; padding: 0.75rem 1.25rem; }
     body.mode-kiosk footer.site-footer,
     body.mode-kiosk .expert-zone { display: none !important; }
-    .kiosk-exit-bar {
-      display: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      padding: 0.65rem 1.25rem;
-    }
+    .kiosk-exit-bar { display: none; background: var(--accent); color: #FFFFFF; padding: 0.65rem 1.25rem; }
     [data-theme="dark"] .kiosk-exit-bar { color: #121212; }
     body.mode-kiosk .kiosk-exit-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
+    /* Alles-rustig modus (bovenbalk + hulpbalk + extra toetsen verbergen) */
+    body.controls-hidden header.site-header,
+    body.controls-hidden #steps-bar,
+    body.controls-hidden #aids-panel,
+    body.controls-hidden .quick-topics { display: none !important; }
+
     .skip-link {
-      position: absolute;
-      top: -120px;
-      left: 1rem;
-      background: var(--accent);
-      color: #FFFFFF;
-      padding: 0.75rem 1.25rem;
-      font-weight: 700;
-      text-decoration: none;
-      border-radius: var(--radius);
-      z-index: 1000;
+      position: absolute; top: -120px; left: 1rem; background: var(--accent); color: #FFFFFF;
+      padding: 0.75rem 1.25rem; font-weight: 700; text-decoration: none; border-radius: var(--radius); z-index: 1000;
     }
     [data-theme="dark"] .skip-link { color: #121212; }
     .skip-link:focus { top: 1rem; outline: var(--focus-ring); outline-offset: 3px; }
 
     a:focus-visible, button:focus-visible, input:focus-visible,
     select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: 3px;
+      outline: var(--focus-ring); outline-offset: 3px;
     }
 
-    /* Bovenbalk (klikbaar om te verbergen) */
+    /* Bovenbalk & Herstelbalk */
     header.site-header {
       background-color: var(--bg-surface);
       border-bottom: 2px solid var(--border-color);
-      padding: 1.1rem 0;
+      padding: 1rem 0;
       cursor: pointer;
     }
-    header.site-header.header-hidden {
-      display: none;
-    }
-    .header-restore-bar {
+    header.site-header.header-hidden { display: none; }
+
+    .top-restore-bar {
       display: none;
       padding: 0.45rem 1.25rem;
       background: var(--bg-surface);
       border-bottom: 1.5px solid var(--border-color);
+      gap: 0.5rem;
+      flex-wrap: wrap;
       justify-content: flex-end;
     }
-    .header-restore-bar.visible {
-      display: flex;
-    }
+    .top-restore-bar.visible,
+    body.controls-hidden .top-restore-bar { display: flex; }
 
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.9rem;
-    }
-    .brand h1 { margin: 0 0 0.2rem 0; font-size: 1.45rem; }
-    .brand p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
-
-    .easy-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; cursor: default; }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem; }
+    .brand h1 { margin: 0 0 0.15rem 0; font-size: 1.42rem; }
+    .brand p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+    .easy-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; cursor: default; }
 
     button, .btn-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      min-height: 46px;
-      padding: 0.5rem 0.95rem;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: inherit;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      text-decoration: none;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      min-height: 44px; padding: 0.48rem 0.9rem; font-size: 0.9rem; font-weight: 700;
+      font-family: inherit; background-color: var(--bg-page); color: var(--text-main);
+      border: 2px solid var(--border-strong); border-radius: var(--radius); text-decoration: none; cursor: pointer;
     }
     button:hover, .btn-link:hover { background-color: var(--bg-surface-alt); }
     button.primary { background-color: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     button.primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
     [data-theme="dark"] button.primary { color: #121212; }
-    button.btn-sm { min-height: 42px; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+    button.btn-sm { min-height: 40px; padding: 0.32rem 0.72rem; font-size: 0.84rem; }
 
-    main { padding: 1.25rem 0 3rem 0; }
+    main { padding: 1.2rem 0 3rem 0; }
 
-    /* 3 Makkelijke Denkstappen */
+    /* Hulpbalk (3 makkelijke denkstappen — klikbaar aan/uit) */
     .steps-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 0.75rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.2rem;
     }
+    .steps-bar.hidden { display: none; }
     .step-card {
       background: var(--bg-surface);
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 0.85rem 1rem;
+      padding: 0.8rem 1rem;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
     }
-    .step-num { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .step-num { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+
+    /* Lees- & Vertaalhulpen paneel (standaard dicht) */
+    .aids-panel {
+      display: none;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.2rem;
+    }
+    .aids-panel.open { display: block; }
+    .aids-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .glossary-box {
+      margin-top: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+    }
 
     /* Zoekblok */
     .search-box-card {
-      background: var(--bg-surface);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1.25rem;
+      background: var(--bg-surface); border: 2px solid var(--border-color);
+      border-radius: var(--radius); padding: 1.1rem; margin-bottom: 1.2rem;
     }
-    .search-box-card label { display: block; font-weight: 700; font-size: 1.02rem; margin-bottom: 0.45rem; }
+    .search-box-card label { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.45rem; }
     .search-input-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
     input[type="search"], input[type="text"], input[type="password"], select, textarea {
-      width: 100%;
-      min-height: 46px;
-      padding: 0.55rem 0.8rem;
-      font-size: 0.98rem;
-      font-family: inherit;
-      background: var(--bg-page);
-      color: var(--text-main);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
+      width: 100%; min-height: 44px; padding: 0.5rem 0.78rem; font-size: 0.96rem; font-family: inherit;
+      background: var(--bg-page); color: var(--text-main); border: 2px solid var(--border-strong); border-radius: var(--radius);
     }
     .search-input-row input[type="search"] { flex: 1 1 240px; }
+    .quick-topics { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+    .topic-chip { min-height: 40px; padding: 0.28rem 0.8rem; border-radius: 999px; font-size: 0.85rem; }
 
-    .quick-topics { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; }
-    .topic-chip { min-height: 42px; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.86rem; }
-
-    /* Master-Detail Leeslayout (volle breedte) */
-    .reader-layout {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 1.25rem;
-      align-items: start;
-    }
+    /* Master-Detail Leeslayout */
+    .reader-layout { display: grid; grid-template-columns: 350px 1fr; gap: 1.25rem; align-items: start; }
     @media (max-width: 880px) { .reader-layout { grid-template-columns: 1fr; } }
 
     .archive-list-panel {
-      background: var(--bg-surface);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 1rem;
-      max-height: 700px;
-      overflow-y: auto;
+      background: var(--bg-surface); border: 2px solid var(--border-color);
+      border-radius: var(--radius); padding: 1rem; max-height: 700px; overflow-y: auto;
     }
-    .archive-list-panel h2 {
-      margin: 0 0 0.7rem 0;
-      font-size: 1.1rem;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.35rem;
-    }
+    .archive-list-panel h2 { margin: 0 0 0.7rem 0; font-size: 1.08rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
     .archive-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-    .archive-btn {
-      width: 100%;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      padding: 0.75rem 0.9rem;
-      border-color: var(--border-color);
-    }
+    .archive-btn { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 0.72rem 0.88rem; border-color: var(--border-color); }
     .archive-btn[aria-selected="true"] { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     [data-theme="dark"] .archive-btn[aria-selected="true"] { color: #121212; }
     .archive-btn-title { font-weight: 700; font-size: 0.94rem; }
     .archive-btn-sub { font-size: 0.82rem; opacity: 0.88; font-weight: 400; }
 
     /* Uitklapbare Viewports */
-    .collapsible-box {
-      background: var(--bg-page);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      margin-bottom: 1.2rem;
-      overflow: hidden;
-    }
+    .collapsible-box { background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); margin-bottom: 1.15rem; overflow: hidden; }
     .collapsible-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.85rem 1.1rem;
-      background: var(--bg-surface);
-      border-bottom: 1.5px solid var(--border-color);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem;
+      padding: 0.8rem 1.1rem; background: var(--bg-surface); border-bottom: 1.5px solid var(--border-color);
     }
-    .collapsible-head h2, .collapsible-head h3 { margin: 0; font-size: 1.15rem; }
-    .collapsible-body { padding: 1.25rem; display: block; }
+    .collapsible-head h2, .collapsible-head h3 { margin: 0; font-size: 1.14rem; }
+    .collapsible-body { padding: 1.2rem; display: block; }
     .collapsible-body.collapsed { display: none; }
 
     .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0.55rem;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 0.85rem;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.55rem;
+      background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: var(--radius);
+      padding: 0.85rem; margin-bottom: 1rem; font-size: 0.9rem;
     }
-    .reading-body { white-space: pre-wrap; font-size: 1.04rem; line-height: 1.75; margin-bottom: 1.1rem; }
+    .reading-body { white-space: pre-wrap; font-size: 1.04rem; margin-bottom: 1.1rem; }
     .reading-links { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.8rem; border-top: 1.5px dashed var(--border-color); }
 
-    /* Zero-Trust Sandbox Viewport */
-    .vp-stage {
-      background: var(--bg-surface-alt);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 0.85rem;
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-    }
+    .vp-stage { background: var(--bg-surface-alt); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.8rem; display: flex; justify-content: center; overflow-x: auto; }
     .vp-device { width: 100%; max-width: 100%; border: 2px solid var(--border-strong); background: #FFFFFF; transition: width 0.2s ease; }
-    iframe.sandbox-vp { display: block; width: 100%; height: 420px; border: none; background: #FFFFFF; }
+    iframe.sandbox-vp { display: block; width: 100%; height: 400px; border: none; background: #FFFFFF; }
 
-    /* Archivaris-beheer (achter PIN in footer) */
-    .expert-zone { display: none; margin-top: 2.25rem; padding-top: 1.5rem; border-top: 3px solid var(--accent); }
+    /* Archivaris-beheer (achter PIN 1330 in footer) */
+    .expert-zone { display: none; margin-top: 2rem; padding-top: 1.5rem; border-top: 3px solid var(--accent); }
     .expert-zone.unlocked { display: block; }
     .expert-banner {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
-      background: var(--bg-surface-alt); border: 2px solid var(--accent); border-radius: var(--radius);
-      padding: 0.95rem 1.2rem; margin-bottom: 1.35rem;
+      background: var(--bg-surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.9rem 1.2rem; margin-bottom: 1.25rem;
     }
-    .expert-stack { display: flex; flex-direction: column; gap: 1.35rem; }
-    .expert-card { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; }
-    .expert-card h3 { margin: 0 0 0.75rem 0; font-size: 1.12rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.55rem 0; }
-    .pill {
-      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-      background: var(--bg-surface-alt); border: 1.5px solid var(--border-strong); font-family: var(--font-mono);
-    }
-    .chat-log {
-      height: 190px; overflow-y: auto; background: var(--bg-page); border: 2px solid var(--border-strong);
-      border-radius: var(--radius); padding: 0.7rem; margin-bottom: 0.55rem; font-size: 0.88rem;
-    }
-    .chat-msg { margin-bottom: 0.4rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border-color); }
-    video.rtc-video { width: 100%; max-height: 190px; background: #1A1A1A; border: 2px solid var(--border-strong); border-radius: var(--radius); }
-    canvas.audio-meter { width: 100%; height: 50px; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); display: block; }
-    pre.code-box {
-      background: #1A1A1A; color: #F2F2F2; padding: 0.85rem; border-radius: 4px; overflow-x: auto;
-      font-family: var(--font-mono); font-size: 0.78rem; max-height: 240px; margin: 0.5rem 0 0 0;
-    }
+    .expert-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+    .expert-card { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 1.2rem; }
+    .expert-card h3 { margin: 0 0 0.7rem 0; font-size: 1.1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0; }
+    .pill { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--bg-surface-alt); border: 1.5px solid var(--border-strong); font-family: var(--font-mono); }
+    .chat-log { height: 180px; overflow-y: auto; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.65rem; margin-bottom: 0.5rem; font-size: 0.88rem; }
+    .chat-msg { margin-bottom: 0.35rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border-color); }
+    video.rtc-video { width: 100%; max-height: 180px; background: #1A1A1A; border: 2px solid var(--border-strong); border-radius: var(--radius); }
+    canvas.audio-meter { width: 100%; height: 48px; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); display: block; }
+    pre.code-box { background: #1A1A1A; color: #F2F2F2; padding: 0.8rem; border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; max-height: 220px; margin: 0.5rem 0 0 0; }
 
     /* Footer & PIN */
-    footer.site-footer {
-      background: var(--bg-surface); border-top: 2px solid var(--border-color);
-      padding: 1.2rem 0; margin-top: 2rem; font-size: 0.88rem; color: var(--text-muted);
-    }
+    footer.site-footer { background: var(--bg-surface); border-top: 2px solid var(--border-color); padding: 1.15rem 0; margin-top: 2rem; font-size: 0.88rem; color: var(--text-muted); }
     .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-    .pin-box {
-      display: none; margin-top: 0.9rem; padding: 1rem; background: var(--bg-page);
-      border: 2px solid var(--border-strong); border-radius: var(--radius); max-width: 440px;
-    }
+    .pin-box { display: none; margin-top: 0.9rem; padding: 1rem; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); max-width: 440px; }
     .pin-box.open { display: block; }
     .pin-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 
-    /* Print A4 voor Opa & Oma */
+    /* Print A4 */
     @media print {
-      header.site-header, .header-restore-bar, .kiosk-exit-bar, .steps-bar, .search-box-card,
-      .archive-list-panel, #vp-collapsible, .expert-zone, footer.site-footer,
-      .skip-link, .no-print { display: none !important; }
+      header.site-header, .top-restore-bar, .kiosk-exit-bar, .steps-bar, .aids-panel,
+      .search-box-card, .archive-list-panel, #vp-collapsible, .expert-zone,
+      footer.site-footer, #reading-ruler, .skip-link, .no-print { display: none !important; }
       body { background: #FFFFFF; color: #000000; font-size: 14pt; line-height: 1.6; }
       .container { padding: 0; }
       .reader-layout { display: block; }
@@ -343,62 +282,119 @@
 </head>
 <body>
   <a href="#main-content" class="skip-link">Direct naar het archief</a>
+  <div id="reading-ruler" aria-hidden="true"></div>
 
   <!-- Kiosk-balk -->
   <div class="kiosk-exit-bar" role="region" aria-label="Kiosk-modus actief">
-    <strong>Kiosk-modus actief — Tik op een knop om te zoeken of te lezen</strong>
+    <strong>Kiosk-modus actief</strong>
     <button type="button" class="btn-sm" id="btn-exit-kiosk">Verlaat Kiosk-modus</button>
   </div>
 
-  <!-- Herstelbalk wanneer de bovenbalk is verborgen -->
-  <div id="header-restore-bar" class="header-restore-bar no-print">
-    <button type="button" class="btn-sm" id="btn-show-header">Toon bovenbalk</button>
+  <!-- Herstelbalk wanneer bovenbalk of alle toetsen verborgen zijn -->
+  <div id="top-restore-bar" class="top-restore-bar no-print">
+    <button type="button" class="primary btn-sm" id="btn-restore-all">Toon bovenbalk &amp; alle toetsen</button>
+    <button type="button" class="btn-sm" id="btn-restore-steps">Hulpbalk aan/uit</button>
   </div>
 
   <!-- ========================================================================
-       BOVENBALK (KLIK OP DE BALK OM TE VERBERGEN)
+       BOVENBALK (KLIK OP BALK OM TE VERBERGEN)
        ======================================================================== -->
-  <header id="site-header" class="site-header" role="banner" title="Klik op de bovenbalk om deze te verbergen">
+  <header id="site-header" class="site-header" role="banner" title="Klik op deze balk om hem te verbergen">
     <div class="container header-row">
       <div class="brand">
-        <h1>Archief Tholen &amp; Rechterlijke Archieven</h1>
-        <p>Eenvoudig onderzoekscenter — klik op deze balk om hem te verbergen</p>
+        <h1 id="ui-site-title">Archief Tholen &amp; Rechterlijke Archieven</h1>
+        <p id="ui-site-sub">Klik op deze balk om hem te verbergen</p>
       </div>
-      <div class="easy-controls" aria-label="Weergave en spraak-hulp">
+      <div class="easy-controls" aria-label="Weergave, hulpbalk, lees- en vertaalhulpen">
+        <button type="button" class="btn-sm" id="btn-toggle-steps" aria-pressed="true">Hulpbalk: AAN</button>
+        <button type="button" class="btn-sm" id="btn-toggle-aids" aria-expanded="false" aria-controls="aids-panel">Lees- &amp; Vertaalhulp</button>
         <button type="button" class="btn-sm" id="btn-voice-toggle" aria-pressed="false">Spraak-hulp: UIT</button>
         <button type="button" class="btn-sm primary" data-view-mode="desktop">Normaal</button>
         <button type="button" class="btn-sm" data-view-mode="mobile">Mobiel</button>
         <button type="button" class="btn-sm" data-view-mode="kiosk">Kiosk</button>
-        <button type="button" class="btn-sm" id="btn-font-larger" aria-label="Grotere letters">A+</button>
+        <button type="button" class="btn-sm" id="btn-font-larger">A+</button>
         <button type="button" class="btn-sm" id="btn-contrast" aria-pressed="false">Hoog Contrast</button>
+        <button type="button" class="btn-sm" id="btn-hide-all-controls">Verberg alle toetsen</button>
       </div>
     </div>
   </header>
 
   <main id="main-content" class="container" role="main">
 
-    <!-- 3 MAKKELIJKE DENKSTAPPEN -->
-    <section class="steps-bar" aria-label="Drie makkelijke stappen">
+    <!-- ======================================================================
+         HULPBALK: 3 MAKKELIJKE DENKSTAPPEN (AAN/UIT KLIKBAAR)
+         ====================================================================== -->
+    <section id="steps-bar" class="steps-bar" aria-label="Drie makkelijke stappen">
       <div class="step-card">
         <span class="step-num">Stap 1</span>
-        <strong>Zoek of kies een plaats</strong>
+        <strong id="ui-step-1">Zoek of kies een plaats</strong>
         <button type="button" class="btn-sm" data-speak="Stap 1. Typ een plaatsnaam in het zoekvak, of tik op een knop zoals Archief Tholen.">Luister uitleg</button>
       </div>
       <div class="step-card">
         <span class="step-num">Stap 2</span>
-        <strong>Kies een archief uit de lijst</strong>
+        <strong id="ui-step-2">Kies een archief uit de lijst</strong>
         <button type="button" class="btn-sm" data-speak="Stap 2. Klik op een archief in de lijst. De tekst verschijnt direct in het leesvenster.">Luister uitleg</button>
       </div>
       <div class="step-card">
         <span class="step-num">Stap 3</span>
-        <strong>Lees, klap open of druk af</strong>
-        <button type="button" class="btn-sm" data-speak="Stap 3. Lees de tekst rustig door, klap het venster open of dicht, of druk op de knop Afdrukken.">Luister uitleg</button>
+        <strong id="ui-step-3">Lees, klap open of druk af</strong>
+        <button type="button" class="btn-sm" data-speak="Stap 3. Lees de tekst rustig door, gebruik de leeshulp, of druk op de knop Afdrukken.">Luister uitleg</button>
       </div>
     </section>
 
-    <!-- STAP 1: ZOEKEN -->
+    <!-- ======================================================================
+         LEESHULPEN & VERTAALHULPEN (STANDAARD DICHT, 100% OFFLINE)
+         ====================================================================== -->
+    <section id="aids-panel" class="aids-panel" aria-label="Leeshulpen en vertaalhulpen">
+      <div class="aids-grid">
+        <!-- Leeshulpen -->
+        <div>
+          <h3 style="margin:0 0 0.6rem 0;">Leeshulpen (Rustig &amp; Duidelijk Lezen)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn-sm" id="btn-ruler-toggle" aria-pressed="false">Leesliniaal: UIT</button>
+            <button type="button" class="btn-sm" id="btn-spacious-toggle" aria-pressed="false">Extra regelruimte: UIT</button>
+            <button type="button" class="btn-sm" id="btn-speed-toggle">Voorleessnelheid: Rustig</button>
+            <button type="button" class="btn-sm" id="btn-stop-speech">Stop voorlezen</button>
+          </div>
+          <p style="margin:0.4rem 0 0 0; font-size:0.86rem; color:var(--text-muted);">
+            De leesliniaal volgt uw muis of vinger als een zachte grijze balk zodat u nooit de regel kwijtraakt.
+          </p>
+        </div>
+
+        <!-- Vertaalhulpen -->
+        <div>
+          <h3 style="margin:0 0 0.6rem 0;">Vertaalhulpen (Taal &amp; Oud-Nederlands)</h3>
+          <label for="lang-select" style="display:block; font-weight:700; font-size:0.88rem; margin-bottom:0.3rem;">Kies taal / leesniveau:</label>
+          <select id="lang-select" style="max-width:300px; margin-bottom:0.65rem;">
+            <option value="nl">Nederlands (Standaard)</option>
+            <option value="simple">Eenvoudig Nederlands (Kort &amp; Makkelijk)</option>
+            <option value="en">English (Engels)</option>
+            <option value="de">Deutsch (Duits)</option>
+            <option value="fr">Français (Frans)</option>
+          </select>
+
+          <p style="margin:0.4rem 0 0.35rem 0; font-size:0.88rem; font-weight:700;">Oud-Nederlands woordenboek (tik op een woord):</p>
+          <div class="btn-row" id="glossary-chips">
+            <button type="button" class="btn-sm" data-term="transporten">Transporten</button>
+            <button type="button" class="btn-sm" data-term="plechten">Plechten</button>
+            <button type="button" class="btn-sm" data-term="vierschaar">Vierschaar</button>
+            <button type="button" class="btn-sm" data-term="sententie">Sententie</button>
+            <button type="button" class="btn-sm" data-term="remissie">Remissie</button>
+            <button type="button" class="btn-sm" data-term="dictum">Dictum</button>
+            <button type="button" class="btn-sm" data-term="weeskamer">Weeskamer</button>
+          </div>
+          <div id="glossary-output" class="glossary-box" aria-live="polite">
+            Tik op een oud archiefwoord hierboven voor de uitleg in gewone taal.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         STAP 1: ZOEKEN
+         ====================================================================== -->
     <section class="search-box-card" aria-label="Stap 1: Zoeken">
-      <label for="easy-search">Stap 1 — Waar wilt u naar zoeken?</label>
+      <label for="easy-search" id="ui-search-label">Stap 1 — Waar wilt u naar zoeken?</label>
       <div class="search-input-row">
         <input type="search" id="easy-search" placeholder="Typ bijv. Tholen, Middelburg of Hof van Holland...">
         <button type="button" id="btn-clear-search">Wissen</button>
@@ -413,10 +409,12 @@
       </div>
     </section>
 
-    <!-- STAP 2 & 3: ARCHIEFLIJST + UITKLAPBARE VIEWPORTS -->
+    <!-- ======================================================================
+         STAP 2 & 3: ARCHIEFLIJST + UITKLAPBARE VIEWPORTS
+         ====================================================================== -->
     <section class="reader-layout" aria-label="Archieflijst en uitklapbare vensters">
       <aside class="archive-list-panel" aria-label="Stap 2: Kies een archief">
-        <h2>Stap 2 — Kies een archief (<span id="count-label">0</span>)</h2>
+        <h2><span id="ui-list-heading">Stap 2 — Kies een archief</span> (<span id="count-label">0</span>)</h2>
         <ul id="archive-list" class="archive-list" role="listbox" aria-label="Lijst met archieven"></ul>
       </aside>
 
@@ -465,7 +463,9 @@
       </div>
     </section>
 
-    <!-- ARCHIVARIS-BEHEER CONSOLE (VERBORGEN ACHTER PIN 1330 IN FOOTER) -->
+    <!-- ======================================================================
+         ARCHIVARIS-BEHEER CONSOLE (VERBORGEN ACHTER PIN 1330 IN FOOTER)
+         ====================================================================== -->
     <section id="expert-zone" class="expert-zone" aria-label="Archivaris-beheer console">
       <div class="expert-banner">
         <div>
@@ -574,13 +574,60 @@
       "use strict";
 
       const EXPERT_PIN = "1330";
-      const KEYS = { docs: "tholen_mk_docs_v5" };
+      const KEYS = { docs: "tholen_mk_docs_v6" };
+
+      const UI_TRANSLATIONS = {
+        nl: {
+          title: "Archief Tholen & Rechterlijke Archieven",
+          sub: "Klik op deze balk om hem te verbergen",
+          s1: "Zoek of kies een plaats", s2: "Kies een archief uit de lijst", s3: "Lees, klap open of druk af",
+          searchLbl: "Stap 1 — Waar wilt u naar zoeken?", listHead: "Stap 2 — Kies een archief", langCode: "nl-NL"
+        },
+        simple: {
+          title: "Archief Tholen — Makkelijk Lezen",
+          sub: "Klik hier om de bovenste balk weg te halen",
+          s1: "1. Kies een plaats", s2: "2. Klik op een archief", s3: "3. Lees of print het uit",
+          searchLbl: "Stap 1 — Typ een plaatsnaam:", listHead: "Stap 2 — Kies een archief", langCode: "nl-NL"
+        },
+        en: {
+          title: "Tholen Archives & Judicial Records",
+          sub: "Click this top bar to hide it",
+          s1: "Search or pick a place", s2: "Choose an archive from the list", s3: "Read, expand or print",
+          searchLbl: "Step 1 — What are you looking for?", listHead: "Step 2 — Choose an archive", langCode: "en-US"
+        },
+        de: {
+          title: "Archiv Tholen & Gerichtsarchive",
+          sub: "Klicken Sie auf diese Leiste, um sie auszublenden",
+          s1: "Ort suchen oder wählen", s2: "Archiv aus der Liste wählen", s3: "Lesen, aufklappen oder drucken",
+          searchLbl: "Schritt 1 — Wonach suchen Sie?", listHead: "Schritt 2 — Archiv wählen", langCode: "de-DE"
+        },
+        fr: {
+          title: "Archives de Tholen & Archives Judiciaires",
+          sub: "Cliquez sur cette barre pour la masquer",
+          s1: "Chercher ou choisir un lieu", s2: "Choisir une archive dans la liste", s3: "Lire, ouvrir ou imprimer",
+          searchLbl: "Étape 1 — Que recherchez-vous ?", listHead: "Étape 2 — Choisir une archive", langCode: "fr-FR"
+        }
+      };
+
+      const GLOSSARY = {
+        transporten: "Transporten: Oude akten waarin staat dat een huis of stuk land werd verkocht en overgedragen aan een nieuwe eigenaar.",
+        plechten: "Plechten: Oude schuldbrieven of hypotheken op een huis of stuk land.",
+        vierschaar: "Vierschaar: De oude lokale rechtbank (vaak in de openlucht of op het stadhuis) waar schepenen recht spraken.",
+        sententie: "Sententie: De officiële uitspraak of het vonnis van een rechter.",
+        remissie: "Remissie: Gratie of kwijtschelding van een straf, verleend door de overheid.",
+        dictum: "Dictum: De korte kern van het vonnis (wat de rechter precies heeft besloten).",
+        weeskamer: "Weeskamer: De instelling die vroeger het geld en de erfenis beheerde voor kinderen van wie de ouders waren overleden."
+      };
 
       const INITIAL_ARCHIVES = [
         {
           id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002",
           org: "Gemeentearchief Tholen", period: "1330 – 1935", region: "Stad en eiland Tholen",
           body: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935). Bevat stadsprivileges, rekeningen, gilden, lokale rechtspraak en registers van transporten en plechten.",
+          simple: "Dit is het oude archief van de stad Tholen (1330 tot 1935). Hierin staan oude regels van de stad, rechtspraak en wie huizen of land kocht.",
+          en: "The oldest archive of the town and municipality of Tholen (1330–1935), containing charters, accounts, guilds, local court records, and property transfers.",
+          de: "Das älteste Archiv der Stadt und Gemeinde Tholen (1330–1935) mit Privilegien, Rechnungen, Zünften, Gerichtsbüchern und Grundstücksübertragungen.",
+          fr: "Les archives les plus anciennes de la ville et commune de Tholen (1330–1935) : privilèges, comptes, guildes, justice locale et actes de propriété.",
           links: [
             { label: "Open Gemeentearchief Tholen", url: "https://www.gemeentearchieftholen.nl/zoeken" },
             { label: "Download Tholen 002 (EAD XML)", url: "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml" }
@@ -590,24 +637,40 @@
           id: "hof-holland", title: "Hof van Holland", code: "NL-HaNA 3.03.01.01",
           org: "Nationaal Archief (Den Haag)", period: "1428 – 1811", region: "Holland en Zeeland",
           body: "Hoogste gerechtshof voor Holland en Zeeland met civiele en criminele sententies, remissies, boedelrekeningen en registers van onroerend goed.",
+          simple: "De hoogste rechtbank voor Holland en Zeeland van 1428 tot 1811. Hier vindt u oude rechtszaken, straffen en erfenissen.",
+          en: "Supreme court for Holland and Zeeland (1428–1811) holding civil and criminal verdicts, pardons, estate accounts, and real estate records.",
+          de: "Oberster Gerichtshof für Holland und Zeeland (1428–1811) mit Zivil- und Strafurteilen, Begnadigungen und Nachlassrechnungen.",
+          fr: "Cour suprême de Hollande et de Zélande (1428–1811) contenant des jugements civils et criminels, des grâces et des comptes de succession.",
           links: [{ label: "Bekijk Hof van Holland", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.01.01" }]
         },
         {
           id: "hoge-raad", title: "Hoge Raad van Holland, Zeeland en West-Friesland", code: "NL-HaNA 3.03.02",
           org: "Nationaal Archief (Den Haag)", period: "1582 – 1797", region: "Holland, Zeeland en West-Friesland",
           body: "Vanaf 1582 de hoogste beroepsrechter voor Holland en Zeeland. Bevat resoluties, procesrollen, vonnissen en de serie dictums.",
+          simple: "Vanaf 1582 de allerhoogste rechter voor Holland en Zeeland. Als mensen het niet eens waren met een uitspraak, gingen zij hierheen.",
+          en: "Highest court of appeal for Holland and Zeeland from 1582 to 1797, containing resolutions, court rolls, and verdicts.",
+          de: "Höchstes Berufungsgericht für Holland und Zeeland (1582–1797) mit Beschlüssen, Prozessrollen und Urteilen.",
+          fr: "Plus haute cour d'appel de Hollande et de Zélande (1582–1797) avec résolutions, rôles et jugements.",
           links: [{ label: "Bekijk Hoge Raad", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.02" }]
         },
         {
           id: "raze-10", title: "Rechterlijke Archieven Zeeuwse Eilanden (RAZE)", code: "NL-MdbZA Toegang 10",
           org: "Zeeuws Archief (Middelburg)", period: "1456 – 1811", region: "Zeeuwse Eilanden",
           body: "Bundelt de oude rechtbanken (vierscharen en gerechten), transporten en plechten, testamenten, boedelinventarissen en weeskamerstukken.",
+          simple: "Alle oude rechtbanken op de Zeeuwse eilanden tot 1811. Met testamenten, verkopen van huizen en stukken van de weeskamer.",
+          en: "Judicial, orphan chamber, and notarial archives of the Zeeland islands up to 1811, including wills and property deeds.",
+          de: "Gerichts-, Waisenkammer- und Notariatsarchive der zeeländischen Inseln bis 1811, einschließlich Testamenten und Kaufurkunden.",
+          fr: "Archives judiciaires, de la chambre des orphelins et notariales des îles de Zélande jusqu'en 1811.",
           links: [{ label: "Open RAZE Toegang 10", url: "https://www.archieven.nl/nl/db/0/toegang/239/10" }]
         },
         {
           id: "rb-middelburg", title: "Arrondissementsrechtbank Middelburg", code: "NL-MdbZA Toegang 701",
           org: "Zeeuws Archief (Middelburg)", period: "1838 – 1911", region: "Arrondissement Middelburg",
           body: "Moderne rechtspraak na 1838, waaronder strafvonnissen (inv.nrs. 155–249) en civiele zaken in Zeeland.",
+          simple: "De rechtbank van Middelburg vanaf 1838 met strafzaken en gewone rechtszaken in Zeeland.",
+          en: "District Court of Middelburg (1838–1911), containing criminal verdicts and civil court cases in Zeeland.",
+          de: "Bezirksgericht Middelburg (1838–1911) mit Strafurteilen und Zivilprozessen in Zeeland.",
+          fr: "Tribunal d'arrondissement de Middelburg (1838–1911), contenant des jugements pénaux et civils en Zélande.",
           links: [{ label: "Zoeken bij Zeeuws Archief", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/" }]
         }
       ];
@@ -615,6 +678,8 @@
       let archives = loadJSON(KEYS.docs, INITIAL_ARCHIVES);
       let selectedId = archives.length ? archives[0].id : null;
       let voiceGuidanceOn = false;
+      let speechRate = 0.85;
+      let currentLang = "nl";
 
       function loadJSON(k, fb) {
         try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb)); }
@@ -634,33 +699,122 @@
       }
 
       /* ======================================================================
-         BOVENBALK VERBERGEN BIJ KLIK + TERUGHALEN
+         1. BOVENBALK, HULPBALK & ALLE TOETSEN AAN/UIT KLIKKEN
          ====================================================================== */
       const siteHeader = document.getElementById("site-header");
-      const restoreBar = document.getElementById("header-restore-bar");
+      const restoreBar = document.getElementById("top-restore-bar");
+      const stepsBar = document.getElementById("steps-bar");
+      const stepsBtn = document.getElementById("btn-toggle-steps");
 
       siteHeader.addEventListener("click", e => {
         if (e.target.closest("button, a, input, select")) return;
         siteHeader.classList.add("header-hidden");
         restoreBar.classList.add("visible");
-        speakStep("De bovenbalk is nu verborgen. Klik op Toon bovenbalk om hem terug te halen.");
+        speakStep("Bovenbalk verborgen.");
       });
 
-      document.getElementById("btn-show-header").addEventListener("click", () => {
+      function toggleStepsBar() {
+        const hidden = stepsBar.classList.toggle("hidden");
+        stepsBtn.setAttribute("aria-pressed", String(!hidden));
+        stepsBtn.textContent = hidden ? "Hulpbalk: UIT" : "Hulpbalk: AAN";
+        speakStep(hidden ? "Hulpbalk staat uit." : "Hulpbalk staat aan.");
+      }
+      stepsBtn.addEventListener("click", toggleStepsBar);
+      document.getElementById("btn-restore-steps").addEventListener("click", toggleStepsBar);
+
+      document.getElementById("btn-hide-all-controls").addEventListener("click", () => {
+        document.body.classList.add("controls-hidden");
+        restoreBar.classList.add("visible");
+        speakStep("Bovenbalk, hulpbalk en extra toetsen zijn verborgen.");
+      });
+
+      document.getElementById("btn-restore-all").addEventListener("click", () => {
+        document.body.classList.remove("controls-hidden");
         siteHeader.classList.remove("header-hidden");
         restoreBar.classList.remove("visible");
-        speakStep("De bovenbalk is weer zichtbaar.");
+        speakStep("Bovenbalk en alle toetsen zijn weer zichtbaar.");
       });
 
       /* ======================================================================
-         SPRAAK-HULP & WEERGAVEMODUS
+         2. LEESHULPEN & VERTAALHULPEN
+         ====================================================================== */
+      const aidsPanel = document.getElementById("aids-panel");
+      const aidsBtn = document.getElementById("btn-toggle-aids");
+      aidsBtn.addEventListener("click", () => {
+        const open = aidsPanel.classList.toggle("open");
+        aidsBtn.setAttribute("aria-expanded", String(open));
+        aidsBtn.classList.toggle("primary", open);
+        speakStep(open ? "Lees- en vertaalhulpen geopend." : "Lees- en vertaalhulpen gesloten.");
+      });
+
+      // Leesliniaal
+      const rulerEl = document.getElementById("reading-ruler");
+      const rulerBtn = document.getElementById("btn-ruler-toggle");
+      rulerBtn.addEventListener("click", () => {
+        const on = document.body.classList.toggle("ruler-on");
+        rulerBtn.setAttribute("aria-pressed", String(on));
+        rulerBtn.classList.toggle("primary", on);
+        rulerBtn.textContent = on ? "Leesliniaal: AAN" : "Leesliniaal: UIT";
+        speakStep(on ? "Leesliniaal staat aan." : "Leesliniaal staat uit.");
+      });
+      window.addEventListener("mousemove", e => {
+        if (document.body.classList.contains("ruler-on")) rulerEl.style.top = e.clientY + "px";
+      });
+      window.addEventListener("touchmove", e => {
+        if (document.body.classList.contains("ruler-on") && e.touches[0]) rulerEl.style.top = e.touches[0].clientY + "px";
+      }, { passive: true });
+
+      // Extra regel- en letterruimte
+      const spaciousBtn = document.getElementById("btn-spacious-toggle");
+      spaciousBtn.addEventListener("click", () => {
+        const on = document.body.classList.toggle("reading-spacious");
+        spaciousBtn.setAttribute("aria-pressed", String(on));
+        spaciousBtn.classList.toggle("primary", on);
+        spaciousBtn.textContent = on ? "Extra regelruimte: AAN" : "Extra regelruimte: UIT";
+      });
+
+      // Voorleessnelheid
+      const speedBtn = document.getElementById("btn-speed-toggle");
+      speedBtn.addEventListener("click", () => {
+        speechRate = speechRate === 0.85 ? 1.0 : 0.85;
+        speedBtn.textContent = speechRate === 0.85 ? "Voorleessnelheid: Rustig" : "Voorleessnelheid: Normaal";
+      });
+      document.getElementById("btn-stop-speech").addEventListener("click", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      // Vertaalhulp (Taal & Eenvoudig Nederlands)
+      document.getElementById("lang-select").addEventListener("change", e => {
+        currentLang = e.target.value;
+        const t = UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.nl;
+        document.getElementById("ui-site-title").textContent = t.title;
+        document.getElementById("ui-site-sub").textContent = t.sub;
+        document.getElementById("ui-step-1").textContent = t.s1;
+        document.getElementById("ui-step-2").textContent = t.s2;
+        document.getElementById("ui-step-3").textContent = t.s3;
+        document.getElementById("ui-search-label").textContent = t.searchLbl;
+        document.getElementById("ui-list-heading").textContent = t.listHead;
+        if (selectedId) selectArchive(selectedId);
+      });
+
+      // Oud-Nederlands woordenboek
+      document.querySelectorAll("#glossary-chips button").forEach(b => {
+        b.addEventListener("click", () => {
+          const def = GLOSSARY[b.dataset.term] || "";
+          document.getElementById("glossary-output").textContent = def;
+          speakStep(def);
+        });
+      });
+
+      /* ======================================================================
+         3. SPRAAK-HULP & WEERGAVEMODUS (NORMAAL / MOBIEL / KIOSK)
          ====================================================================== */
       function speakStep(text, force) {
         if ((!voiceGuidanceOn && !force) || !("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "nl-NL";
-        u.rate = 0.92;
+        u.lang = (UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.nl).langCode;
+        u.rate = speechRate;
         window.speechSynthesis.speak(u);
       }
 
@@ -670,27 +824,19 @@
         voiceBtn.setAttribute("aria-pressed", String(voiceGuidanceOn));
         voiceBtn.classList.toggle("primary", voiceGuidanceOn);
         voiceBtn.textContent = voiceGuidanceOn ? "Spraak-hulp: AAN" : "Spraak-hulp: UIT";
-        if (voiceGuidanceOn) {
-          speakStep("Spraak-hulp staat aan. Stap 1: kies een plaats. Stap 2: kies een archief. Stap 3: lees of druk af.", true);
-        } else if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
+        if (voiceGuidanceOn) speakStep("Spraak-hulp staat aan.", true);
+        else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       });
-
       document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakStep(b.dataset.speak, true)));
 
       function setViewMode(mode) {
         document.body.classList.remove("mode-mobile", "mode-kiosk");
-        if (mode === "mobile") {
-          document.body.classList.add("mode-mobile");
-          speakStep("Mobiele weergave staat aan.");
-        } else if (mode === "kiosk") {
+        if (mode === "mobile") document.body.classList.add("mode-mobile");
+        else if (mode === "kiosk") {
           document.body.classList.add("mode-kiosk");
           if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-          speakStep("Kiosk-modus staat aan.");
-        } else {
-          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-          speakStep("Normale weergave staat aan.");
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
         }
         document.querySelectorAll("[data-view-mode]").forEach(b => b.classList.toggle("primary", b.dataset.viewMode === mode));
       }
@@ -702,7 +848,6 @@
       document.getElementById("btn-font-larger").addEventListener("click", () => {
         fontIdx = (fontIdx + 1) % fontSizes.length;
         document.documentElement.style.setProperty("--font-size-base", fontSizes[fontIdx]);
-        speakStep("Lettergrootte aangepast.");
       });
 
       const contrastBtn = document.getElementById("btn-contrast");
@@ -711,11 +856,10 @@
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         contrastBtn.setAttribute("aria-pressed", String(dark));
         contrastBtn.textContent = dark ? "Lichte Modus" : "Hoog Contrast";
-        speakStep(dark ? "Donkere hoog-contrast modus staat aan." : "Lichte modus staat aan.");
       });
 
       /* ======================================================================
-         UITKLAPBARE VIEWPORTS
+         4. UITKLAPBARE VIEWPORTS, ZOEKEN & LEZEN
          ====================================================================== */
       function bindCollapsible(btnId, wrapId, name) {
         const btn = document.getElementById(btnId);
@@ -724,7 +868,7 @@
           const isCollapsed = wrap.classList.toggle("collapsed");
           btn.setAttribute("aria-expanded", String(!isCollapsed));
           btn.textContent = isCollapsed ? "Klap open" : "Klap dicht";
-          speakStep(name + (isCollapsed ? " is nu dichtgeklapt." : " is nu opengeklapt."));
+          speakStep(name + (isCollapsed ? " is dichtgeklapt." : " is opengeklapt."));
         });
       }
       bindCollapsible("btn-toggle-reader", "reader-body-wrap", "Het leesvenster");
@@ -734,16 +878,17 @@
         b.addEventListener("click", () => {
           document.getElementById("vp-device").style.width = b.dataset.vpW;
           document.querySelectorAll("[data-vp-w]").forEach(x => x.classList.toggle("primary", x === b));
-          speakStep("Schermbreedte aangepast naar " + b.textContent);
         });
       });
 
-      /* ======================================================================
-         ZOEKEN, LEZEN & PRINTEN
-         ====================================================================== */
       const searchInput = document.getElementById("easy-search");
       const listEl = document.getElementById("archive-list");
       const countLabel = document.getElementById("count-label");
+
+      function getBodyInLang(item) {
+        if (currentLang !== "nl" && item[currentLang]) return item[currentLang];
+        return item.body || "";
+      }
 
       function renderList() {
         const q = (searchInput.value || "").trim().toLowerCase();
@@ -753,19 +898,13 @@
         filtered.forEach(item => {
           const li = document.createElement("li");
           const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "archive-btn";
-          btn.setAttribute("role", "option");
-          btn.setAttribute("aria-selected", String(item.id === selectedId));
+          btn.type = "button"; btn.className = "archive-btn";
+          btn.setAttribute("role", "option"); btn.setAttribute("aria-selected", String(item.id === selectedId));
           const t = document.createElement("span"); t.className = "archive-btn-title"; t.textContent = item.title;
           const s = document.createElement("span"); s.className = "archive-btn-sub"; s.textContent = item.code + " • " + item.period;
           btn.append(t, s);
-          btn.addEventListener("click", () => {
-            selectArchive(item.id);
-            speakStep("U heeft gekozen voor " + item.title + ".");
-          });
-          li.appendChild(btn);
-          listEl.appendChild(li);
+          btn.addEventListener("click", () => { selectArchive(item.id); speakStep("Gekozen: " + item.title); });
+          li.appendChild(btn); listEl.appendChild(li);
         });
       }
 
@@ -774,49 +913,41 @@
         renderList();
         const item = archives.find(a => a.id === id);
         if (!item) return;
+        const bodyTxt = getBodyInLang(item);
         document.getElementById("read-title").textContent = item.title;
         document.getElementById("read-code").textContent = item.code || "-";
         document.getElementById("read-org").textContent = item.org || "-";
         document.getElementById("read-period").textContent = item.period || "-";
         document.getElementById("read-region").textContent = item.region || "-";
-        document.getElementById("read-body").textContent = item.body || "";
+        document.getElementById("read-body").textContent = bodyTxt;
 
         const linksEl = document.getElementById("read-links");
         linksEl.textContent = "";
         (item.links || []).forEach(l => {
           const a = document.createElement("a");
           a.className = "btn-link btn-sm"; a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-          a.textContent = l.label + " ↗";
-          linksEl.appendChild(a);
+          a.textContent = l.label + " ↗"; linksEl.appendChild(a);
         });
 
         const vp = document.getElementById("zt-viewport");
-        vp.setAttribute("sandbox", "");
-        vp.setAttribute("referrerpolicy", "no-referrer");
+        vp.setAttribute("sandbox", ""); vp.setAttribute("referrerpolicy", "no-referrer");
         vp.srcdoc = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><style>
-          body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#141414;background:#FFF;line-height:1.6;}
+          body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#141414;background:#FFF;line-height:1.65;}
           h1{margin:0 0 8px 0;font-size:19px;} p{white-space:pre-wrap;margin:0;color:#2E2E2E;}
-        </style></head><body><h1>${escHtml(zeroTrustSanitize(item.title))}</h1><p>${escHtml(zeroTrustSanitize(item.body))}</p></body></html>`;
+        </style></head><body><h1>${escHtml(zeroTrustSanitize(item.title))}</h1><p>${escHtml(zeroTrustSanitize(bodyTxt))}</p></body></html>`;
       }
 
       searchInput.addEventListener("input", renderList);
-      document.getElementById("btn-clear-search").addEventListener("click", () => { searchInput.value = ""; renderList(); speakStep("Zoekvak gewist."); });
-      document.querySelectorAll(".topic-chip").forEach(b => b.addEventListener("click", () => {
-        searchInput.value = b.dataset.q || "";
-        renderList();
-        speakStep("Gefilterd op " + (b.dataset.q || "alle archieven") + ".");
-      }));
+      document.getElementById("btn-clear-search").addEventListener("click", () => { searchInput.value = ""; renderList(); });
+      document.querySelectorAll(".topic-chip").forEach(b => b.addEventListener("click", () => { searchInput.value = b.dataset.q || ""; renderList(); }));
       document.getElementById("btn-read-aloud").addEventListener("click", () => {
         const item = archives.find(a => a.id === selectedId);
-        if (item) speakStep(item.title + ". " + item.body, true);
+        if (item) speakStep(item.title + ". " + getBodyInLang(item), true);
       });
-      document.getElementById("btn-print-easy").addEventListener("click", () => {
-        speakStep("Het afdrukvenster wordt geopend.");
-        window.print();
-      });
+      document.getElementById("btn-print-easy").addEventListener("click", () => window.print());
 
       /* ======================================================================
-         ARCHIVARIS-BEHEER (PIN 1330), WEBRTC, WEB AUDIO & PC/MAC SPOELEN
+         5. ARCHIVARIS-BEHEER (PIN 1330), WEBRTC, WEB AUDIO & PC/MAC SPOELEN
          ====================================================================== */
       const pinBox = document.getElementById("pin-box");
       const pinInput = document.getElementById("pin-input");
