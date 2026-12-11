@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Archief Tholen &amp; Rechterlijke Archieven — Lees- &amp; Vertaalhulpen</title>
+  <title>Archief Tholen — Lezer, Schrijver &amp; Toegankelijke Spraakhulp</title>
   <style>
     /* ==========================================================================
        WCAG 2.2 LEVEL AAA — ZUIVERE NEUTRALE GRIJSTINTEN (ZERO-CDN)
@@ -51,50 +51,32 @@
       letter-spacing: var(--letter-spacing-base);
     }
 
-    /* Extra ruime tekst (Leeshulp) */
-    body.reading-spacious {
-      --line-height-base: 2.05;
-      --letter-spacing-base: 0.04em;
-    }
+    body.reading-spacious { --line-height-base: 2.05; --letter-spacing-base: 0.04em; }
+
+    /* Visuele flitsmelding voor doven & slechthorenden */
+    body.visual-flash-pulse { box-shadow: inset 0 0 0 8px var(--accent); }
 
     /* Leesliniaal (standaard UIT) */
     #reading-ruler {
-      display: none;
-      position: fixed;
-      left: 0;
-      right: 0;
-      height: 52px;
-      background: rgba(89, 89, 89, 0.14);
-      border-top: 2px solid var(--border-strong);
-      border-bottom: 2px solid var(--border-strong);
-      pointer-events: none;
-      z-index: 900;
-      transform: translateY(-50%);
+      display: none; position: fixed; left: 0; right: 0; height: 52px;
+      background: rgba(89, 89, 89, 0.14); border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong); pointer-events: none; z-index: 900; transform: translateY(-50%);
     }
     body.ruler-on #reading-ruler { display: block; }
 
-    /* Volle breedte van het beeldscherm */
+    /* Volle breedte */
     .container { width: 100%; max-width: none; margin: 0; padding: 0 1.25rem; }
 
-    /* Mobiele weergave */
+    /* Mobiel & Kiosk */
     body.mode-mobile .container { max-width: 440px; margin: 0 auto; padding: 0 0.75rem; }
-    body.mode-mobile .reader-layout { grid-template-columns: 1fr; }
+    body.mode-mobile .workspace-grid { grid-template-columns: 1fr; }
     body.mode-mobile button, body.mode-mobile .btn-link { width: 100%; justify-content: center; }
-
-    /* Kiosk-modus */
     body.mode-kiosk { font-size: 22px; }
-    body.mode-kiosk button, body.mode-kiosk .btn-link { min-height: 58px; font-size: 1.05rem; padding: 0.75rem 1.25rem; }
-    body.mode-kiosk footer.site-footer,
-    body.mode-kiosk .expert-zone { display: none !important; }
-    .kiosk-exit-bar { display: none; background: var(--accent); color: #FFFFFF; padding: 0.65rem 1.25rem; }
+    body.mode-kiosk button, body.mode-kiosk .btn-link { min-height: 56px; font-size: 1.04rem; }
+    body.mode-kiosk footer.site-footer, body.mode-kiosk .expert-zone { display: none !important; }
+    .kiosk-exit-bar { display: none; background: var(--accent); color: #FFFFFF; padding: 0.6rem 1.25rem; }
     [data-theme="dark"] .kiosk-exit-bar { color: #121212; }
     body.mode-kiosk .kiosk-exit-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-
-    /* Alles-rustig modus (bovenbalk + hulpbalk + extra toetsen verbergen) */
-    body.controls-hidden header.site-header,
-    body.controls-hidden #steps-bar,
-    body.controls-hidden #aids-panel,
-    body.controls-hidden .quick-topics { display: none !important; }
 
     .skip-link {
       position: absolute; top: -120px; left: 1rem; background: var(--accent); color: #FFFFFF;
@@ -108,35 +90,44 @@
       outline: var(--focus-ring); outline-offset: 3px;
     }
 
-    /* Bovenbalk & Herstelbalk */
+    /* Live Visuele Tekst- & Ondertitelbalk (voor doven, slechthorenden & schermlezers) */
+    .caption-bar {
+      background: var(--bg-surface-alt);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0.6rem 1.25rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .caption-bar.hidden { display: none; }
+
+    /* Bovenbalk (klik op balk om te verbergen) */
     header.site-header {
       background-color: var(--bg-surface);
       border-bottom: 2px solid var(--border-color);
-      padding: 1rem 0;
+      padding: 0.95rem 0;
       cursor: pointer;
     }
     header.site-header.header-hidden { display: none; }
 
     .top-restore-bar {
-      display: none;
-      padding: 0.45rem 1.25rem;
-      background: var(--bg-surface);
-      border-bottom: 1.5px solid var(--border-color);
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      display: none; padding: 0.45rem 1.25rem; background: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-color); gap: 0.5rem; justify-content: flex-end;
     }
-    .top-restore-bar.visible,
-    body.controls-hidden .top-restore-bar { display: flex; }
+    .top-restore-bar.visible { display: flex; }
 
-    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem; }
-    .brand h1 { margin: 0 0 0.15rem 0; font-size: 1.42rem; }
-    .brand p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
-    .easy-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; cursor: default; }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand h1 { margin: 0 0 0.1rem 0; font-size: 1.4rem; }
+    .brand p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; cursor: default; }
 
     button, .btn-link {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-      min-height: 44px; padding: 0.48rem 0.9rem; font-size: 0.9rem; font-weight: 700;
+      min-height: 44px; padding: 0.48rem 0.95rem; font-size: 0.9rem; font-weight: 700;
       font-family: inherit; background-color: var(--bg-page); color: var(--text-main);
       border: 2px solid var(--border-strong); border-radius: var(--radius); text-decoration: none; cursor: pointer;
     }
@@ -144,139 +135,128 @@
     button.primary { background-color: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     button.primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
     [data-theme="dark"] button.primary { color: #121212; }
-    button.btn-sm { min-height: 40px; padding: 0.32rem 0.72rem; font-size: 0.84rem; }
+    button.btn-sm { min-height: 40px; padding: 0.32rem 0.75rem; font-size: 0.84rem; }
 
     main { padding: 1.2rem 0 3rem 0; }
 
-    /* Hulpbalk (3 makkelijke denkstappen — klikbaar aan/uit) */
-    .steps-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1.2rem;
-    }
-    .steps-bar.hidden { display: none; }
-    .step-card {
-      background: var(--bg-surface);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 0.8rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-    .step-num { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-
-    /* Lees- & Vertaalhulpen paneel (standaard dicht) */
-    .aids-panel {
+    /* Overzichtelijk Hulpmiddelen-paneel (3 duidelijke kolommen) */
+    .aids-hub {
       display: none;
       background: var(--bg-surface);
       border: 2px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1.2rem;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
     }
-    .aids-panel.open { display: block; }
-    .aids-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
-    .glossary-box {
-      margin-top: 0.65rem;
-      padding: 0.75rem 0.9rem;
+    .aids-hub.open { display: block; }
+    .aids-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .aids-col {
       background: var(--bg-page);
-      border: 1.5px solid var(--border-strong);
+      border: 1.5px solid var(--border-color);
       border-radius: var(--radius);
-      font-size: 0.92rem;
+      padding: 1rem;
     }
+    .aids-col h2 { margin: 0 0 0.65rem 0; font-size: 1.06rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0; }
 
-    /* Zoekblok */
-    .search-box-card {
+    /* Zoekbalk met Spraak-zoekhulp */
+    .search-card {
       background: var(--bg-surface); border: 2px solid var(--border-color);
-      border-radius: var(--radius); padding: 1.1rem; margin-bottom: 1.2rem;
+      border-radius: var(--radius); padding: 1.1rem; margin-bottom: 1.25rem;
     }
-    .search-box-card label { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.45rem; }
-    .search-input-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .search-card label { display: block; font-weight: 700; margin-bottom: 0.45rem; }
+    .search-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
     input[type="search"], input[type="text"], input[type="password"], select, textarea {
-      width: 100%; min-height: 44px; padding: 0.5rem 0.78rem; font-size: 0.96rem; font-family: inherit;
+      width: 100%; min-height: 44px; padding: 0.55rem 0.8rem; font-size: 0.96rem; font-family: inherit;
       background: var(--bg-page); color: var(--text-main); border: 2px solid var(--border-strong); border-radius: var(--radius);
     }
-    .search-input-row input[type="search"] { flex: 1 1 240px; }
-    .quick-topics { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
-    .topic-chip { min-height: 40px; padding: 0.28rem 0.8rem; border-radius: 999px; font-size: 0.85rem; }
+    .search-row input[type="search"] { flex: 1 1 260px; }
+    .topic-chip { min-height: 40px; padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.85rem; }
 
-    /* Master-Detail Leeslayout */
-    .reader-layout { display: grid; grid-template-columns: 350px 1fr; gap: 1.25rem; align-items: start; }
-    @media (max-width: 880px) { .reader-layout { grid-template-columns: 1fr; } }
-
-    .archive-list-panel {
-      background: var(--bg-surface); border: 2px solid var(--border-color);
-      border-radius: var(--radius); padding: 1rem; max-height: 700px; overflow-y: auto;
+    /* Hoofdwerkruimte: Lijst + Lezer (Reader) + Schrijver & Notities (Writer) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr 400px;
+      gap: 1.2rem;
+      align-items: start;
     }
-    .archive-list-panel h2 { margin: 0 0 0.7rem 0; font-size: 1.08rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
-    .archive-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-    .archive-btn { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 0.72rem 0.88rem; border-color: var(--border-color); }
-    .archive-btn[aria-selected="true"] { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
-    [data-theme="dark"] .archive-btn[aria-selected="true"] { color: #121212; }
-    .archive-btn-title { font-weight: 700; font-size: 0.94rem; }
-    .archive-btn-sub { font-size: 0.82rem; opacity: 0.88; font-weight: 400; }
+    @media (max-width: 1180px) { .workspace-grid { grid-template-columns: 300px 1fr; } }
+    @media (max-width: 820px) { .workspace-grid { grid-template-columns: 1fr; } }
 
-    /* Uitklapbare Viewports */
-    .collapsible-box { background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); margin-bottom: 1.15rem; overflow: hidden; }
-    .collapsible-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem;
-      padding: 0.8rem 1.1rem; background: var(--bg-surface); border-bottom: 1.5px solid var(--border-color);
+    .panel-box {
+      background: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.15rem;
     }
-    .collapsible-head h2, .collapsible-head h3 { margin: 0; font-size: 1.14rem; }
-    .collapsible-body { padding: 1.2rem; display: block; }
-    .collapsible-body.collapsed { display: none; }
+    .panel-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1rem; background: var(--bg-surface); border-bottom: 1.5px solid var(--border-color);
+    }
+    .panel-head h2, .panel-head h3 { margin: 0; font-size: 1.1rem; }
+    .panel-body { padding: 1.1rem; }
+    .panel-body.collapsed { display: none; }
+
+    .archive-list, .notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .list-btn { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 0.7rem 0.85rem; border-color: var(--border-color); }
+    .list-btn[aria-selected="true"] { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    [data-theme="dark"] .list-btn[aria-selected="true"] { color: #121212; }
+    .list-title { font-weight: 700; font-size: 0.93rem; }
+    .list-sub { font-size: 0.8rem; opacity: 0.88; font-weight: 400; }
 
     .meta-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.55rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem;
       background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: var(--radius);
-      padding: 0.85rem; margin-bottom: 1rem; font-size: 0.9rem;
+      padding: 0.8rem; margin-bottom: 1rem; font-size: 0.88rem;
     }
-    .reading-body { white-space: pre-wrap; font-size: 1.04rem; margin-bottom: 1.1rem; }
-    .reading-links { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.8rem; border-top: 1.5px dashed var(--border-color); }
+    .reading-body { white-space: pre-wrap; font-size: 1.04rem; margin-bottom: 1rem; }
+    .reading-links { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1.5px dashed var(--border-color); }
 
-    .vp-stage { background: var(--bg-surface-alt); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.8rem; display: flex; justify-content: center; overflow-x: auto; }
-    .vp-device { width: 100%; max-width: 100%; border: 2px solid var(--border-strong); background: #FFFFFF; transition: width 0.2s ease; }
-    iframe.sandbox-vp { display: block; width: 100%; height: 400px; border: none; background: #FFFFFF; }
+    /* Writer / Notities */
+    .note-item {
+      background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: var(--radius);
+      padding: 0.75rem 0.85rem;
+    }
+    .note-item-title { font-weight: 700; font-size: 0.94rem; margin-bottom: 0.2rem; }
+    .note-item-text { font-size: 0.88rem; white-space: pre-wrap; margin: 0.25rem 0 0.5rem 0; color: var(--text-muted); }
+
+    /* Zero-Trust Viewport */
+    .vp-stage { background: var(--bg-surface-alt); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.75rem; }
+    iframe.sandbox-vp { display: block; width: 100%; height: 340px; border: none; background: #FFFFFF; }
 
     /* Archivaris-beheer (achter PIN 1330 in footer) */
     .expert-zone { display: none; margin-top: 2rem; padding-top: 1.5rem; border-top: 3px solid var(--accent); }
     .expert-zone.unlocked { display: block; }
     .expert-banner {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
-      background: var(--bg-surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.9rem 1.2rem; margin-bottom: 1.25rem;
+      background: var(--bg-surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.9rem 1.2rem; margin-bottom: 1.2rem;
     }
-    .expert-stack { display: flex; flex-direction: column; gap: 1.25rem; }
-    .expert-card { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 1.2rem; }
-    .expert-card h3 { margin: 0 0 0.7rem 0; font-size: 1.1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.5rem 0; }
+    .expert-stack { display: flex; flex-direction: column; gap: 1.2rem; }
+    .expert-card { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 1.15rem; }
+    .expert-card h3 { margin: 0 0 0.7rem 0; font-size: 1.08rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
     .pill { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--bg-surface-alt); border: 1.5px solid var(--border-strong); font-family: var(--font-mono); }
-    .chat-log { height: 180px; overflow-y: auto; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.65rem; margin-bottom: 0.5rem; font-size: 0.88rem; }
-    .chat-msg { margin-bottom: 0.35rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border-color); }
-    video.rtc-video { width: 100%; max-height: 180px; background: #1A1A1A; border: 2px solid var(--border-strong); border-radius: var(--radius); }
-    canvas.audio-meter { width: 100%; height: 48px; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); display: block; }
-    pre.code-box { background: #1A1A1A; color: #F2F2F2; padding: 0.8rem; border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; max-height: 220px; margin: 0.5rem 0 0 0; }
+    .chat-log { height: 170px; overflow-y: auto; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.65rem; margin-bottom: 0.5rem; font-size: 0.88rem; }
+    video.rtc-video { width: 100%; max-height: 170px; background: #1A1A1A; border: 2px solid var(--border-strong); border-radius: var(--radius); }
+    pre.code-box { background: #1A1A1A; color: #F2F2F2; padding: 0.8rem; border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; max-height: 200px; margin: 0.5rem 0 0 0; }
 
     /* Footer & PIN */
     footer.site-footer { background: var(--bg-surface); border-top: 2px solid var(--border-color); padding: 1.15rem 0; margin-top: 2rem; font-size: 0.88rem; color: var(--text-muted); }
     .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-    .pin-box { display: none; margin-top: 0.9rem; padding: 1rem; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); max-width: 440px; }
+    .pin-box { display: none; margin-top: 0.85rem; padding: 1rem; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); max-width: 440px; }
     .pin-box.open { display: block; }
     .pin-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 
     /* Print A4 */
     @media print {
-      header.site-header, .top-restore-bar, .kiosk-exit-bar, .steps-bar, .aids-panel,
-      .search-box-card, .archive-list-panel, #vp-collapsible, .expert-zone,
-      footer.site-footer, #reading-ruler, .skip-link, .no-print { display: none !important; }
+      header.site-header, .top-restore-bar, .caption-bar, .kiosk-exit-bar, .aids-hub,
+      .search-card, #col-list, #vp-box, .expert-zone, footer.site-footer, #reading-ruler, .skip-link, .no-print { display: none !important; }
       body { background: #FFFFFF; color: #000000; font-size: 14pt; line-height: 1.6; }
-      .container { padding: 0; }
-      .reader-layout { display: block; }
-      .collapsible-box { border: none; }
-      .collapsible-body.collapsed { display: block !important; }
+      .workspace-grid { display: block; }
+      .panel-box { border: none; }
+      .panel-body.collapsed { display: block !important; }
     }
   </style>
 </head>
@@ -290,31 +270,30 @@
     <button type="button" class="btn-sm" id="btn-exit-kiosk">Verlaat Kiosk-modus</button>
   </div>
 
-  <!-- Herstelbalk wanneer bovenbalk of alle toetsen verborgen zijn -->
+  <!-- Live Visuele Tekstbalk (voor doven, slechthorenden & spraakfeedback) -->
+  <div id="caption-bar" class="caption-bar" role="status" aria-live="polite">
+    <span id="caption-text">Welkom. Zeg of klik op "Hulpmiddelen" voor lees-, hoor- en vertaalopties.</span>
+    <span style="font-size:0.8rem; font-family:var(--font-mono);" id="voice-cmd-status">Spraak-commando: gereed (Alt+S)</span>
+  </div>
+
+  <!-- Herstelbalk wanneer bovenbalk verborgen is -->
   <div id="top-restore-bar" class="top-restore-bar no-print">
-    <button type="button" class="primary btn-sm" id="btn-restore-all">Toon bovenbalk &amp; alle toetsen</button>
-    <button type="button" class="btn-sm" id="btn-restore-steps">Hulpbalk aan/uit</button>
+    <button type="button" class="primary btn-sm" id="btn-show-header">Toon bovenbalk</button>
   </div>
 
   <!-- ========================================================================
-       BOVENBALK (KLIK OP BALK OM TE VERBERGEN)
+       RUSTIGE, OVERZICHTELIJKE BOVENBALK (KLIK OP BALK OM TE VERBERGEN)
        ======================================================================== -->
   <header id="site-header" class="site-header" role="banner" title="Klik op deze balk om hem te verbergen">
     <div class="container header-row">
       <div class="brand">
-        <h1 id="ui-site-title">Archief Tholen &amp; Rechterlijke Archieven</h1>
-        <p id="ui-site-sub">Klik op deze balk om hem te verbergen</p>
+        <h1 id="ui-site-title">Archief Tholen — Lezer &amp; Schrijver</h1>
+        <p id="ui-site-sub">Toegankelijk voor iedereen • Klik op deze balk om hem te verbergen</p>
       </div>
-      <div class="easy-controls" aria-label="Weergave, hulpbalk, lees- en vertaalhulpen">
-        <button type="button" class="btn-sm" id="btn-toggle-steps" aria-pressed="true">Hulpbalk: AAN</button>
-        <button type="button" class="btn-sm" id="btn-toggle-aids" aria-expanded="false" aria-controls="aids-panel">Lees- &amp; Vertaalhulp</button>
-        <button type="button" class="btn-sm" id="btn-voice-toggle" aria-pressed="false">Spraak-hulp: UIT</button>
-        <button type="button" class="btn-sm primary" data-view-mode="desktop">Normaal</button>
-        <button type="button" class="btn-sm" data-view-mode="mobile">Mobiel</button>
-        <button type="button" class="btn-sm" data-view-mode="kiosk">Kiosk</button>
-        <button type="button" class="btn-sm" id="btn-font-larger">A+</button>
-        <button type="button" class="btn-sm" id="btn-contrast" aria-pressed="false">Hoog Contrast</button>
-        <button type="button" class="btn-sm" id="btn-hide-all-controls">Verberg alle toetsen</button>
+      <div class="top-actions" aria-label="Hoofdfuncties">
+        <button type="button" class="primary btn-sm" id="btn-toggle-aids" aria-expanded="false" aria-controls="aids-hub">Hulpmiddelen</button>
+        <button type="button" class="btn-sm" id="btn-voice-cmd" aria-pressed="false">Spraak-commando</button>
+        <button type="button" class="btn-sm" id="btn-print-top">Afdrukken</button>
       </div>
     </div>
   </header>
@@ -322,85 +301,81 @@
   <main id="main-content" class="container" role="main">
 
     <!-- ======================================================================
-         HULPBALK: 3 MAKKELIJKE DENKSTAPPEN (AAN/UIT KLIKBAAR)
+         OVERZICHTELIJK HULPMIDDELEN-PANEEL (3 KOLOMMEN: ZIEN, HOREN, TAAL)
          ====================================================================== -->
-    <section id="steps-bar" class="steps-bar" aria-label="Drie makkelijke stappen">
-      <div class="step-card">
-        <span class="step-num">Stap 1</span>
-        <strong id="ui-step-1">Zoek of kies een plaats</strong>
-        <button type="button" class="btn-sm" data-speak="Stap 1. Typ een plaatsnaam in het zoekvak, of tik op een knop zoals Archief Tholen.">Luister uitleg</button>
-      </div>
-      <div class="step-card">
-        <span class="step-num">Stap 2</span>
-        <strong id="ui-step-2">Kies een archief uit de lijst</strong>
-        <button type="button" class="btn-sm" data-speak="Stap 2. Klik op een archief in de lijst. De tekst verschijnt direct in het leesvenster.">Luister uitleg</button>
-      </div>
-      <div class="step-card">
-        <span class="step-num">Stap 3</span>
-        <strong id="ui-step-3">Lees, klap open of druk af</strong>
-        <button type="button" class="btn-sm" data-speak="Stap 3. Lees de tekst rustig door, gebruik de leeshulp, of druk op de knop Afdrukken.">Luister uitleg</button>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         LEESHULPEN & VERTAALHULPEN (STANDAARD DICHT, 100% OFFLINE)
-         ====================================================================== -->
-    <section id="aids-panel" class="aids-panel" aria-label="Leeshulpen en vertaalhulpen">
-      <div class="aids-grid">
-        <!-- Leeshulpen -->
-        <div>
-          <h3 style="margin:0 0 0.6rem 0;">Leeshulpen (Rustig &amp; Duidelijk Lezen)</h3>
+    <section id="aids-hub" class="aids-hub" aria-label="Hulpmiddelen voor zien, horen en taal">
+      <div class="aids-hub-grid">
+        <!-- 1. Zien (Blinden & Slechtzienden) -->
+        <div class="aids-col">
+          <h2>1. Zien (Blinden &amp; Slechtzienden)</h2>
           <div class="btn-row">
-            <button type="button" class="btn-sm" id="btn-ruler-toggle" aria-pressed="false">Leesliniaal: UIT</button>
-            <button type="button" class="btn-sm" id="btn-spacious-toggle" aria-pressed="false">Extra regelruimte: UIT</button>
-            <button type="button" class="btn-sm" id="btn-speed-toggle">Voorleessnelheid: Rustig</button>
-            <button type="button" class="btn-sm" id="btn-stop-speech">Stop voorlezen</button>
+            <button type="button" class="btn-sm" id="btn-font-sm">A-</button>
+            <button type="button" class="btn-sm primary" id="btn-font-md">A</button>
+            <button type="button" class="btn-sm" id="btn-font-lg">A+</button>
+            <button type="button" class="btn-sm" id="btn-contrast" aria-pressed="false">Hoog Contrast</button>
           </div>
-          <p style="margin:0.4rem 0 0 0; font-size:0.86rem; color:var(--text-muted);">
-            De leesliniaal volgt uw muis of vinger als een zachte grijze balk zodat u nooit de regel kwijtraakt.
+          <div class="btn-row">
+            <button type="button" class="btn-sm" id="btn-ruler" aria-pressed="false">Leesliniaal: UIT</button>
+            <button type="button" class="btn-sm" id="btn-spacious" aria-pressed="false">Extra regelruimte</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-sm" id="btn-voice-guide" aria-pressed="false">Spraak-uitleg: UIT</button>
+            <button type="button" class="btn-sm" id="btn-speed">Snelheid: Rustig</button>
+            <button type="button" class="btn-sm" id="btn-stop-tts">Stop voorlezen</button>
+          </div>
+        </div>
+
+        <!-- 2. Horen (Doven & Slechthorenden) -->
+        <div class="aids-col">
+          <h2>2. Horen (Doven &amp; Slechthorenden)</h2>
+          <div class="btn-row">
+            <button type="button" class="btn-sm primary" id="btn-caption-toggle" aria-pressed="true">Visuele Tekstbalk: AAN</button>
+            <button type="button" class="btn-sm primary" id="btn-flash-toggle" aria-pressed="true">Visuele Flitsmelding: AAN</button>
+            <button type="button" class="btn-sm" id="btn-silent-toggle" aria-pressed="false">Stille Modus: UIT</button>
+          </div>
+          <p style="margin:0.4rem 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+            Alle spraak en meldingen verschijnen ook als grote tekst bovenaan het scherm, met een zichtbare randpuls.
           </p>
         </div>
 
-        <!-- Vertaalhulpen -->
-        <div>
-          <h3 style="margin:0 0 0.6rem 0;">Vertaalhulpen (Taal &amp; Oud-Nederlands)</h3>
-          <label for="lang-select" style="display:block; font-weight:700; font-size:0.88rem; margin-bottom:0.3rem;">Kies taal / leesniveau:</label>
-          <select id="lang-select" style="max-width:300px; margin-bottom:0.65rem;">
+        <!-- 3. Taal, Woordenboek & Scherm -->
+        <div class="aids-col">
+          <h2>3. Taal, Woordenboek &amp; Scherm</h2>
+          <label for="lang-select" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:0.25rem;">Taal / Leesniveau:</label>
+          <select id="lang-select" style="margin-bottom:0.55rem;">
             <option value="nl">Nederlands (Standaard)</option>
-            <option value="simple">Eenvoudig Nederlands (Kort &amp; Makkelijk)</option>
+            <option value="simple">Eenvoudig Nederlands</option>
             <option value="en">English (Engels)</option>
             <option value="de">Deutsch (Duits)</option>
             <option value="fr">Français (Frans)</option>
           </select>
-
-          <p style="margin:0.4rem 0 0.35rem 0; font-size:0.88rem; font-weight:700;">Oud-Nederlands woordenboek (tik op een woord):</p>
+          <div class="btn-row">
+            <button type="button" class="btn-sm primary" data-view-mode="desktop">Normaal</button>
+            <button type="button" class="btn-sm" data-view-mode="mobile">Mobiel</button>
+            <button type="button" class="btn-sm" data-view-mode="kiosk">Kiosk</button>
+          </div>
           <div class="btn-row" id="glossary-chips">
             <button type="button" class="btn-sm" data-term="transporten">Transporten</button>
             <button type="button" class="btn-sm" data-term="plechten">Plechten</button>
             <button type="button" class="btn-sm" data-term="vierschaar">Vierschaar</button>
             <button type="button" class="btn-sm" data-term="sententie">Sententie</button>
-            <button type="button" class="btn-sm" data-term="remissie">Remissie</button>
-            <button type="button" class="btn-sm" data-term="dictum">Dictum</button>
-            <button type="button" class="btn-sm" data-term="weeskamer">Weeskamer</button>
-          </div>
-          <div id="glossary-output" class="glossary-box" aria-live="polite">
-            Tik op een oud archiefwoord hierboven voor de uitleg in gewone taal.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         STAP 1: ZOEKEN
+         ZOEKBALK MET SPRAAK-ZOEKHULP
          ====================================================================== -->
-    <section class="search-box-card" aria-label="Stap 1: Zoeken">
-      <label for="easy-search" id="ui-search-label">Stap 1 — Waar wilt u naar zoeken?</label>
-      <div class="search-input-row">
+    <section class="search-card" aria-label="Zoeken met tekst of spraak">
+      <label for="easy-search" id="ui-search-label">Zoeken in archieven (typ of spreek in):</label>
+      <div class="search-row">
         <input type="search" id="easy-search" placeholder="Typ bijv. Tholen, Middelburg of Hof van Holland...">
+        <button type="button" class="primary" id="btn-voice-search">Spreek zoekterm in</button>
         <button type="button" id="btn-clear-search">Wissen</button>
       </div>
-      <div class="quick-topics" role="group" aria-label="Snelle keuzes">
-        <button type="button" class="topic-chip" data-q="">Alles tonen</button>
+      <div class="btn-row" style="margin-top:0.65rem;">
+        <button type="button" class="topic-chip" data-q="">Alles</button>
         <button type="button" class="topic-chip" data-q="Tholen">Archief Tholen (002)</button>
         <button type="button" class="topic-chip" data-q="Hof van Holland">Hof van Holland</button>
         <button type="button" class="topic-chip" data-q="Hoge Raad">Hoge Raad</button>
@@ -410,26 +385,31 @@
     </section>
 
     <!-- ======================================================================
-         STAP 2 & 3: ARCHIEFLIJST + UITKLAPBARE VIEWPORTS
+         3-KOLOMS WERKRUIMTE: LIJST | LEZER (READER) | SCHRIJVER & NOTITIES (WRITER)
          ====================================================================== -->
-    <section class="reader-layout" aria-label="Archieflijst en uitklapbare vensters">
-      <aside class="archive-list-panel" aria-label="Stap 2: Kies een archief">
-        <h2><span id="ui-list-heading">Stap 2 — Kies een archief</span> (<span id="count-label">0</span>)</h2>
-        <ul id="archive-list" class="archive-list" role="listbox" aria-label="Lijst met archieven"></ul>
+    <section class="workspace-grid" aria-label="Archieflijst, Lezer en Schrijver">
+
+      <!-- KOLOM 1: ARCHIEFLIJST -->
+      <aside id="col-list" class="panel-box" aria-label="Kies een archief">
+        <div class="panel-head">
+          <h2>Archieven (<span id="count-label">0</span>)</h2>
+        </div>
+        <div class="panel-body">
+          <ul id="archive-list" class="archive-list" role="listbox" aria-label="Lijst met archieven"></ul>
+        </div>
       </aside>
 
+      <!-- KOLOM 2: LEZER (READER) + VEILIGE VIEWPORT -->
       <div>
-        <!-- UITKLAPBAAR VENSTER 1: EENVOUDIG LEESVENSTER -->
-        <article class="collapsible-box" aria-live="polite">
-          <div class="collapsible-head">
-            <h2 id="read-title">Kies links een archief</h2>
-            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;" class="no-print">
+        <article class="panel-box" aria-live="polite">
+          <div class="panel-head">
+            <h2 id="read-title">Lezer — Kies een archief</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" class="no-print">
               <button type="button" class="btn-sm" id="btn-read-aloud">Lees voor</button>
-              <button type="button" class="primary btn-sm" id="btn-print-easy">Afdrukken</button>
-              <button type="button" class="btn-sm" id="btn-toggle-reader" aria-expanded="true" aria-controls="reader-body-wrap">Klap dicht</button>
+              <button type="button" class="btn-sm" id="btn-toggle-reader" aria-expanded="true">Klap dicht</button>
             </div>
           </div>
-          <div id="reader-body-wrap" class="collapsible-body">
+          <div id="reader-body-wrap" class="panel-body">
             <div class="meta-grid">
               <div><strong>Toegang:</strong> <span id="read-code">-</span></div>
               <div><strong>Archief:</strong> <span id="read-org">-</span></div>
@@ -441,26 +421,47 @@
           </div>
         </article>
 
-        <!-- UITKLAPBAAR VENSTER 2: ZERO-TRUST SANDBOX VIEWPORT -->
-        <article id="vp-collapsible" class="collapsible-box">
-          <div class="collapsible-head">
+        <!-- Zero-Trust Viewport (standaard dicht) -->
+        <article id="vp-box" class="panel-box">
+          <div class="panel-head">
             <h3>Veilig Leesvenster (Zero-Trust Viewport)</h3>
-            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
-              <button type="button" class="btn-sm" data-vp-w="390px">Mobiel</button>
-              <button type="button" class="btn-sm" data-vp-w="768px">Tablet</button>
-              <button type="button" class="btn-sm primary" data-vp-w="100%">Breed</button>
-              <button type="button" class="primary btn-sm" id="btn-toggle-vp" aria-expanded="false" aria-controls="vp-body-wrap">Klap open</button>
-            </div>
+            <button type="button" class="btn-sm" id="btn-toggle-vp" aria-expanded="false">Klap open</button>
           </div>
-          <div id="vp-body-wrap" class="collapsible-body collapsed">
+          <div id="vp-body-wrap" class="panel-body collapsed">
             <div class="vp-stage">
-              <div id="vp-device" class="vp-device">
-                <iframe id="zt-viewport" class="sandbox-vp" title="Zero-Trust geïsoleerde viewport" sandbox="" referrerpolicy="no-referrer"></iframe>
-              </div>
+              <iframe id="zt-viewport" class="sandbox-vp" title="Zero-Trust geïsoleerde viewport" sandbox="" referrerpolicy="no-referrer"></iframe>
             </div>
           </div>
         </article>
       </div>
+
+      <!-- KOLOM 3: SCHRIJVER (WRITER), DICTEERHULP & BEWAAR NOTITIES -->
+      <aside class="panel-box" aria-label="Schrijver en bewaarde notities">
+        <div class="panel-head">
+          <h2>Schrijver &amp; Notities</h2>
+          <button type="button" class="btn-sm no-print" id="btn-export-notes">Download (.txt)</button>
+        </div>
+        <div class="panel-body">
+          <form id="note-form" class="no-print">
+            <label for="note-title" style="display:block; font-weight:700; font-size:0.88rem; margin-bottom:0.25rem;">Titel van uw notitie:</label>
+            <input type="text" id="note-title" placeholder="Bijv. Aantekening Archief Tholen" required style="margin-bottom:0.55rem;">
+
+            <label for="note-text" style="display:block; font-weight:700; font-size:0.88rem; margin-bottom:0.25rem;">Tekst (typ of gebruik Dicteerhulp):</label>
+            <textarea id="note-text" rows="5" placeholder="Typ hier uw notitie of klik op Start dicteren..." required></textarea>
+
+            <div class="btn-row">
+              <button type="button" class="primary btn-sm" id="btn-dictate" aria-pressed="false">Start dicteren</button>
+              <button type="submit" class="primary btn-sm">Bewaar notitie</button>
+              <button type="button" class="btn-sm" id="btn-read-note">Lees notitie voor</button>
+            </div>
+          </form>
+
+          <h3 style="margin:1rem 0 0.5rem 0; font-size:0.98rem; border-top:1.5px solid var(--border-color); padding-top:0.7rem;">
+            Bewaarde notities (<span id="notes-count">0</span>)
+          </h3>
+          <ul id="notes-list" class="notes-list"></ul>
+        </div>
+      </aside>
     </section>
 
     <!-- ======================================================================
@@ -468,83 +469,45 @@
          ====================================================================== -->
     <section id="expert-zone" class="expert-zone" aria-label="Archivaris-beheer console">
       <div class="expert-banner">
-        <div>
-          <strong>Archivaris-beheer ontgrendeld</strong> — WebRTC DataChannel XML, Bel-API, Chat, Web Audio, Browser API's &amp; PC/Mac Spoelen.
-        </div>
-        <button type="button" class="btn-sm" id="btn-lock-expert">Vergrendel Console</button>
+        <div><strong>Archivaris-beheer ontgrendeld</strong> — WebRTC DataChannel XML, Bel-API, Chat, Web Audio &amp; PC/Mac Spoelen.</div>
+        <button type="button" class="btn-sm" id="btn-lock-expert">Vergrendel</button>
       </div>
-
       <div class="expert-stack">
         <div class="expert-card">
-          <h3>1. WebRTC Serverless P2P (<code>iceServers: []</code>)</h3>
+          <h3>1. WebRTC Serverless P2P (<code>iceServers: []</code>) &amp; DataChannel XML</h3>
           <div class="btn-row">
             <span class="pill" id="rtc-state-pill">Verbinding: nieuw</span>
             <span class="pill" id="rtc-dc-pill">DataChannel: gesloten</span>
           </div>
           <div class="grid-2">
             <div>
-              <label for="rtc-local-sdp" style="font-weight:700; display:block;">Lokale SDP + ICE Bundel</label>
-              <textarea id="rtc-local-sdp" rows="3" readonly style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
+              <textarea id="rtc-local-sdp" rows="3" readonly placeholder="Lokale SDP + ICE..." style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
               <div class="btn-row">
                 <button type="button" class="primary btn-sm" id="btn-rtc-offer">1. Maak Offer</button>
                 <button type="button" class="btn-sm" id="btn-rtc-copy-sdp">Kopieer</button>
-                <button type="button" class="btn-sm" id="btn-rtc-close">Verbreek</button>
               </div>
             </div>
             <div>
-              <label for="rtc-remote-sdp" style="font-weight:700; display:block;">Externe SDP + ICE Bundel</label>
-              <textarea id="rtc-remote-sdp" rows="3" style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
+              <textarea id="rtc-remote-sdp" rows="3" placeholder="Plak externe SDP + ICE..." style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
               <div class="btn-row">
                 <button type="button" class="primary btn-sm" id="btn-rtc-accept-offer">2. Verwerk Offer</button>
                 <button type="button" class="btn-sm" id="btn-rtc-accept-answer">3. Verwerk Answer</button>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="expert-card">
-          <h3>2. XML via DataChannel, Bel-API &amp; Chat</h3>
-          <div class="grid-2">
-            <div>
-              <input type="file" id="dc-xml-file" accept=".xml">
-              <div class="btn-row">
-                <button type="button" class="primary btn-sm" id="btn-dc-request-xml">Haal XML op bij Peer</button>
-                <button type="button" class="btn-sm" id="btn-dc-send-current">Stuur Archief-XML</button>
-              </div>
-              <p id="dc-xml-status" style="font-size:0.84rem; font-weight:700;">Wacht op DataChannel…</p>
-              <div class="btn-row">
-                <button type="button" class="primary btn-sm" id="btn-call-audio">Spraakoproep</button>
-                <button type="button" class="btn-sm" id="btn-call-video">Video-oproep</button>
-                <button type="button" class="btn-sm" id="btn-call-hangup">Ophangen</button>
-              </div>
-              <div class="grid-2">
-                <video id="rtc-local-video" class="rtc-video" autoplay muted playsinline></video>
-                <video id="rtc-remote-video" class="rtc-video" autoplay playsinline></video>
-              </div>
-            </div>
-            <div>
-              <div id="chat-log" class="chat-log" aria-live="polite"></div>
-              <form id="chat-form" style="display:flex; gap:0.45rem;">
-                <input type="text" id="chat-input" placeholder="Bericht aan collega-archivaris...">
-                <button type="submit" class="primary btn-sm">Stuur</button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div class="expert-card">
-          <h3>3. Web Audio API, Browser API's, Solid Export &amp; PC/Mac Spoelen</h3>
-          <canvas id="audio-meter" class="audio-meter" width="460" height="50"></canvas>
           <div class="btn-row">
-            <button type="button" class="btn-sm" id="btn-audio-meter">Microfoon-meter</button>
-            <button type="button" class="btn-sm" id="btn-audio-chime">Beltoon</button>
-            <button type="button" class="btn-sm" id="btn-api-devices">Media-apparaten</button>
-            <button type="button" class="btn-sm" id="btn-api-storage">Opslag-quotum</button>
-            <button type="button" class="btn-sm" id="btn-rtc-stats">WebRTC Stats</button>
-            <button type="button" class="btn-sm" id="btn-dl-ttl">Solid (.ttl)</button>
+            <input type="file" id="dc-xml-file" accept=".xml" style="max-width:260px;">
+            <button type="button" class="btn-sm" id="btn-dc-request-xml">Haal XML op bij Peer</button>
+            <button type="button" class="btn-sm" id="btn-dc-send-current">Stuur Archief-XML</button>
+            <button type="button" class="btn-sm" id="btn-call-audio">Spraakoproep</button>
+            <button type="button" class="btn-sm" id="btn-call-hangup">Ophangen</button>
             <button type="button" class="primary btn-sm" id="btn-flush-all">Spoel PC &amp; Mac</button>
           </div>
-          <pre id="api-output" class="code-box">Klaar voor diagnose.</pre>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="chat-form" style="display:flex; gap:0.45rem;">
+            <input type="text" id="chat-input" placeholder="Chatbericht aan collega-archivaris...">
+            <button type="submit" class="primary btn-sm">Stuur</button>
+          </form>
         </div>
       </div>
     </section>
@@ -554,7 +517,7 @@
   <footer class="site-footer" role="contentinfo">
     <div class="container">
       <div class="footer-row">
-        <div><strong>Archief Tholen &amp; Rechterlijke Archieven</strong> — Neutraal, lokaal onderzoekscenter (WCAG 2.2 AAA).</div>
+        <div><strong>Archief Tholen &amp; Rechterlijke Archieven</strong> — Toegankelijk onderzoekscenter (WCAG 2.2 AAA).</div>
         <button type="button" class="btn-sm" id="btn-open-pin" aria-expanded="false" aria-controls="pin-box">Archivaris-beheer (PIN)</button>
       </div>
       <div id="pin-box" class="pin-box">
@@ -574,49 +537,13 @@
       "use strict";
 
       const EXPERT_PIN = "1330";
-      const KEYS = { docs: "tholen_mk_docs_v6" };
-
-      const UI_TRANSLATIONS = {
-        nl: {
-          title: "Archief Tholen & Rechterlijke Archieven",
-          sub: "Klik op deze balk om hem te verbergen",
-          s1: "Zoek of kies een plaats", s2: "Kies een archief uit de lijst", s3: "Lees, klap open of druk af",
-          searchLbl: "Stap 1 — Waar wilt u naar zoeken?", listHead: "Stap 2 — Kies een archief", langCode: "nl-NL"
-        },
-        simple: {
-          title: "Archief Tholen — Makkelijk Lezen",
-          sub: "Klik hier om de bovenste balk weg te halen",
-          s1: "1. Kies een plaats", s2: "2. Klik op een archief", s3: "3. Lees of print het uit",
-          searchLbl: "Stap 1 — Typ een plaatsnaam:", listHead: "Stap 2 — Kies een archief", langCode: "nl-NL"
-        },
-        en: {
-          title: "Tholen Archives & Judicial Records",
-          sub: "Click this top bar to hide it",
-          s1: "Search or pick a place", s2: "Choose an archive from the list", s3: "Read, expand or print",
-          searchLbl: "Step 1 — What are you looking for?", listHead: "Step 2 — Choose an archive", langCode: "en-US"
-        },
-        de: {
-          title: "Archiv Tholen & Gerichtsarchive",
-          sub: "Klicken Sie auf diese Leiste, um sie auszublenden",
-          s1: "Ort suchen oder wählen", s2: "Archiv aus der Liste wählen", s3: "Lesen, aufklappen oder drucken",
-          searchLbl: "Schritt 1 — Wonach suchen Sie?", listHead: "Schritt 2 — Archiv wählen", langCode: "de-DE"
-        },
-        fr: {
-          title: "Archives de Tholen & Archives Judiciaires",
-          sub: "Cliquez sur cette barre pour la masquer",
-          s1: "Chercher ou choisir un lieu", s2: "Choisir une archive dans la liste", s3: "Lire, ouvrir ou imprimer",
-          searchLbl: "Étape 1 — Que recherchez-vous ?", listHead: "Étape 2 — Choisir une archive", langCode: "fr-FR"
-        }
-      };
+      const KEYS = { docs: "tholen_rw_docs_v7", notes: "tholen_rw_notes_v7" };
 
       const GLOSSARY = {
-        transporten: "Transporten: Oude akten waarin staat dat een huis of stuk land werd verkocht en overgedragen aan een nieuwe eigenaar.",
-        plechten: "Plechten: Oude schuldbrieven of hypotheken op een huis of stuk land.",
-        vierschaar: "Vierschaar: De oude lokale rechtbank (vaak in de openlucht of op het stadhuis) waar schepenen recht spraken.",
-        sententie: "Sententie: De officiële uitspraak of het vonnis van een rechter.",
-        remissie: "Remissie: Gratie of kwijtschelding van een straf, verleend door de overheid.",
-        dictum: "Dictum: De korte kern van het vonnis (wat de rechter precies heeft besloten).",
-        weeskamer: "Weeskamer: De instelling die vroeger het geld en de erfenis beheerde voor kinderen van wie de ouders waren overleden."
+        transporten: "Transporten: Oude akten van verkoop en overdracht van een huis of land.",
+        plechten: "Plechten: Oude schuldbrieven of hypotheken op een huis of land.",
+        vierschaar: "Vierschaar: De oude lokale rechtbank waar schepenen recht spraken.",
+        sententie: "Sententie: De officiële uitspraak of het vonnis van een rechter."
       };
 
       const INITIAL_ARCHIVES = [
@@ -624,61 +551,65 @@
           id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002",
           org: "Gemeentearchief Tholen", period: "1330 – 1935", region: "Stad en eiland Tholen",
           body: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935). Bevat stadsprivileges, rekeningen, gilden, lokale rechtspraak en registers van transporten en plechten.",
-          simple: "Dit is het oude archief van de stad Tholen (1330 tot 1935). Hierin staan oude regels van de stad, rechtspraak en wie huizen of land kocht.",
-          en: "The oldest archive of the town and municipality of Tholen (1330–1935), containing charters, accounts, guilds, local court records, and property transfers.",
-          de: "Das älteste Archiv der Stadt und Gemeinde Tholen (1330–1935) mit Privilegien, Rechnungen, Zünften, Gerichtsbüchern und Grundstücksübertragungen.",
-          fr: "Les archives les plus anciennes de la ville et commune de Tholen (1330–1935) : privilèges, comptes, guildes, justice locale et actes de propriété.",
+          simple: "Dit is het oude archief van de stad Tholen (1330 tot 1935). Hierin staan oude regels, rechtspraak en wie huizen of land kocht.",
+          en: "The oldest archive of Tholen (1330–1935), containing charters, accounts, guilds, local court records, and property transfers.",
+          de: "Das älteste Archiv von Tholen (1330–1935) mit Privilegien, Rechnungen, Zünften und Gerichtsbüchern.",
+          fr: "Les archives les plus anciennes de Tholen (1330–1935) : privilèges, comptes, guildes et justice locale.",
           links: [
-            { label: "Open Gemeentearchief Tholen", url: "https://www.gemeentearchieftholen.nl/zoeken" },
-            { label: "Download Tholen 002 (EAD XML)", url: "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml" }
+            { label: "Gemeentearchief Tholen", url: "https://www.gemeentearchieftholen.nl/zoeken" },
+            { label: "Tholen 002 (EAD XML)", url: "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml" }
           ]
         },
         {
           id: "hof-holland", title: "Hof van Holland", code: "NL-HaNA 3.03.01.01",
           org: "Nationaal Archief (Den Haag)", period: "1428 – 1811", region: "Holland en Zeeland",
           body: "Hoogste gerechtshof voor Holland en Zeeland met civiele en criminele sententies, remissies, boedelrekeningen en registers van onroerend goed.",
-          simple: "De hoogste rechtbank voor Holland en Zeeland van 1428 tot 1811. Hier vindt u oude rechtszaken, straffen en erfenissen.",
-          en: "Supreme court for Holland and Zeeland (1428–1811) holding civil and criminal verdicts, pardons, estate accounts, and real estate records.",
-          de: "Oberster Gerichtshof für Holland und Zeeland (1428–1811) mit Zivil- und Strafurteilen, Begnadigungen und Nachlassrechnungen.",
-          fr: "Cour suprême de Hollande et de Zélande (1428–1811) contenant des jugements civils et criminels, des grâces et des comptes de succession.",
+          simple: "De hoogste rechtbank voor Holland en Zeeland van 1428 tot 1811. Met oude rechtszaken, straffen en erfenissen.",
+          en: "Supreme court for Holland and Zeeland (1428–1811) holding civil and criminal verdicts, pardons, and estate accounts.",
+          de: "Oberster Gerichtshof für Holland und Zeeland (1428–1811) mit Zivil- und Strafurteilen.",
+          fr: "Cour suprême de Hollande et de Zélande (1428–1811) contenant des jugements civils et criminels.",
           links: [{ label: "Bekijk Hof van Holland", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.01.01" }]
         },
         {
           id: "hoge-raad", title: "Hoge Raad van Holland, Zeeland en West-Friesland", code: "NL-HaNA 3.03.02",
           org: "Nationaal Archief (Den Haag)", period: "1582 – 1797", region: "Holland, Zeeland en West-Friesland",
           body: "Vanaf 1582 de hoogste beroepsrechter voor Holland en Zeeland. Bevat resoluties, procesrollen, vonnissen en de serie dictums.",
-          simple: "Vanaf 1582 de allerhoogste rechter voor Holland en Zeeland. Als mensen het niet eens waren met een uitspraak, gingen zij hierheen.",
-          en: "Highest court of appeal for Holland and Zeeland from 1582 to 1797, containing resolutions, court rolls, and verdicts.",
-          de: "Höchstes Berufungsgericht für Holland und Zeeland (1582–1797) mit Beschlüssen, Prozessrollen und Urteilen.",
-          fr: "Plus haute cour d'appel de Hollande et de Zélande (1582–1797) avec résolutions, rôles et jugements.",
+          simple: "Vanaf 1582 de allerhoogste rechter voor Holland en Zeeland voor hoger beroep.",
+          en: "Highest court of appeal for Holland and Zeeland from 1582 to 1797.",
+          de: "Höchstes Berufungsgericht für Holland und Zeeland (1582–1797).",
+          fr: "Plus haute cour d'appel de Hollande et de Zélande (1582–1797).",
           links: [{ label: "Bekijk Hoge Raad", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.02" }]
         },
         {
           id: "raze-10", title: "Rechterlijke Archieven Zeeuwse Eilanden (RAZE)", code: "NL-MdbZA Toegang 10",
           org: "Zeeuws Archief (Middelburg)", period: "1456 – 1811", region: "Zeeuwse Eilanden",
           body: "Bundelt de oude rechtbanken (vierscharen en gerechten), transporten en plechten, testamenten, boedelinventarissen en weeskamerstukken.",
-          simple: "Alle oude rechtbanken op de Zeeuwse eilanden tot 1811. Met testamenten, verkopen van huizen en stukken van de weeskamer.",
-          en: "Judicial, orphan chamber, and notarial archives of the Zeeland islands up to 1811, including wills and property deeds.",
-          de: "Gerichts-, Waisenkammer- und Notariatsarchive der zeeländischen Inseln bis 1811, einschließlich Testamenten und Kaufurkunden.",
-          fr: "Archives judiciaires, de la chambre des orphelins et notariales des îles de Zélande jusqu'en 1811.",
+          simple: "Alle oude rechtbanken op de Zeeuwse eilanden tot 1811, met testamenten en stukken van de weeskamer.",
+          en: "Judicial, orphan chamber, and notarial archives of the Zeeland islands up to 1811.",
+          de: "Gerichts-, Waisenkammer- und Notariatsarchive der zeeländischen Inseln bis 1811.",
+          fr: "Archives judiciaires et notariales des îles de Zélande jusqu'en 1811.",
           links: [{ label: "Open RAZE Toegang 10", url: "https://www.archieven.nl/nl/db/0/toegang/239/10" }]
         },
         {
           id: "rb-middelburg", title: "Arrondissementsrechtbank Middelburg", code: "NL-MdbZA Toegang 701",
           org: "Zeeuws Archief (Middelburg)", period: "1838 – 1911", region: "Arrondissement Middelburg",
           body: "Moderne rechtspraak na 1838, waaronder strafvonnissen (inv.nrs. 155–249) en civiele zaken in Zeeland.",
-          simple: "De rechtbank van Middelburg vanaf 1838 met strafzaken en gewone rechtszaken in Zeeland.",
-          en: "District Court of Middelburg (1838–1911), containing criminal verdicts and civil court cases in Zeeland.",
-          de: "Bezirksgericht Middelburg (1838–1911) mit Strafurteilen und Zivilprozessen in Zeeland.",
-          fr: "Tribunal d'arrondissement de Middelburg (1838–1911), contenant des jugements pénaux et civils en Zélande.",
-          links: [{ label: "Zoeken bij Zeeuws Archief", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/" }]
+          simple: "De rechtbank van Middelburg vanaf 1838 met strafzaken en gewone rechtszaken.",
+          en: "District Court of Middelburg (1838–1911), criminal verdicts and civil cases.",
+          de: "Bezirksgericht Middelburg (1838–1911), Strafurteile und Zivilprozesse.",
+          fr: "Tribunal d'arrondissement de Middelburg (1838–1911).",
+          links: [{ label: "Zeeuws Archief", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/" }]
         }
       ];
 
       let archives = loadJSON(KEYS.docs, INITIAL_ARCHIVES);
+      let notes = loadJSON(KEYS.notes, []);
       let selectedId = archives.length ? archives[0].id : null;
-      let voiceGuidanceOn = false;
-      let speechRate = 0.85;
+
+      let voiceGuideOn = false;
+      let visualFlashOn = true;
+      let silentModeOn = false;
+      let speechRate = 0.88;
       let currentLang = "nl";
 
       function loadJSON(k, fb) {
@@ -686,208 +617,272 @@
         catch (e) { return JSON.parse(JSON.stringify(fb)); }
       }
       function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-      function zeroTrustSanitize(val) {
-        return String(val == null ? "" : val)
-          .replace(/<script[\s\S]*?<\/script>/gi, " ")
-          .replace(/<style[\s\S]*?<\/style>/gi, " ")
-          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, " ")
-          .replace(/(?:javascript|vbscript|data):/gi, "blocked:")
-          .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      function clean(val) {
+        return String(val == null ? "" : val).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       }
       function escHtml(s) {
         return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
       /* ======================================================================
-         1. BOVENBALK, HULPBALK & ALLE TOETSEN AAN/UIT KLIKKEN
+         1. UNIVERSELE FEEDBACK (VOOR DOVEN/SLECHTHORENDEN + BLINDEN/SLECHTZIENDEN)
+         ====================================================================== */
+      const captionText = document.getElementById("caption-text");
+      function announce(msg, forceSpeak) {
+        captionText.textContent = msg;
+        if (visualFlashOn) {
+          document.body.classList.add("visual-flash-pulse");
+          setTimeout(() => document.body.classList.remove("visual-flash-pulse"), 260);
+        }
+        if (!silentModeOn && (voiceGuideOn || forceSpeak) && ("speechSynthesis" in window)) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(msg);
+          u.lang = currentLang === "en" ? "en-US" : (currentLang === "de" ? "de-DE" : (currentLang === "fr" ? "fr-FR" : "nl-NL"));
+          u.rate = speechRate;
+          window.speechSynthesis.speak(u);
+        }
+      }
+
+      /* ======================================================================
+         2. BOVENBALK & OVERZICHTELIJK HULPMIDDELEN-PANEEL
          ====================================================================== */
       const siteHeader = document.getElementById("site-header");
       const restoreBar = document.getElementById("top-restore-bar");
-      const stepsBar = document.getElementById("steps-bar");
-      const stepsBtn = document.getElementById("btn-toggle-steps");
+      const aidsHub = document.getElementById("aids-hub");
+      const aidsBtn = document.getElementById("btn-toggle-aids");
 
       siteHeader.addEventListener("click", e => {
         if (e.target.closest("button, a, input, select")) return;
         siteHeader.classList.add("header-hidden");
         restoreBar.classList.add("visible");
-        speakStep("Bovenbalk verborgen.");
+        announce("Bovenbalk verborgen. Klik op Toon bovenbalk om terug te halen.");
       });
-
-      function toggleStepsBar() {
-        const hidden = stepsBar.classList.toggle("hidden");
-        stepsBtn.setAttribute("aria-pressed", String(!hidden));
-        stepsBtn.textContent = hidden ? "Hulpbalk: UIT" : "Hulpbalk: AAN";
-        speakStep(hidden ? "Hulpbalk staat uit." : "Hulpbalk staat aan.");
-      }
-      stepsBtn.addEventListener("click", toggleStepsBar);
-      document.getElementById("btn-restore-steps").addEventListener("click", toggleStepsBar);
-
-      document.getElementById("btn-hide-all-controls").addEventListener("click", () => {
-        document.body.classList.add("controls-hidden");
-        restoreBar.classList.add("visible");
-        speakStep("Bovenbalk, hulpbalk en extra toetsen zijn verborgen.");
-      });
-
-      document.getElementById("btn-restore-all").addEventListener("click", () => {
-        document.body.classList.remove("controls-hidden");
+      document.getElementById("btn-show-header").addEventListener("click", () => {
         siteHeader.classList.remove("header-hidden");
         restoreBar.classList.remove("visible");
-        speakStep("Bovenbalk en alle toetsen zijn weer zichtbaar.");
+        announce("Bovenbalk is weer zichtbaar.");
       });
 
-      /* ======================================================================
-         2. LEESHULPEN & VERTAALHULPEN
-         ====================================================================== */
-      const aidsPanel = document.getElementById("aids-panel");
-      const aidsBtn = document.getElementById("btn-toggle-aids");
-      aidsBtn.addEventListener("click", () => {
-        const open = aidsPanel.classList.toggle("open");
+      function setAidsOpen(open) {
+        aidsHub.classList.toggle("open", open);
         aidsBtn.setAttribute("aria-expanded", String(open));
-        aidsBtn.classList.toggle("primary", open);
-        speakStep(open ? "Lees- en vertaalhulpen geopend." : "Lees- en vertaalhulpen gesloten.");
-      });
+        announce(open ? "Hulpmiddelen geopend." : "Hulpmiddelen gesloten.");
+      }
+      aidsBtn.addEventListener("click", () => setAidsOpen(!aidsHub.classList.contains("open")));
 
-      // Leesliniaal
+      // Zien
+      function setFont(sz, activeId) {
+        document.documentElement.style.setProperty("--font-size-base", sz);
+        ["btn-font-sm", "btn-font-md", "btn-font-lg"].forEach(id => document.getElementById(id).classList.toggle("primary", id === activeId));
+        announce("Lettergrootte ingesteld op " + sz);
+      }
+      document.getElementById("btn-font-sm").addEventListener("click", () => setFont("16px", "btn-font-sm"));
+      document.getElementById("btn-font-md").addEventListener("click", () => setFont("19px", "btn-font-md"));
+      document.getElementById("btn-font-lg").addEventListener("click", () => setFont("23px", "btn-font-lg"));
+
+      const contrastBtn = document.getElementById("btn-contrast");
+      function toggleContrast() {
+        const dark = document.documentElement.getAttribute("data-theme") !== "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        contrastBtn.setAttribute("aria-pressed", String(dark));
+        contrastBtn.classList.toggle("primary", dark);
+        announce(dark ? "Donkere hoog-contrast modus staat aan." : "Lichte modus staat aan.");
+      }
+      contrastBtn.addEventListener("click", toggleContrast);
+
       const rulerEl = document.getElementById("reading-ruler");
-      const rulerBtn = document.getElementById("btn-ruler-toggle");
-      rulerBtn.addEventListener("click", () => {
+      const rulerBtn = document.getElementById("btn-ruler");
+      function toggleRuler() {
         const on = document.body.classList.toggle("ruler-on");
         rulerBtn.setAttribute("aria-pressed", String(on));
         rulerBtn.classList.toggle("primary", on);
         rulerBtn.textContent = on ? "Leesliniaal: AAN" : "Leesliniaal: UIT";
-        speakStep(on ? "Leesliniaal staat aan." : "Leesliniaal staat uit.");
-      });
-      window.addEventListener("mousemove", e => {
-        if (document.body.classList.contains("ruler-on")) rulerEl.style.top = e.clientY + "px";
-      });
-      window.addEventListener("touchmove", e => {
-        if (document.body.classList.contains("ruler-on") && e.touches[0]) rulerEl.style.top = e.touches[0].clientY + "px";
-      }, { passive: true });
+        announce(on ? "Leesliniaal staat aan." : "Leesliniaal staat uit.");
+      }
+      rulerBtn.addEventListener("click", toggleRuler);
+      window.addEventListener("mousemove", e => { if (document.body.classList.contains("ruler-on")) rulerEl.style.top = e.clientY + "px"; });
 
-      // Extra regel- en letterruimte
-      const spaciousBtn = document.getElementById("btn-spacious-toggle");
-      spaciousBtn.addEventListener("click", () => {
+      document.getElementById("btn-spacious").addEventListener("click", e => {
         const on = document.body.classList.toggle("reading-spacious");
-        spaciousBtn.setAttribute("aria-pressed", String(on));
-        spaciousBtn.classList.toggle("primary", on);
-        spaciousBtn.textContent = on ? "Extra regelruimte: AAN" : "Extra regelruimte: UIT";
+        e.target.setAttribute("aria-pressed", String(on));
+        e.target.classList.toggle("primary", on);
+        announce(on ? "Extra regelruimte staat aan." : "Extra regelruimte staat uit.");
+      });
+      document.getElementById("btn-voice-guide").addEventListener("click", e => {
+        voiceGuideOn = !voiceGuideOn;
+        e.target.setAttribute("aria-pressed", String(voiceGuideOn));
+        e.target.classList.toggle("primary", voiceGuideOn);
+        e.target.textContent = voiceGuideOn ? "Spraak-uitleg: AAN" : "Spraak-uitleg: UIT";
+        announce(voiceGuideOn ? "Spraak-uitleg staat aan." : "Spraak-uitleg staat uit.", voiceGuideOn);
+      });
+      document.getElementById("btn-speed").addEventListener("click", e => {
+        speechRate = speechRate === 0.88 ? 1.05 : 0.88;
+        e.target.textContent = speechRate === 0.88 ? "Snelheid: Rustig" : "Snelheid: Normaal";
+      });
+      document.getElementById("btn-stop-tts").addEventListener("click", () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); });
+
+      // Horen
+      document.getElementById("btn-caption-toggle").addEventListener("click", e => {
+        const hidden = document.getElementById("caption-bar").classList.toggle("hidden");
+        e.target.setAttribute("aria-pressed", String(!hidden));
+        e.target.classList.toggle("primary", !hidden);
+        e.target.textContent = hidden ? "Visuele Tekstbalk: UIT" : "Visuele Tekstbalk: AAN";
+      });
+      document.getElementById("btn-flash-toggle").addEventListener("click", e => {
+        visualFlashOn = !visualFlashOn;
+        e.target.setAttribute("aria-pressed", String(visualFlashOn));
+        e.target.classList.toggle("primary", visualFlashOn);
+        e.target.textContent = visualFlashOn ? "Visuele Flitsmelding: AAN" : "Visuele Flitsmelding: UIT";
+      });
+      document.getElementById("btn-silent-toggle").addEventListener("click", e => {
+        silentModeOn = !silentModeOn;
+        e.target.setAttribute("aria-pressed", String(silentModeOn));
+        e.target.classList.toggle("primary", silentModeOn);
+        e.target.textContent = silentModeOn ? "Stille Modus: AAN" : "Stille Modus: UIT";
+        if (silentModeOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        announce(silentModeOn ? "Stille modus aan: alle meldingen alleen als tekst." : "Stille modus uit.");
       });
 
-      // Voorleessnelheid
-      const speedBtn = document.getElementById("btn-speed-toggle");
-      speedBtn.addEventListener("click", () => {
-        speechRate = speechRate === 0.85 ? 1.0 : 0.85;
-        speedBtn.textContent = speechRate === 0.85 ? "Voorleessnelheid: Rustig" : "Voorleessnelheid: Normaal";
-      });
-      document.getElementById("btn-stop-speech").addEventListener("click", () => {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      });
-
-      // Vertaalhulp (Taal & Eenvoudig Nederlands)
+      // Taal & Weergave
       document.getElementById("lang-select").addEventListener("change", e => {
         currentLang = e.target.value;
-        const t = UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.nl;
-        document.getElementById("ui-site-title").textContent = t.title;
-        document.getElementById("ui-site-sub").textContent = t.sub;
-        document.getElementById("ui-step-1").textContent = t.s1;
-        document.getElementById("ui-step-2").textContent = t.s2;
-        document.getElementById("ui-step-3").textContent = t.s3;
-        document.getElementById("ui-search-label").textContent = t.searchLbl;
-        document.getElementById("ui-list-heading").textContent = t.listHead;
         if (selectedId) selectArchive(selectedId);
+        announce("Taal gewijzigd naar " + e.target.options[e.target.selectedIndex].text);
       });
-
-      // Oud-Nederlands woordenboek
       document.querySelectorAll("#glossary-chips button").forEach(b => {
-        b.addEventListener("click", () => {
-          const def = GLOSSARY[b.dataset.term] || "";
-          document.getElementById("glossary-output").textContent = def;
-          speakStep(def);
-        });
+        b.addEventListener("click", () => announce(GLOSSARY[b.dataset.term] || "", true));
       });
-
-      /* ======================================================================
-         3. SPRAAK-HULP & WEERGAVEMODUS (NORMAAL / MOBIEL / KIOSK)
-         ====================================================================== */
-      function speakStep(text, force) {
-        if ((!voiceGuidanceOn && !force) || !("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = (UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.nl).langCode;
-        u.rate = speechRate;
-        window.speechSynthesis.speak(u);
-      }
-
-      const voiceBtn = document.getElementById("btn-voice-toggle");
-      voiceBtn.addEventListener("click", () => {
-        voiceGuidanceOn = !voiceGuidanceOn;
-        voiceBtn.setAttribute("aria-pressed", String(voiceGuidanceOn));
-        voiceBtn.classList.toggle("primary", voiceGuidanceOn);
-        voiceBtn.textContent = voiceGuidanceOn ? "Spraak-hulp: AAN" : "Spraak-hulp: UIT";
-        if (voiceGuidanceOn) speakStep("Spraak-hulp staat aan.", true);
-        else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      });
-      document.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speakStep(b.dataset.speak, true)));
-
       function setViewMode(mode) {
         document.body.classList.remove("mode-mobile", "mode-kiosk");
         if (mode === "mobile") document.body.classList.add("mode-mobile");
         else if (mode === "kiosk") {
           document.body.classList.add("mode-kiosk");
           if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-        } else if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
+        } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
         document.querySelectorAll("[data-view-mode]").forEach(b => b.classList.toggle("primary", b.dataset.viewMode === mode));
       }
       document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.viewMode)));
       document.getElementById("btn-exit-kiosk").addEventListener("click", () => setViewMode("desktop"));
 
-      const fontSizes = ["19px", "22px", "25px"];
-      let fontIdx = 0;
-      document.getElementById("btn-font-larger").addEventListener("click", () => {
-        fontIdx = (fontIdx + 1) % fontSizes.length;
-        document.documentElement.style.setProperty("--font-size-base", fontSizes[fontIdx]);
+      /* ======================================================================
+         3. SPRAAK-COMMANDO'S, SPRAAK-ZOEKHULP & DICTEERHULP (SpeechRecognition)
+         ====================================================================== */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function startVoiceRecognition(mode) {
+        if (!SpeechRec) {
+          announce("Spraakherkenning wordt in deze browser niet ondersteund. Gebruik Chrome, Edge of Safari.", false);
+          return null;
+        }
+        const rec = new SpeechRec();
+        rec.lang = "nl-NL";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.continuous = (mode === "dictate");
+        return rec;
+      }
+
+      // A. Spraak-commando (oproepen via spraak of Alt+S)
+      const voiceCmdBtn = document.getElementById("btn-voice-cmd");
+      const voiceCmdStatus = document.getElementById("voice-cmd-status");
+      function triggerVoiceCommand() {
+        const rec = startVoiceRecognition("cmd");
+        if (!rec) return;
+        voiceCmdBtn.classList.add("primary");
+        voiceCmdStatus.textContent = "Luistert naar commando…";
+        announce("Zeg een commando, zoals: open hulpmiddelen, zoek Tholen, dicteer, lees voor of afdrukken.");
+
+        rec.onresult = e => {
+          const spoken = (e.results[0][0].transcript || "").toLowerCase().trim();
+          voiceCmdStatus.textContent = 'Gehoord: "' + spoken + '"';
+          if (spoken.includes("open hulpmiddel") || spoken === "hulpmiddelen") setAidsOpen(true);
+          else if (spoken.includes("sluit hulpmiddel")) setAidsOpen(false);
+          else if (spoken.includes("zoek ")) {
+            const term = spoken.replace(/^.*zoek\s+/, "").trim();
+            searchInput.value = term;
+            renderList();
+            announce("Gezocht naar: " + term);
+          } else if (spoken.includes("dicteer") || spoken.includes("notitie")) {
+            document.getElementById("note-text").focus();
+            toggleDictation(true);
+          } else if (spoken.includes("lees voor")) {
+            const item = archives.find(a => a.id === selectedId);
+            if (item) announce(item.title + ". " + getBody(item), true);
+          } else if (spoken.includes("stop")) {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            announce("Voorlezen gestopt.");
+          } else if (spoken.includes("contrast")) toggleContrast();
+          else if (spoken.includes("liniaal")) toggleRuler();
+          else if (spoken.includes("afdruk") || spoken.includes("print")) window.print();
+          else announce('Commando niet herkend: "' + spoken + '". Probeer: open hulpmiddelen, zoek Tholen of dicteer.');
+        };
+        rec.onend = () => voiceCmdBtn.classList.remove("primary");
+        rec.start();
+      }
+      voiceCmdBtn.addEventListener("click", triggerVoiceCommand);
+      window.addEventListener("keydown", e => { if (e.altKey && e.key.toLowerCase() === "s") { e.preventDefault(); triggerVoiceCommand(); } });
+
+      // B. Spraak-zoekhulp
+      document.getElementById("btn-voice-search").addEventListener("click", () => {
+        const rec = startVoiceRecognition("search");
+        if (!rec) return;
+        announce("Spreek nu uw zoekterm in…");
+        rec.onresult = e => {
+          const term = (e.results[0][0].transcript || "").trim();
+          searchInput.value = term;
+          renderList();
+          announce("Gezocht op: " + term);
+        };
+        rec.start();
       });
 
-      const contrastBtn = document.getElementById("btn-contrast");
-      contrastBtn.addEventListener("click", () => {
-        const dark = document.documentElement.getAttribute("data-theme") !== "dark";
-        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-        contrastBtn.setAttribute("aria-pressed", String(dark));
-        contrastBtn.textContent = dark ? "Lichte Modus" : "Hoog Contrast";
-      });
+      // C. Dicteerhulp voor Schrijver
+      let dictRec = null;
+      let isDictating = false;
+      const dictBtn = document.getElementById("btn-dictate");
+      const noteTextEl = document.getElementById("note-text");
+
+      function toggleDictation(forceStart) {
+        if (isDictating && !forceStart) {
+          if (dictRec) dictRec.stop();
+          isDictating = false;
+          dictBtn.setAttribute("aria-pressed", "false");
+          dictBtn.textContent = "Start dicteren";
+          announce("Dicteren gestopt.");
+          return;
+        }
+        dictRec = startVoiceRecognition("dictate");
+        if (!dictRec) return;
+        isDictating = true;
+        dictBtn.setAttribute("aria-pressed", "true");
+        dictBtn.textContent = "Stop dicteren";
+        announce("Dicteerhulp actief. Spreek rustig uw notitie in.");
+        dictRec.onresult = e => {
+          const res = e.results[e.results.length - 1];
+          if (res.isFinal) {
+            const spoken = res[0].transcript.trim();
+            noteTextEl.value = (noteTextEl.value ? noteTextEl.value + " " : "") + spoken;
+            captionText.textContent = "Gedicteerd: " + spoken;
+          }
+        };
+        dictRec.onend = () => {
+          isDictating = false;
+          dictBtn.setAttribute("aria-pressed", "false");
+          dictBtn.textContent = "Start dicteren";
+        };
+        dictRec.start();
+      }
+      dictBtn.addEventListener("click", () => toggleDictation(false));
 
       /* ======================================================================
-         4. UITKLAPBARE VIEWPORTS, ZOEKEN & LEZEN
+         4. LEZER (READER) & SCHRIJVER (WRITER + BEWAAR NOTITIES)
          ====================================================================== */
-      function bindCollapsible(btnId, wrapId, name) {
-        const btn = document.getElementById(btnId);
-        const wrap = document.getElementById(wrapId);
-        btn.addEventListener("click", () => {
-          const isCollapsed = wrap.classList.toggle("collapsed");
-          btn.setAttribute("aria-expanded", String(!isCollapsed));
-          btn.textContent = isCollapsed ? "Klap open" : "Klap dicht";
-          speakStep(name + (isCollapsed ? " is dichtgeklapt." : " is opengeklapt."));
-        });
-      }
-      bindCollapsible("btn-toggle-reader", "reader-body-wrap", "Het leesvenster");
-      bindCollapsible("btn-toggle-vp", "vp-body-wrap", "De veilige viewport");
-
-      document.querySelectorAll("[data-vp-w]").forEach(b => {
-        b.addEventListener("click", () => {
-          document.getElementById("vp-device").style.width = b.dataset.vpW;
-          document.querySelectorAll("[data-vp-w]").forEach(x => x.classList.toggle("primary", x === b));
-        });
-      });
-
       const searchInput = document.getElementById("easy-search");
       const listEl = document.getElementById("archive-list");
       const countLabel = document.getElementById("count-label");
 
-      function getBodyInLang(item) {
-        if (currentLang !== "nl" && item[currentLang]) return item[currentLang];
-        return item.body || "";
+      function getBody(item) {
+        return (currentLang !== "nl" && item[currentLang]) ? item[currentLang] : (item.body || "");
       }
 
       function renderList() {
@@ -898,12 +893,12 @@
         filtered.forEach(item => {
           const li = document.createElement("li");
           const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "archive-btn";
+          btn.type = "button"; btn.className = "list-btn";
           btn.setAttribute("role", "option"); btn.setAttribute("aria-selected", String(item.id === selectedId));
-          const t = document.createElement("span"); t.className = "archive-btn-title"; t.textContent = item.title;
-          const s = document.createElement("span"); s.className = "archive-btn-sub"; s.textContent = item.code + " • " + item.period;
+          const t = document.createElement("span"); t.className = "list-title"; t.textContent = item.title;
+          const s = document.createElement("span"); s.className = "list-sub"; s.textContent = item.code + " • " + item.period;
           btn.append(t, s);
-          btn.addEventListener("click", () => { selectArchive(item.id); speakStep("Gekozen: " + item.title); });
+          btn.addEventListener("click", () => { selectArchive(item.id); announce("Geopend: " + item.title); });
           li.appendChild(btn); listEl.appendChild(li);
         });
       }
@@ -913,7 +908,7 @@
         renderList();
         const item = archives.find(a => a.id === id);
         if (!item) return;
-        const bodyTxt = getBodyInLang(item);
+        const bodyTxt = getBody(item);
         document.getElementById("read-title").textContent = item.title;
         document.getElementById("read-code").textContent = item.code || "-";
         document.getElementById("read-org").textContent = item.org || "-";
@@ -934,7 +929,7 @@
         vp.srcdoc = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><style>
           body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#141414;background:#FFF;line-height:1.65;}
           h1{margin:0 0 8px 0;font-size:19px;} p{white-space:pre-wrap;margin:0;color:#2E2E2E;}
-        </style></head><body><h1>${escHtml(zeroTrustSanitize(item.title))}</h1><p>${escHtml(zeroTrustSanitize(bodyTxt))}</p></body></html>`;
+        </style></head><body><h1>${escHtml(clean(item.title))}</h1><p>${escHtml(clean(bodyTxt))}</p></body></html>`;
       }
 
       searchInput.addEventListener("input", renderList);
@@ -942,16 +937,89 @@
       document.querySelectorAll(".topic-chip").forEach(b => b.addEventListener("click", () => { searchInput.value = b.dataset.q || ""; renderList(); }));
       document.getElementById("btn-read-aloud").addEventListener("click", () => {
         const item = archives.find(a => a.id === selectedId);
-        if (item) speakStep(item.title + ". " + getBodyInLang(item), true);
+        if (item) announce(item.title + ". " + getBody(item), true);
       });
-      document.getElementById("btn-print-easy").addEventListener("click", () => window.print());
+      document.getElementById("btn-print-top").addEventListener("click", () => window.print());
+
+      function bindCollapse(btnId, wrapId, label) {
+        const btn = document.getElementById(btnId), wrap = document.getElementById(wrapId);
+        btn.addEventListener("click", () => {
+          const c = wrap.classList.toggle("collapsed");
+          btn.setAttribute("aria-expanded", String(!c));
+          btn.textContent = c ? "Klap open" : "Klap dicht";
+          announce(label + (c ? " dichtgeklapt." : " opengeklapt."));
+        });
+      }
+      bindCollapse("btn-toggle-reader", "reader-body-wrap", "Lezer");
+      bindCollapse("btn-toggle-vp", "vp-body-wrap", "Veilige viewport");
+
+      // Writer & Bewaar Notities
+      const notesListEl = document.getElementById("notes-list");
+      const notesCountEl = document.getElementById("notes-count");
+
+      function renderNotes() {
+        notesCountEl.textContent = String(notes.length);
+        notesListEl.textContent = "";
+        if (!notes.length) {
+          const li = document.createElement("li");
+          li.style.fontSize = "0.86rem";
+          li.style.color = "var(--text-muted)";
+          li.textContent = "Nog geen notities bewaard.";
+          notesListEl.appendChild(li);
+          return;
+        }
+        notes.forEach(n => {
+          const li = document.createElement("li");
+          li.className = "note-item";
+          const t = document.createElement("div"); t.className = "note-item-title"; t.textContent = n.title + " (" + n.date + ")";
+          const p = document.createElement("div"); p.className = "note-item-text"; p.textContent = n.text;
+          const row = document.createElement("div"); row.className = "btn-row no-print";
+
+          const readB = document.createElement("button"); readB.type = "button"; readB.className = "btn-sm"; readB.textContent = "Lees voor";
+          readB.addEventListener("click", () => announce(n.title + ". " + n.text, true));
+
+          const delB = document.createElement("button"); delB.type = "button"; delB.className = "btn-sm"; delB.textContent = "Verwijder";
+          delB.addEventListener("click", () => {
+            notes = notes.filter(x => x.id !== n.id);
+            saveJSON(KEYS.notes, notes);
+            renderNotes();
+            announce("Notitie verwijderd.");
+          });
+
+          row.append(readB, delB);
+          li.append(t, p, row);
+          notesListEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("note-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = clean(document.getElementById("note-title").value);
+        const text = clean(noteTextEl.value);
+        if (!title || !text) return;
+        notes.unshift({ id: "n-" + Date.now(), title, text, date: new Date().toLocaleDateString("nl-NL") });
+        saveJSON(KEYS.notes, notes);
+        renderNotes();
+        e.target.reset();
+        announce("Notitie bewaard: " + title);
+      });
+
+      document.getElementById("btn-read-note").addEventListener("click", () => {
+        const txt = noteTextEl.value.trim();
+        if (txt) announce(txt, true);
+        else announce("Er staat nog geen tekst in het schrijfveld.");
+      });
+
+      document.getElementById("btn-export-notes").addEventListener("click", () => {
+        const out = notes.map(n => n.title + " (" + n.date + ")\n" + n.text).join("\n\n---\n\n");
+        const u = URL.createObjectURL(new Blob([out || "Geen notities."], { type: "text/plain;charset=utf-8" }));
+        const a = document.createElement("a"); a.href = u; a.download = "archief-notities.txt"; a.click(); URL.revokeObjectURL(u);
+      });
 
       /* ======================================================================
-         5. ARCHIVARIS-BEHEER (PIN 1330), WEBRTC, WEB AUDIO & PC/MAC SPOELEN
+         5. ARCHIVARIS-BEHEER (PIN 1330), WEBRTC & PC/MAC SPOELEN
          ====================================================================== */
-      const pinBox = document.getElementById("pin-box");
-      const pinInput = document.getElementById("pin-input");
-      const expertZone = document.getElementById("expert-zone");
+      const pinBox = document.getElementById("pin-box"), pinInput = document.getElementById("pin-input"), expertZone = document.getElementById("expert-zone");
       document.getElementById("btn-open-pin").addEventListener("click", () => { pinBox.classList.toggle("open"); pinInput.focus(); });
       document.getElementById("btn-cancel-pin").addEventListener("click", () => pinBox.classList.remove("open"));
       function tryUnlock() {
@@ -965,14 +1033,10 @@
       document.getElementById("btn-lock-expert").addEventListener("click", () => expertZone.classList.remove("unlocked"));
 
       let pc = null, dc = null, localStream = null, xmlRx = {};
-      const statePill = document.getElementById("rtc-state-pill");
-      const dcPill = document.getElementById("rtc-dc-pill");
-      const chatLog = document.getElementById("chat-log");
-      const xmlStat = document.getElementById("dc-xml-status");
-      const apiOut = document.getElementById("api-output");
+      const statePill = document.getElementById("rtc-state-pill"), dcPill = document.getElementById("rtc-dc-pill"), chatLog = document.getElementById("chat-log");
 
       function addChat(who, txt) {
-        const d = document.createElement("div"); d.className = "chat-msg";
+        const d = document.createElement("div"); d.style.marginBottom = "0.3rem";
         const s = document.createElement("strong"); s.textContent = who + ": ";
         d.append(s, document.createTextNode(txt)); chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight;
       }
@@ -980,7 +1044,6 @@
         if (pc) return pc;
         pc = new RTCPeerConnection({ iceServers: [] });
         pc.onconnectionstatechange = () => { statePill.textContent = "Verbinding: " + pc.connectionState; };
-        pc.ontrack = e => { if (e.streams[0]) document.getElementById("rtc-remote-video").srcObject = e.streams[0]; };
         pc.ondatachannel = e => bindDc(e.channel);
         return pc;
       }
@@ -993,33 +1056,27 @@
       }
       function bindDc(ch) {
         dc = ch;
-        dc.onopen = () => { dcPill.textContent = "DataChannel: open"; xmlStat.textContent = "DataChannel actief."; };
+        dc.onopen = () => { dcPill.textContent = "DataChannel: open"; addChat("Systeem", "P2P verbonden."); };
         dc.onclose = () => { dcPill.textContent = "DataChannel: gesloten"; };
         dc.onmessage = e => {
           let m; try { m = JSON.parse(e.data); } catch { return; }
-          if (m.type === "chat") addChat("Collega", zeroTrustSanitize(m.text));
+          if (m.type === "chat") addChat("Collega", clean(m.text));
           else if (m.type === "xml-request") sendXml("archief.xml", buildXml());
-          else if (m.type === "xml-chunk") {
-            if (!xmlRx[m.id]) xmlRx[m.id] = { name: m.name, parts: [] };
-            xmlRx[m.id].parts[m.index] = m.data;
-          } else if (m.type === "xml-end" && xmlRx[m.id]) {
-            const full = xmlRx[m.id].parts.join(""); const nm = zeroTrustSanitize(xmlRx[m.id].name); delete xmlRx[m.id];
-            archives.unshift({ id: "dc-" + Date.now(), title: "XML: " + nm, code: nm, org: "DataChannel", period: "Vandaag", region: "EAD", body: zeroTrustSanitize(full).slice(0, 8000), links: [] });
-            saveJSON(KEYS.docs, archives); selectArchive(archives[0].id); xmlStat.textContent = "XML ontvangen: " + nm;
+          else if (m.type === "xml-chunk") { if (!xmlRx[m.id]) xmlRx[m.id] = { name: m.name, parts: [] }; xmlRx[m.id].parts[m.index] = m.data; }
+          else if (m.type === "xml-end" && xmlRx[m.id]) {
+            const full = xmlRx[m.id].parts.join(""), nm = clean(xmlRx[m.id].name); delete xmlRx[m.id];
+            archives.unshift({ id: "dc-" + Date.now(), title: "XML: " + nm, code: nm, org: "DataChannel", period: "Vandaag", region: "EAD", body: clean(full).slice(0, 8000), links: [] });
+            saveJSON(KEYS.docs, archives); selectArchive(archives[0].id); addChat("Systeem", "XML ontvangen: " + nm);
           }
         };
       }
-      function buildXml() {
-        return '<?xml version="1.0" encoding="UTF-8"?><ead><dsc>' + archives.map(a => `<c01><did><unittitle>${escHtml(a.title)}</unittitle></did></c01>`).join("") + "</dsc></ead>";
-      }
+      function buildXml() { return '<?xml version="1.0" encoding="UTF-8"?><ead><dsc>' + archives.map(a => `<c01><did><unittitle>${escHtml(a.title)}</unittitle></did></c01>`).join("") + "</dsc></ead>"; }
       function sendXml(name, str) {
-        if (!dc || dc.readyState !== "open") { xmlStat.textContent = "Geen open DataChannel."; return; }
+        if (!dc || dc.readyState !== "open") return;
         const sz = 16000, tot = Math.max(1, Math.ceil(str.length / sz)), id = "x" + Date.now();
         for (let i = 0; i < tot; i++) dc.send(JSON.stringify({ type: "xml-chunk", id, name, index: i, total: tot, data: str.slice(i * sz, (i + 1) * sz) }));
         dc.send(JSON.stringify({ type: "xml-end", id }));
-        xmlStat.textContent = "Verzonden: " + name;
       }
-
       document.getElementById("btn-rtc-offer").addEventListener("click", async () => {
         const c = ensurePc(); bindDc(c.createDataChannel("archief"));
         await c.setLocalDescription(await c.createOffer()); await waitIce(c);
@@ -1030,13 +1087,8 @@
         await c.setLocalDescription(await c.createAnswer()); await waitIce(c);
         document.getElementById("rtc-local-sdp").value = JSON.stringify(c.localDescription);
       });
-      document.getElementById("btn-rtc-accept-answer").addEventListener("click", async () => {
-        await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote-sdp").value));
-      });
-      document.getElementById("btn-rtc-copy-sdp").addEventListener("click", () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("rtc-local-sdp").value);
-      });
-      document.getElementById("btn-rtc-close").addEventListener("click", () => { if (dc) dc.close(); if (pc) pc.close(); pc = null; dc = null; statePill.textContent = "Verbinding: gesloten"; });
+      document.getElementById("btn-rtc-accept-answer").addEventListener("click", async () => { await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote-sdp").value)); });
+      document.getElementById("btn-rtc-copy-sdp").addEventListener("click", () => { if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("rtc-local-sdp").value); });
       document.getElementById("btn-dc-request-xml").addEventListener("click", () => { if (dc && dc.readyState === "open") dc.send(JSON.stringify({ type: "xml-request" })); });
       document.getElementById("btn-dc-send-current").addEventListener("click", () => sendXml("archief-tholen.xml", buildXml()));
       document.getElementById("dc-xml-file").addEventListener("change", async e => { if (e.target.files[0]) sendXml(e.target.files[0].name, await e.target.files[0].text()); });
@@ -1044,65 +1096,21 @@
         e.preventDefault(); const i = document.getElementById("chat-input");
         if (dc && dc.readyState === "open" && i.value.trim()) { dc.send(JSON.stringify({ type: "chat", text: i.value.trim() })); addChat("U", i.value.trim()); i.value = ""; }
       });
-
-      async function startCall(v) {
-        const c = ensurePc();
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: v });
-        document.getElementById("rtc-local-video").srcObject = localStream;
-        localStream.getTracks().forEach(t => c.addTrack(t, localStream));
-      }
-      document.getElementById("btn-call-audio").addEventListener("click", () => startCall(false));
-      document.getElementById("btn-call-video").addEventListener("click", () => startCall(true));
-      document.getElementById("btn-call-hangup").addEventListener("click", () => {
-        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-        document.getElementById("rtc-local-video").srcObject = null; document.getElementById("rtc-remote-video").srcObject = null;
+      document.getElementById("btn-call-audio").addEventListener("click", async () => {
+        const c = ensurePc(); localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        localStream.getTracks().forEach(t => c.addTrack(t, localStream)); addChat("Bel-API", "Spraakoproep gestart.");
       });
-
-      document.getElementById("btn-audio-chime").addEventListener("click", () => {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = 440; g.gain.setValueAtTime(0.1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.26);
-      });
-      document.getElementById("btn-audio-meter").addEventListener("click", async () => {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const st = localStream || await navigator.mediaDevices.getUserMedia({ audio: true });
-        const an = ctx.createAnalyser(); ctx.createMediaStreamSource(st).connect(an);
-        const data = new Uint8Array(an.frequencyBinCount), cv = document.getElementById("audio-meter"), c2 = cv.getContext("2d");
-        (function loop() {
-          an.getByteFrequencyData(data); const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          c2.fillStyle = "#FFF"; c2.fillRect(0, 0, cv.width, cv.height); c2.fillStyle = "#2E2E2E"; c2.fillRect(0, 0, (avg / 255) * cv.width * 2, cv.height);
-          requestAnimationFrame(loop);
-        })();
-      });
-      document.getElementById("btn-api-devices").addEventListener("click", async () => {
-        const d = await navigator.mediaDevices.enumerateDevices();
-        apiOut.textContent = d.map(x => x.kind + ": " + (x.label || "(toestemming nodig)")).join("\n");
-      });
-      document.getElementById("btn-api-storage").addEventListener("click", async () => {
-        if (navigator.storage && navigator.storage.estimate) apiOut.textContent = JSON.stringify(await navigator.storage.estimate(), null, 2);
-      });
-      document.getElementById("btn-rtc-stats").addEventListener("click", async () => {
-        if (!pc) { apiOut.textContent = "Geen actieve WebRTC-sessie."; return; }
-        const st = await pc.getStats(); const out = [];
-        st.forEach(r => { if (r.type === "data-channel" || r.type === "candidate-pair") out.push(r.type + ": " + JSON.stringify(r)); });
-        apiOut.textContent = out.join("\n") || "Nog geen stats.";
-      });
-      document.getElementById("btn-dl-ttl").addEventListener("click", () => {
-        const ttl = archives.map((a, i) => `<#item-${i + 1}> <http://purl.org/dc/terms/title> "${a.title.replace(/"/g, '\\"')}"@nl .`).join("\n");
-        const u = URL.createObjectURL(new Blob([ttl], { type: "text/turtle" }));
-        const a = document.createElement("a"); a.href = u; a.download = "archief-tholen.ttl"; a.click(); URL.revokeObjectURL(u);
-      });
+      document.getElementById("btn-call-hangup").addEventListener("click", () => { if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } });
       document.getElementById("btn-flush-all").addEventListener("click", async () => {
         try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
         try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => d.name && indexedDB.deleteDatabase(d.name)); } catch (e) {}
         try { if ("caches" in window) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
-        apiOut.textContent = "PC & Mac lokale opslag en caches gespoeld. Herladen…";
-        setTimeout(() => window.location.reload(), 700);
+        window.location.reload();
       });
 
       /* Init */
       renderList();
+      renderNotes();
       if (selectedId) selectArchive(selectedId);
     })();
   </script>
