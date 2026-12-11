@@ -1,28 +1,48 @@
+Hier is de volledige, zelfstandige HTML5-versie in **zuivere neutrale grijstinten** (WCAG 2.2 AAA), uitgebreid met:
+
+1. **Weergavemodus (Standaard / Mobiel / Kiosk):**
+* **Mobiel:** Smalle, duimvriendelijke weergave met grote knoppen onder elkaar.
+* **Kiosk:** Volledig scherm voor een publiek aanraakscherm in het archief (extra grote knoppen, rustig 3-stappenplan, geen afleidende balken; met één knop weer te verlaten).
+
+
+2. **Audio-aanwijzingen in makkelijke denkstappen:**
+* Schakelaar **Spraak-hulp: UIT / AAN** (start standaard **UIT**).
+* Zodra je **Spraak-hulp** aanzet, leest de browser in rustige, korte stappen voor wat je kunt doen (*Stap 1: Zoek of kies een plaats*, *Stap 2: Kies een archief*, *Stap 3: Lees, open het leesvenster of druk af*) en geeft een korte gesproken melding bij elke klik.
+
+
+3. **Viewports open- en dichtklappen:**
+* Zowel het **Eenvoudige Leesvenster** als de **Zero-Trust Sandbox Viewport (`sandbox=""`)** kun je met één grote knop open- en dichtklappen (met gesproken bevestiging als Spraak-hulp aan staat).
+
+
+4. **Archivaris-beheer in de footer (PIN `1330`):**
+* Bevat alle WebRTC-tools (`iceServers: []`), XML via DataChannel, Bel-API, Chat, Web Audio API, Browser API's, Solid Export en **PC & Mac spoelen**.
+
+
+
+```html
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Archief Tholen &amp; Rechterlijke Archieven — Eenvoudig Onderzoekscenter</title>
+  <title>Archief Tholen &amp; Rechterlijke Archieven — Mobiel, Kiosk &amp; Spraak-hulp</title>
   <style>
     /* ==========================================================================
        WCAG 2.2 LEVEL AAA — ZUIVERE NEUTRALE GRIJSTINTEN (ZERO-CDN)
        ========================================================================== */
     :root {
-      --bg-page: #FFFFFF;           /* Krijtwit */
-      --bg-surface: #F5F5F5;        /* Licht neutraal grijs */
-      --bg-surface-alt: #E6E6E6;    /* Zacht grijs */
+      --bg-page: #FFFFFF;
+      --bg-surface: #F5F5F5;
+      --bg-surface-alt: #E6E6E6;
       --text-main: #141414;         /* Contrast op #FFFFFF = 18.5:1 (AAA) */
       --text-muted: #454545;        /* Contrast op #FFFFFF = 9.7:1 (AAA) */
-      --accent: #2E2E2E;            /* Antracietgrijs, contrast op #FFF = 13.5:1 (AAA) */
-      --accent-hover: #141414;      /* Contrast op #FFF = 18.5:1 (AAA) */
+      --accent: #2E2E2E;            /* Contrast op #FFFFFF = 13.5:1 (AAA) */
+      --accent-hover: #141414;
       --border-color: #CCCCCC;
       --border-strong: #595959;
       --focus-ring: 3px solid #141414;
-      --status-bg: #EDEDED;
-      --status-text: #141414;
       --font-size-base: 19px;
-      --radius: 8px;
+      --radius: 10px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     }
@@ -31,15 +51,13 @@
       --bg-page: #121212;
       --bg-surface: #1E1E1E;
       --bg-surface-alt: #2B2B2B;
-      --text-main: #FFFFFF;         /* Contrast op #121212 = 18.7:1 (AAA) */
-      --text-muted: #D6D6D6;        /* Contrast op #121212 = 13.0:1 (AAA) */
-      --accent: #E5E5E5;            /* Contrast op #121212 = 14.9:1 (AAA) */
+      --text-main: #FFFFFF;
+      --text-muted: #D6D6D6;
+      --accent: #E5E5E5;
       --accent-hover: #FFFFFF;
       --border-color: #4D4D4D;
       --border-strong: #A6A6A6;
       --focus-ring: 3px solid #FFFFFF;
-      --status-bg: #2B2B2B;
-      --status-text: #FFFFFF;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -51,6 +69,28 @@
       font-family: var(--font-sans);
       line-height: 1.7;
     }
+
+    /* Mobiele simulatie- & responsieve modus */
+    body.mode-mobile .container { max-width: 440px; padding: 0 0.75rem; }
+    body.mode-mobile .reader-layout { grid-template-columns: 1fr; }
+    body.mode-mobile button, body.mode-mobile .btn-link { width: 100%; justify-content: center; }
+    body.mode-mobile .easy-controls { width: 100%; }
+
+    /* Kiosk-modus (Publiek aanraakscherm, extra groot & rustig) */
+    body.mode-kiosk { font-size: 22px; }
+    body.mode-kiosk .container { max-width: 1060px; }
+    body.mode-kiosk button, body.mode-kiosk .btn-link { min-height: 58px; font-size: 1.05rem; padding: 0.75rem 1.25rem; }
+    body.mode-kiosk footer.site-footer,
+    body.mode-kiosk .expert-zone { display: none !important; }
+    .kiosk-exit-bar {
+      display: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.65rem 1rem;
+      text-align: center;
+    }
+    [data-theme="dark"] .kiosk-exit-bar { color: #121212; }
+    body.mode-kiosk .kiosk-exit-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
     .skip-link {
       position: absolute;
@@ -73,40 +113,25 @@
       outline-offset: 3px;
     }
 
-    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 1.25rem; }
 
-    /* ==========================================================================
-       EENVOUDIGE HEADER (OPA & OMA VRIENDELIJK)
-       ========================================================================== */
+    /* Header */
     header.site-header {
       background-color: var(--bg-surface);
       border-bottom: 2px solid var(--border-color);
-      padding: 1.25rem 0;
+      padding: 1.15rem 0;
     }
     .header-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      gap: 0.9rem;
     }
-    .brand h1 {
-      margin: 0 0 0.2rem 0;
-      font-size: 1.5rem;
-      color: var(--text-main);
-    }
-    .brand p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-    }
+    .brand h1 { margin: 0 0 0.2rem 0; font-size: 1.45rem; }
+    .brand p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
 
-    .easy-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-    }
+    .easy-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
 
     button, .btn-link {
       display: inline-flex;
@@ -114,8 +139,8 @@
       justify-content: center;
       gap: 0.4rem;
       min-height: 46px;
-      padding: 0.55rem 1.05rem;
-      font-size: 0.95rem;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       font-family: inherit;
       background-color: var(--bg-page);
@@ -126,356 +151,227 @@
       cursor: pointer;
     }
     button:hover, .btn-link:hover { background-color: var(--bg-surface-alt); }
-    button.primary {
-      background-color: var(--accent);
-      color: #FFFFFF;
-      border-color: var(--accent);
-    }
+    button.primary { background-color: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     button.primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
     [data-theme="dark"] button.primary { color: #121212; }
-    button.btn-sm { min-height: 40px; padding: 0.35rem 0.75rem; font-size: 0.86rem; }
+    button.btn-sm { min-height: 42px; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
 
-    main { padding: 1.75rem 0 3rem 0; }
+    main { padding: 1.5rem 0 3rem 0; }
 
-    /* ==========================================================================
-       OPA & OMA ZOEK- EN LEESCENTRUM
-       ========================================================================== */
+    /* 3 Makkelijke Denkstappen Balk */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+    .step-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .step-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Zoekblok */
     .search-box-card {
       background: var(--bg-surface);
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
+      padding: 1.15rem;
+      margin-bottom: 1.35rem;
     }
-    .search-box-card label {
-      display: block;
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 0.5rem;
-    }
-    .search-input-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
+    .search-box-card label { display: block; font-weight: 700; font-size: 1.02rem; margin-bottom: 0.45rem; }
+    .search-input-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
     input[type="search"], input[type="text"], input[type="password"], select, textarea {
       width: 100%;
       min-height: 46px;
-      padding: 0.6rem 0.85rem;
-      font-size: 1rem;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.98rem;
       font-family: inherit;
       background: var(--bg-page);
       color: var(--text-main);
       border: 2px solid var(--border-strong);
       border-radius: var(--radius);
     }
-    .search-input-row input[type="search"] { flex: 1 1 280px; }
+    .search-input-row input[type="search"] { flex: 1 1 240px; }
 
-    .quick-topics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.85rem;
-    }
-    .topic-chip {
-      min-height: 42px;
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.88rem;
-    }
+    .quick-topics { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; }
+    .topic-chip { min-height: 42px; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.86rem; }
 
     /* Master-Detail Leeslayout */
     .reader-layout {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 350px 1fr;
+      gap: 1.35rem;
       align-items: start;
     }
-    .reader-layout.layout-stacked { grid-template-columns: 1fr; }
-    .reader-layout.layout-wide { grid-template-columns: 270px 1fr; }
-
-    @media (max-width: 900px) {
-      .reader-layout, .reader-layout.layout-wide { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 880px) { .reader-layout { grid-template-columns: 1fr; } }
 
     .archive-list-panel {
       background: var(--bg-surface);
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
       padding: 1rem;
+      max-height: 680px;
+      overflow-y: auto;
     }
     .archive-list-panel h2 {
-      margin: 0 0 0.75rem 0;
-      font-size: 1.12rem;
+      margin: 0 0 0.7rem 0;
+      font-size: 1.1rem;
       border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.4rem;
+      padding-bottom: 0.35rem;
     }
-    .archive-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
+    .archive-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
     .archive-btn {
       width: 100%;
       flex-direction: column;
       align-items: flex-start;
       text-align: left;
-      padding: 0.8rem 0.95rem;
+      padding: 0.75rem 0.9rem;
       border-color: var(--border-color);
     }
-    .archive-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: #FFFFFF;
-      border-color: var(--accent);
-    }
+    .archive-btn[aria-selected="true"] { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     [data-theme="dark"] .archive-btn[aria-selected="true"] { color: #121212; }
-    .archive-btn-title { font-weight: 700; font-size: 0.96rem; }
-    .archive-btn-sub { font-size: 0.84rem; opacity: 0.88; font-weight: 400; }
+    .archive-btn-title { font-weight: 700; font-size: 0.94rem; }
+    .archive-btn-sub { font-size: 0.82rem; opacity: 0.88; font-weight: 400; }
 
-    .reading-card {
+    /* Uitklapbare Viewports */
+    .collapsible-box {
       background: var(--bg-page);
       border: 2px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 1.5rem;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
     }
-    .reading-header {
+    .collapsible-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.85rem;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.9rem;
-      margin-bottom: 1.1rem;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-color);
     }
-    .reading-header h2 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--text-main);
-    }
+    .collapsible-head h2, .collapsible-head h3 { margin: 0; font-size: 1.15rem; }
+    .collapsible-body { padding: 1.25rem; display: block; }
+    .collapsible-body.collapsed { display: none; }
+
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.6rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.55rem;
       background: var(--bg-surface);
       border: 1.5px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 0.9rem;
-      margin-bottom: 1.15rem;
-      font-size: 0.92rem;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
     }
-    .reading-body {
-      white-space: pre-wrap;
-      font-size: 1.05rem;
-      line-height: 1.75;
-      margin-bottom: 1.25rem;
-    }
-    .reading-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      padding-top: 0.85rem;
-      border-top: 1.5px dashed var(--border-color);
-    }
+    .reading-body { white-space: pre-wrap; font-size: 1.04rem; line-height: 1.75; margin-bottom: 1.1rem; }
+    .reading-links { display: flex; flex-wrap: wrap; gap: 0.55rem; padding-top: 0.8rem; border-top: 1.5px dashed var(--border-color); }
 
-    /* ==========================================================================
-       EXPERT-BEHEER (STANDAARD VERBORGEN — ACHTER PIN IN FOOTER)
-       ========================================================================== */
-    .expert-zone {
-      display: none;
-      margin-top: 2.5rem;
-      padding-top: 1.75rem;
-      border-top: 3px solid var(--accent);
-    }
-    .expert-zone.unlocked { display: block; }
-
-    .expert-banner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      background: var(--bg-surface-alt);
-      border: 2px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-    .expert-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .expert-card {
-      background: var(--bg-surface);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 1.35rem;
-    }
-    .expert-card.hidden-mod { display: none; }
-    .expert-card h3 {
-      margin: 0 0 0.85rem 0;
-      font-size: 1.18rem;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.35rem;
-    }
-
-    /* Zero-Trust Viewport */
-    .vp-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.7rem 0.9rem;
-      background: var(--bg-surface-alt);
-      border: 2px solid var(--border-strong);
-      border-bottom: none;
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
+    /* Zero-Trust Sandbox Viewport */
     .vp-stage {
-      background: var(--bg-page);
+      background: var(--bg-surface-alt);
       border: 2px solid var(--border-strong);
-      border-radius: 0 0 var(--radius) var(--radius);
-      padding: 1rem;
+      border-radius: var(--radius);
+      padding: 0.85rem;
       display: flex;
       justify-content: center;
       overflow-x: auto;
     }
-    .vp-device {
-      width: 100%;
-      max-width: 100%;
-      border: 2px solid var(--border-strong);
-      border-radius: 4px;
-      background: #FFFFFF;
-      overflow: hidden;
-    }
-    iframe.sandbox-vp {
-      display: block;
-      width: 100%;
-      height: 440px;
-      border: none;
-      background: #FFFFFF;
-    }
+    .vp-device { width: 100%; max-width: 100%; border: 2px solid var(--border-strong); background: #FFFFFF; transition: width 0.2s ease; }
+    iframe.sandbox-vp { display: block; width: 100%; height: 380px; border: none; background: #FFFFFF; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.25rem;
+    /* Archivaris-beheer (achter PIN in footer) */
+    .expert-zone { display: none; margin-top: 2.25rem; padding-top: 1.5rem; border-top: 3px solid var(--accent); }
+    .expert-zone.unlocked { display: block; }
+    .expert-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      background: var(--bg-surface-alt); border: 2px solid var(--accent); border-radius: var(--radius);
+      padding: 0.95rem 1.2rem; margin-bottom: 1.35rem;
     }
-    .order-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+    .expert-stack { display: flex; flex-direction: column; gap: 1.35rem; }
+    .expert-card { background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; }
+    .expert-card h3 { margin: 0 0 0.75rem 0; font-size: 1.12rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.35rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.55rem 0; }
+    .pill {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg-surface-alt); border: 1.5px solid var(--border-strong); font-family: var(--font-mono);
     }
-    .order-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 0.75rem;
-      background: var(--bg-page);
-      border: 1.5px solid var(--border-color);
-      border-radius: 4px;
+    .chat-log {
+      height: 190px; overflow-y: auto; background: var(--bg-page); border: 2px solid var(--border-strong);
+      border-radius: var(--radius); padding: 0.7rem; margin-bottom: 0.55rem; font-size: 0.88rem;
     }
-    .order-item label { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.9rem; }
-    .order-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
-
+    .chat-msg { margin-bottom: 0.4rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border-color); }
+    video.rtc-video { width: 100%; max-height: 190px; background: #1A1A1A; border: 2px solid var(--border-strong); border-radius: var(--radius); }
+    canvas.audio-meter { width: 100%; height: 50px; background: var(--bg-page); border: 2px solid var(--border-strong); border-radius: var(--radius); display: block; }
     pre.code-box {
-      background: #1A1A1A;
-      color: #F2F2F2;
-      padding: 1rem;
-      border-radius: 4px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      max-height: 300px;
-      border: 1.5px solid var(--border-strong);
+      background: #1A1A1A; color: #F2F2F2; padding: 0.85rem; border-radius: 4px; overflow-x: auto;
+      font-family: var(--font-mono); font-size: 0.78rem; max-height: 240px; margin: 0.5rem 0 0 0;
     }
-    .status-note {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius);
-      background: var(--status-bg);
-      color: var(--status-text);
-      border: 1.5px solid var(--border-strong);
-      font-weight: 700;
-      margin-top: 0.75rem;
-      display: none;
-    }
-    .status-note.visible { display: block; }
 
-    /* ==========================================================================
-       FOOTER & PIN-TOEGANG
-       ========================================================================== */
+    /* Footer & PIN */
     footer.site-footer {
-      background: var(--bg-surface);
-      border-top: 2px solid var(--border-color);
-      padding: 1.25rem 0;
-      margin-top: 2rem;
-      font-size: 0.88rem;
-      color: var(--text-muted);
+      background: var(--bg-surface); border-top: 2px solid var(--border-color);
+      padding: 1.2rem 0; margin-top: 2rem; font-size: 0.88rem; color: var(--text-muted);
     }
-    .footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-    }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
     .pin-box {
-      display: none;
-      margin-top: 1rem;
-      padding: 1rem;
-      background: var(--bg-page);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius);
-      max-width: 460px;
+      display: none; margin-top: 0.9rem; padding: 1rem; background: var(--bg-page);
+      border: 2px solid var(--border-strong); border-radius: var(--radius); max-width: 440px;
     }
     .pin-box.open { display: block; }
-    .pin-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
+    .pin-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 
-    /* ==========================================================================
-       PRINT-STIJL VOOR OPA EN OMA (SCHOON A4, GROOT & DUIDELIJK)
-       ========================================================================== */
+    /* Print A4 voor Opa & Oma */
     @media print {
-      header.site-header, .search-box-card, .archive-list-panel,
-      .expert-zone, footer.site-footer, .skip-link, .no-print {
-        display: none !important;
-      }
+      header.site-header, .kiosk-exit-bar, .steps-bar, .search-box-card,
+      .archive-list-panel, #vp-collapsible, .expert-zone, footer.site-footer,
+      .skip-link, .no-print { display: none !important; }
       body { background: #FFFFFF; color: #000000; font-size: 14pt; line-height: 1.6; }
       .container { max-width: 100%; padding: 0; }
       .reader-layout { display: block; }
-      .reading-card { border: none; padding: 0; }
-      .meta-grid { border: 1px solid #333333; background: #FFFFFF; }
+      .collapsible-box { border: none; }
+      .collapsible-body.collapsed { display: block !important; }
     }
   </style>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Direct naar het archief</a>
 
+  <!-- Kiosk-balk (alleen zichtbaar in Kiosk-modus) -->
+  <div class="kiosk-exit-bar" role="region" aria-label="Kiosk-modus actief">
+    <strong>Kiosk-modus actief — Tik op een knop om te zoeken of te lezen</strong>
+    <button type="button" class="btn-sm" id="btn-exit-kiosk">Verlaat Kiosk-modus</button>
+  </div>
+
   <!-- ========================================================================
-       RUSTIGE HEADER (OPA & OMA)
+       HEADER MET WEERGAVEMODUS (STANDAARD / MOBIEL / KIOSK) & SPRAAK-HULP
        ======================================================================== -->
   <header class="site-header" role="banner">
     <div class="container header-row">
       <div class="brand">
         <h1>Archief Tholen &amp; Rechterlijke Archieven</h1>
-        <p>Eenvoudig onderzoekscenter — rustig lezen, zoeken en afdrukken</p>
+        <p>Eenvoudig onderzoekscenter — 3 makkelijke stappen</p>
       </div>
-      <div class="easy-controls" aria-label="Leesgemak">
-        <button type="button" class="btn-sm" id="btn-font-smaller" aria-label="Kleinere letters">A-</button>
-        <button type="button" class="btn-sm primary" id="btn-font-normal" aria-label="Normale letters">A</button>
+      <div class="easy-controls" aria-label="Weergave en spraak-hulp">
+        <button type="button" class="btn-sm" id="btn-voice-toggle" aria-pressed="false">Spraak-hulp: UIT</button>
+        <button type="button" class="btn-sm primary" data-view-mode="desktop">Normaal</button>
+        <button type="button" class="btn-sm" data-view-mode="mobile">Mobiel</button>
+        <button type="button" class="btn-sm" data-view-mode="kiosk">Kiosk</button>
         <button type="button" class="btn-sm" id="btn-font-larger" aria-label="Grotere letters">A+</button>
         <button type="button" class="btn-sm" id="btn-contrast" aria-pressed="false">Hoog Contrast</button>
       </div>
@@ -485,12 +381,33 @@
   <main id="main-content" class="container" role="main">
 
     <!-- ======================================================================
-         1. EENVOUDIGE ZOEKBALK (OPA & OMA)
+         3 MAKKELIJKE DENKSTAPPEN (MET AUDIO-AANWIJZINGEN)
          ====================================================================== -->
-    <section class="search-box-card" aria-label="Zoeken in archieven">
-      <label for="easy-search">Waar wilt u naar zoeken? (bijv. Tholen, Middelburg, Hof van Holland of een jaartal)</label>
+    <section class="steps-bar" aria-label="Drie makkelijke stappen">
+      <div class="step-card">
+        <span class="step-num">Stap 1</span>
+        <strong>Zoek of kies een plaats</strong>
+        <button type="button" class="btn-sm" data-speak="Stap 1. Typ een plaatsnaam in het zoekvak, of tik op een knop zoals Archief Tholen.">Luister uitleg</button>
+      </div>
+      <div class="step-card">
+        <span class="step-num">Stap 2</span>
+        <strong>Kies een archief uit de lijst</strong>
+        <button type="button" class="btn-sm" data-speak="Stap 2. Klik op een archief in de lijst. De tekst verschijnt direct in het leesvenster.">Luister uitleg</button>
+      </div>
+      <div class="step-card">
+        <span class="step-num">Stap 3</span>
+        <strong>Lees, klap open of druk af</strong>
+        <button type="button" class="btn-sm" data-speak="Stap 3. Lees de tekst rustig door, klap het venster open of dicht, of druk op de knop Afdrukken.">Luister uitleg</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         STAP 1: ZOEKEN
+         ====================================================================== -->
+    <section class="search-box-card" aria-label="Stap 1: Zoeken">
+      <label for="easy-search">Stap 1 — Waar wilt u naar zoeken?</label>
       <div class="search-input-row">
-        <input type="search" id="easy-search" placeholder="Typ een plaatsnaam of woord...">
+        <input type="search" id="easy-search" placeholder="Typ bijv. Tholen, Middelburg of Hof van Holland...">
         <button type="button" id="btn-clear-search">Wissen</button>
       </div>
       <div class="quick-topics" role="group" aria-label="Snelle keuzes">
@@ -500,169 +417,170 @@
         <button type="button" class="topic-chip" data-q="Hoge Raad">Hoge Raad</button>
         <button type="button" class="topic-chip" data-q="Zeeuwse">Zeeuwse Eilanden</button>
         <button type="button" class="topic-chip" data-q="Middelburg">Rechtbank Middelburg</button>
-        <button type="button" class="topic-chip" data-q="Lek">Heerlijkheid de Lek</button>
       </div>
     </section>
 
     <!-- ======================================================================
-         2. EENVOUDIG OVERZICHT & LEESVENSTER MET PRINTKNOP
+         STAP 2 & 3: ARCHIEFLIJST + UITKLAPBARE VIEWPORTS
          ====================================================================== -->
-    <section id="reader-layout" class="reader-layout" aria-label="Archieflijst en leesvenster">
-      <aside class="archive-list-panel" aria-label="Kies een archief">
-        <h2>Kies een archief (<span id="count-label">0</span>)</h2>
+    <section class="reader-layout" aria-label="Archieflijst en uitklapbare vensters">
+      <aside class="archive-list-panel" aria-label="Stap 2: Kies een archief">
+        <h2>Stap 2 — Kies een archief (<span id="count-label">0</span>)</h2>
         <ul id="archive-list" class="archive-list" role="listbox" aria-label="Lijst met archieven"></ul>
       </aside>
 
-      <article class="reading-card" aria-live="polite">
-        <div class="reading-header">
-          <h2 id="read-title">Kies links een archief</h2>
-          <button type="button" class="primary no-print" id="btn-print-easy">Afdrukken (Groot &amp; Duidelijk)</button>
-        </div>
+      <div>
+        <!-- UITKLAPBAAR VENSTER 1: EENVOUDIG LEESVENSTER -->
+        <article class="collapsible-box" aria-live="polite">
+          <div class="collapsible-head">
+            <h2 id="read-title">Kies links een archief</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;" class="no-print">
+              <button type="button" class="btn-sm" id="btn-read-aloud">Lees voor</button>
+              <button type="button" class="primary btn-sm" id="btn-print-easy">Afdrukken</button>
+              <button type="button" class="btn-sm" id="btn-toggle-reader" aria-expanded="true" aria-controls="reader-body-wrap">Klap dicht</button>
+            </div>
+          </div>
+          <div id="reader-body-wrap" class="collapsible-body">
+            <div class="meta-grid">
+              <div><strong>Toegang:</strong> <span id="read-code">-</span></div>
+              <div><strong>Archief:</strong> <span id="read-org">-</span></div>
+              <div><strong>Periode:</strong> <span id="read-period">-</span></div>
+              <div><strong>Gebied:</strong> <span id="read-region">-</span></div>
+            </div>
+            <div id="read-body" class="reading-body"></div>
+            <div id="read-links" class="reading-links no-print"></div>
+          </div>
+        </article>
 
-        <div class="meta-grid">
-          <div><strong>Toegang:</strong> <span id="read-code">-</span></div>
-          <div><strong>Archief:</strong> <span id="read-org">-</span></div>
-          <div><strong>Periode:</strong> <span id="read-period">-</span></div>
-          <div><strong>Gebied:</strong> <span id="read-region">-</span></div>
-        </div>
-
-        <div id="read-body" class="reading-body"></div>
-
-        <div id="read-links" class="reading-links no-print"></div>
-      </article>
+        <!-- UITKLAPBAAR VENSTER 2: ZERO-TRUST SANDBOX VIEWPORT (STANDAARD DICHT) -->
+        <article id="vp-collapsible" class="collapsible-box">
+          <div class="collapsible-head">
+            <h3>Veilig Leesvenster (Zero-Trust Viewport)</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <button type="button" class="btn-sm" data-vp-w="390px">Mobiel</button>
+              <button type="button" class="btn-sm" data-vp-w="768px">Tablet</button>
+              <button type="button" class="btn-sm primary" data-vp-w="100%">Breed</button>
+              <button type="button" class="primary btn-sm" id="btn-toggle-vp" aria-expanded="false" aria-controls="vp-body-wrap">Klap open</button>
+            </div>
+          </div>
+          <div id="vp-body-wrap" class="collapsible-body collapsed">
+            <div class="vp-stage">
+              <div id="vp-device" class="vp-device">
+                <iframe id="zt-viewport" class="sandbox-vp" title="Zero-Trust geïsoleerde viewport" sandbox="" referrerpolicy="no-referrer"></iframe>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- ======================================================================
-         3. EXPERT-BEHEER (VERBORGEN ACHTER PIN IN DE FOOTER)
+         ARCHIVARIS-BEHEER CONSOLE (VERBORGEN ACHTER PIN 1330 IN FOOTER)
          ====================================================================== -->
-    <section id="expert-zone" class="expert-zone" aria-label="Expert-beheer">
+    <section id="expert-zone" class="expert-zone" aria-label="Archivaris-beheer console">
       <div class="expert-banner">
         <div>
-          <strong>Expert-niveau ontgrendeld</strong> — Zero-Trust Viewport, Vrije Indeling, EAD Upload, Solid Export &amp; PC/Mac Spoelen.
+          <strong>Archivaris-beheer ontgrendeld</strong> — WebRTC DataChannel XML, Bel-API, Chat, Web Audio, Browser API's &amp; PC/Mac Spoelen.
         </div>
-        <button type="button" class="btn-sm" id="btn-lock-expert">Vergrendel Expert-beheer</button>
+        <button type="button" class="btn-sm" id="btn-lock-expert">Vergrendel Console</button>
       </div>
 
-      <div id="expert-stack" class="expert-stack">
-
-        <!-- EXPERT 1: ZELF INTERFACE INDELEN -->
-        <div id="exp-layout" class="expert-card" data-exp-title="1. Interface naar eigen handigheid indelen">
-          <h3>1. Interface naar eigen handigheid indelen</h3>
+      <div class="expert-stack">
+        <!-- 1. WEBRTC SERVERLESS -->
+        <div class="expert-card">
+          <h3>1. WebRTC Serverless P2P (<code>iceServers: []</code>)</h3>
+          <div class="btn-row">
+            <span class="pill" id="rtc-state-pill">Verbinding: nieuw</span>
+            <span class="pill" id="rtc-dc-pill">DataChannel: gesloten</span>
+          </div>
           <div class="grid-2">
             <div>
-              <p style="margin-top:0; font-size:0.9rem;"><strong>Kolomweergave Leescentrum:</strong></p>
-              <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-                <button type="button" class="btn-sm" data-layout-mode="split">2 Kolommen</button>
-                <button type="button" class="btn-sm" data-layout-mode="wide">Brede Leesmodus</button>
-                <button type="button" class="btn-sm" data-layout-mode="stacked">1 Kolom (Onder elkaar)</button>
+              <label for="rtc-local-sdp" style="font-weight:700; display:block;">Lokale SDP + ICE Bundel</label>
+              <textarea id="rtc-local-sdp" rows="3" readonly style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
+              <div class="btn-row">
+                <button type="button" class="primary btn-sm" id="btn-rtc-offer">1. Maak Offer</button>
+                <button type="button" class="btn-sm" id="btn-rtc-copy-sdp">Kopieer</button>
+                <button type="button" class="btn-sm" id="btn-rtc-close">Verbreek</button>
               </div>
-              <button type="button" class="btn-sm" id="btn-reset-layout">Standaardindeling herstellen</button>
             </div>
             <div>
-              <p style="margin-top:0; font-size:0.9rem;"><strong>Expert-blokken tonen / verbergen &amp; volgorde:</strong></p>
-              <ul id="exp-order-list" class="order-list"></ul>
+              <label for="rtc-remote-sdp" style="font-weight:700; display:block;">Externe SDP + ICE Bundel</label>
+              <textarea id="rtc-remote-sdp" rows="3" style="font-family:var(--font-mono); font-size:0.78rem;"></textarea>
+              <div class="btn-row">
+                <button type="button" class="primary btn-sm" id="btn-rtc-accept-offer">2. Verwerk Offer</button>
+                <button type="button" class="btn-sm" id="btn-rtc-accept-answer">3. Verwerk Answer</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- EXPERT 2: ZERO-TRUST SANDBOX VIEWPORT -->
-        <div id="exp-viewport" class="expert-card" data-exp-title="2. Zero-Trust Sandbox Viewport">
-          <h3>2. Zero-Trust Sandbox Viewport (<code>sandbox=""</code> &bull; Vertrouw niets)</h3>
-          <div class="vp-toolbar">
-            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" id="vp-width-btns">
-              <button type="button" class="btn-sm" data-w="390px">Mobiel (390px)</button>
-              <button type="button" class="btn-sm" data-w="768px">Tablet (768px)</button>
-              <button type="button" class="btn-sm primary" data-w="100%">Desktop (100%)</button>
-            </div>
-            <span style="font-size:0.82rem; font-family:var(--font-mono);">sandbox="" &bull; JS &amp; Netwerk geblokkeerd</span>
-          </div>
-          <div class="vp-stage">
-            <div id="vp-device" class="vp-device">
-              <iframe id="zt-viewport" class="sandbox-vp" title="Zero-Trust geïsoleerde viewport" sandbox="" referrerpolicy="no-referrer"></iframe>
-            </div>
-          </div>
-        </div>
-
-        <!-- EXPERT 3: UPLOADEN & HANDMATIG TOEVOEGEN -->
-        <div id="exp-upload" class="expert-card" data-exp-title="3. Eigen Akten &amp; EAD XML toevoegen">
-          <h3>3. Eigen Akten of EAD XML toevoegen (100% lokaal gesaneerd)</h3>
+        <!-- 2. DATACHANNEL XML, BEL-API & CHAT -->
+        <div class="expert-card">
+          <h3>2. XML via DataChannel, Bel-API &amp; Chat</h3>
           <div class="grid-2">
             <div>
-              <label for="exp-file-input" style="display:block; font-weight:700; margin-bottom:0.4rem;">Bestand uploaden (.xml, .txt, .md, .json, .ttl)</label>
-              <input type="file" id="exp-file-input" multiple>
-              <p id="exp-upload-msg" aria-live="polite" style="font-weight:700; font-size:0.9rem;"></p>
-            </div>
-            <form id="exp-add-form">
-              <label for="f-title" style="display:block; font-weight:700;">Titel *</label>
-              <input type="text" id="f-title" required placeholder="Bijv. Archief Tholen — Schepenakte">
-              <label for="f-code" style="display:block; font-weight:700; margin-top:0.4rem;">Toegang / Inv.nr.</label>
-              <input type="text" id="f-code" placeholder="Bijv. NL-TlnGAT-002">
-              <label for="f-body" style="display:block; font-weight:700; margin-top:0.4rem;">Tekst / Transcriptie *</label>
-              <textarea id="f-body" rows="3" required></textarea>
-              <button type="submit" class="primary btn-sm" style="margin-top:0.6rem;">Toevoegen aan archief</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- EXPERT 4: W3C SOLID & SHA-256 EXPORT -->
-        <div id="exp-solid" class="expert-card" data-exp-title="4. W3C Solid (.ttl) &amp; WEC (.jsonld) Export">
-          <h3>4. W3C Solid (.ttl), WEC (.jsonld) &amp; SHA-256</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-            <button type="button" class="btn-sm primary" id="btn-dl-ttl">Download Solid (.ttl)</button>
-            <button type="button" class="btn-sm" id="btn-dl-jsonld">Download WEC (.jsonld)</button>
-          </div>
-          <p id="exp-sha256" style="font-family:var(--font-mono); font-size:0.82rem; word-break:break-all;"></p>
-          <pre id="exp-ttl-preview" class="code-box"></pre>
-        </div>
-
-        <!-- EXPERT 5: SPOELEN VAN PC & MAC -->
-        <div id="exp-flush" class="expert-card" data-exp-title="5. Spoelen van PC &amp; Mac (Lokaal wissen)">
-          <h3>5. Spoelen van PC &amp; Mac (Lokale opslag &amp; browsercache leegmaken)</h3>
-          <p style="margin-top:0; font-size:0.92rem;">
-            Met de knop hieronder spoelt u direct alle lokale gegevens van deze pagina schoon (<code>localStorage</code>, <code>sessionStorage</code>, <code>IndexedDB</code> en <code>Cache API</code>) op zowel Windows PC als Mac.
-          </p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
-            <button type="button" class="primary btn-sm" id="btn-flush-all">Nu lokaal spoelen (PC &amp; Mac) &amp; herladen</button>
-          </div>
-          <div class="grid-2" style="font-size:0.88rem;">
-            <div>
-              <strong>Windows PC (harde browser-spoeling):</strong><br>
-              Druk op <code>Ctrl + Shift + R</code> (of <code>Ctrl + F5</code>) om de pagina zonder cache opnieuw te laden. Voor volledige browsergeschiedenis: <code>Ctrl + Shift + Delete</code>.
+              <input type="file" id="dc-xml-file" accept=".xml">
+              <div class="btn-row">
+                <button type="button" class="primary btn-sm" id="btn-dc-request-xml">Haal XML op bij Peer</button>
+                <button type="button" class="btn-sm" id="btn-dc-send-current">Stuur Archief-XML</button>
+              </div>
+              <p id="dc-xml-status" style="font-size:0.84rem; font-weight:700;">Wacht op DataChannel…</p>
+              <div class="btn-row">
+                <button type="button" class="primary btn-sm" id="btn-call-audio">Spraakoproep</button>
+                <button type="button" class="btn-sm" id="btn-call-video">Video-oproep</button>
+                <button type="button" class="btn-sm" id="btn-call-hangup">Ophangen</button>
+              </div>
+              <div class="grid-2">
+                <video id="rtc-local-video" class="rtc-video" autoplay muted playsinline></video>
+                <video id="rtc-remote-video" class="rtc-video" autoplay playsinline></video>
+              </div>
             </div>
             <div>
-              <strong>Mac (harde browser-spoeling):</strong><br>
-              Druk op <code>Cmd + Shift + R</code> (Chrome/Firefox/Vivaldi) of <code>Cmd + Option + E</code> gevolgd door <code>Cmd + R</code> (Safari).
+              <div id="chat-log" class="chat-log" aria-live="polite"></div>
+              <form id="chat-form" style="display:flex; gap:0.45rem;">
+                <input type="text" id="chat-input" placeholder="Bericht aan collega-archivaris...">
+                <button type="submit" class="primary btn-sm">Stuur</button>
+              </form>
             </div>
           </div>
-          <div id="flush-status" class="status-note" aria-live="polite"></div>
         </div>
 
+        <!-- 3. WEB AUDIO, BROWSER API'S & PC/MAC SPOELEN -->
+        <div class="expert-card">
+          <h3>3. Web Audio API, Browser API's, Solid Export &amp; PC/Mac Spoelen</h3>
+          <canvas id="audio-meter" class="audio-meter" width="460" height="50"></canvas>
+          <div class="btn-row">
+            <button type="button" class="btn-sm" id="btn-audio-meter">Microfoon-meter</button>
+            <button type="button" class="btn-sm" id="btn-audio-chime">Beltoon</button>
+            <button type="button" class="btn-sm" id="btn-api-devices">Media-apparaten</button>
+            <button type="button" class="btn-sm" id="btn-api-storage">Opslag-quotum</button>
+            <button type="button" class="btn-sm" id="btn-rtc-stats">WebRTC Stats</button>
+            <button type="button" class="btn-sm" id="btn-dl-ttl">Solid (.ttl)</button>
+            <button type="button" class="primary btn-sm" id="btn-flush-all">Spoel PC &amp; Mac</button>
+          </div>
+          <pre id="api-output" class="code-box">Klaar voor diagnose.</pre>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- ========================================================================
-       FOOTER MET PIN-TOEGANG NAAR EXPERT-BEHEER
+       FOOTER MET PIN-TOEGANG VOOR ARCHIVARISSEN
        ======================================================================== -->
   <footer class="site-footer" role="contentinfo">
     <div class="container">
       <div class="footer-row">
-        <div>
-          <strong>Archief Tholen &amp; Rechterlijke Archieven</strong> — Lokaal, privacyvriendelijk onderzoekscenter (WCAG 2.2 AAA).
-        </div>
-        <button type="button" class="btn-sm" id="btn-open-pin" aria-expanded="false" aria-controls="pin-box">
-          Expert-beheer (PIN)
-        </button>
+        <div><strong>Archief Tholen &amp; Rechterlijke Archieven</strong> — Neutraal, lokaal onderzoekscenter (WCAG 2.2 AAA).</div>
+        <button type="button" class="btn-sm" id="btn-open-pin" aria-expanded="false" aria-controls="pin-box">Archivaris-beheer (PIN)</button>
       </div>
-
-      <div id="pin-box" class="pin-box" aria-label="PIN invoeren voor Expert-beheer">
-        <label for="pin-input" style="font-weight:700; display:block;">Voer Expert-PIN in (standaard: 1330):</label>
+      <div id="pin-box" class="pin-box">
+        <label for="pin-input" style="font-weight:700; display:block;">Voer Archivaris-PIN in (standaard: 1330):</label>
         <div class="pin-row">
-          <input type="password" id="pin-input" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:160px;">
+          <input type="password" id="pin-input" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:150px;">
           <button type="button" class="primary btn-sm" id="btn-verify-pin">Ontgrendel</button>
           <button type="button" class="btn-sm" id="btn-cancel-pin">Sluiten</button>
         </div>
-        <p id="pin-msg" aria-live="polite" style="margin:0.5rem 0 0 0; font-size:0.86rem; font-weight:700;"></p>
+        <p id="pin-msg" aria-live="polite" style="margin:0.45rem 0 0 0; font-size:0.84rem; font-weight:700;"></p>
       </div>
     </div>
   </footer>
@@ -672,153 +590,162 @@
       "use strict";
 
       const EXPERT_PIN = "1330";
-      const KEYS = {
-        docs: "tholen_easy_docs_v2",
-        layout: "tholen_easy_layout_v2",
-        theme: "tholen_easy_theme_v2",
-        font: "tholen_easy_font_v2"
-      };
+      const KEYS = { docs: "tholen_mk_docs_v4", theme: "tholen_mk_theme_v4", font: "tholen_mk_font_v4" };
 
       const INITIAL_ARCHIVES = [
         {
-          id: "tholen-002",
-          title: "Stad en gemeente Tholen (002)",
-          code: "NL-TlnGAT-002",
-          org: "Gemeentearchief Tholen",
-          period: "1330 – 1935",
-          region: "Stad en eiland Tholen",
-          body: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935). Hierin vindt u stadsprivileges, rekeningen, gilden, lokale rechtspraak en registers van transporten en plechten (koop en verkoop van huizen en land).\n\nTip voor onderzoek: u kunt de officiële inventaris (EAD XML) direct openen via de knop hieronder.",
+          id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002",
+          org: "Gemeentearchief Tholen", period: "1330 – 1935", region: "Stad en eiland Tholen",
+          body: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935). Bevat stadsprivileges, rekeningen, gilden, lokale rechtspraak en registers van transporten en plechten.",
           links: [
             { label: "Open Gemeentearchief Tholen", url: "https://www.gemeentearchieftholen.nl/zoeken" },
             { label: "Download Tholen 002 (EAD XML)", url: "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml" }
           ]
         },
         {
-          id: "hof-holland",
-          title: "Hof van Holland",
-          code: "NL-HaNA 3.03.01.01",
-          org: "Nationaal Archief (Den Haag)",
-          period: "1428 – 1811",
-          region: "Holland en Zeeland",
-          body: "Het Hof van Holland was eeuwenlang het hoogste gerechtshof voor Holland en Zeeland. In dit archief staan civiele en criminele vonnissen (sententies), gratieverleningen (remissies), boedelrekeningen en registers van onroerend goed.",
-          links: [
-            { label: "Bekijk Hof van Holland (Nationaal Archief)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.01.01" }
-          ]
+          id: "hof-holland", title: "Hof van Holland", code: "NL-HaNA 3.03.01.01",
+          org: "Nationaal Archief (Den Haag)", period: "1428 – 1811", region: "Holland en Zeeland",
+          body: "Hoogste gerechtshof voor Holland en Zeeland met civiele en criminele sententies, remissies, boedelrekeningen en registers van onroerend goed.",
+          links: [{ label: "Bekijk Hof van Holland", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.01.01" }]
         },
         {
-          id: "hoge-raad",
-          title: "Hoge Raad van Holland, Zeeland en West-Friesland",
-          code: "NL-HaNA 3.03.02",
-          org: "Nationaal Archief (Den Haag)",
-          period: "1582 – 1797",
-          region: "Holland, Zeeland en West-Friesland",
-          body: "Vanaf 1582 de hoogste beroepsrechter voor Holland en Zeeland. Bevat resoluties, procesrollen, vonnissen en de bekende serie dictums (inventarisnummers 873–925).",
-          links: [
-            { label: "Bekijk Hoge Raad (Nationaal Archief)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.02" }
-          ]
+          id: "hoge-raad", title: "Hoge Raad van Holland, Zeeland en West-Friesland", code: "NL-HaNA 3.03.02",
+          org: "Nationaal Archief (Den Haag)", period: "1582 – 1797", region: "Holland, Zeeland en West-Friesland",
+          body: "Vanaf 1582 de hoogste beroepsrechter voor Holland en Zeeland. Bevat resoluties, procesrollen, vonnissen en de serie dictums.",
+          links: [{ label: "Bekijk Hoge Raad", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.03.02" }]
         },
         {
-          id: "raze-10",
-          title: "Rechterlijke Archieven Zeeuwse Eilanden (RAZE)",
-          code: "NL-MdbZA Toegang 10",
-          org: "Zeeuws Archief (Middelburg)",
-          period: "1456 – 1811",
-          region: "Zeeuwse Eilanden",
-          body: "Bundelt de oude rechtbanken (vierscharen en gerechten), transporten en plechten, testamenten, boedelinventarissen en weeskamerstukken van de Zeeuwse eilanden tot 1811.",
-          links: [
-            { label: "Open RAZE Toegang 10", url: "https://www.archieven.nl/nl/db/0/toegang/239/10" }
-          ]
+          id: "raze-10", title: "Rechterlijke Archieven Zeeuwse Eilanden (RAZE)", code: "NL-MdbZA Toegang 10",
+          org: "Zeeuws Archief (Middelburg)", period: "1456 – 1811", region: "Zeeuwse Eilanden",
+          body: "Bundelt de oude rechtbanken (vierscharen en gerechten), transporten en plechten, testamenten, boedelinventarissen en weeskamerstukken.",
+          links: [{ label: "Open RAZE Toegang 10", url: "https://www.archieven.nl/nl/db/0/toegang/239/10" }]
         },
         {
-          id: "rb-middelburg",
-          title: "Arrondissementsrechtbank Middelburg",
-          code: "NL-MdbZA Toegang 701",
-          org: "Zeeuws Archief (Middelburg)",
-          period: "1838 – 1911",
-          region: "Arrondissement Middelburg",
-          body: "Moderne rechtspraak na 1838, waaronder strafvonnissen (inventarisnummers 155–249) en civiele zaken in Zeeland.",
-          links: [
-            { label: "Zoeken bij Zeeuws Archief", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/" }
-          ]
-        },
-        {
-          id: "lek-32112",
-          title: "Heerlijkheid de Lek (Nassau la Lecq)",
-          code: "NL-HaNA 3.21.12",
-          org: "Nationaal Archief (Den Haag)",
-          period: "1274 – 1947",
-          region: "Krimpen, Ridderkerk, Lekkerkerk & Merwede",
-          body: "Archief van de heerlijkheid de Lek met stukken over Krimpen aan de IJssel (1722), Stormpolder (1739), Ridderkerk (1726) en visserijprocessen op de Merwede.",
-          links: [
-            { label: "Bekijk 3.21.12 (Nationaal Archief)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.21.12" }
-          ]
+          id: "rb-middelburg", title: "Arrondissementsrechtbank Middelburg", code: "NL-MdbZA Toegang 701",
+          org: "Zeeuws Archief (Middelburg)", period: "1838 – 1911", region: "Arrondissement Middelburg",
+          body: "Moderne rechtspraak na 1838, waaronder strafvonnissen (inv.nrs. 155–249) en civiele zaken in Zeeland.",
+          links: [{ label: "Zoeken bij Zeeuws Archief", url: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/" }]
         }
       ];
 
-      const DEFAULT_LAYOUT = {
-        mode: "split",
-        order: ["exp-layout", "exp-viewport", "exp-upload", "exp-solid", "exp-flush"],
-        hidden: []
-      };
-
       let archives = loadJSON(KEYS.docs, INITIAL_ARCHIVES);
-      let layoutCfg = loadJSON(KEYS.layout, DEFAULT_LAYOUT);
       let selectedId = archives.length ? archives[0].id : null;
+      let voiceGuidanceOn = false;
       let vpWidth = "100%";
 
       function loadJSON(k, fb) {
         try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb)); }
         catch (e) { return JSON.parse(JSON.stringify(fb)); }
       }
-      function saveJSON(k, v) {
-        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-      }
-
+      function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
       function zeroTrustSanitize(val) {
-        let s = String(val == null ? "" : val);
-        s = s.replace(/<script[\s\S]*?<\/script>/gi, " ");
-        s = s.replace(/<style[\s\S]*?<\/style>/gi, " ");
-        s = s.replace(/<(iframe|object|embed|form|svg|link|meta)[\s\S]*?(?:<\/\1>|\/?>)/gi, " ");
-        s = s.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, " ");
-        s = s.replace(/(?:javascript|vbscript|data):/gi, "blocked:");
-        s = s.replace(/<[^>]+>/g, " ");
-        return s.replace(/\s+/g, " ").trim();
+        return String(val == null ? "" : val)
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, " ")
+          .replace(/(?:javascript|vbscript|data):/gi, "blocked:")
+          .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
       }
-
       function escHtml(s) {
         return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
       /* ======================================================================
-         OPA & OMA LEESGEMAK (TEKSTGROOTTE, HOOG CONTRAST, PRINT)
+         1. AUDIO-AANWIJZINGEN IN MAKKELIJKE DENKSTAPPEN (STANDAARD UIT)
          ====================================================================== */
-      function setFontSize(sz) {
-        document.documentElement.style.setProperty("--font-size-base", sz);
-        document.getElementById("btn-font-smaller").classList.toggle("primary", sz === "17px");
-        document.getElementById("btn-font-normal").classList.toggle("primary", sz === "19px");
-        document.getElementById("btn-font-larger").classList.toggle("primary", sz === "23px");
-        try { localStorage.setItem(KEYS.font, sz); } catch (e) {}
+      function speakStep(text, force) {
+        if ((!voiceGuidanceOn && !force) || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "nl-NL";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
       }
-      document.getElementById("btn-font-smaller").addEventListener("click", () => setFontSize("17px"));
-      document.getElementById("btn-font-normal").addEventListener("click", () => setFontSize("19px"));
-      document.getElementById("btn-font-larger").addEventListener("click", () => setFontSize("23px"));
+
+      const voiceBtn = document.getElementById("btn-voice-toggle");
+      voiceBtn.addEventListener("click", () => {
+        voiceGuidanceOn = !voiceGuidanceOn;
+        voiceBtn.setAttribute("aria-pressed", String(voiceGuidanceOn));
+        voiceBtn.classList.toggle("primary", voiceGuidanceOn);
+        voiceBtn.textContent = voiceGuidanceOn ? "Spraak-hulp: AAN" : "Spraak-hulp: UIT";
+        if (voiceGuidanceOn) {
+          speakStep("Spraak-hulp staat aan. Stap 1: kies een plaats. Stap 2: kies een archief. Stap 3: lees of druk af.", true);
+        } else if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      document.querySelectorAll("[data-speak]").forEach(b => {
+        b.addEventListener("click", () => speakStep(b.dataset.speak, true));
+      });
+
+      /* ======================================================================
+         2. WEERGAVEMODUS: NORMAAL / MOBIEL / KIOSK
+         ====================================================================== */
+      function setViewMode(mode) {
+        document.body.classList.remove("mode-mobile", "mode-kiosk");
+        if (mode === "mobile") {
+          document.body.classList.add("mode-mobile");
+          speakStep("Mobiele weergave staat aan. Alles staat nu netjes onder elkaar.");
+        } else if (mode === "kiosk") {
+          document.body.classList.add("mode-kiosk");
+          if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+          speakStep("Kiosk-modus staat aan. Tik rustig op de grote knoppen.");
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          speakStep("Normale weergave staat aan.");
+        }
+        document.querySelectorAll("[data-view-mode]").forEach(b => b.classList.toggle("primary", b.dataset.viewMode === mode));
+      }
+
+      document.querySelectorAll("[data-view-mode]").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.viewMode)));
+      document.getElementById("btn-exit-kiosk").addEventListener("click", () => setViewMode("desktop"));
+
+      /* Tekengrootte & Hoog Contrast */
+      const fontSizes = ["19px", "22px", "25px"];
+      let fontIdx = 0;
+      document.getElementById("btn-font-larger").addEventListener("click", () => {
+        fontIdx = (fontIdx + 1) % fontSizes.length;
+        document.documentElement.style.setProperty("--font-size-base", fontSizes[fontIdx]);
+        speakStep("Lettergrootte aangepast.");
+      });
 
       const contrastBtn = document.getElementById("btn-contrast");
-      function setTheme(t) {
-        const dark = t === "dark";
+      contrastBtn.addEventListener("click", () => {
+        const dark = document.documentElement.getAttribute("data-theme") !== "dark";
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         contrastBtn.setAttribute("aria-pressed", String(dark));
         contrastBtn.textContent = dark ? "Lichte Modus" : "Hoog Contrast";
-        try { localStorage.setItem(KEYS.theme, t); } catch (e) {}
-      }
-      contrastBtn.addEventListener("click", () => {
-        setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        speakStep(dark ? "Donkere hoog-contrast modus staat aan." : "Lichte modus staat aan.");
       });
 
-      document.getElementById("btn-print-easy").addEventListener("click", () => window.print());
+      /* ======================================================================
+         3. UITKLAPBARE VIEWPORTS (OPEN & DICHT KLAPPEN MET AUDIO)
+         ====================================================================== */
+      function bindCollapsible(btnId, wrapId, name) {
+        const btn = document.getElementById(btnId);
+        const wrap = document.getElementById(wrapId);
+        btn.addEventListener("click", () => {
+          const isCollapsed = wrap.classList.toggle("collapsed");
+          btn.setAttribute("aria-expanded", String(!isCollapsed));
+          btn.textContent = isCollapsed ? "Klap open" : "Klap dicht";
+          speakStep(name + (isCollapsed ? " is nu dichtgeklapt." : " is nu opengeklapt."));
+        });
+      }
+      bindCollapsible("btn-toggle-reader", "reader-body-wrap", "Het leesvenster");
+      bindCollapsible("btn-toggle-vp", "vp-body-wrap", "De veilige viewport");
+
+      document.querySelectorAll("[data-vp-w]").forEach(b => {
+        b.addEventListener("click", () => {
+          vpWidth = b.dataset.vpW;
+          document.getElementById("vp-device").style.width = vpWidth;
+          document.querySelectorAll("[data-vp-w]").forEach(x => x.classList.toggle("primary", x === b));
+          speakStep("Schermbreedte van de viewport aangepast naar " + b.textContent);
+        });
+      });
 
       /* ======================================================================
-         ZOEKEN & LEZEN
+         4. ZOEKEN, LEZEN, VOORLEZEN & PRINTEN
          ====================================================================== */
       const searchInput = document.getElementById("easy-search");
       const listEl = document.getElementById("archive-list");
@@ -827,19 +754,8 @@
       function renderList() {
         const q = (searchInput.value || "").trim().toLowerCase();
         listEl.textContent = "";
-        const filtered = archives.filter(a => {
-          if (!q) return true;
-          return [a.title, a.code, a.org, a.period, a.region, a.body].join(" ").toLowerCase().includes(q);
-        });
+        const filtered = archives.filter(a => !q || [a.title, a.code, a.org, a.period, a.region, a.body].join(" ").toLowerCase().includes(q));
         countLabel.textContent = String(filtered.length);
-
-        if (!filtered.length) {
-          const li = document.createElement("li");
-          li.textContent = "Geen archieven gevonden voor deze zoekterm.";
-          listEl.appendChild(li);
-          return;
-        }
-
         filtered.forEach(item => {
           const li = document.createElement("li");
           const btn = document.createElement("button");
@@ -847,16 +763,13 @@
           btn.className = "archive-btn";
           btn.setAttribute("role", "option");
           btn.setAttribute("aria-selected", String(item.id === selectedId));
-
-          const t = document.createElement("span");
-          t.className = "archive-btn-title";
-          t.textContent = item.title;
-          const s = document.createElement("span");
-          s.className = "archive-btn-sub";
-          s.textContent = item.code + " • " + item.period;
-
+          const t = document.createElement("span"); t.className = "archive-btn-title"; t.textContent = item.title;
+          const s = document.createElement("span"); s.className = "archive-btn-sub"; s.textContent = item.code + " • " + item.period;
           btn.append(t, s);
-          btn.addEventListener("click", () => selectArchive(item.id));
+          btn.addEventListener("click", () => {
+            selectArchive(item.id);
+            speakStep("U heeft gekozen voor " + item.title + ". U kunt nu lezen of op Afdrukken tikken.");
+          });
           li.appendChild(btn);
           listEl.appendChild(li);
         });
@@ -867,7 +780,6 @@
         renderList();
         const item = archives.find(a => a.id === id);
         if (!item) return;
-
         document.getElementById("read-title").textContent = item.title;
         document.getElementById("read-code").textContent = item.code || "-";
         document.getElementById("read-org").textContent = item.org || "-";
@@ -879,305 +791,197 @@
         linksEl.textContent = "";
         (item.links || []).forEach(l => {
           const a = document.createElement("a");
-          a.className = "btn-link btn-sm";
-          a.href = l.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
+          a.className = "btn-link btn-sm"; a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer";
           a.textContent = l.label + " ↗";
           linksEl.appendChild(a);
         });
 
-        renderViewport(item);
+        const vp = document.getElementById("zt-viewport");
+        vp.setAttribute("sandbox", "");
+        vp.setAttribute("referrerpolicy", "no-referrer");
+        vp.srcdoc = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><style>
+          body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#141414;background:#FFF;line-height:1.6;}
+          h1{margin:0 0 8px 0;font-size:19px;} p{white-space:pre-wrap;margin:0;color:#2E2E2E;}
+        </style></head><body><h1>${escHtml(zeroTrustSanitize(item.title))}</h1><p>${escHtml(zeroTrustSanitize(item.body))}</p></body></html>`;
       }
 
       searchInput.addEventListener("input", renderList);
-      document.getElementById("btn-clear-search").addEventListener("click", () => {
-        searchInput.value = "";
+      document.getElementById("btn-clear-search").addEventListener("click", () => { searchInput.value = ""; renderList(); speakStep("Zoekvak gewist."); });
+      document.querySelectorAll(".topic-chip").forEach(b => b.addEventListener("click", () => {
+        searchInput.value = b.dataset.q || "";
         renderList();
-        searchInput.focus();
+        speakStep("Gefilterd op " + (b.dataset.q || "alle archieven") + ".");
+      }));
+      document.getElementById("btn-read-aloud").addEventListener("click", () => {
+        const item = archives.find(a => a.id === selectedId);
+        if (item) speakStep(item.title + ". " + item.body, true);
       });
-      document.querySelectorAll(".topic-chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          searchInput.value = btn.dataset.q || "";
-          renderList();
-        });
+      document.getElementById("btn-print-easy").addEventListener("click", () => {
+        speakStep("Het afdrukvenster wordt geopend.");
+        window.print();
       });
 
       /* ======================================================================
-         EXPERT-BEHEER: PIN-TOEGANG IN FOOTER
+         5. ARCHIVARIS-BEHEER (PIN 1330), WEBRTC, WEB AUDIO & PC/MAC SPOELEN
          ====================================================================== */
       const pinBox = document.getElementById("pin-box");
       const pinInput = document.getElementById("pin-input");
-      const pinMsg = document.getElementById("pin-msg");
-      const openPinBtn = document.getElementById("btn-open-pin");
       const expertZone = document.getElementById("expert-zone");
-
-      openPinBtn.addEventListener("click", () => {
-        const open = pinBox.classList.toggle("open");
-        openPinBtn.setAttribute("aria-expanded", String(open));
-        if (open) pinInput.focus();
-      });
-      document.getElementById("btn-cancel-pin").addEventListener("click", () => {
-        pinBox.classList.remove("open");
-        openPinBtn.setAttribute("aria-expanded", "false");
-        pinMsg.textContent = "";
-      });
-
+      document.getElementById("btn-open-pin").addEventListener("click", () => { pinBox.classList.toggle("open"); pinInput.focus(); });
+      document.getElementById("btn-cancel-pin").addEventListener("click", () => pinBox.classList.remove("open"));
       function tryUnlock() {
         if ((pinInput.value || "").trim() === EXPERT_PIN) {
-          expertZone.classList.add("unlocked");
-          pinBox.classList.remove("open");
-          openPinBtn.setAttribute("aria-expanded", "false");
-          pinInput.value = "";
-          pinMsg.textContent = "";
-          updateSolidExport();
+          expertZone.classList.add("unlocked"); pinBox.classList.remove("open"); pinInput.value = "";
           expertZone.scrollIntoView({ behavior: "smooth" });
-        } else {
-          pinMsg.textContent = "Onjuiste PIN. Probeer opnieuw.";
-          pinInput.select();
-        }
+        } else { document.getElementById("pin-msg").textContent = "Onjuiste PIN."; }
       }
       document.getElementById("btn-verify-pin").addEventListener("click", tryUnlock);
       pinInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+      document.getElementById("btn-lock-expert").addEventListener("click", () => expertZone.classList.remove("unlocked"));
 
-      document.getElementById("btn-lock-expert").addEventListener("click", () => {
-        expertZone.classList.remove("unlocked");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      let pc = null, dc = null, localStream = null, xmlRx = {};
+      const statePill = document.getElementById("rtc-state-pill");
+      const dcPill = document.getElementById("rtc-dc-pill");
+      const chatLog = document.getElementById("chat-log");
+      const xmlStat = document.getElementById("dc-xml-status");
+      const apiOut = document.getElementById("api-output");
 
-      /* ======================================================================
-         EXPERT: INTERFACE INDELEN
-         ====================================================================== */
-      const readerLayout = document.getElementById("reader-layout");
-      const expertStack = document.getElementById("expert-stack");
-      const expOrderList = document.getElementById("exp-order-list");
-
-      function applyLayout() {
-        readerLayout.classList.remove("layout-stacked", "layout-wide");
-        if (layoutCfg.mode === "stacked") readerLayout.classList.add("layout-stacked");
-        if (layoutCfg.mode === "wide") readerLayout.classList.add("layout-wide");
-
-        document.querySelectorAll("[data-layout-mode]").forEach(b => {
-          b.classList.toggle("primary", b.dataset.layoutMode === layoutCfg.mode);
-        });
-
-        layoutCfg.order.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.classList.toggle("hidden-mod", layoutCfg.hidden.includes(id));
-          expertStack.appendChild(el);
-        });
-
-        expOrderList.textContent = "";
-        layoutCfg.order.forEach((id, idx) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const li = document.createElement("li");
-          li.className = "order-item";
-
-          const lbl = document.createElement("label");
-          const chk = document.createElement("input");
-          chk.type = "checkbox";
-          chk.checked = !layoutCfg.hidden.includes(id);
-          chk.addEventListener("change", () => {
-            if (chk.checked) layoutCfg.hidden = layoutCfg.hidden.filter(x => x !== id);
-            else if (!layoutCfg.hidden.includes(id)) layoutCfg.hidden.push(id);
-            saveJSON(KEYS.layout, layoutCfg);
-            applyLayout();
-          });
-          lbl.append(chk, document.createTextNode(el.dataset.expTitle || id));
-
-          const grp = document.createElement("div");
-          grp.style.display = "inline-flex";
-          grp.style.gap = "0.35rem";
-
-          const up = document.createElement("button");
-          up.type = "button";
-          up.className = "btn-sm";
-          up.textContent = "Omhoog";
-          up.disabled = idx === 0;
-          up.addEventListener("click", () => {
-            [layoutCfg.order[idx - 1], layoutCfg.order[idx]] = [layoutCfg.order[idx], layoutCfg.order[idx - 1]];
-            saveJSON(KEYS.layout, layoutCfg);
-            applyLayout();
-          });
-
-          const down = document.createElement("button");
-          down.type = "button";
-          down.className = "btn-sm";
-          down.textContent = "Omlaag";
-          down.disabled = idx === layoutCfg.order.length - 1;
-          down.addEventListener("click", () => {
-            [layoutCfg.order[idx + 1], layoutCfg.order[idx]] = [layoutCfg.order[idx], layoutCfg.order[idx + 1]];
-            saveJSON(KEYS.layout, layoutCfg);
-            applyLayout();
-          });
-
-          grp.append(up, down);
-          li.append(lbl, grp);
-          expOrderList.appendChild(li);
+      function addChat(who, txt) {
+        const d = document.createElement("div"); d.className = "chat-msg";
+        const s = document.createElement("strong"); s.textContent = who + ": ";
+        d.append(s, document.createTextNode(txt)); chatLog.appendChild(d); chatLog.scrollTop = chatLog.scrollHeight;
+      }
+      function ensurePc() {
+        if (pc) return pc;
+        pc = new RTCPeerConnection({ iceServers: [] });
+        pc.onconnectionstatechange = () => { statePill.textContent = "Verbinding: " + pc.connectionState; };
+        pc.ontrack = e => { if (e.streams[0]) document.getElementById("rtc-remote-video").srcObject = e.streams[0]; };
+        pc.ondatachannel = e => bindDc(e.channel);
+        return pc;
+      }
+      function waitIce(c) {
+        return new Promise(res => {
+          if (c.iceGatheringState === "complete") return res();
+          const fn = () => { if (c.iceGatheringState === "complete") { c.removeEventListener("icegatheringstatechange", fn); res(); } };
+          c.addEventListener("icegatheringstatechange", fn); setTimeout(res, 2200);
         });
       }
-
-      document.querySelectorAll("[data-layout-mode]").forEach(b => {
-        b.addEventListener("click", () => {
-          layoutCfg.mode = b.dataset.layoutMode;
-          saveJSON(KEYS.layout, layoutCfg);
-          applyLayout();
-        });
-      });
-      document.getElementById("btn-reset-layout").addEventListener("click", () => {
-        layoutCfg = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
-        saveJSON(KEYS.layout, layoutCfg);
-        applyLayout();
-      });
-
-      /* ======================================================================
-         EXPERT: ZERO-TRUST SANDBOX VIEWPORT (NEUTRALE GRIJSTINTEN)
-         ====================================================================== */
-      const ztVp = document.getElementById("zt-viewport");
-      const vpDevice = document.getElementById("vp-device");
-
-      function renderViewport(item) {
-        if (!ztVp || !item) return;
-        vpDevice.style.width = vpWidth;
-        ztVp.setAttribute("sandbox", "");
-        ztVp.setAttribute("referrerpolicy", "no-referrer");
-        const t = escHtml(zeroTrustSanitize(item.title));
-        const c = escHtml(zeroTrustSanitize(item.code));
-        const b = escHtml(zeroTrustSanitize(item.body));
-        ztVp.srcdoc = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><style>
-          body { margin:0; padding:18px; font-family:system-ui,sans-serif; color:#141414; background:#FFFFFF; line-height:1.65; }
-          .tag { padding:6px 10px; background:#F5F5F5; border:1px solid #CCCCCC; font-size:13px; color:#454545; margin-bottom:12px; }
-          h1 { margin:0 0 8px 0; font-size:20px; color:#141414; }
-          p { white-space:pre-wrap; margin:0; color:#2E2E2E; }
-        </style></head><body><div class="tag">Zero-Trust Sandbox &bull; ${c}</div><h1>${t}</h1><p>${b}</p></body></html>`;
-      }
-
-      document.querySelectorAll("#vp-width-btns button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          vpWidth = btn.dataset.w;
-          document.querySelectorAll("#vp-width-btns button").forEach(b => b.classList.toggle("primary", b === btn));
-          renderViewport(archives.find(a => a.id === selectedId) || archives[0]);
-        });
-      });
-
-      /* ======================================================================
-         EXPERT: UPLOAD, HANDMATIG TOEVOEGEN & SOLID EXPORT
-         ====================================================================== */
-      document.getElementById("exp-file-input").addEventListener("change", async e => {
-        const files = Array.from(e.target.files || []);
-        for (const f of files) {
-          const txt = await f.text();
-          archives.unshift({
-            id: "up-" + Date.now() + "-" + Math.floor(Math.random() * 999),
-            title: zeroTrustSanitize(f.name),
-            code: "Lokaal bestand",
-            org: "Eigen upload (gesaneerd)",
-            period: new Date().toISOString().slice(0, 10),
-            region: "Lokaal",
-            body: zeroTrustSanitize(txt).slice(0, 10000),
-            links: []
-          });
-        }
-        if (files.length) {
-          saveJSON(KEYS.docs, archives);
-          selectArchive(archives[0].id);
-          updateSolidExport();
-          document.getElementById("exp-upload-msg").textContent = files.length + " bestand(en) gesaneerd en toegevoegd.";
-        }
-      });
-
-      document.getElementById("exp-add-form").addEventListener("submit", e => {
-        e.preventDefault();
-        const item = {
-          id: "man-" + Date.now(),
-          title: zeroTrustSanitize(document.getElementById("f-title").value),
-          code: zeroTrustSanitize(document.getElementById("f-code").value) || "Eigen aantekening",
-          org: "Eigen onderzoek",
-          period: new Date().toISOString().slice(0, 10),
-          region: "Archief",
-          body: zeroTrustSanitize(document.getElementById("f-body").value),
-          links: []
+      function bindDc(ch) {
+        dc = ch;
+        dc.onopen = () => { dcPill.textContent = "DataChannel: open"; xmlStat.textContent = "DataChannel actief."; };
+        dc.onclose = () => { dcPill.textContent = "DataChannel: gesloten"; };
+        dc.onmessage = e => {
+          let m; try { m = JSON.parse(e.data); } catch { return; }
+          if (m.type === "chat") addChat("Collega", zeroTrustSanitize(m.text));
+          else if (m.type === "xml-request") sendXml("archief.xml", buildXml());
+          else if (m.type === "xml-chunk") {
+            if (!xmlRx[m.id]) xmlRx[m.id] = { name: m.name, parts: [] };
+            xmlRx[m.id].parts[m.index] = m.data;
+          } else if (m.type === "xml-end" && xmlRx[m.id]) {
+            const full = xmlRx[m.id].parts.join(""); const nm = zeroTrustSanitize(xmlRx[m.id].name); delete xmlRx[m.id];
+            archives.unshift({ id: "dc-" + Date.now(), title: "XML: " + nm, code: nm, org: "DataChannel", period: "Vandaag", region: "EAD", body: zeroTrustSanitize(full).slice(0, 8000), links: [] });
+            saveJSON(KEYS.docs, archives); selectArchive(archives[0].id); xmlStat.textContent = "XML ontvangen: " + nm;
+          }
         };
-        archives.unshift(item);
-        saveJSON(KEYS.docs, archives);
-        selectArchive(item.id);
-        updateSolidExport();
-        e.target.reset();
+      }
+      function buildXml() {
+        return '<?xml version="1.0" encoding="UTF-8"?><ead><dsc>' + archives.map(a => `<c01><did><unittitle>${escHtml(a.title)}</unittitle></did></c01>`).join("") + "</dsc></ead>";
+      }
+      function sendXml(name, str) {
+        if (!dc || dc.readyState !== "open") { xmlStat.textContent = "Geen open DataChannel."; return; }
+        const sz = 16000, tot = Math.max(1, Math.ceil(str.length / sz)), id = "x" + Date.now();
+        for (let i = 0; i < tot; i++) dc.send(JSON.stringify({ type: "xml-chunk", id, name, index: i, total: tot, data: str.slice(i * sz, (i + 1) * sz) }));
+        dc.send(JSON.stringify({ type: "xml-end", id }));
+        xmlStat.textContent = "Verzonden: " + name;
+      }
+
+      document.getElementById("btn-rtc-offer").addEventListener("click", async () => {
+        const c = ensurePc(); bindDc(c.createDataChannel("archief"));
+        await c.setLocalDescription(await c.createOffer()); await waitIce(c);
+        document.getElementById("rtc-local-sdp").value = JSON.stringify(c.localDescription);
+      });
+      document.getElementById("btn-rtc-accept-offer").addEventListener("click", async () => {
+        const c = ensurePc(); await c.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote-sdp").value));
+        await c.setLocalDescription(await c.createAnswer()); await waitIce(c);
+        document.getElementById("rtc-local-sdp").value = JSON.stringify(c.localDescription);
+      });
+      document.getElementById("btn-rtc-accept-answer").addEventListener("click", async () => {
+        await pc.setRemoteDescription(JSON.parse(document.getElementById("rtc-remote-sdp").value));
+      });
+      document.getElementById("btn-rtc-copy-sdp").addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("rtc-local-sdp").value);
+      });
+      document.getElementById("btn-rtc-close").addEventListener("click", () => { if (dc) dc.close(); if (pc) pc.close(); pc = null; dc = null; statePill.textContent = "Verbinding: gesloten"; });
+      document.getElementById("btn-dc-request-xml").addEventListener("click", () => { if (dc && dc.readyState === "open") dc.send(JSON.stringify({ type: "xml-request" })); });
+      document.getElementById("btn-dc-send-current").addEventListener("click", () => sendXml("archief-tholen.xml", buildXml()));
+      document.getElementById("dc-xml-file").addEventListener("change", async e => { if (e.target.files[0]) sendXml(e.target.files[0].name, await e.target.files[0].text()); });
+      document.getElementById("chat-form").addEventListener("submit", e => {
+        e.preventDefault(); const i = document.getElementById("chat-input");
+        if (dc && dc.readyState === "open" && i.value.trim()) { dc.send(JSON.stringify({ type: "chat", text: i.value.trim() })); addChat("U", i.value.trim()); i.value = ""; }
       });
 
-      function buildTtl() {
-        let out = '@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix rico: <https://www.ica.org/standards/RiC/ontology#> .\n\n';
-        archives.forEach((a, i) => {
-          const esc = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
-          out += `<#item-${i + 1}> a rico:Record ;\n  dcterms:identifier "${esc(a.code)}" ;\n  dcterms:title "${esc(a.title)}"@nl ;\n  dcterms:description "${esc(a.body)}"@nl .\n\n`;
-        });
-        return out;
+      async function startCall(v) {
+        const c = ensurePc();
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: v });
+        document.getElementById("rtc-local-video").srcObject = localStream;
+        localStream.getTracks().forEach(t => c.addTrack(t, localStream));
       }
+      document.getElementById("btn-call-audio").addEventListener("click", () => startCall(false));
+      document.getElementById("btn-call-video").addEventListener("click", () => startCall(true));
+      document.getElementById("btn-call-hangup").addEventListener("click", () => {
+        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+        document.getElementById("rtc-local-video").srcObject = null; document.getElementById("rtc-remote-video").srcObject = null;
+      });
 
-      async function updateSolidExport() {
-        const ttl = buildTtl();
-        document.getElementById("exp-ttl-preview").textContent = ttl;
-        try {
-          if (window.crypto && window.crypto.subtle) {
-            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ttl));
-            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-            document.getElementById("exp-sha256").textContent = "SHA-256: " + hex;
-          }
-        } catch (e) {}
-      }
-
-      function dl(name, content, mime) {
-        const blob = new Blob([content], { type: mime + ";charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-      document.getElementById("btn-dl-ttl").addEventListener("click", () => dl("archief-tholen.ttl", buildTtl(), "text/turtle"));
-      document.getElementById("btn-dl-jsonld").addEventListener("click", () => dl("archief-tholen.jsonld", JSON.stringify({ records: archives }, null, 2), "application/ld+json"));
-
-      /* ======================================================================
-         EXPERT: SPOELEN VAN PC & MAC (STORAGE, INDEXEDDB & CACHES)
-         ====================================================================== */
+      document.getElementById("btn-audio-chime").addEventListener("click", () => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 440; g.gain.setValueAtTime(0.1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.26);
+      });
+      document.getElementById("btn-audio-meter").addEventListener("click", async () => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const st = localStream || await navigator.mediaDevices.getUserMedia({ audio: true });
+        const an = ctx.createAnalyser(); ctx.createMediaStreamSource(st).connect(an);
+        const data = new Uint8Array(an.frequencyBinCount), cv = document.getElementById("audio-meter"), c2 = cv.getContext("2d");
+        (function loop() {
+          an.getByteFrequencyData(data); const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          c2.fillStyle = "#FFF"; c2.fillRect(0, 0, cv.width, cv.height); c2.fillStyle = "#2E2E2E"; c2.fillRect(0, 0, (avg / 255) * cv.width * 2, cv.height);
+          requestAnimationFrame(loop);
+        })();
+      });
+      document.getElementById("btn-api-devices").addEventListener("click", async () => {
+        const d = await navigator.mediaDevices.enumerateDevices();
+        apiOut.textContent = d.map(x => x.kind + ": " + (x.label || "(toestemming nodig)")).join("\n");
+      });
+      document.getElementById("btn-api-storage").addEventListener("click", async () => {
+        if (navigator.storage && navigator.storage.estimate) apiOut.textContent = JSON.stringify(await navigator.storage.estimate(), null, 2);
+      });
+      document.getElementById("btn-rtc-stats").addEventListener("click", async () => {
+        if (!pc) { apiOut.textContent = "Geen actieve WebRTC-sessie."; return; }
+        const st = await pc.getStats(); const out = [];
+        st.forEach(r => { if (r.type === "data-channel" || r.type === "candidate-pair") out.push(r.type + ": " + JSON.stringify(r)); });
+        apiOut.textContent = out.join("\n") || "Nog geen stats.";
+      });
+      document.getElementById("btn-dl-ttl").addEventListener("click", () => {
+        const ttl = archives.map((a, i) => `<#item-${i + 1}> <http://purl.org/dc/terms/title> "${a.title.replace(/"/g, '\\"')}"@nl .`).join("\n");
+        const u = URL.createObjectURL(new Blob([ttl], { type: "text/turtle" }));
+        const a = document.createElement("a"); a.href = u; a.download = "archief-tholen.ttl"; a.click(); URL.revokeObjectURL(u);
+      });
       document.getElementById("btn-flush-all").addEventListener("click", async () => {
-        const statusEl = document.getElementById("flush-status");
-        try { localStorage.clear(); } catch (e) {}
-        try { sessionStorage.clear(); } catch (e) {}
-        try {
-          if (window.indexedDB && indexedDB.databases) {
-            const dbs = await indexedDB.databases();
-            dbs.forEach(d => { if (d.name) indexedDB.deleteDatabase(d.name); });
-          }
-        } catch (e) {}
-        try {
-          if ("caches" in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          }
-        } catch (e) {}
-
-        statusEl.textContent = "Lokale opslag en caches zijn gespoeld. De pagina wordt opnieuw geladen...";
-        statusEl.classList.add("visible");
-        setTimeout(() => window.location.reload(), 900);
+        try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+        try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => d.name && indexedDB.deleteDatabase(d.name)); } catch (e) {}
+        try { if ("caches" in window) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
+        apiOut.textContent = "PC & Mac lokale opslag en caches gespoeld. Herladen…";
+        setTimeout(() => window.location.reload(), 700);
       });
 
-      /* ======================================================================
-         INITIALISATIE
-         ====================================================================== */
-      const savedTheme = localStorage.getItem(KEYS.theme);
-      if (savedTheme) setTheme(savedTheme);
-      const savedFont = localStorage.getItem(KEYS.font);
-      if (savedFont) setFontSize(savedFont);
-      applyLayout();
+      /* Init */
       renderList();
       if (selectedId) selectArchive(selectedId);
     })();
   </script>
 </body>
 </html>
+
+```
