@@ -264,7 +264,7 @@
 
     /* Zero-Trust Viewport */
     .vp-stage { background: var(--bg-surface-alt); border: 2px solid var(--border-strong); border-radius: var(--radius); padding: 0.75rem; }
-    iframe.sandbox-vp { display: block; width: 100%; height: 340px; border: none; background: #FFFFFF; }
+    iframe.sandbox-vp { display: block; width: 100%; height: 360px; border: none; background: #FFFFFF; }
 
     /* ==========================================================================
        ARCHIVARIS-BEHEER (PIN 1330) + DTMF KIEZER
@@ -521,6 +521,10 @@
             <div class="panel-head">
               <h2 id="read-title">Lezer</h2>
               <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" class="no-print">
+                <button type="button" class="primary btn-sm" id="btn-load-tholen-xml">
+                  Laad Tholen 002 XML → Notitie, Lezer &amp; Viewport
+                </button>
+                <input type="file" id="tholen-xml-fallback" accept=".xml" style="display:none;">
                 <button type="button" class="btn-sm" id="btn-read-aloud">Lees voor</button>
                 <button type="button" class="btn-sm" id="btn-toggle-reader" aria-expanded="true">Klap dicht</button>
               </div>
@@ -767,9 +771,10 @@
       "use strict";
 
       const EXPERT_PIN = "1330";
-      const KEYS = { docs: "tholen_rw_docs_v12", notes: "tholen_rw_notes_v12" };
+      const KEYS = { docs: "tholen_rw_docs_v13", notes: "tholen_rw_notes_v13" };
       const PHOTO_DB_NAME = "ArchiefTholenFotosDB";
       const PHOTO_STORE = "fotos";
+      const THOLEN_EAD_URL = "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml";
 
       const GLOSSARY = {
         transporten: "Transporten: Oude akten van verkoop en overdracht van een huis of land.",
@@ -787,7 +792,7 @@
           en: "The oldest archive of Tholen (1330–1935), containing charters, accounts, guilds, local court records, and property transfers.",
           de: "Das älteste Archiv von Tholen (1330–1935) mit Privilegien, Rechnungen, Zünften und Gerichtsbüchern.",
           fr: "Les archives les plus anciennes de Tholen (1330–1935) : privilèges, comptes, guildes et justice locale.",
-          links: [{ label: "Download Tholen 002 (EAD XML)", url: "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml" }]
+          links: [{ label: "Download Tholen 002 (EAD XML)", url: THOLEN_EAD_URL }]
         },
         {
           id: "hof-holland", title: "Hof van Holland", code: "NL-HaNA 3.03.01.01",
@@ -1051,7 +1056,7 @@
       }
       dictBtn.addEventListener("click", () => toggleDictation(false));
 
-      /* 4. Pagina 1: Archief & Lezer */
+      /* 4. Pagina 1: Archief, Lezer & Knop NL-TlnGAT-002.ead.xml */
       const listEl = document.getElementById("archive-list");
       const countLabel = document.getElementById("count-label");
       const readBodyEl = document.getElementById("read-body");
@@ -1127,6 +1132,116 @@
       }
       bindCollapse("btn-toggle-reader", "reader-body-wrap");
       bindCollapse("btn-toggle-vp", "vp-body-wrap");
+
+      /* Nieuwe knop: NL-TlnGAT-002.ead.xml → Notitie, Lezer & Zero-Trust Viewport */
+      const btnLoadTholenXml = document.getElementById("btn-load-tholen-xml");
+      const tholenXmlFallback = document.getElementById("tholen-xml-fallback");
+
+      function parseTholenEadToText(xmlStr) {
+        const sanitizedXml = String(xmlStr || "")
+          .replace(/<!DOCTYPE[\s\S]*?(?:\[[\s\S]*?\])?\s*>/gi, "")
+          .trim();
+        const doc = new DOMParser().parseFromString(sanitizedXml, "application/xml");
+        if (doc.getElementsByTagName("parsererror").length > 0) {
+          throw new Error("Ongeldige XML-structuur");
+        }
+        const getFirst = (parent, tag) => {
+          const el = parent.getElementsByTagNameNS("*", tag)[0];
+          return el ? clean(el.textContent || "") : "";
+        };
+
+        const eadidEl = doc.getElementsByTagNameNS("*", "eadid")[0];
+        const eadid = eadidEl ? clean(eadidEl.textContent) : "NL-TlnGAT-002";
+        const agency = eadidEl ? (eadidEl.getAttribute("mainagencycode") || "NL-TlnGAT") : "NL-TlnGAT";
+        const identifier = eadidEl ? (eadidEl.getAttribute("identifier") || "") : "";
+
+        const archdesc = doc.getElementsByTagNameNS("*", "archdesc")[0] || doc;
+        const title = getFirst(archdesc, "unittitle") || "002 Stad en gemeente Tholen";
+        const period = getFirst(archdesc, "unitdate") || "1330 – 1935";
+
+        const lines = [
+          "Archief: " + title,
+          "Code: " + eadid + " | Instelling: " + agency + (identifier ? " | ID: " + identifier : ""),
+          "Periode: " + period,
+          ""
+        ];
+
+        const items = [];
+        ["c01", "c02", "c"].forEach(tag => {
+          const nodes = doc.getElementsByTagNameNS("*", tag);
+          for (let i = 0; i < nodes.length && items.length < 40; i++) {
+            const did = nodes[i].getElementsByTagNameNS("*", "did")[0];
+            if (!did) continue;
+            const uid = getFirst(did, "unitid");
+            const ut = getFirst(did, "unittitle");
+            const ud = getFirst(did, "unitdate");
+            if (ut) items.push("• " + (uid ? "[" + uid + "] " : "") + ut + (ud ? " (" + ud + ")" : ""));
+          }
+        });
+
+        if (items.length) {
+          lines.push("Uitgelezen inventarisonderdelen (" + items.length + " getoond):");
+          lines.push(...items);
+        } else {
+          lines.push("EAD-header en hoofdbeschrijving ingeladen.");
+        }
+
+        return { title, code: eadid, period, body: lines.join("\n") };
+      }
+
+      function applyTholenXmlToWorkspace(parsed, sourceLabel) {
+        // 1. Lezer
+        document.getElementById("read-title").textContent = parsed.title;
+        document.getElementById("read-code").textContent = parsed.code;
+        document.getElementById("read-org").textContent = "Gemeentearchief Tholen (" + sourceLabel + ")";
+        document.getElementById("read-period").textContent = parsed.period;
+        document.getElementById("read-region").textContent = "Stad en eiland Tholen";
+        readBodyEl.textContent = parsed.body;
+
+        // 2. Schrijver (Notitie)
+        document.getElementById("note-title").value = parsed.code + " — " + parsed.title;
+        noteTextEl.value = parsed.body;
+
+        // 3. Veilig Leesvenster (Zero-Trust Viewport) + automatisch openklappen
+        updateViewport(parsed.title + " (" + parsed.code + ")", parsed.body);
+        const vpWrap = document.getElementById("vp-body-wrap");
+        const vpBtn = document.getElementById("btn-toggle-vp");
+        vpWrap.classList.remove("collapsed");
+        vpBtn.setAttribute("aria-expanded", "true");
+        vpBtn.textContent = "Klap dicht";
+
+        announce("NL-TlnGAT-002 EAD XML ingeladen in Notitie, Lezer en Veilig Leesvenster.");
+      }
+
+      btnLoadTholenXml.addEventListener("click", async () => {
+        announce("Bezig met ophalen van NL-TlnGAT-002.ead.xml…");
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const resp = await fetch(THOLEN_EAD_URL, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const xmlText = await resp.text();
+          const parsed = parseTholenEadToText(xmlText);
+          applyTholenXmlToWorkspace(parsed, "Live Memorix EAD XML");
+        } catch (err) {
+          announce("Direct ophalen geblokkeerd door browser (CORS). Kies uw gedownloade NL-TlnGAT-002.ead.xml bestand.");
+          tholenXmlFallback.click();
+        }
+      });
+
+      tholenXmlFallback.addEventListener("change", async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const xmlText = await file.text();
+          const parsed = parseTholenEadToText(xmlText);
+          applyTholenXmlToWorkspace(parsed, "Lokaal bestand: " + clean(file.name));
+        } catch (err) {
+          announce("Kon XML-bestand niet uitlezen: " + err.message);
+        }
+        tholenXmlFallback.value = "";
+      });
 
       /* 5. Pagina 2: Bewaarde Notities */
       const notesListEl = document.getElementById("notes-list");
