@@ -19,3 +19,7 @@ Hieronder staan de concrete gegevens uit **1616** die wel in de bronnen voorkome
 * **Admiraliteit:** In de archiefinventaris van de Admiraliteitscolleges zijn diverse stukken en banden over **1616** geregistreerd (zoals een band over de periode 1 januari tot 23 december 1616).
 
 🔍 *Zocht u voor 1616 naar een specifieke persoon of akte (bijvoorbeeld rond de familie Baute, Rosevelt of een van de Thoolse polders)?*
+
+Tholen en Vossemeer in 1615/1616 (NL-TlnGAT-002 & NL-TlnGAT-195): Het Gemeentearchief Tholen bewaart wel degelijk archiefstukken die het jaar 1616 bestrijken — zoals bestuursstukken uit de periode 15 mei 1612 – 7 december 1616 en de rekeningsbijlagen over 1615/16 van Oud- en Nieuw-Vossemeer en Vrijberghe (inv.nr. 562) — maar deze stukken zijn niet per individuele dagtekst online doorzoekbaar.
+David Baute in 1616: Volgens Uitgeverij Verloren en de KZGW-publicaties bevond David Baute (1588–1657) zich in 1616 in Zuid-Spanje (Sevilla). Voor deze periode bestaat geen losse akte van 20 januari 1616 buiten zijn eigen memorieboek Cort relaas sedert den jare 1609 (Zeeuws Archief, handschrift nr. 277).
+Andere vermeldingen op 20 januari 1616: In de plaatsingslijst van het familiearchief Hoynck van Papendrecht bij het KNGGW staat wel een akte van precies 20 januari 1616 (een boedelscheiding bij blinde loting door Elisabeth Schoeck, weduwe van mr. Johan van Muylwijck, en haar kinderen in Delft/Holland). Daarnaast vermeldt een stamboom op Geneanet een geboorte te Ritthem (Zeeland) op 20 januari 1616 in de familie In 't Ancker.
