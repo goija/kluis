@@ -109,3 +109,6 @@ Om alle geslachtsverbanden snel te kunnen naslaan, vat de onderstaande matrix de
 | **Turcq × De Bruyn & Huyssen** | Petronella Dorothea Turcq × Jacobus Johannes de Bruyn (18 juni 1765); Catharina Maria Gerardina Turcq × Willem Jacob Huyssen van Kattendijke (10 dec. 1780) | Huwelijken naar Middelburgse regentenfamilies; voortzetting leenbezit Vrijberghe in de lijn De Bruyn (1789, 1792) | *Tienstuks Tholen* deel 2; `NL-TlnGAT-195` inv.nrs. 1837–1838 |
 | **Baute (*Bout*) × Van Vrijberghe** | Mr. David Baute × Maria van Vrijberghe (9 aug. 1716); mr. Samuel Baute (pensionaris-honorair 1707–1720) | Middelburgs-Thoolse juristenfamilie; boedelvolmacht via mr. Johan Turcq (1727); naamsvariant *Bout* in 1723 | *Tholen II* deel 4; *Tholen-Schakerloo* |
 | **Bout (Tholen)** | Bastiaen Dircksz Bout (1634–1678); Cornelis Bout (1659–1704); Bastiaan Bout (1684–1729); Huijbrecht Bout (1699–1744) | Thoolse herbergiers-, schippers- en vissersfamilie zonder huwelijksband met de regentenclan; wel conflicten (1674, 1702) en Weeskamerbeheer (1745) | *De familie Bout (Thoolse tak)*; `RAZE` & Weeskamer Tholen |
+
+https://nl.wikipedia.org/wiki/Lijst_van_raadpensionarissen
+
