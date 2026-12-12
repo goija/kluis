@@ -399,3 +399,113 @@ Twee brieven, veertien jaar uit elkaar, in dezelfde omslagenkast. De ene geschre
 
 De volgende stap is geen nieuwe theorie, maar simpelweg een scherpere lens: een detailopname van het middendeel van inv.nr. 28 en de vijf verticale regels naast het rode lakzegel. Pas wanneer die woorden volledig op tafel liggen, weten we waarover de landsadvocaat en de jonge heer van Brederode in januari 1616 precies zaken deden — en of de schaduw van de Vianen-erfenis er eigenlijk nog doorheen liep.
 
+# De brief van 20 januari 1616: Oldenbarnevelt, Brederode en de tien dagen die de Republiek blootleggen
+
+*Hoe één archiefstuk in het Nationaal Archief (`3.20.07`, inv.nr. `28`) laat zien hoe nauwkeurig bronnenonderzoek werkt — inclusief alle geverifieerde inventarisnummers, gecorrigeerde leesfouten en de sporen die vooralsnog open blijven.*
+
+---
+
+## Twee stukken uit één familiearchief
+
+In de studiezaal van het Nationaal Archief in Den Haag ligt het **Familiearchief Van Brederode** (toegang **`3.20.07`**, periode 1330–1935). Wie door de omslagen met 16e- en 17e-eeuwse correspondentie bladert, stuit op twee markante brieven die allebei een directe lijn trekken naar de politieke top van de jonge Republiek:
+
+* **Inv.nr. `21`:** Een brief van **Willem van Oranje**, geschreven vanuit Antwerpen op **26 december 1582** (`xxvj Decembris 1582`), gericht aan zijn *vrundtlicke Lieve Nichte* **Geertruidt van Bronkhorst en Batenburg** (dochter van Johanna van Brederode) over de aanspraken op Vianen. Onderaan staat zijn karakteristieke ondertekening *Guille de Nassau*, met in de titulatuur *Den Prince van Oraengien, Grave van Nassau etc. Marquis vander Vere etc.*
+
+
+* **Inv.nr. `28`:** Een brief van **Johan van Oldenbarnevelt**, geschreven vanuit Den Haag op **20 januari 1616** (*Uuyt den Hage den 20en Januarij 1616*), gericht aan de jonge **Walraven IV van Brederode** (1596–1620), heer van Brederode, Vianen en Ameide en burggraaf van Utrecht.
+
+
+
+Beide brieven dragen op de buitenzijde een later, 18e- of 19e-eeuws archiefopschrift in dezelfde strakke catalogusstijl: op inv.nr. `21` staat *Missive van Prins Willem d[e] 1e* (met rechts het jaartal `1582`), en op inv.nr. `28` staat **`Missive van J. van Oldenbarnevelt, 20 Jan: 1616.`**
+
+Dat laatste detail is meteen een les in paleografische discipline. Bij een eerste, te snelle blik op het gevouwen vel van 1616 leek het bovenste woord op *Weduwe van*, wat een aantrekkelijk mysterie opleverde: hoe kon een brief uit januari 1616 — ruim drie jaar vóór Oldenbarnevelts onthoofding op 13 mei 1619 — al aan zijn weduwe Maria van Utrecht worden toegeschreven? De vergelijking met inv.nr. `21` prikte die hypothese direct door: er staat geen *Weduwe van*, maar *Missive van*. Geen raadsel van ná 1619 dus, maar een klassieke archivarische aantekening.
+
+---
+
+## Tien dagen kalenderverschil als vingerafdruk van de Republiek
+
+Een veel interessanter spoor zit op de adres- en tekstzijde van inv.nr. `28` zelf. Op hetzelfde vel staan drie verschillende datumvermeldingen naast elkaar:
+
+* **In de tekst en bij het rode lakzegel:** `den 20en Januarij 1616` en verticaal naast het zegel `20. Januarij – 1616 –`.
+
+
+* **Linksboven op de tekstzijde:** `18 + 20 January 1616`.
+
+
+* **Onderaan het adresvlak:** `ontfangen den 12en Januarij 1616` (onder een doorgestreepte regel).
+
+
+
+Op het eerste gezicht lijkt een brief die op 20 januari wordt geschreven en op 12 januari wordt ontvangen een chronologische onmogelijkheid. Binnen het gewest Holland klopt een kalenderverklaring ook niet: Holland was al in 1583 overgegaan op de Gregoriaanse kalender (nieuwe stijl).
+
+Maar de geadresseerde, Walraven IV van Brederode, was niet alleen heer van Vianen en Ameide, maar ook **burggraaf van Utrecht**. En het gewest Utrecht bleef tot 1700 de Juliaanse kalender (oude stijl) gebruiken — precies **tien dagen** achter op Holland. Een brief die op **20 januari 1616 (nieuwe stijl)** in Den Haag werd geschreven en twee dagen later op **22 januari (nieuwe stijl)** aankwam, viel in Utrechtse oude stijl op **12 januari 1616**. De schijnbare tijdmachine op het papier is daarmee geen fout, maar een directe vingerafdruk van de staatkundige lappendeken van de Republiek.
+
+---
+
+## Wie was "J. van Oldenbarnevelt" in januari 1616?
+
+In de literatuur en in eerdere notities dook een hardnekkige genealogische verwarring op: dat de afkorting *J.* in 1616 dubbelzinnig zou zijn omdat Oldenbarnevelt een zoon Johan (geboren ca. 1612) zou hebben gehad. Dat klopt niet.
+
+Oldenbarnevelts overlevende zonen waren **Reinier** (ca. 1588–1623) en **Willem** (1590–1638); een eerste zoon, Jan, stierf al in 1584 als kind. De Johan van Oldenbarnevelt die in 1612 werd geboren, was zijn **kleinzoon** (zoon van Reinier). Een peuter van vier ondertekende in 1616 geen correspondentie aan het huis Brederode.
+
+Bovendien bevestigt de volledige inventarisbeschrijving van **`NL-HaNA 3.20.07`, inv.nr. `28**` de afzender en de samenstelling van de omslag ondubbelzinnig:
+
+> **Inv.nr. `28`:** *Brieven van Johan van Oldenbarnevelt (20 januari) en R. van Brederode van Veenhuijsen (9 maart) ingekomen bij Walraven IV van Brederode (1616) — 2 stukken.*
+
+De potloodnotitie `Lias ... 28` linksonder op het blad bevestigt dat we het exacte stuk voor ons hebben. En de aanwezigheid van die tweede brief (van 9 maart 1616) laat meteen zien waarom de twee huizen zo nauw correspondeerden: **Reinoud van Brederode van Veenhuizen** (1567–1633), president van de Hoge Raad, was op 23 januari 1597 getrouwd met Oldenbarnevelts dochter **Geertruid**. In 1615–1616 was Reinoud op diplomatieke missie in Zweden en Rusland (voor de onderhandelingen die in februari 1617 tot de Vrede van Stolbovo zouden leiden), terwijl Oldenbarnevelt samen met hem als voogd optrad over hun kleindochters Adriana en Deliana.
+
+---
+
+## Wat wel en niet is geverifieerd
+
+Om archiefonderzoek zuiver te houden, moeten harde verificaties en openstaande hypotheses strikt gescheiden blijven.
+
+### A. Geverifieerde punten
+
+| Onderdeel | Archief / Bron | Vastgesteld feit |
+| --- | --- | --- |
+| **Brief Willem van Oranje (1582)** | `NL-HaNA 3.20.07`, inv.nr. `21` | Gedateerd **26 december 1582** (`xxvj Decembris 1582`), Antwerpen, aan Geertruidt van Bronkhorst en Batenburg; ondertekend *Guille de Nassau*; opschrift *Missive van Prins Willem d[e] 1e*.
+
+ |
+| **Brief Oldenbarnevelt (1616)** | `NL-HaNA 3.20.07`, inv.nr. `28` | Gedateerd **20 januari 1616**, Den Haag, aan Walraven IV van Brederode; potloodnotitie `Lias ... 28`; opschrift *Missive van J. van Oldenbarnevelt, 20 Jan: 1616.*.
+
+ |
+| **Samenstelling inv.nr. `28**` | `NL-HaNA 3.20.07`, inv.nr. `28` | Bevat 2 stukken: de brief van Johan van Oldenbarnevelt (20 januari 1616) en een brief van R. van Brederode van Veenhuizen (9 maart 1616). |
+| **Genealogie Oldenbarnevelt** | Biografische / genealogische bronnen | Zonen waren Reinier (ca. 1588–1623) en Willem (1590–1638); Johan (1612) was de kleinzoon. Alleen Johan van Oldenbarnevelt zelf (1547–1619) komt in januari 1616 in aanmerking. |
+| **Vervolgarchieven Oldenbarnevelt** | `NL-HaNA 3.01.14` & `3.20.41` | `3.01.14` bevat het functionele archief als landsadvocaat (1586–1619, deels gedigitaliseerd); `3.20.41` bevat familie- en financiële stukken uit 1616 (o.a. kwitantie Steven Snouck 4 jan. 1616, verblijfsrekening Amersfoort aug. 1616, voogdijstukken). |
+| **Politieke context (1617–1619)** | Staten van Holland / literatuur | Scherpe Resolutie op **4 augustus 1617**, arrestatie op **29 augustus 1618**, executie op **13 mei 1619** (ruim drie jaar na de brief van 20 januari 1616). |
+
+### B. Niet-geverifieerde punten (openstaande onderzoekssporen)
+
+* **Volledige tekst van het middendeel van inv.nr. `28`:** Op de overzichtsopname zijn losse termen leesbaar (*besteck*, *oude contracten*, *Copie autentijck*, *prompte penningen*, *Mijn Vrouwmoeder*), maar de exacte namen, bedragen en zakelijke afspraken vereisen een ingezoomde detailscan van het middenblok.
+
+
+* **Verticale notitie naast het rode lakzegel (`inv.nr. 28`):** Van de vijf verticaal geschreven regels zijn alleen `20. Januarij – 1616 –` en de initialen `H. W. v. B.` (*Heer Walraven van Brederode*) zeker leesbaar; de rest is deels afgedekt door het zegelpapier en vraagt om een 90° gedraaide detailopname.
+
+
+* **Exacte betekenis van `18 + 20 January 1616` en het cijfer `12en`:** Omdat de "2 stukken" in inv.nr. `28` uit januari en maart stammen, verklaart dat aantal *niet* de notitie `18 + 20 January 1616` linksboven op het blad. Ook moet op detailniveau worden geverifieerd of er daadwerkelijk `12en` staat onder de doorgestreepte regel en of Walraven IV zich eind januari 1616 feitelijk in Utrecht of Vianen bevond.
+
+
+* **Handschriftvergelijking (klerk vs. eigenhandig):** Of de hoofdtekst door een secretaris is geschreven en alleen de ondertekening eigenhandig van Oldenbarnevelt is, moet worden getoetst aan `NL-HaNA 3.01.14` en de referentiehandtekening in het Rijksmuseum (`RP-P-OB-77.312`).
+
+
+* **Minuut of tegenbrief in `3.01.14` / `3.20.41`:** Het is nog niet gecontroleerd of er een uitgaande minuut van precies 20 januari 1616 of een bijbehorende brief in de archieven van Oldenbarnevelt (of de brievendatabase van het Huygens Instituut) bewaard is.
+* **Eerste pagina van inv.nr. `21` (Willem van Oranje, 1582):** Tot nu toe zijn alleen de adreszijde en de slotpagina met ondertekening gefotografeerd en getranscribeerd; de eigenlijke hoofdtekst over de aanspraken op Vianen ontbreekt nog.
+
+
+* **Gerechtsverklaring van 1 februari 1616 (paard van kurassier Philippe Maurice):** Er is geen aangetoond inhoudelijk of fysiek verband tussen deze verklaring (compagnie van de Stadhouder) en inv.nr. `28`; het exacte inventarisnummer en het opmakende gerecht zijn nog niet geverifieerd.
+* **Akkoord van 21 november 1615 (Dubbeldam, Kleine Roozand, Voetpad, Oostendam):** Dit waterstaats- en aardwinningsspoor (vermeld rond het archief Van Nassau la Lecq, `NL-HaNA 3.21.12`) is online nog niet gelokaliseerd op exact inventaris- of regestnummer, en vraagt om controle in de volledige inventaris van `3.21.12` en bij het Regionaal Archief Dordrecht.
+* **Het Delftse belastingspoor (1609–1617):** Hoewel rekeningen van de *gemene middelen* in Delft over 1609–1617 bewaard zijn, bestaat er vooralsnog **geen enkel bewijs** voor een Delftse belastingmisrekening of oproer in 1617, laat staan voor enig verband met de brief van 20 januari 1616. Dit blijft een strikt afzonderlijk, onbevestigd spoor.
+
+---
+
+## Gebruikte archieftoegangen & vervolgsporen
+
+* **Nationaal Archief (`NL-HaNA`), toegang `3.20.07**` — Familiearchief Van Brederode (1330–1935), m.n. inv.nr. `21` (26 dec. 1582) en inv.nr. `28` (20 jan. & 9 mrt. 1616).
+* **Nationaal Archief (`NL-HaNA`), toegang `3.01.14**` — Archief van Johan van Oldenbarnevelt als landsadvocaat (1586–1619).
+* **Nationaal Archief (`NL-HaNA`), toegang `3.20.41**` — Familiearchief Van Oldenbarnevelt.
+* **Nationaal Archief (`NL-HaNA`), toegang `3.21.12**` — Archief van de NV Maatschappij Van Nassau la Lecq.
+* **Rijksmuseum, `RP-P-OB-77.312**` — Referentiehandtekening Johan van Oldenbarnevelt.
+
+De volgende stap is geen nieuwe theorie, maar simpelweg een scherpere lens: een detailopname van het middendeel van `inv.nr. 28` en de vijf verticale regels naast het rode lakzegel. Pas wanneer die woorden volledig op tafel liggen, weten we waarover de landsadvocaat en de jonge heer van Brederode in januari 1616 precies zaken deden.
+
