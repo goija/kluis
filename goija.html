@@ -161,60 +161,32 @@
     }
     .stage-bg-card-wrap {
       width: 100%; height: 100%; overflow-y: auto;
-      padding: 118px 16px 76px 16px;
+      padding: 74px 16px 24px 16px;
       background: var(--bg-surface);
       display: flex; flex-direction: column; gap: 10px;
     }
 
-    /* Zwevende overlay-lagen bovenop het beeld (pointer-events: none op wrappers) */
-    .stage-overlay-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 15;
-      display: flex; flex-direction: column; gap: 8px;
-      pointer-events: none; box-sizing: border-box;
+    /* Alleen menuknop en logo linksboven (geen zwarte balken of extra knoppen) */
+    .stage-brand-minimal {
+      position: absolute; top: 14px; left: 14px; z-index: 20;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; border: none; padding: 0;
     }
-    .stage-overlay-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; pointer-events: none; min-width: 0;
+    .stage-menu-only-btn {
+      width: 46px; height: 46px; min-width: 46px;
+      background: var(--accent); color: #FFFFFF;
+      border: 2px solid #FFFFFF; border-radius: var(--radius-sm);
+      font-size: 1.25rem; font-weight: 800; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     }
-    .stage-overlay-bottom-right {
-      position: absolute; right: 12px; bottom: 14px; z-index: 20;
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      justify-content: flex-end; max-width: calc(100% - 210px);
-      pointer-events: none;
+    .stage-menu-only-btn:hover { background: var(--accent-light); }
+    [data-theme="dark"] .stage-menu-only-btn { color: #0F1419; }
+    .stage-logo-only {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: none; padding: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
     }
-    .stage-overlay-center-controls {
-      position: absolute; left: 12px; right: 12px; bottom: 68px; z-index: 18;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      pointer-events: none;
-    }
-    .stage-pill-bar {
-      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      background: rgba(15, 20, 25, 0.84); color: #FFFFFF;
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
-      border-radius: var(--radius-sm); padding: 5px 8px;
-      pointer-events: auto; max-width: 100%; backdrop-filter: blur(4px);
-    }
-    .stage-float-btn {
-      min-height: 36px; padding: 4px 10px; font-size: 0.78rem; font-weight: 800;
-      background: rgba(15, 20, 25, 0.88); color: #FFFFFF;
-      border: 1.5px solid rgba(255, 255, 255, 0.38); border-radius: var(--radius-sm);
-      pointer-events: auto; transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .stage-float-btn:hover { background: var(--accent-light); border-color: #FFFFFF; }
-    .stage-float-btn.is-active { background: var(--accent); border-color: #FFFFFF; color: #FFFFFF; }
-
-    /* Vaste zwevende Visdeurbel-knop in de LINKER BENEDENHOEK */
-    .visbel-fab {
-      position: absolute; left: 14px; bottom: 14px; z-index: 25;
-      min-height: 44px; padding: 8px 14px; font-size: 0.84rem; font-weight: 800;
-      background: rgba(11, 61, 107, 0.94); color: #FFFFFF;
-      border: 2px solid #FFFFFF; border-radius: 999px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-      display: inline-flex; align-items: center; gap: 6px;
-      pointer-events: auto;
-    }
-    .visbel-fab:hover { background: var(--accent-light); }
-    .visbel-fab.is-live { background: #14528A; border-color: #FFD666; }
 
     /* QR-code paneel */
     .qr-panel {
@@ -1536,37 +1508,14 @@
           else { fbCanvas.style.display = "block"; layer.appendChild(fbCanvas); }
         }
 
-        const urlIn = el("input", {
-          type: "url", placeholder: "Live stream URL (.mp4/.webm)...", value: state.fishStreamUrl,
-          style: "max-width:210px; min-height:36px; padding:4px 8px; font-size:0.78rem; pointer-events:auto;",
-          onInput: function (e) { state.fishStreamUrl = e.target.value; }
-        });
-
-        const controls = el("div", { className: "stage-overlay-center-controls" }, [
-          el("div", { className: "stage-pill-bar" }, [
-            el("button", { className: "stage-float-btn is-active", type: "button", text: "🔔 Bel voor de vissen! (" + state.fishBellCount + ")", onClick: function () { state.fishBellCount += 1; playDtmfTone("5"); showToast("Visdeurbel ingedrukt!"); render(); } }),
-            el("button", { className: "stage-float-btn", type: "button", text: "📸 Momentopname naar Fotoalbum", onClick: async function () {
-              const snapC = el("canvas", { width: "640", height: "480" });
-              const sctx = snapC.getContext("2d");
-              try { sctx.drawImage(state.fishStreamActive ? videoEl : animC, 0, 0, 640, 480); } catch (e) {}
-              const ph = { id: "fish-" + Date.now(), name: "Visdeurbel_" + Date.now() + ".png", date: new Date().toLocaleDateString("nl-NL"), dataUrl: snapC.toDataURL("image/png") };
-              state.photos.unshift(ph); await dbPut("fotos", ph); showToast("Momentopname opgeslagen in Fotoalbum!");
-            } }),
-            urlIn,
-            el("button", { className: "stage-float-btn", type: "button", text: "Laad live stream", onClick: function () { state.fishStreamActive = Boolean(state.fishStreamUrl.trim()); render(); } }),
-            el("button", { className: "stage-float-btn", type: "button", text: "✕ Sluit live video", onClick: function () { state.fishLiveOpen = false; render(); } })
-          ])
-        ]);
-
-        return [layer, controls];
+        return [layer, null];
       }
 
       function renderStageViewport(dossier) {
         if (state.fishLiveOpen) return renderLiveFishVideoLayer();
         const layer = el("div", { className: "stage-bg-layer", id: "stage-viewport" });
-        let extraControls = null;
 
-        // 1. FOTO (100% beeldvullend zonder waas)
+        // 1. FOTO (100% beeldvullend zonder waas en zonder zwarte balken)
         if (state.stageMode === "photo") {
           const src = dossier.coverImage || makePosterDataUrl(dossier.title, dossier.region, dossier.period);
           const img = el("img", {
@@ -1579,15 +1528,7 @@
             }
           });
           layer.appendChild(img);
-          extraControls = el("div", { className: "stage-overlay-center-controls" }, [
-            el("div", { className: "stage-pill-bar" }, [
-              el("button", { className: "stage-float-btn", type: "button", text: "+", "aria-label": "Inzoomen", onClick: function () { state.photoZoom = Math.min(2.4, +(state.photoZoom + 0.25).toFixed(2)); render(); } }),
-              el("button", { className: "stage-float-btn", type: "button", text: "−", "aria-label": "Uitzoomen", onClick: function () { state.photoZoom = Math.max(0.8, +(state.photoZoom - 0.25).toFixed(2)); render(); } }),
-              el("button", { className: "stage-float-btn", type: "button", text: "100%", onClick: function () { state.photoZoom = 1; render(); } }),
-              dossier.photoCaption ? el("span", { style: "font-size:0.78rem; padding:0 6px;", text: dossier.photoCaption }) : null
-            ])
-          ]);
-          return [layer, extraControls];
+          return [layer, null];
         }
 
         // 2. PODCAST (GEKOPPELD AAN VERHAAL)
@@ -1716,17 +1657,7 @@
           registerCleanup(function () { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); window.removeEventListener("touchmove", onMove); window.removeEventListener("touchend", onUp); });
 
           layer.appendChild(canvas);
-          extraControls = el("div", { className: "stage-overlay-center-controls" }, [
-            el("div", { className: "stage-pill-bar" }, [
-              el("button", { className: "stage-float-btn" + (activeModel === "hoogaars" ? " is-active" : ""), type: "button", text: "Hoogaars TH 2", onClick: function () { state.shipType = "hoogaars"; render(); } }),
-              el("button", { className: "stage-float-btn" + (activeModel === "voc" ? " is-active" : ""), type: "button", text: "VOC 1605", onClick: function () { state.shipType = "voc"; render(); } }),
-              el("button", { className: "stage-float-btn" + (activeModel === "stadspoort" ? " is-active" : ""), type: "button", text: "Stadspoort 1609", onClick: function () { state.shipType = "stadspoort"; render(); } }),
-              el("button", { className: "stage-float-btn" + (activeModel === "buren" ? " is-active" : ""), type: "button", text: "Kasteel Buren", onClick: function () { state.shipType = "buren"; render(); } }),
-              el("button", { className: "stage-float-btn", type: "button", text: state.shipWireframe ? "Vlakken" : "Draadmodel", onClick: function () { state.shipWireframe = !state.shipWireframe; render(); } }),
-              el("button", { className: "stage-float-btn", type: "button", text: "→ Naar Video", onClick: function () { state.stageMode = "video"; render(); } })
-            ])
-          ]);
-          return [layer, extraControls];
+          return [layer, null];
         }
 
         // 4. INTERACTIEVE KAART (GEKOPPELDE KAARTMARKERS PER VERHAAL)
@@ -1762,14 +1693,7 @@
           }
           setTimeout(drawMap, 0);
           layer.appendChild(canvas);
-          extraControls = el("div", { className: "stage-overlay-center-controls" }, [
-            el("div", { className: "stage-pill-bar" }, [
-              el("span", { style: "font-size:0.78rem; padding:0 6px;", text: state.mapInfo })
-            ].concat(markers.map(function (m) {
-              return el("button", { className: "stage-float-btn", type: "button", text: m.name, onClick: function () { state.mapInfo = m.name + " (" + (m.year || "") + "): " + (m.desc || ""); render(); } });
-            })))
-          ]);
-          return [layer, extraControls];
+          return [layer, null];
         }
 
         // 5. RADIO THOLEN & RADIO ZEELAND
@@ -1842,12 +1766,7 @@
             if (ok) layer.appendChild(videoEl);
             else { fbCanvas.style.display = "block"; layer.appendChild(fbCanvas); }
           }
-          extraControls = el("div", { className: "stage-overlay-center-controls" }, [
-            el("div", { className: "stage-pill-bar" }, [
-              el("button", { className: "stage-float-btn is-active", type: "button", text: "Bekijk gekoppeld 3D-Model →", onClick: function () { state.shipType = dossier.linkedModel || "hoogaars"; state.stageMode = "ship3d"; render(); } })
-            ])
-          ]);
-          return [layer, extraControls];
+          return [layer, null];
         }
 
         // 7. BOEK BEKIJKEN
@@ -1883,19 +1802,9 @@
       }
 
       function renderLeftColumn(dossier) {
-        const modeDefs = [
-          { id: "photo", key: "stagePhoto", label: "Foto" },
-          { id: "map", key: "stageMap", label: "Kaart" },
-          { id: "video", key: "stageVideo", label: "Video" },
-          { id: "podcast", key: "stagePodcast", label: "Podcast" },
-          { id: "ship3d", key: "stageShip3d", label: "3D-Model" },
-          { id: "radio", key: "stageRadio", label: "Radio" },
-          { id: "book", key: "stageBook", label: "Boek" }
-        ].filter(function (m) { return state.buttons[m.key] !== false; });
-
         const logoNode = state.brand.customLogo
-          ? el("img", { src: state.brand.customLogo, alt: "Logo", style: "width:28px; height:28px; object-fit:contain;" })
-          : makeLogoSvg(state.brand.logoType, 26);
+          ? el("img", { src: state.brand.customLogo, alt: state.brand.title, style: "width:42px; height:42px; object-fit:contain; display:block;" })
+          : makeLogoSvg(state.brand.logoType, 40);
 
         const navDrawer = el("nav", { className: "nav-drawer" + (state.navOpen ? " is-open" : ""), "aria-label": "Hoofdmenu" }, [
           el("div", {}, [
@@ -1904,13 +1813,16 @@
               el("button", { className: "btn btn-xs", type: "button", text: "Sluiten ✕", onClick: function () { state.navOpen = false; render(); } })
             ]),
             el("ul", { className: "nav-drawer-list" }, [
-              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "1. Verhalen", onClick: function () { state.activePage = "verhalen"; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "1. Verhalen (Foto)", onClick: function () { state.activePage = "verhalen"; state.stageMode = "photo"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
               el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "2. Lid worden", onClick: function () { state.activePage = "winkel"; state.navOpen = false; render(); } })),
               el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "3. Winkel & Boek bekijken", onClick: function () { state.activePage = "winkel"; state.stageMode = "book"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
-              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "4. Radio Tholen & Zeeland", onClick: function () { state.stageMode = "radio"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
-              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "5. 3D-Model (Schip & Erfgoed)", onClick: function () { state.stageMode = "ship3d"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
-              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "6. Fotoalbum", onClick: function () { state.activePage = "fotos"; state.navOpen = false; render(); } })),
-              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "7. Mijn notities", onClick: function () { state.activePage = "notities"; state.navOpen = false; render(); } }))
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "4. Interactieve kaart", onClick: function () { state.stageMode = "map"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "5. Video & Podcast", onClick: function () { state.stageMode = "video"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "6. Radio Tholen & Zeeland", onClick: function () { state.stageMode = "radio"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "7. 3D-Model (Schip & Erfgoed)", onClick: function () { state.stageMode = "ship3d"; state.fishLiveOpen = false; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "8. Visdeurbel (Live video)", onClick: function () { state.fishLiveOpen = true; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "9. Fotoalbum", onClick: function () { state.activePage = "fotos"; state.navOpen = false; render(); } })),
+              el("li", {}, el("button", { className: "nav-drawer-btn", type: "button", text: "10. Mijn notities", onClick: function () { state.activePage = "notities"; state.navOpen = false; render(); } }))
             ])
           ]),
           el("div", { style: "font-size:0.82rem; opacity:0.9;", text: state.brand.tagline })
@@ -1918,53 +1830,27 @@
 
         const rendered = renderStageViewport(dossier);
         const bgLayer = rendered[0];
-        const extraControls = rendered[1];
 
-        const topOverlay = el("div", { className: "stage-overlay-top" }, [
-          el("div", { className: "stage-overlay-row" }, [
-            el("div", { className: "stage-pill-bar" }, [
-              el("button", { className: "stage-float-btn", type: "button", "aria-label": "Open menu", text: "☰ Menu", onClick: function () { state.navOpen = true; render(); } }),
-              logoNode,
-              el("strong", { style: "font-size:0.86rem; white-space:nowrap;", text: state.brand.title })
-            ]),
-            el("div", { className: "stage-pill-bar" }, [
-              el("button", { className: "stage-float-btn", type: "button", "aria-label": "Volledig scherm", text: "⤢", onClick: function () { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {} } })
-            ])
-          ]),
-          el("div", { className: "stage-overlay-row" }, [
-            el("div", { className: "stage-pill-bar", role: "group", "aria-label": "Media kiezen" }, modeDefs.map(function (m) {
-              return el("button", {
-                className: "stage-float-btn" + (!state.fishLiveOpen && state.stageMode === m.id ? " is-active" : ""),
-                type: "button", text: m.label,
-                onClick: function () { state.fishLiveOpen = false; state.stageMode = m.id; render(); }
-              });
-            }))
-          ])
-        ]);
-
-        // Losstaande Visdeurbel in LINKER BENEDENHOEK
-        const visbelBtn = el("button", {
-          className: "visbel-fab" + (state.fishLiveOpen ? " is-live" : ""),
-          type: "button",
-          text: state.fishLiveOpen ? "🐟 Visdeurbel (LIVE)" : "🐟 Visdeurbel (Live video)",
-          onClick: function () { state.fishLiveOpen = !state.fishLiveOpen; render(); }
-        });
-
-        // Vorige / Volgende verhaal rechtsonder
-        const bottomRight = el("div", { className: "stage-overlay-bottom-right" }, [
-          el("div", { className: "stage-pill-bar" }, [
-            el("span", { style: "font-size:0.76rem; font-weight:700; padding:0 4px;", text: (state.currentIdx + 1) + "/" + state.dossiers.length }),
-            el("button", { className: "stage-float-btn", type: "button", text: "←", "aria-label": "Vorig verhaal", onClick: function () { state.currentIdx = (state.currentIdx - 1 + state.dossiers.length) % state.dossiers.length; render(); } }),
-            el("button", { className: "stage-float-btn", type: "button", text: "→", "aria-label": "Volgend verhaal", onClick: function () { state.currentIdx = (state.currentIdx + 1) % state.dossiers.length; render(); } })
-          ])
+        // Uitsluitend menuknop en logo linksboven — geen zwarte balken, geen andere knoppen
+        const minimalBrand = el("div", { className: "stage-brand-minimal" }, [
+          el("button", {
+            className: "stage-menu-only-btn",
+            type: "button",
+            "aria-label": "Open menu",
+            text: "☰",
+            onClick: function () { state.navOpen = true; render(); }
+          }),
+          el("button", {
+            className: "stage-logo-only",
+            type: "button",
+            "aria-label": state.brand.title + " — Terug naar start",
+            onClick: function () { state.activePage = "verhalen"; state.currentIdx = 0; state.stageMode = "photo"; state.fishLiveOpen = false; render(); }
+          }, [logoNode])
         ]);
 
         return el("aside", { className: "mag-cover", "aria-label": "Interactief venster" }, [
           bgLayer,
-          topOverlay,
-          extraControls,
-          visbelBtn,
-          bottomRight,
+          minimalBrand,
           navDrawer
         ]);
       }
@@ -2217,7 +2103,6 @@
             el("div", {}, [el("strong", { text: "Periode: " }), dossier.period]),
             el("div", {}, [el("strong", { text: "Gebied: " }), dossier.region])
           ]),
-          renderStoryCallCard(dossier),
           el("p", { className: "article-lead", text: dossier.lead }),
           el("div", { className: "article-body" }, bodyNodes),
           (dossier.links && dossier.links.length) ? el("div", { className: "btn-row no-print", style: "margin:18px 0;" }, dossier.links.map(function (l) {
@@ -2226,6 +2111,11 @@
           el("div", { className: "btn-row no-print", style: "margin-top:14px; padding-top:14px; border-top:1.5px solid var(--border-color);" }, (dossier.labels || []).map(function (lb) {
             return el("button", { className: "label-pill", type: "button", text: "#" + lb, onClick: function () { openLabelsSidebar(lb); } });
           })),
+          el("nav", { className: "btn-row no-print", "aria-label": "Verhaalnavigatie", style: "justify-content:space-between; margin-top:18px; padding-top:14px; border-top:2px solid var(--border-color);" }, [
+            el("button", { className: "btn btn-sm", type: "button", text: "← Vorig verhaal", onClick: function () { state.currentIdx = (state.currentIdx - 1 + state.dossiers.length) % state.dossiers.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } }),
+            el("span", { style: "font-size:0.84rem; font-weight:700; color:var(--text-muted);", text: (state.currentIdx + 1) + " / " + state.dossiers.length }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Volgend verhaal →", onClick: function () { state.currentIdx = (state.currentIdx + 1) % state.dossiers.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } })
+          ]),
           noteCard
         ]);
       }
@@ -2624,7 +2514,7 @@
           { id: "huisstijl", label: "5. Profiel & Radio" },
           { id: "opslag", label: "6. Eigen opslag" },
           { id: "zwartlak", label: "7. Onleesbaar maken" },
-          { id: "bellen", label: "8. Bellen (DTMF)" },
+          { id: "bellen", label: "8. Bel & overleg (DTMF)" },
           { id: "fouten", label: "9. Fouten & controle" },
           { id: "pincode", label: "10. Pincode & wissen" }
         ];
@@ -2973,73 +2863,254 @@
         // TAB 5: KLEUREN, LOGO, RADIO & PROFIEL
         else if (state.cmsTab === "huisstijl") {
           const bTitle = el("input", { type: "text", value: state.brand.title });
+          const bTag = el("input", { type: "text", value: state.brand.tagline });
           const pName = el("input", { type: "text", value: state.brand.profileName });
+          const pRole = el("input", { type: "text", value: state.brand.profileRole || "" });
           const rTholen = el("input", { type: "url", value: state.radio.tholenUrl });
           const rZeeland = el("input", { type: "url", value: state.radio.zeelandUrl });
+          const fishUrlIn = el("input", { type: "url", placeholder: "Optionele live stream URL (.mp4/.webm)", value: state.fishStreamUrl || "" });
+          const logoFile = el("input", {
+            type: "file",
+            accept: "image/*",
+            onChange: function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = function (ev) {
+                state.brand.customLogo = String(ev.target.result || "");
+                saveJSON(KEYS.brand, state.brand);
+                showToast("Eigen logo opgeslagen!");
+                render();
+              };
+              r.readAsDataURL(f);
+            }
+          });
+
           body = el("div", { className: "grid-2" }, [
-            el("div", {}, [
-              el("label", { style: "font-weight:700;", text: "Naam organisatie:" }), bTitle,
-              el("label", { style: "font-weight:700; display:block; margin-top:8px;", text: "Profielnaam:" }), pName
-            ]),
-            el("div", {}, [
-              el("label", { style: "font-weight:700;", text: "Radio Tholen stream-URL:" }), rTholen,
-              el("label", { style: "font-weight:700; display:block; margin-top:8px;", text: "Radio Zeeland stream-URL:" }), rZeeland,
+            el("div", { className: "card-box" }, [
+              el("h3", { text: "Organisatie, Logo & Profiel" }),
+              el("label", { style: "font-weight:700; font-size:0.82rem;", text: "Naam organisatie:" }), bTitle,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Ondertitel:" }), bTag,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Profielnaam:" }), pName,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Functie / Rol:" }), pRole,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Eigen logo uploaden:" }), logoFile,
               el("div", { className: "btn-row", style: "margin-top:10px;" }, [
-                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Alles bewaren", onClick: function () {
-                  state.brand.title = clean(bTitle.value) || "Archief Tholen";
-                  state.brand.profileName = clean(pName.value);
-                  state.radio.tholenUrl = rTholen.value.trim();
-                  state.radio.zeelandUrl = rZeeland.value.trim();
-                  saveJSON(KEYS.brand, state.brand); saveJSON(KEYS.radio, state.radio);
-                  showToast("Profiel en radiozenders opgeslagen!"); render();
-                } })
+                el("button", {
+                  className: "btn btn-primary btn-xs",
+                  type: "button",
+                  text: "Profiel & logo opslaan",
+                  onClick: function () {
+                    state.brand.title = clean(bTitle.value) || state.brand.title;
+                    state.brand.tagline = clean(bTag.value) || state.brand.tagline;
+                    state.brand.profileName = clean(pName.value) || state.brand.profileName;
+                    state.brand.profileRole = clean(pRole.value);
+                    saveJSON(KEYS.brand, state.brand);
+                    showToast("Profiel & huisstijl opgeslagen!");
+                    render();
+                  }
+                }),
+                state.brand.customLogo ? el("button", {
+                  className: "btn btn-xs",
+                  type: "button",
+                  text: "Herstel standaard logo",
+                  onClick: function () {
+                    state.brand.customLogo = "";
+                    saveJSON(KEYS.brand, state.brand);
+                    render();
+                  }
+                }) : null
+              ])
+            ]),
+            el("div", { className: "card-box" }, [
+              el("h3", { text: "Radiozenders & Live Visdeurbel-stream" }),
+              el("label", { style: "font-weight:700; font-size:0.82rem;", text: "Radio Tholen stream-URL:" }), rTholen,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Radio Zeeland stream-URL:" }), rZeeland,
+              el("label", { style: "font-weight:700; font-size:0.82rem; display:block; margin-top:6px;", text: "Visdeurbel Live Video URL (optioneel):" }), fishUrlIn,
+              el("div", { className: "btn-row", style: "margin-top:10px;" }, [
+                el("button", {
+                  className: "btn btn-primary btn-xs",
+                  type: "button",
+                  text: "Stream-URL's opslaan",
+                  onClick: function () {
+                    state.radio.tholenUrl = rTholen.value.trim() || state.radio.tholenUrl;
+                    state.radio.zeelandUrl = rZeeland.value.trim() || state.radio.zeelandUrl;
+                    state.fishStreamUrl = fishUrlIn.value.trim();
+                    state.fishStreamActive = Boolean(state.fishStreamUrl);
+                    saveJSON(KEYS.radio, state.radio);
+                    showToast("Radio- en videostreams opgeslagen!");
+                    render();
+                  }
+                })
               ])
             ])
           ]);
         }
 
-        // TAB 6: EIGEN OPSLAG (SOLID POD + BACK-UP)
+        // TAB 6: EIGEN OPSLAG (SOLID POD, TURTLE & JSON BACK-UP)
         else if (state.cmsTab === "opslag") {
-          const podIn = el("input", { type: "url", value: state.solid.podUrl });
+          const webIdIn = el("input", { type: "url", value: state.solid.webId });
+          const podUrlIn = el("input", { type: "url", value: state.solid.podUrl });
+          const importJsonIn = el("input", {
+            type: "file",
+            accept: ".json,application/json",
+            style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              try {
+                const parsed = JSON.parse(await f.text());
+                if (Array.isArray(parsed.dossiers)) { state.dossiers = parsed.dossiers; saveJSON(KEYS.docs, state.dossiers); }
+                if (Array.isArray(parsed.notes)) { state.notes = parsed.notes; saveJSON(KEYS.notes, state.notes); }
+                if (Array.isArray(parsed.books)) { state.books = parsed.books; saveJSON(KEYS.books, state.books); }
+                if (parsed.brand) { state.brand = Object.assign({}, state.brand, parsed.brand); saveJSON(KEYS.brand, state.brand); }
+                showToast("Back-up succesvol teruggezet!");
+                render();
+              } catch (err) {
+                showToast("Ongeldig JSON-bestand.");
+              }
+            }
+          });
+
           body = el("div", {}, [
-            el("div", { className: "code-box", style: "margin-bottom:10px;" }, [
-              el("div", { text: state.brand.profileName + " — " + state.brand.profileRole }),
-              el("div", { text: "Solid POD: " + state.solid.podUrl }),
-              el("div", { text: "SHA-256 (.ttl): " + state.solidHash })
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { style: "font-weight:700; font-size:0.82rem;", text: "WebID URI:" }), webIdIn]),
+              el("div", {}, [el("label", { style: "font-weight:700; font-size:0.82rem;", text: "Solid POD Container URL:" }), podUrlIn])
             ]),
-            el("label", { style: "font-weight:700;", text: "Solid POD Container URL:" }), podIn,
-            el("div", { className: "btn-row", style: "margin-top:10px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Alles opslaan", onClick: function () { state.solid.podUrl = podIn.value.trim(); saveJSON(KEYS.solid, state.solid); showToast("Opgeslagen!"); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Download .ttl", onClick: function () { downloadFile("archief-tholen.ttl", buildTurtleAll(), "text/turtle"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Back-up (.json)", onClick: function () { downloadFile("archief-tholen-backup.json", JSON.stringify({ dossiers: state.dossiers, books: state.books, orders: state.orders, notes: state.notes }, null, 2), "application/json"); } })
-            ])
+            el("div", { className: "btn-row", style: "margin:10px 0;" }, [
+              el("button", {
+                className: "btn btn-primary btn-xs",
+                type: "button",
+                text: "Solid-instellingen bewaren",
+                onClick: async function () {
+                  state.solid.webId = webIdIn.value.trim() || state.solid.webId;
+                  state.solid.podUrl = podUrlIn.value.trim() || state.solid.podUrl;
+                  saveJSON(KEYS.solid, state.solid);
+                  await refreshSolidHash();
+                  showToast("Solid POD-instellingen bewaard!");
+                  render();
+                }
+              }),
+              el("button", {
+                className: "btn btn-xs",
+                type: "button",
+                text: "Download RDF/Turtle (.ttl)",
+                onClick: function () { downloadFile("archief-tholen.ttl", buildTurtleAll(), "text/turtle;charset=utf-8"); }
+              }),
+              el("button", {
+                className: "btn btn-xs",
+                type: "button",
+                text: "Download volledige back-up (.json)",
+                onClick: function () {
+                  const dump = { dossiers: state.dossiers, notes: state.notes, books: state.books, orders: state.orders, brand: state.brand, solid: state.solid };
+                  downloadFile("archief-tholen-backup.json", JSON.stringify(dump, null, 2), "application/json");
+                }
+              }),
+              el("button", { className: "btn btn-xs", type: "button", text: "Zet back-up terug (.json)", onClick: function () { importJsonIn.click(); } }),
+              importJsonIn
+            ]),
+            el("div", { className: "code-box", style: "margin-bottom:8px;", text: "SHA-256 Integriteitshash: " + state.solidHash }),
+            el("textarea", { rows: "7", readonly: "true", style: "font-family:var(--font-mono); font-size:0.78rem;" }, buildTurtleAll())
           ]);
         }
 
-        // TAB 7: ZWARTLAK
+        // TAB 7: ONLEESBAAR MAKEN (ZWARTLAK)
         else if (state.cmsTab === "zwartlak") {
-          const tIn = el("input", { type: "text", placeholder: "Woorden komma-gescheiden..." });
+          const curD = getCurrentDossier();
+          const termsIn = el("input", { type: "text", placeholder: "Woorden of namen (komma-gescheiden), bijv. Philips Willem, Steenbergen" });
+          const outArea = el("textarea", { rows: "7", readonly: "true" }, curD.body || "");
+
           body = el("div", {}, [
-            tIn,
-            el("button", { className: "btn btn-primary btn-sm", style: "margin-top:8px;", type: "button", text: "Maak onleesbaar (████████)", onClick: function () {
-              const d = getCurrentDossier();
-              tIn.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (t) {
-                const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-                d.body = d.body.replace(re, "████████");
-              });
-              saveJSON(KEYS.docs, state.dossiers); showToast("Zwartlak toegepast!"); render();
-            } })
+            el("p", { style: "margin-top:0; font-size:0.86rem;", text: "Lak persoonsgegevens, e-mailadressen, postcodes of opgegeven termen zwart (████████) op het huidige verhaal." }),
+            termsIn,
+            el("div", { className: "btn-row", style: "margin:8px 0;" }, [
+              el("button", {
+                className: "btn btn-primary btn-xs",
+                type: "button",
+                text: "Pas zwartlak toe op voorbeeld",
+                onClick: function () {
+                  let out = String(curD.body || "");
+                  termsIn.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (term) {
+                    out = out.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "████████");
+                  });
+                  out = out.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,}/gi, "████████");
+                  out = out.replace(/\b\d{4}\s?[A-Z]{2}\b/gi, "████████");
+                  out = out.replace(/\b\d{9}\b/g, "████████");
+                  outArea.value = out;
+                  showToast("Zwartlak toegepast!");
+                }
+              }),
+              el("button", {
+                className: "btn btn-xs",
+                type: "button",
+                text: "Download zwartgelakt (.txt)",
+                onClick: function () { downloadFile("zwartgelakt-" + curD.id + ".txt", curD.title + "\n\n" + outArea.value, "text/plain;charset=utf-8"); }
+              })
+            ]),
+            outArea
           ]);
         }
 
-        // TAB 8: DELEN & BELLEN (DTMF)
+        // TAB 8: BEL & OVERLEG (ACHTER PIN — BEL-API, DTMF-TOETSENBORD & WEBRTC AUDIO)
         else if (state.cmsTab === "bellen") {
+          const curDossier = getCurrentDossier();
+          const cleanNum = String(state.storyDialNum || "").replace(/[^0-9+*#]/g, "");
           body = el("div", {}, [
-            el("div", { className: "code-box", style: "margin-bottom:8px;", text: "Gekozen nummer: " + state.dtmfDisplay }),
-            el("div", { className: "btn-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel IT-hulp (100#)", onClick: function () { state.dtmfDisplay = "100#"; playDtmfTone("1"); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Bel Archivaris (200#)", onClick: function () { state.dtmfDisplay = "200#"; playDtmfTone("2"); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Wis", onClick: function () { state.dtmfDisplay = "—"; render(); } })
+            el("p", { style: "margin-top:0; font-size:0.86rem;", text: "Beveiligd achter pincode: bel & overleg over '" + curDossier.title + "' via DTMF-toetsenbord, WebRTC-audio of telefoon-app." }),
+            el("div", { className: "btn-row", style: "margin-bottom:10px;" }, [
+              el("button", { className: "btn btn-xs btn-primary", type: "button", text: "Bel Archief Tholen (0166-668200)", onClick: function () { state.storyDialNum = "0166668200"; playDtmfTone("0"); state.storyCallLog.unshift("Snelkeuze Archief Tholen (0166-668200) — " + curDossier.title.slice(0, 32)); render(); } }),
+              el("button", { className: "btn btn-xs", type: "button", text: "Bel IT-hulp (100#)", onClick: function () { state.storyDialNum = "100#"; playDtmfTone("1"); state.storyCallLog.unshift("Snelkeuze IT-hulp (100#)"); render(); } }),
+              el("button", { className: "btn btn-xs", type: "button", text: "Bel Archivaris (200#)", onClick: function () { state.storyDialNum = "200#"; playDtmfTone("2"); state.storyCallLog.unshift("Snelkeuze Archivaris (200#) — " + curDossier.title.slice(0, 32)); render(); } }),
+              el("button", { className: "btn btn-xs", type: "button", text: "Bel Redactie / Kring (300#)", onClick: function () { state.storyDialNum = "300#"; playDtmfTone("3"); state.storyCallLog.unshift("Snelkeuze Redactie (300#) — " + curDossier.title.slice(0, 32)); render(); } })
+            ]),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [
+                el("div", { className: "code-box", style: "font-size:1.05rem; margin-bottom:8px;", text: "Gekozen nummer: " + (state.storyDialNum || "—") }),
+                el("div", { className: "dtmf-grid" }, ["1","2","3","4","5","6","7","8","9","*","0","#"].map(function (k) {
+                  return el("button", {
+                    className: "btn btn-xs", type: "button", text: k,
+                    onClick: function () { state.storyDialNum = (state.storyDialNum || "") + k; playDtmfTone(k); render(); }
+                  });
+                })),
+                el("div", { className: "btn-row" }, [
+                  el("button", { className: "btn btn-xs", type: "button", text: "Wis nummer", onClick: function () { state.storyDialNum = ""; render(); } })
+                ])
+              ]),
+              el("div", {}, [
+                el("div", { className: "btn-row", style: "margin-bottom:8px;" }, [
+                  el("button", {
+                    className: "btn btn-xs btn-primary", type: "button",
+                    text: state.storyCallActive ? "Spraakoproep actief…" : "Start spraakoproep (WebRTC Audio)",
+                    onClick: async function () {
+                      try {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Microfoon-API niet beschikbaar");
+                        callStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        state.storyCallActive = true;
+                        state.storyCallLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Oproep gestart over: " + curDossier.title);
+                        showToast("Spraakoproep gestart");
+                      } catch (err) {
+                        state.storyCallLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Microfoon niet beschikbaar (" + err.message + ").");
+                        showToast("Microfoon niet beschikbaar");
+                      }
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-xs", type: "button", text: "Ophangen",
+                    onClick: function () {
+                      if (callStream) { callStream.getTracks().forEach(function (t) { t.stop(); }); callStream = null; }
+                      state.storyCallActive = false;
+                      state.storyCallLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Oproep beëindigd.");
+                      render();
+                    }
+                  }),
+                  el("a", { className: "btn-link btn-xs", href: "tel:" + (cleanNum || "0166668200"), text: "Open telefoon-app (tel:)" })
+                ]),
+                el("div", { className: "code-box", style: "min-height:130px; max-height:180px; overflow-y:auto;" },
+                  state.storyCallLog.length
+                    ? state.storyCallLog.map(function (l) { return el("div", { text: l }); })
+                    : el("div", { text: "Gesprekslogboek klaar voor: " + curDossier.title })
+                )
+              ])
             ])
           ]);
         }
