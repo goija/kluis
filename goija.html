@@ -122,6 +122,13 @@
       display: block;
       object-fit: cover;
     }
+    .stage-media-layer video {
+      object-fit: contain;
+      background: #072847;
+    }
+    .stage-media-layer canvas.is-interactive {
+      touch-action: none;
+    }
 
     /* Pijltjesknoppen links-midden en rechts-midden in linker viewport */
     .stage-arrow-btn {
@@ -136,22 +143,20 @@
       background: rgba(11, 61, 107, 0.92);
       color: #FFFFFF;
       font-size: 2rem;
-      font-weight: 800;
       line-height: 1;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
-      transition: background 0.15s ease, transform 0.15s ease;
+      padding: 0;
+      transition: background 0.15s ease;
     }
     .stage-arrow-btn:hover {
-      background: var(--accent);
-      transform: translateY(-50%) scale(1.06);
+      background: #14528A;
     }
     .stage-arrow-prev { left: 12px; }
     .stage-arrow-next { right: 12px; }
 
-    /* Groot, opvallend en transparant logo linksboven over de linker viewport (zonder Home-knop) */
+    /* Groot, opvallend en transparant logo linksboven over de linker viewport (zonder schaduwen of blurs) */
     .stage-logo-badge {
       position: absolute;
       top: 16px;
@@ -161,6 +166,9 @@
       align-items: center;
       gap: 14px;
       background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       color: #FFFFFF;
       padding: 6px 10px;
       max-width: calc(100% - 32px);
@@ -174,7 +182,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.92));
+      filter: none;
+      box-shadow: none;
     }
     .stage-logo-icon img,
     .stage-logo-icon svg {
@@ -196,7 +205,7 @@
       line-height: 1.1;
       letter-spacing: 0.01em;
       color: #FFFFFF;
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.92), 0 1px 3px rgba(0, 0, 0, 0.98);
+      text-shadow: none;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -206,8 +215,8 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       color: #FFFFFF;
-      opacity: 0.96;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95);
+      opacity: 1;
+      text-shadow: none;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -315,6 +324,7 @@
       height: 100vh;
       background: var(--border);
       cursor: col-resize;
+      touch-action: none;
       z-index: 35;
       transform: translateX(-50%);
       transition: background 0.15s ease;
@@ -1331,6 +1341,7 @@
           status: "Betaald",
           trackTrace: "3STHOLEN001609",
           note: "Verzenden met boekgeschenk-kaartje.",
+          stockDeducted: true,
           restocked: false,
           items: [
             { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", qty: 1, price: 24.95, vat: 9 }
@@ -1346,6 +1357,7 @@
           status: "Nieuw",
           trackTrace: "",
           note: "Gereserveerd aan publiekskiosk Archief Tholen.",
+          stockDeducted: false,
           restocked: false,
           items: [
             { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 — Bout, Van Vrijberghe & Turcq", qty: 2, price: 22.50, vat: 9 }
@@ -1449,7 +1461,7 @@
         lightboxIdx: 0,
         lightboxZoom: 1,
         pinModalOpen: false,
-        pinHash: "",
+        pinHash: typeof saved.pinHash === "string" ? saved.pinHash : "",
         cmsUnlocked: false,
         cmsOpen: false,
         cmsTab: "verhalen",
@@ -1481,12 +1493,19 @@
             solid: state.solid,
             shopConfig: state.shopConfig,
             buttons: state.buttons,
-            prefs: state.prefs
+            prefs: state.prefs,
+            pinHash: state.pinHash
           }));
         } catch (e) {
-          logBug("Opslag", "Lokale opslag vol of geblokkeerd: " + (e.message || e));
-          showToast("Opslag bijna vol — gebruik bij voorkeur kleinere afbeeldingen.");
+          showToast("Opslaglimiet bereikt — verwijder oude media of maak een JSON back-up.");
         }
+      }
+
+      function stopAllDtmfTimers() {
+        if (Array.isArray(window.__tholenDtmfTimers)) {
+          window.__tholenDtmfTimers.forEach(function (tid) { clearTimeout(tid); });
+        }
+        window.__tholenDtmfTimers = [];
       }
 
       /* ========================================================================
@@ -1674,17 +1693,21 @@
 
         /* 2. INTERACTIEVE KAART (ZEELAND & WEST-BRABANT — MUIS & TOUCH) */
         if (state.stageMode === "kaart") {
-          const canvas = el("canvas", { "aria-label": "Interactieve historische kaart van Zeeland en West-Brabant" });
+          const canvas = el("canvas", { className: "is-interactive", "aria-label": "Interactieve historische kaart van Zeeland en West-Brabant" });
           const infoBox = el("div", { className: "stage-corner-info" }, [
             el("div", { id: "map-info-text", text: "Sleep om te verschuiven, scroll om te zoomen en klik op een plaatsnaam." })
           ]);
           layer.append(canvas, infoBox);
 
-          let zoom = 1, panX = 0, panY = 0, dragging = false, lx = 0, ly = 0, selectedLoc = MAP_LOCATIONS[0];
+          let zoom = 1, panX = 0, panY = 0, dragging = false, didDrag = false, lx = 0, ly = 0, selectedLoc = MAP_LOCATIONS[0];
           function drawMap() {
             const rect = layer.getBoundingClientRect();
-            canvas.width = Math.max(300, Math.floor(rect.width));
-            canvas.height = Math.max(300, Math.floor(rect.height));
+            const nw = Math.max(300, Math.floor(rect.width));
+            const nh = Math.max(300, Math.floor(rect.height));
+            if (canvas.width !== nw || canvas.height !== nh) {
+              canvas.width = nw;
+              canvas.height = nh;
+            }
             const ctx = canvas.getContext("2d");
             const w = canvas.width, h = canvas.height;
             ctx.fillStyle = "#D9E8F5";
@@ -1728,7 +1751,7 @@
               const px = w * loc.x, py = h * loc.y;
               const isSel = selectedLoc && selectedLoc.name === loc.name;
               ctx.beginPath();
-              ctx.arc(px, py, isSel ? 11 : 8, 0, Math.PI * 2);
+              ctx.arc(px, py, isSel ? 10 : 7, 0, Math.PI * 2);
               ctx.fillStyle = isSel ? "#14528A" : "#0B3D6B";
               ctx.fill();
               ctx.lineWidth = 2.5;
@@ -1736,24 +1759,29 @@
               ctx.stroke();
 
               ctx.fillStyle = "#121A21";
-              ctx.font = "bold 13px system-ui, sans-serif";
-              ctx.fillText(loc.name, px + 14, py + 4);
+              ctx.font = (isSel ? "bold 14px" : "bold 12px") + " system-ui, sans-serif";
+              ctx.fillText(loc.name, px + 13, py + 4);
             });
             ctx.restore();
           }
 
-          function onDown(e) { dragging = true; lx = e.clientX; ly = e.clientY; }
+          function onDown(e) { dragging = true; didDrag = false; lx = e.clientX; ly = e.clientY; }
           function onMove(e) {
             if (!dragging) return;
-            panX += e.clientX - lx; panY += e.clientY - ly;
+            const dx = e.clientX - lx, dy = e.clientY - ly;
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) didDrag = true;
+            panX += dx; panY += dy;
             lx = e.clientX; ly = e.clientY;
             drawMap();
           }
           function onUp() { dragging = false; }
-          function onTouchStart(e) { if (e.touches && e.touches[0]) { dragging = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }
+          function onTouchStart(e) { if (e.touches && e.touches[0]) { dragging = true; didDrag = false; lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }
           function onTouchMove(e) {
             if (!dragging || !e.touches || !e.touches[0]) return;
-            panX += e.touches[0].clientX - lx; panY += e.touches[0].clientY - ly;
+            e.preventDefault();
+            const dx = e.touches[0].clientX - lx, dy = e.touches[0].clientY - ly;
+            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) didDrag = true;
+            panX += dx; panY += dy;
             lx = e.touches[0].clientX; ly = e.touches[0].clientY;
             drawMap();
           }
@@ -1763,6 +1791,7 @@
             drawMap();
           }
           function onClick(e) {
+            if (didDrag) { didDrag = false; return; }
             const rect = canvas.getBoundingClientRect();
             const mx = (e.clientX - rect.left - canvas.width / 2 - panX) / zoom + canvas.width / 2;
             const my = (e.clientY - rect.top - canvas.height / 2 - panY) / zoom + canvas.height / 2;
@@ -1781,7 +1810,7 @@
 
           canvas.addEventListener("mousedown", onDown);
           canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-          canvas.addEventListener("touchmove", onTouchMove, { passive: true });
+          canvas.addEventListener("touchmove", onTouchMove, { passive: false });
           canvas.addEventListener("touchend", onUp);
           canvas.addEventListener("wheel", onWheel, { passive: false });
           canvas.addEventListener("click", onClick);
@@ -1800,7 +1829,17 @@
         /* 3. VIDEO (INDEXEDDB UPLOAD, VIDEO-URL OF OFFLINE CANVAS STREAM) */
         if (state.stageMode === "video") {
           const customVideo = state.videos[story.id];
-          const vidSrc = (customVideo && customVideo.dataUrl) ? customVideo.dataUrl : (story.videoUrl || "");
+          let vidObjectUrl = "";
+          let vidSrc = "";
+          if (customVideo && customVideo.blob instanceof Blob) {
+            vidObjectUrl = URL.createObjectURL(customVideo.blob);
+            vidSrc = vidObjectUrl;
+            registerCleanup(function () { URL.revokeObjectURL(vidObjectUrl); });
+          } else if (customVideo && customVideo.dataUrl) {
+            vidSrc = customVideo.dataUrl;
+          } else if (story.videoUrl) {
+            vidSrc = story.videoUrl;
+          }
           const vid = el("video", { controls: "true", playsinline: "true", style: "background:#072847;" });
           layer.appendChild(vid);
 
@@ -1843,6 +1882,7 @@
                 vid.play().catch(function () {});
                 registerCleanup(function () {
                   cancelAnimationFrame(rafId);
+                  try { vid.pause(); vid.srcObject = null; } catch (e) {}
                   stream.getTracks().forEach(function (tr) { tr.stop(); });
                 });
                 return;
@@ -1860,6 +1900,7 @@
               vid.removeAttribute("src");
               startOfflineCanvasVideo();
             };
+            registerCleanup(function () { try { vid.pause(); } catch (e) {} });
             return;
           }
           startOfflineCanvasVideo();
@@ -1869,14 +1910,27 @@
         /* 4. PODCAST (EIGEN AUDIO-UPLOAD / URL OF OFFLINE VOORLEZEN + GELUIDSGOLF) */
         if (state.stageMode === "podcast") {
           const customAudio = state.audios[story.id];
-          const audioSrc = (customAudio && customAudio.dataUrl) ? customAudio.dataUrl : (story.podcastAudioUrl || "");
+          let audObjectUrl = "";
+          let audioSrc = "";
+          if (customAudio && customAudio.blob instanceof Blob) {
+            audObjectUrl = URL.createObjectURL(customAudio.blob);
+            audioSrc = audObjectUrl;
+            registerCleanup(function () { URL.revokeObjectURL(audObjectUrl); });
+          } else if (customAudio && customAudio.dataUrl) {
+            audioSrc = customAudio.dataUrl;
+          } else if (story.podcastAudioUrl) {
+            audioSrc = story.podcastAudioUrl;
+          }
           const audioEl = audioSrc ? el("audio", { controls: "true", src: audioSrc, style: "width:100%;" }) : null;
 
           const wave = el("canvas", { style: "width:100%; height:130px; border-radius:8px; background:#072847;" });
           let rafId = 0, phase = 0;
           function drawWave() {
-            wave.width = Math.max(280, wave.clientWidth || 400);
-            wave.height = 130;
+            const nw = Math.max(280, wave.clientWidth || 400);
+            if (wave.width !== nw || wave.height !== 130) {
+              wave.width = nw;
+              wave.height = 130;
+            }
             const ctx = wave.getContext("2d");
             ctx.fillStyle = "#072847";
             ctx.fillRect(0, 0, wave.width, wave.height);
@@ -1911,6 +1965,7 @@
                 state.podcastSpeaking = false;
                 playPodBtn.textContent = "Speel podcast (voorlezen)";
               } else {
+                if (audioEl && !audioEl.paused) { try { audioEl.pause(); } catch (e) {} }
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(scriptText);
                 u.lang = "nl-NL";
@@ -1929,6 +1984,16 @@
               }
             }
           });
+
+          if (audioEl) {
+            audioEl.addEventListener("play", function () {
+              if (state.podcastSpeaking && ("speechSynthesis" in window)) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                state.podcastSpeaking = false;
+                playPodBtn.textContent = "Speel podcast (voorlezen)";
+              }
+            });
+          }
 
           const speedBtns = [0.8, 1, 1.25].map(function (spd) {
             const sb = el("button", {
@@ -1971,7 +2036,7 @@
         if (state.stageMode === "3d") {
           const customObj = story.customObjData ? parseObjModel(story.customObjData) : null;
           const modelTitle = customObj ? (story.customObjName || "Eigen 3D-Model (.obj)") : (story.model3d || "Thoolse Hoogaars TH 2");
-          const canvas = el("canvas", { "aria-label": "Interactief 3D-model: " + modelTitle });
+          const canvas = el("canvas", { className: "is-interactive", "aria-label": "Interactief 3D-model: " + modelTitle });
           const info = el("div", { className: "stage-corner-info" }, [
             el("strong", { text: "3D-Model: " + modelTitle }),
             el("span", { text: "Sleep om 360° te draaien • Scroll om te zoomen", style: "font-size:0.82rem;" })
@@ -2009,8 +2074,12 @@
 
           function draw3d() {
             const rect = layer.getBoundingClientRect();
-            canvas.width = Math.max(300, Math.floor(rect.width));
-            canvas.height = Math.max(300, Math.floor(rect.height));
+            const nw = Math.max(300, Math.floor(rect.width));
+            const nh = Math.max(300, Math.floor(rect.height));
+            if (canvas.width !== nw || canvas.height !== nh) {
+              canvas.width = nw;
+              canvas.height = nh;
+            }
             const ctx = canvas.getContext("2d");
             ctx.fillStyle = "#0F1419";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2047,6 +2116,7 @@
           function onTouchStart(e) { if (e.touches && e.touches[0]) { dragging = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }
           function onTouchMove(e) {
             if (!dragging || !e.touches || !e.touches[0]) return;
+            e.preventDefault();
             rotY += (e.touches[0].clientX - lx) * 0.01;
             rotX += (e.touches[0].clientY - ly) * 0.01;
             lx = e.touches[0].clientX; ly = e.touches[0].clientY;
@@ -2059,7 +2129,7 @@
 
           canvas.addEventListener("mousedown", onDown);
           canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-          canvas.addEventListener("touchmove", onTouchMove, { passive: true });
+          canvas.addEventListener("touchmove", onTouchMove, { passive: false });
           canvas.addEventListener("touchend", onUp);
           canvas.addEventListener("wheel", onWheel, { passive: false });
           window.addEventListener("mousemove", onMove);
@@ -2092,8 +2162,12 @@
               : (state.radioStation === "zeeland" ? state.profile.radioZeelandUrl : "");
             if (streamUrl) {
               audioEl = new Audio(streamUrl);
-              audioEl.play().catch(function () { showToast("Stream geblokkeerd of offline; schakel naar Offline Studio."); });
               state.radioPlaying = true;
+              audioEl.play().catch(function () {
+                state.radioPlaying = false;
+                radioToggleBtn.textContent = "Start radio";
+                showToast("Stream geblokkeerd of offline; kies Archief Tholen Studio (Offline).");
+              });
               return;
             }
             try {
@@ -2108,13 +2182,17 @@
               osc.start();
               state.radioPlaying = true;
             } catch (e) {
+              state.radioPlaying = false;
               showToast("AudioContext niet beschikbaar.");
             }
           }
 
           function drawEq() {
-            eqCanvas.width = Math.max(280, eqCanvas.clientWidth || 400);
-            eqCanvas.height = 130;
+            const nw = Math.max(280, eqCanvas.clientWidth || 400);
+            if (eqCanvas.width !== nw || eqCanvas.height !== 130) {
+              eqCanvas.width = nw;
+              eqCanvas.height = 130;
+            }
             const ctx = eqCanvas.getContext("2d");
             ctx.fillStyle = "#072847";
             ctx.fillRect(0, 0, eqCanvas.width, eqCanvas.height);
@@ -2182,8 +2260,12 @@
 
           function drawUnderwater() {
             const rect = layer.getBoundingClientRect();
-            canvas.width = Math.max(300, Math.floor(rect.width));
-            canvas.height = Math.max(300, Math.floor(rect.height));
+            const nw = Math.max(300, Math.floor(rect.width));
+            const nh = Math.max(300, Math.floor(rect.height));
+            if (canvas.width !== nw || canvas.height !== nh) {
+              canvas.width = nw;
+              canvas.height = nh;
+            }
             const ctx = canvas.getContext("2d");
             const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
             grad.addColorStop(0, "#0B3D6B");
@@ -2392,8 +2474,21 @@
 
         const items = state.cart.map(function (c) {
           const b = state.books.find(function (x) { return x.id === c.id; });
-          if (b) b.stock = Math.max(0, b.stock - c.qty);
-          return { id: c.id, title: b ? b.title : c.id, qty: c.qty, price: b ? b.price : 0, vat: b ? b.vat : 9 };
+          if (!b || !b.active || b.stock <= 0) return null;
+          const qty = Math.min(c.qty, Math.max(0, b.stock));
+          return { id: c.id, title: b.title, qty: qty, price: b.price, vat: b.vat };
+        }).filter(function (it) { return it && it.qty > 0; });
+
+        if (!items.length) {
+          showToast("De geselecteerde artikelen zijn niet meer op voorraad.");
+          state.cart = [];
+          render();
+          return;
+        }
+
+        items.forEach(function (it) {
+          const b = state.books.find(function (x) { return x.id === it.id; });
+          if (b) b.stock = Math.max(0, b.stock - it.qty);
         });
 
         const orderId = "AT-" + Date.now().toString().slice(-6);
@@ -2405,6 +2500,7 @@
           status: "Betaald",
           trackTrace: "",
           note: "",
+          stockDeducted: true,
           restocked: false,
           items: items,
           totals: totals
@@ -2437,7 +2533,7 @@
         ].join("\n");
         const hash = await sha256Hex(ttl);
         state.kioskQrOrder = { id: id, items: items, total: totals.total, ttl: ttl, hash: hash, podStatus: "Gereed voor POD of meenemen via QR." };
-        state.orders.unshift({ id: id, date: new Date().toLocaleString("nl-NL"), customer: "Kiosk-bezoeker (QR/POD)", method: "Later bestellen (QR/POD)", status: "Nieuw", trackTrace: "", note: "Kiosk QR-reservering", restocked: false, items: items, totals: totals, hash: hash });
+        state.orders.unshift({ id: id, date: new Date().toLocaleString("nl-NL"), customer: "Kiosk-bezoeker (QR/POD)", method: "Later bestellen (QR/POD)", status: "Nieuw", trackTrace: "", note: "Kiosk QR-reservering", stockDeducted: false, restocked: false, items: items, totals: totals, hash: hash });
         persistState();
         showToast("QR-reservering " + id + " aangemaakt voor later bestellen.");
         render();
@@ -2553,9 +2649,14 @@
                   text: "Dicteren (microfoon)",
                   onClick: function () {
                     if (!SpeechRec) { showToast("Dicteren niet ondersteund in deze browser."); return; }
-                    const r = new SpeechRec(); r.lang = "nl-NL";
-                    r.onresult = function (ev) { textIn.value = (textIn.value ? textIn.value + " " : "") + ev.results[0][0].transcript; };
-                    r.start(); showToast("Spreek uw notitie in...");
+                    try {
+                      const r = new SpeechRec(); r.lang = "nl-NL";
+                      r.onresult = function (ev) { textIn.value = (textIn.value ? textIn.value + " " : "") + ev.results[0][0].transcript; };
+                      r.onerror = function (ev) { showToast("Dicteren gestopt of geen microfoontoegang (" + (ev.error || "fout") + ")."); };
+                      r.start(); showToast("Spreek uw notitie in...");
+                    } catch (err) {
+                      showToast("Kon dicteren niet starten.");
+                    }
                   }
                 })
               ])
@@ -2726,7 +2827,7 @@
 
         const qrCanvas = state.kioskQrOrder ? el("canvas", { id: "kiosk-qr-canvas", style: "border:2px solid var(--brand); border-radius:8px;" }) : null;
         if (qrCanvas && state.kioskQrOrder) {
-          setTimeout(function () { drawPseudoQr(qrCanvas, state.kioskQrOrder.id + "|" + state.kioskQrOrder.hash); }, 20);
+          drawPseudoQr(qrCanvas, state.kioskQrOrder.id + "|" + state.kioskQrOrder.hash);
         }
 
         const section = el("section", {}, [
@@ -2904,11 +3005,15 @@
       }
 
       function dataUrlToBlob(dataUrl) {
-        const parts = dataUrl.split(",");
-        const bin = atob(parts[1]);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return new Blob([arr], { type: "image/png" });
+        try {
+          const parts = String(dataUrl || "").split(",");
+          const bin = atob(parts[1] || "");
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: "image/png" });
+        } catch (e) {
+          return new Blob([], { type: "image/png" });
+        }
       }
 
       /* ========================================================================
@@ -3053,50 +3158,54 @@
               syncStoryFields();
               const r = new FileReader();
               r.onload = function (ev) {
+                coverUrlIn.value = "";
                 s.coverImage = String(ev.target.result || "");
                 persistState();
                 showToast("Foto gekoppeld aan verhaal!");
                 render();
               };
+              r.onerror = function () { showToast("Kon foto niet lezen."); };
               r.readAsDataURL(f);
             }
           });
 
-          /* Media-invoer: Video */
+          /* Media-invoer: Video (direct als Blob in IndexedDB voor grote bestanden) */
           const videoFileIn = el("input", {
             type: "file", accept: "video/*",
-            onChange: function (e) {
+            onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
               syncStoryFields();
-              const r = new FileReader();
-              r.onload = async function (ev) {
-                const obj = { id: s.id, name: clean(f.name), dataUrl: String(ev.target.result || "") };
-                await dbPut("videos", obj);
+              try {
+                const obj = { id: s.id, name: clean(f.name), blob: f };
+                const ok = await dbPut("videos", obj);
                 state.videos[s.id] = obj;
                 persistState();
-                showToast("Lokale video opgeslagen voor dit verhaal!");
+                showToast(ok ? "Lokale video opgeslagen voor dit verhaal!" : "Video geladen in sessie (IndexedDB niet beschikbaar).");
                 render();
-              };
-              r.readAsDataURL(f);
+              } catch (err) {
+                logBug("Video-upload", err.message || String(err));
+                showToast("Kon video niet opslaan.");
+              }
             }
           });
 
-          /* Media-invoer: Podcast */
+          /* Media-invoer: Podcast (direct als Blob in IndexedDB) */
           const podFileIn = el("input", {
             type: "file", accept: "audio/*",
-            onChange: function (e) {
+            onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
               syncStoryFields();
-              const r = new FileReader();
-              r.onload = async function (ev) {
-                const obj = { id: s.id, name: clean(f.name), dataUrl: String(ev.target.result || "") };
-                await dbPut("audios", obj);
+              try {
+                const obj = { id: s.id, name: clean(f.name), blob: f };
+                const ok = await dbPut("audios", obj);
                 state.audios[s.id] = obj;
                 persistState();
-                showToast("Lokale podcast-audio opgeslagen voor dit verhaal!");
+                showToast(ok ? "Lokale podcast-audio opgeslagen voor dit verhaal!" : "Audio geladen in sessie.");
                 render();
-              };
-              r.readAsDataURL(f);
+              } catch (err) {
+                logBug("Audio-upload", err.message || String(err));
+                showToast("Kon audio niet opslaan.");
+              }
             }
           });
 
@@ -3106,13 +3215,18 @@
             onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
               syncStoryFields();
-              const txt = await f.text();
-              if (!parseObjModel(txt)) { showToast("Ongeldig .obj 3D-bestand."); return; }
-              s.customObjData = txt.slice(0, 180000);
-              s.customObjName = clean(f.name);
-              persistState();
-              showToast("Eigen 3D-model (.obj) geladen!");
-              render();
+              try {
+                const txt = await f.text();
+                if (!parseObjModel(txt)) { showToast("Ongeldig .obj 3D-bestand."); return; }
+                s.customObjData = txt.slice(0, 180000);
+                s.customObjName = clean(f.name);
+                persistState();
+                showToast("Eigen 3D-model (.obj) geladen!");
+                render();
+              } catch (err) {
+                logBug("3D-upload", err.message || String(err));
+                showToast("Kon 3D-bestand niet lezen.");
+              }
             }
           });
 
@@ -3150,8 +3264,13 @@
               }),
               state.stories.length > 1 ? el("button", {
                 className: "btn btn-sm", type: "button", text: "Verwijder verhaal",
-                onClick: function () {
-                  state.stories = state.stories.filter(function (x) { return x.id !== s.id; });
+                onClick: async function () {
+                  const delId = s.id;
+                  await dbDelete("videos", delId);
+                  await dbDelete("audios", delId);
+                  delete state.videos[delId];
+                  delete state.audios[delId];
+                  state.stories = state.stories.filter(function (x) { return x.id !== delId; });
                   state.currentStoryIdx = 0;
                   state.cmsEditingStoryId = state.stories[0].id;
                   persistState();
@@ -3183,8 +3302,8 @@
                   el("label", { className: "form-lbl", text: "Upload foto van apparaat:" }), coverFileIn,
                   el("label", { className: "form-lbl", text: "Of afbeelding-URL:" }), coverUrlIn,
                   el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Foto links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "foto"; state.cmsOpen = false; render(); } }),
-                    el("button", { className: "btn btn-sm", type: "button", text: "Herstel archiefomslag", onClick: function () { syncStoryFields(); s.coverImage = makeArchivalSvg(s.title, s.org, s.period, "#0B3D6B"); persistState(); render(); } })
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Foto links", onClick: function () { syncStoryFields(); persistState(); const idx = state.stories.findIndex(function (x) { return x.id === s.id; }); if (idx >= 0) state.currentStoryIdx = idx; state.stageMode = "foto"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Herstel archiefomslag", onClick: function () { coverUrlIn.value = ""; syncStoryFields(); s.coverImage = makeArchivalSvg(s.title, s.org, s.period, "#0B3D6B"); persistState(); render(); } })
                   ])
                 ]),
                 el("div", { className: "cms-subcard" }, [
@@ -3193,7 +3312,7 @@
                   state.videos[s.id] ? el("div", { text: "Gekoppelde video: " + state.videos[s.id].name, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }) : null,
                   el("label", { className: "form-lbl", text: "Of video-URL:" }), videoUrlIn,
                   el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Video links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "video"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Video links", onClick: function () { syncStoryFields(); persistState(); const idx = state.stories.findIndex(function (x) { return x.id === s.id; }); if (idx >= 0) state.currentStoryIdx = idx; state.stageMode = "video"; state.cmsOpen = false; render(); } }),
                     state.videos[s.id] ? el("button", {
                       className: "btn btn-sm", type: "button", text: "Wis lokale video",
                       onClick: async function () { syncStoryFields(); await dbDelete("videos", s.id); delete state.videos[s.id]; showToast("Lokale video gewist."); render(); }
@@ -3208,7 +3327,7 @@
                   el("label", { className: "form-lbl", text: "Of audio-URL:" }), podUrlIn,
                   el("label", { className: "form-lbl", text: "Podcast-script (voor offline voorlezen):" }), podScriptBox.wrap,
                   el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Podcast links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "podcast"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Podcast links", onClick: function () { syncStoryFields(); persistState(); const idx = state.stories.findIndex(function (x) { return x.id === s.id; }); if (idx >= 0) state.currentStoryIdx = idx; state.stageMode = "podcast"; state.cmsOpen = false; render(); } }),
                     state.audios[s.id] ? el("button", {
                       className: "btn btn-sm", type: "button", text: "Wis lokale audio",
                       onClick: async function () { syncStoryFields(); await dbDelete("audios", s.id); delete state.audios[s.id]; showToast("Lokale audio gewist."); render(); }
@@ -3221,7 +3340,7 @@
                   el("label", { className: "form-lbl", text: "Of upload eigen 3D-bestand (.obj):" }), objFileIn,
                   s.customObjName ? el("div", { text: "Actief eigen bestand: " + s.customObjName, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }) : null,
                   el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon 3D-Model links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "3d"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon 3D-Model links", onClick: function () { syncStoryFields(); persistState(); const idx = state.stories.findIndex(function (x) { return x.id === s.id; }); if (idx >= 0) state.currentStoryIdx = idx; state.stageMode = "3d"; state.cmsOpen = false; render(); } }),
                     s.customObjData ? el("button", {
                       className: "btn btn-sm", type: "button", text: "Gebruik standaard 3D",
                       onClick: function () { syncStoryFields(); s.customObjData = ""; s.customObjName = ""; persistState(); render(); }
@@ -3297,7 +3416,7 @@
                 const ut = nodes[i].getElementsByTagNameNS("*", "unittitle")[0];
                 const ud = nodes[i].getElementsByTagNameNS("*", "unitdate")[0];
                 if (ut && clean(ut.textContent)) {
-                  lines.push((uid ? "[" + clean(uid.textContent) + "] " : "") + clean(ut.textContent) + (ud ? " (" + clean(ud.textContent) + ")" : ""));
+                  lines.push((uid ? "[" + clean(uid.textContent) + "] " : "") + clean(ut.textContent) + (ud && clean(ud.textContent) ? " (" + clean(ud.textContent) + ")" : ""));
                 }
               }
               return lines.length ? lines.join("\n") : clean(xmlStr).slice(0, 12000);
@@ -3310,10 +3429,14 @@
             type: "file", accept: ".xml", style: "display:none;",
             onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
-              state.ztInput = await f.text();
-              state.ztOutput = parseEadReadable(state.ztInput);
-              showToast("Lokale XML uitgelezen in Veilig Leesvenster.");
-              render();
+              try {
+                state.ztInput = await f.text();
+                state.ztOutput = parseEadReadable(state.ztInput);
+                showToast("Lokale XML uitgelezen in Veilig Leesvenster.");
+                render();
+              } catch (err) {
+                showToast("Kon XML-bestand niet lezen.");
+              }
             }
           });
           const iframe = el("iframe", {
@@ -3324,7 +3447,7 @@
           });
           const previewText = state.ztOutput || ztBox.ta.value;
           iframe.srcdoc = '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:14px;color:#121A21;line-height:1.6;white-space:pre-wrap;}</style></head><body>' +
-            String(previewText || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</body></html>';
+            String(previewText || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") + '</body></html>';
 
           return el("div", {}, [
             el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
@@ -3483,6 +3606,7 @@
                   syncBookFields();
                   const r = new FileReader();
                   r.onload = function (ev) { b.customCover = String(ev.target.result || ""); persistState(); showToast("Boekomslag bijgewerkt!"); render(); };
+                  r.onerror = function () { showToast("Kon omslagfoto niet lezen."); };
                   r.readAsDataURL(f);
                 }
               });
@@ -3503,8 +3627,15 @@
               subBody = el("div", {}, [
                 el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
                   el("input", {
-                    type: "search", placeholder: "Zoek product...", value: state.shopCmsSearch, style: "max-width:210px;",
-                    onInput: function (e) { state.shopCmsSearch = e.target.value; populateBookSel(state.shopCmsSearch); }
+                    type: "search", placeholder: "Zoek product (Enter = open)...", value: state.shopCmsSearch, style: "max-width:220px;",
+                    onInput: function (e) { state.shopCmsSearch = e.target.value; populateBookSel(state.shopCmsSearch); },
+                    onKeydown: function (e) {
+                      if (e.key === "Enter" && bookSel.options.length) {
+                        e.preventDefault();
+                        state.cmsEditingBookId = bookSel.options[0].value;
+                        render();
+                      }
+                    }
                   }),
                   bookSel,
                   el("button", {
@@ -3529,12 +3660,22 @@
                   }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Voorraad +5", onClick: function () { syncBookFields(); b.stock = Number(b.stock || 0) + 5; persistState(); render(); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Voorraad −1", onClick: function () { syncBookFields(); b.stock = Math.max(0, Number(b.stock || 0) - 1); persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (b.active ? "btn-primary" : ""), type: "button", text: b.active ? "Actief" : "Inactief", onClick: function () { syncBookFields(); b.active = !b.active; persistState(); render(); } }),
+                  el("button", {
+                    className: "btn btn-sm " + (b.active ? "btn-primary" : ""), type: "button", text: b.active ? "Actief" : "Inactief",
+                    onClick: function () {
+                      syncBookFields();
+                      b.active = !b.active;
+                      if (!b.active) state.cart = state.cart.filter(function (c) { return c.id !== b.id; });
+                      persistState(); render();
+                    }
+                  }),
                   state.books.length > 1 ? el("button", {
                     className: "btn btn-sm", type: "button", text: "Verwijder",
                     onClick: function () {
                       state.books = state.books.filter(function (x) { return x.id !== b.id; });
+                      state.cart = state.cart.filter(function (c) { return c.id !== b.id; });
                       state.cmsEditingBookId = state.books[0].id;
+                      if (state.selectedBookId === b.id) state.selectedBookId = state.books[0].id;
                       persistState(); showToast("Product verwijderd."); render();
                     }
                   }) : null
@@ -3589,10 +3730,11 @@
                     el("button", {
                       className: "btn btn-sm", type: "button", text: "Exporteer .csv",
                       onClick: function () {
+                        const csvCell = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/\r?\n/g, " ") + '"'; };
                         const csv = "ID;Datum;Klant;Methode;Status;TrackTrace;Totaal\n" + state.orders.map(function (o) {
-                          return [o.id, o.date, o.customer || "-", o.method, o.status, o.trackTrace || "", safeOrderTotal(o).toFixed(2)].join(";");
+                          return [o.id, o.date, o.customer || "-", o.method, o.status, o.trackTrace || "", safeOrderTotal(o).toFixed(2)].map(csvCell).join(";");
                         }).join("\n");
-                        downloadFile("bestellingen.csv", csv, "text/csv");
+                        downloadFile("bestellingen.csv", csv, "text/csv;charset=utf-8");
                       }
                     })
                   ])
@@ -3623,7 +3765,7 @@
                               o.status = stSel.value;
                               o.trackTrace = clean(ttIn.value);
                               o.note = clean(noteIn.value);
-                              if (o.status === "Geannuleerd" && prevStatus !== "Geannuleerd" && !o.restocked) {
+                              if (o.status === "Geannuleerd" && prevStatus !== "Geannuleerd" && o.stockDeducted && !o.restocked) {
                                 (Array.isArray(o.items) ? o.items : []).forEach(function (it) {
                                   const bk = state.books.find(function (x) { return x.id === it.id; });
                                   if (bk) bk.stock = Number(bk.stock || 0) + Number(it.qty || 1);
@@ -3685,7 +3827,15 @@
                     el("div", {}, [el("strong", { text: p.name + " (" + euro(p.price) + ")" }), el("div", { text: p.perks, style: "font-size:0.82rem;" })]),
                     el("div", { className: "toolbar-row" }, [
                       el("button", { className: "btn btn-sm " + (p.active ? "btn-primary" : ""), type: "button", text: p.active ? "Actief" : "Inactief", onClick: function () { p.active = !p.active; persistState(); render(); } }),
-                      state.plans.length > 1 ? el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.plans.splice(idx, 1); persistState(); render(); } }) : null
+                      state.plans.length > 1 ? el("button", {
+                        className: "btn btn-sm", type: "button", text: "Verwijder",
+                        onClick: function () {
+                          const removedId = p.id;
+                          state.plans.splice(idx, 1);
+                          if (state.prefs.subscribedPlan === removedId && state.plans[0]) state.prefs.subscribedPlan = state.plans[0].id;
+                          persistState(); render();
+                        }
+                      }) : null
                     ])
                   ]);
                 })),
@@ -3695,9 +3845,15 @@
                   el("button", {
                     className: "btn btn-primary btn-sm", type: "button", text: "+ Kortingscode",
                     onClick: function () {
-                      if (!cIn.value.trim()) return;
-                      state.discounts.push({ code: cIn.value.trim().toUpperCase(), percent: Number(pctIn.value) || 10, active: true });
-                      persistState(); render();
+                      const code = cIn.value.trim().toUpperCase();
+                      if (!code) return;
+                      if (state.discounts.some(function (d) { return d.code.toUpperCase() === code; })) {
+                        showToast("Kortingscode " + code + " bestaat al.");
+                        return;
+                      }
+                      const pct = Math.max(1, Math.min(100, Number(pctIn.value) || 10));
+                      state.discounts.push({ code: code, percent: pct, active: true });
+                      persistState(); showToast("Kortingscode " + code + " (" + pct + "%) toegevoegd."); render();
                     }
                   })
                 ]),
@@ -3773,6 +3929,7 @@
               const f = e.target.files && e.target.files[0]; if (!f) return;
               const r = new FileReader();
               r.onload = function (ev) { state.profile.customLogo = ev.target.result; persistState(); showToast("Eigen logo opgeslagen!"); render(); };
+              r.onerror = function () { showToast("Kon logo niet lezen."); };
               r.readAsDataURL(f);
             }
           });
@@ -3805,18 +3962,34 @@
         if (tab === "opslag") {
           const webIn = el("input", { type: "url", value: state.solid.webId });
           const podIn = el("input", { type: "url", value: state.solid.podUrl });
-          const ttl = "@prefix schema: <https://schema.org/> .\n" + state.stories.map(function (s) {
-            return "<" + state.solid.podUrl + s.id + "#dossier> a schema:Article ; schema:headline \"" + clean(s.title).replace(/"/g, '\\"') + "\"@nl .";
-          }).join("\n");
-          const acl = "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:agent <" + state.solid.webId + "> ; acl:mode acl:Read, acl:Write, acl:Control .";
+          const escTtl = function (str) { return String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); };
+          function buildLiveTtl() {
+            const podBase = (clean(podIn.value) || state.solid.podUrl || "https://pod.example.org/public/archief-tholen/").replace(/\/?$/, "/");
+            return "@prefix schema: <https://schema.org/> .\n" + state.stories.map(function (s) {
+              return "<" + podBase + encodeURIComponent(s.id) + "#dossier> a schema:Article ; schema:headline \"" + escTtl(clean(s.title)) + "\"@nl .";
+            }).join("\n");
+          }
+          function buildLiveAcl() {
+            const wId = clean(webIn.value) || state.solid.webId || "https://archivaris.solidcommunity.net/profile/card#me";
+            return "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:agent <" + wId + "> ; acl:mode acl:Read, acl:Write, acl:Control .";
+          }
+          const ttlArea = el("textarea", { className: "code-area", readonly: "true" }, buildLiveTtl());
           const impJson = el("input", {
             type: "file", accept: ".json", style: "display:none;",
             onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
               try {
                 const obj = JSON.parse(await f.text());
-                if (Array.isArray(obj.stories) && obj.stories.length) state.stories = obj.stories;
-                if (Array.isArray(obj.books) && obj.books.length) state.books = obj.books;
+                if (Array.isArray(obj.stories) && obj.stories.length) {
+                  state.stories = obj.stories;
+                  state.currentStoryIdx = 0;
+                  state.cmsEditingStoryId = state.stories[0].id;
+                }
+                if (Array.isArray(obj.books) && obj.books.length) {
+                  state.books = obj.books;
+                  state.cmsEditingBookId = state.books[0].id;
+                  state.selectedBookId = state.books[0].id;
+                }
                 if (Array.isArray(obj.plans) && obj.plans.length) state.plans = obj.plans;
                 if (Array.isArray(obj.discounts)) state.discounts = obj.discounts;
                 if (Array.isArray(obj.orders)) state.orders = obj.orders;
@@ -3835,19 +4008,37 @@
               el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD URL:" }), podIn])
             ]),
             el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Opslaan & Exporteer .ttl", onClick: function () { state.solid.webId = clean(webIn.value); state.solid.podUrl = clean(podIn.value); persistState(); downloadFile("archief-tholen.ttl", ttl, "text/turtle"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Exporteer .acl", onClick: function () { downloadFile(".acl", acl, "text/turtle"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Volledige back-up (.json)", onClick: function () { downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } }),
+              el("button", {
+                className: "btn btn-primary btn-sm", type: "button", text: "Opslaan & Exporteer .ttl",
+                onClick: function () {
+                  state.solid.webId = clean(webIn.value);
+                  state.solid.podUrl = clean(podIn.value);
+                  const freshTtl = buildLiveTtl();
+                  ttlArea.value = freshTtl;
+                  persistState();
+                  downloadFile("archief-tholen.ttl", freshTtl, "text/turtle");
+                }
+              }),
+              el("button", {
+                className: "btn btn-sm", type: "button", text: "Exporteer .acl",
+                onClick: function () {
+                  state.solid.webId = clean(webIn.value);
+                  persistState();
+                  downloadFile(".acl", buildLiveAcl(), "text/turtle");
+                }
+              }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Volledige back-up (.json)", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Back-up terugzetten (.json)", onClick: function () { impJson.click(); } }),
               impJson
             ]),
             el("label", { className: "form-lbl", text: "Live RDF / Turtle (.ttl):" }),
-            el("textarea", { className: "code-area", readonly: "true" }, ttl)
+            ttlArea
           ]);
         }
 
         /* TAB 7: ONLEESBAAR MAKEN (ZWARTLAK) */
         if (tab === "zwartlak") {
+          const curStory = getCurrentStory();
           const termIn = el("input", { type: "text", placeholder: "Woorden of namen (komma-gescheiden), bijv. Philips Willem, Bout" });
           return el("div", {}, [
             el("label", { className: "form-lbl", text: "Te anonimiseren termen (vervangen door ████████):" }),
@@ -3859,6 +4050,8 @@
                   const s = getCurrentStory();
                   const terms = termIn.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
                   if (!terms.length) { showToast("Vul eerst één of meer woorden in."); return; }
+                  if (s._origBody === undefined) s._origBody = s.body;
+                  if (s._origLead === undefined) s._origLead = s.lead;
                   terms.forEach(function (t) {
                     const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
                     s.body = String(s.body || "").replace(re, "████████");
@@ -3866,7 +4059,18 @@
                   });
                   persistState(); showToast("Zwartlak toegepast op huidig verhaal."); render();
                 }
-              })
+              }),
+              curStory._origBody !== undefined ? el("button", {
+                className: "btn", type: "button", text: "Herstel originele tekst",
+                onClick: function () {
+                  const s = getCurrentStory();
+                  s.body = s._origBody;
+                  s.lead = s._origLead;
+                  delete s._origBody;
+                  delete s._origLead;
+                  persistState(); showToast("Originele verhaaltekst hersteld!"); render();
+                }
+              }) : null
             ])
           ]);
         }
@@ -3892,19 +4096,29 @@
               g.gain.setValueAtTime(0.1, now);
               g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
               g.connect(ctx.destination);
-              p.forEach(function (f) {
+              p.forEach(function (freq) {
                 const o = ctx.createOscillator();
-                o.frequency.value = f;
+                o.type = "sine";
+                o.frequency.setValueAtTime(freq, now);
                 o.connect(g);
                 o.start(now);
                 o.stop(now + 0.15);
               });
             } catch (e) {}
           }
+          function clearDtmfTimers() {
+            if (Array.isArray(window.__tholenDtmfTimers)) {
+              window.__tholenDtmfTimers.forEach(function (tid) { clearTimeout(tid); });
+            }
+            window.__tholenDtmfTimers = [];
+          }
           function dial(label, seq) {
+            stopAllDtmfTimers();
             state.dtmfBuffer = seq;
             state.dtmfLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Gekozen: " + label + " (" + seq + ")");
-            seq.split("").forEach(function (ch, idx) { setTimeout(function () { playTone(ch); }, idx * 170); });
+            seq.split("").forEach(function (ch, idx) {
+              window.__tholenDtmfTimers.push(setTimeout(function () { playTone(ch); }, idx * 170));
+            });
             render();
           }
           return el("div", { className: "grid-2" }, [
@@ -3918,10 +4132,11 @@
                 el("button", { className: "btn btn-sm", type: "button", text: "IT Service (100#)", onClick: function () { dial("IT Service", "100#"); } }),
                 el("button", { className: "btn btn-sm", type: "button", text: "Helpdesk (200#)", onClick: function () { dial("Archivaris Helpdesk", "200#"); } }),
                 el("a", { className: "btn-link btn-sm", href: "tel:" + (state.dtmfBuffer || "0166668200"), text: "Telefoon-app (tel:)" }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Wis nummer", onClick: function () { state.dtmfBuffer = ""; render(); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Wis nummer", onClick: function () { stopAllDtmfTimers(); state.dtmfBuffer = ""; render(); } }),
                 el("button", {
                   className: "btn btn-sm", type: "button", text: "IT Desk Inspoelen",
                   onClick: function () {
+                    stopAllDtmfTimers();
                     if (window.__tholenDtmfCtx) { try { window.__tholenDtmfCtx.close(); } catch (e) {} window.__tholenDtmfCtx = null; }
                     state.dtmfBuffer = "";
                     state.dtmfLog = ["Sessie, audio en WebRTC gereset."];
@@ -3957,15 +4172,28 @@
               el("button", {
                 className: "btn btn-sm", type: "button", text: "Zelftest uitvoeren",
                 onClick: function () {
+                  const prevArrow = document.querySelector(".stage-arrow-prev");
+                  const nextArrow = document.querySelector(".stage-arrow-next");
                   const checks = [
                     state.stories.length > 0,
                     state.books.length > 0,
                     typeof sha256Hex === "function",
                     !!document.querySelector(".stage-logo-badge"),
-                    !!document.querySelector(".left-stage")
+                    !!document.querySelector(".left-stage"),
+                    !!(prevArrow && nextArrow),
+                    Array.isArray(state.orders) && Array.isArray(state.plans)
                   ];
                   const passed = checks.filter(Boolean).length;
                   showToast("Zelftest: " + passed + "/" + checks.length + " controles geslaagd.");
+                }
+              }),
+              el("button", {
+                className: "btn btn-sm", type: "button", text: "Wis opgeloste",
+                onClick: function () {
+                  state.bugs = state.bugs.filter(function (bg) { return bg.status !== "Opgelost"; });
+                  persistState();
+                  showToast("Opgeloste meldingen gewist.");
+                  render();
                 }
               }),
               el("button", {
@@ -4000,13 +4228,14 @@
               onClick: async function () {
                 if (!/^\d{4,8}$/.test(newPin.value.trim())) { showToast("Voer 4 tot 8 cijfers in."); return; }
                 state.pinHash = await sha256Hex(newPin.value.trim());
+                persistState();
                 newPin.value = "";
-                showToast("Pincode bijgewerkt voor deze sessie.");
+                showToast("Pincode opgeslagen en direct actief.");
               }
             }),
             el("button", {
               className: "btn btn-sm", type: "button", text: "Vergrendel beheer",
-              onClick: function () { state.cmsUnlocked = false; state.cmsOpen = false; render(); }
+              onClick: function () { stopAllDtmfTimers(); state.cmsUnlocked = false; state.cmsOpen = false; render(); }
             })
           ]),
           el("div", { className: "card" }, [
@@ -4016,7 +4245,14 @@
               className: "btn btn-primary btn-sm", type: "button", text: "Nu lokaal spoelen & herladen",
               onClick: async function () {
                 try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-                try { if (indexedDB.databases) (await indexedDB.databases()).forEach(function (d) { if (d.name) indexedDB.deleteDatabase(d.name); }); } catch (e) {}
+                try {
+                  if (mediaDb) { mediaDb.close(); mediaDb = null; }
+                  await new Promise(function (res) {
+                    const req = indexedDB.deleteDatabase(DB_NAME);
+                    req.onsuccess = req.onerror = req.onblocked = function () { res(); };
+                    setTimeout(res, 600);
+                  });
+                } catch (e) {}
                 window.location.reload();
               }
             })
@@ -4029,6 +4265,8 @@
          ======================================================================== */
       function render() {
         applyPrefs();
+        const prevCmsBox = document.getElementById("cms-modal-box");
+        const prevCmsScroll = (prevCmsBox && state.cmsOpen) ? prevCmsBox.scrollTop : 0;
         const root = document.getElementById("app");
         clearNode(root);
 
@@ -4346,7 +4584,12 @@
         /* LIGHTBOX MODAL */
         if (state.lightboxOpen && lightboxItems.length) {
           const item = lightboxItems[state.lightboxIdx] || lightboxItems[0];
-          root.appendChild(el("div", { className: "modal-overlay is-open", role: "dialog", "aria-modal": "true" }, [
+          root.appendChild(el("div", {
+            className: "modal-overlay is-open",
+            role: "dialog",
+            "aria-modal": "true",
+            onClick: function (e) { if (e.target === e.currentTarget) { state.lightboxOpen = false; render(); } }
+          }, [
             el("div", { className: "modal-box is-wide" }, [
               el("div", { className: "modal-head" }, [
                 el("h2", { text: item.name || "Foto" }),
@@ -4354,7 +4597,7 @@
               ]),
               el("div", { className: "modal-body", style: "text-align:center;" }, [
                 el("div", { style: "overflow:auto; max-height:66vh; margin-bottom:12px;" }, [
-                  el("img", { src: item.dataUrl, alt: item.name, style: "max-width:100%; transform:scale(" + state.lightboxZoom + "); transform-origin:top center;" })
+                  el("img", { src: item.dataUrl, alt: item.name, style: "width:" + Math.round(state.lightboxZoom * 100) + "%; max-width:none; height:auto; display:inline-block;" })
                 ]),
                 el("div", { className: "toolbar-row", style: "justify-content:center;" }, [
                   el("button", { className: "btn btn-sm", type: "button", text: "Zoom +", onClick: function () { state.lightboxZoom = Math.min(2.5, state.lightboxZoom + 0.25); render(); } }),
@@ -4387,7 +4630,12 @@
             }
           }
           pinIn.addEventListener("keydown", function (e) { if (e.key === "Enter") verifyPin(); });
-          root.appendChild(el("div", { className: "modal-overlay is-open", role: "dialog", "aria-modal": "true" }, [
+          root.appendChild(el("div", {
+            className: "modal-overlay is-open",
+            role: "dialog",
+            "aria-modal": "true",
+            onClick: function (e) { if (e.target === e.currentTarget) { state.pinModalOpen = false; render(); } }
+          }, [
             el("div", { className: "modal-box" }, [
               el("div", { className: "modal-head" }, [
                 el("h2", { text: "Beheer & Techniek — Pincode" }),
@@ -4420,25 +4668,30 @@
             ["fouten", "9. Fouten & controle"],
             ["pincode", "10. Pincode & wissen"]
           ];
-          root.appendChild(el("div", { className: "modal-overlay is-open", role: "dialog", "aria-modal": "true" }, [
-            el("div", { className: "modal-box is-wide" }, [
-              el("div", { className: "modal-head" }, [
-                el("h2", { text: "Beheer & Techniek — Archief Tholen" }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.cmsOpen = false; render(); } })
-              ]),
-              el("div", { className: "modal-body" }, [
-                el("div", { className: "tabs-bar" }, tabs.map(function (t) {
-                  return el("button", {
-                    className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""),
-                    type: "button",
-                    text: t[1],
-                    onClick: function () { state.cmsTab = t[0]; render(); }
-                  });
-                })),
-                renderCmsContent()
-              ])
+          const cmsModalBox = el("div", { className: "modal-box is-wide", id: "cms-modal-box" }, [
+            el("div", { className: "modal-head" }, [
+              el("h2", { text: "Beheer & Techniek — Archief Tholen" }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { stopAllDtmfTimers(); state.cmsOpen = false; render(); } })
+            ]),
+            el("div", { className: "modal-body" }, [
+              el("div", { className: "tabs-bar" }, tabs.map(function (t) {
+                return el("button", {
+                  className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""),
+                  type: "button",
+                  text: t[1],
+                  onClick: function () { stopAllDtmfTimers(); state.cmsTab = t[0]; render(); }
+                });
+              })),
+              renderCmsContent()
             ])
-          ]));
+          ]);
+          root.appendChild(el("div", {
+            className: "modal-overlay is-open",
+            role: "dialog",
+            "aria-modal": "true",
+            onClick: function (e) { if (e.target === e.currentTarget) { stopAllDtmfTimers(); state.cmsOpen = false; render(); } }
+          }, [cmsModalBox]));
+          if (prevCmsScroll > 0) cmsModalBox.scrollTop = prevCmsScroll;
         }
 
         mountStageContent(stageLayer);
@@ -4453,7 +4706,7 @@
         if (e.key === "Escape") {
           if (state.lightboxOpen) { state.lightboxOpen = false; render(); }
           else if (state.pinModalOpen) { state.pinModalOpen = false; render(); }
-          else if (state.cmsOpen) { state.cmsOpen = false; render(); }
+          else if (state.cmsOpen) { stopAllDtmfTimers(); state.cmsOpen = false; render(); }
           else if (state.rightDrawerOpen) { state.rightDrawerOpen = false; render(); }
           else if (state.leftDrawerOpen) { state.leftDrawerOpen = false; render(); }
         }
@@ -4463,7 +4716,7 @@
          15. INITIALISATIE
          ======================================================================== */
       window.onload = async function () {
-        state.pinHash = await sha256Hex("1330");
+        if (!state.pinHash) state.pinHash = await sha256Hex("1330");
         await openMediaDb();
         state.photos = await dbGetAll("fotos");
         const vids = await dbGetAll("videos");
