@@ -1433,7 +1433,14 @@
         currentStoryIdx: 0,
         selectedBookId: (saved.books && saved.books[0] ? saved.books[0].id : INITIAL_BOOKS[0].id),
         bookSamplePage: 0,
-        cart: [],
+        cart: Array.isArray(saved.cart) ? saved.cart.filter(function (c) { return c && c.id && Number(c.qty) > 0; }) : [],
+        checkout: Object.assign({
+          name: "",
+          email: "",
+          address: "",
+          delivery: "bezorgen",      // bezorgen | afhalen
+          visitorPodUri: ""
+        }, saved.checkout || {}),
         activeDiscountCode: "",
         appliedDiscount: null,
         lastReceipt: null,
@@ -1447,6 +1454,7 @@
         sidebarLabel: "",
         shopQuery: "",
         shopCategory: "",
+        shopSort: "standaard",       // standaard | prijs-laag | prijs-hoog | titel
         // Media-status
         photos: [],
         videos: {},
@@ -1489,6 +1497,8 @@
             orders: state.orders,
             notes: state.notes,
             bugs: state.bugs,
+            cart: state.cart,
+            checkout: state.checkout,
             profile: state.profile,
             solid: state.solid,
             shopConfig: state.shopConfig,
@@ -2388,38 +2398,123 @@
       /* ========================================================================
          9. WINKELWAGEN, KASSAMODULE & QR-CODE (LATER BESTELLEN)
          ======================================================================== */
+      function resolveCartEntry(entry) {
+        if (!entry || !entry.id) return null;
+        if (entry.type === "plan") {
+          const p = state.plans.find(function (x) { return x.id === entry.id && x.active; });
+          if (!p) return null;
+          return {
+            type: "plan",
+            id: p.id,
+            title: "Abonnement: " + p.name + " (" + p.period + ")",
+            price: Number(p.price || 0),
+            vat: 9,
+            physical: false,
+            maxStock: 1
+          };
+        }
+        const b = state.books.find(function (x) { return x.id === entry.id && x.active; });
+        if (!b) return null;
+        return {
+          type: "book",
+          id: b.id,
+          title: b.title,
+          price: Number(b.price || 0),
+          vat: Number(b.vat) === 21 ? 21 : 9,
+          physical: true,
+          maxStock: Math.max(0, Number(b.stock || 0))
+        };
+      }
+
       function addToCart(bookId) {
-        const book = state.books.find(function (b) { return b.id === bookId; });
-        if (!book || book.stock <= 0) { showToast("Dit artikel is uitverkocht."); return; }
-        const existing = state.cart.find(function (c) { return c.id === bookId; });
+        const book = state.books.find(function (b) { return b.id === bookId && b.active; });
+        if (!book || book.stock <= 0) { showToast("Dit artikel is uitverkocht of niet beschikbaar."); return; }
+        const existing = state.cart.find(function (c) { return c.id === bookId && c.type !== "plan"; });
         if (existing) {
-          if (existing.qty >= book.stock) { showToast("Maximale voorraad bereikt."); return; }
+          if (existing.qty >= book.stock) { showToast("Maximale voorraad (" + book.stock + ") bereikt."); return; }
           existing.qty += 1;
         } else {
-          state.cart.push({ id: book.id, qty: 1 });
+          state.cart.push({ type: "book", id: book.id, qty: 1 });
         }
+        persistState();
         showToast("Toegevoegd aan winkelwagen: " + book.title);
         render();
       }
 
-      function computeCartTotals() {
-        let sub9 = 0, sub21 = 0, count = 0;
-        state.cart.forEach(function (c) {
-          const b = state.books.find(function (x) { return x.id === c.id; });
-          if (!b) return;
-          const line = b.price * c.qty;
-          count += c.qty;
-          if (Number(b.vat) === 21) sub21 += line; else sub9 += line;
+      function addPlanToCart(planId) {
+        const plan = state.plans.find(function (p) { return p.id === planId && p.active; });
+        if (!plan) { showToast("Dit abonnement is niet beschikbaar."); return; }
+        if (Number(plan.price || 0) <= 0) {
+          state.prefs.subscribedPlan = plan.id;
+          state.prefs.unsubscribed = false;
+          persistState();
+          showToast("Gratis pakket geactiveerd: " + plan.name);
+          render();
+          return;
+        }
+        /* Vervang eventueel eerder gekozen abonnement in winkelwagen */
+        state.cart = state.cart.filter(function (c) { return c.type !== "plan"; });
+        state.cart.push({ type: "plan", id: plan.id, qty: 1 });
+        persistState();
+        showToast("Abonnement toegevoegd aan de kassa: " + plan.name);
+        render();
+        setTimeout(function () {
+          const kassa = document.getElementById("sec-kassa");
+          if (kassa) kassa.scrollIntoView({ behavior: "smooth" });
+        }, 40);
+      }
+
+      function removeCartItem(entryId, entryType) {
+        state.cart = state.cart.filter(function (c) {
+          return !(c.id === entryId && (c.type || "book") === (entryType || "book"));
         });
+        persistState();
+        render();
+      }
+
+      function computeCartTotals() {
+        let sub9 = 0, sub21 = 0, count = 0, hasPhysical = false;
+        state.cart.forEach(function (c) {
+          const item = resolveCartEntry(c);
+          if (!item) return;
+          const qty = item.type === "plan" ? 1 : Math.min(Math.max(1, Number(c.qty || 1)), item.maxStock);
+          if (qty <= 0) return;
+          const line = item.price * qty;
+          count += qty;
+          if (item.physical) hasPhysical = true;
+          if (item.vat === 21) sub21 += line; else sub9 += line;
+        });
+
+        /* Valideer kortingscode live tegen actieve codes in CMS */
+        let validDisc = null;
+        if (state.appliedDiscount && state.appliedDiscount.code) {
+          validDisc = state.discounts.find(function (d) {
+            return d.active && d.code.toUpperCase() === state.appliedDiscount.code.toUpperCase();
+          }) || null;
+          state.appliedDiscount = validDisc;
+        }
+
         const subtotal = sub9 + sub21;
-        const discPct = state.appliedDiscount ? state.appliedDiscount.percent : 0;
+        const discPct = validDisc ? Math.max(0, Math.min(100, Number(validDisc.percent || 0))) : 0;
         const discount = subtotal * (discPct / 100);
         const afterDisc = Math.max(0, subtotal - discount);
-        const shipping = (count === 0 || afterDisc >= state.shopConfig.freeShippingThreshold) ? 0 : state.shopConfig.shippingCost;
+        const isPickup = state.checkout.delivery === "afhalen";
+        const shipping = (count === 0 || !hasPhysical || isPickup || afterDisc >= Number(state.shopConfig.freeShippingThreshold || 0))
+          ? 0
+          : Math.max(0, Number(state.shopConfig.shippingCost || 0));
         const total = afterDisc + shipping;
         const btw9 = (sub9 * (1 - discPct / 100)) * (9 / 109);
         const btw21 = ((sub21 * (1 - discPct / 100)) + shipping) * (21 / 121);
-        return { count: count, subtotal: subtotal, discount: discount, shipping: shipping, total: total, btw9: btw9, btw21: btw21 };
+        return {
+          count: count,
+          hasPhysical: hasPhysical,
+          subtotal: subtotal,
+          discount: discount,
+          shipping: shipping,
+          total: total,
+          btw9: btw9,
+          btw21: btw21
+        };
       }
 
       function drawPseudoQr(canvas, payload) {
@@ -2453,14 +2548,39 @@
         }
       }
 
+      function buildOrderTurtle(orderObj, containerUri) {
+        const base = (containerUri || state.shopConfig.kioskPodUri || "https://pod.example.org/public/archief-tholen/orders/").replace(/\/?$/, "/");
+        const esc = function (v) { return String(v == null ? "" : v).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " "); };
+        const lines = [
+          "@prefix schema: <https://schema.org/> .",
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "<" + base + encodeURIComponent(orderObj.id) + "#order> a schema:Order ;",
+          '  schema:orderNumber "' + esc(orderObj.id) + '" ;',
+          '  schema:customer "' + esc(orderObj.customer || "Bezoeker") + '" ;',
+          '  schema:paymentMethod "' + esc(orderObj.method || "") + '" ;',
+          '  schema:orderStatus "' + esc(orderObj.status || "Nieuw") + '" ;',
+          '  schema:price "' + Number((orderObj.totals && orderObj.totals.total) || 0).toFixed(2) + '" ;',
+          '  schema:priceCurrency "EUR" ;',
+          '  dcterms:description "' + esc((orderObj.items || []).map(function (it) { return it.qty + "x " + it.title; }).join("; ")) + '" .'
+        ];
+        return lines.join("\n");
+      }
+
       async function placeOrder(methodLabel) {
         const totals = computeCartTotals();
         if (totals.count === 0) { showToast("Uw winkelwagen is leeg."); return; }
 
+        if (totals.hasPhysical && state.checkout.delivery === "bezorgen" && !clean(state.checkout.name)) {
+          showToast("Vul uw naam in bij de klantgegevens om af te rekenen.");
+          const nm = document.getElementById("checkout-name-in");
+          if (nm) nm.focus();
+          return;
+        }
+
         if (methodLabel === "W3C Payment Request API" && state.shopConfig.w3cPaymentEnabled && ("PaymentRequest" in window)) {
           try {
             const req = new PaymentRequest([{ supportedMethods: "basic-card" }], {
-              total: { label: "Archief Tholen Boekwinkel", amount: { currency: "EUR", value: totals.total.toFixed(2) } }
+              total: { label: "Archief Tholen Boekwinkel & Kringen", amount: { currency: "EUR", value: totals.total.toFixed(2) } }
             });
             await req.show();
           } catch (e) {
@@ -2473,35 +2593,51 @@
         }
 
         const items = state.cart.map(function (c) {
-          const b = state.books.find(function (x) { return x.id === c.id; });
-          if (!b || !b.active || b.stock <= 0) return null;
-          const qty = Math.min(c.qty, Math.max(0, b.stock));
-          return { id: c.id, title: b.title, qty: qty, price: b.price, vat: b.vat };
-        }).filter(function (it) { return it && it.qty > 0; });
+          const item = resolveCartEntry(c);
+          if (!item) return null;
+          const qty = item.type === "plan" ? 1 : Math.min(Math.max(1, Number(c.qty || 1)), item.maxStock);
+          if (qty <= 0) return null;
+          return { type: item.type, id: item.id, title: item.title, qty: qty, price: item.price, vat: item.vat };
+        }).filter(Boolean);
 
         if (!items.length) {
-          showToast("De geselecteerde artikelen zijn niet meer op voorraad.");
+          showToast("De geselecteerde artikelen zijn niet meer beschikbaar.");
           state.cart = [];
+          persistState();
           render();
           return;
         }
 
+        let purchasedPlanId = "";
         items.forEach(function (it) {
-          const b = state.books.find(function (x) { return x.id === it.id; });
-          if (b) b.stock = Math.max(0, b.stock - it.qty);
+          if (it.type === "plan") {
+            purchasedPlanId = it.id;
+          } else {
+            const b = state.books.find(function (x) { return x.id === it.id; });
+            if (b) b.stock = Math.max(0, Number(b.stock || 0) - it.qty);
+          }
         });
 
+        if (purchasedPlanId) {
+          state.prefs.subscribedPlan = purchasedPlanId;
+          state.prefs.unsubscribed = false;
+        }
+
+        const custName = clean(state.checkout.name) || "Online bezoeker";
+        const custDetail = [custName, clean(state.checkout.email), state.checkout.delivery === "afhalen" ? "Afhalen bij Archief Tholen" : clean(state.checkout.address)].filter(Boolean).join(" • ");
         const orderId = "AT-" + Date.now().toString().slice(-6);
         const orderObj = {
           id: orderId,
           date: new Date().toLocaleString("nl-NL"),
-          customer: "Online bezoeker",
+          customer: custDetail,
+          delivery: state.checkout.delivery,
           method: methodLabel,
-          status: "Betaald",
+          status: methodLabel === "SEPA-overboeking" ? "Nieuw" : "Betaald",
           trackTrace: "",
-          note: "",
-          stockDeducted: true,
+          note: state.checkout.delivery === "afhalen" ? "Klant haalt bestelling op bij Archief Tholen." : "",
+          stockDeducted: items.some(function (it) { return it.type === "book"; }),
           restocked: false,
+          discountCode: state.appliedDiscount ? state.appliedDiscount.code : "",
           items: items,
           totals: totals
         };
@@ -2512,28 +2648,55 @@
         state.appliedDiscount = null;
         state.activeDiscountCode = "";
         persistState();
-        showToast("Bestelling " + orderId + " bevestigd!");
+        showToast("Bestelling " + orderId + " bevestigd!" + (purchasedPlanId ? " Uw abonnement is nu actief." : ""));
         render();
       }
 
-      async function createKioskQrOrder() {
+      async function createKioskQrOrder(sendToPod) {
         const totals = computeCartTotals();
-        if (totals.count === 0) { showToast("Voeg eerst een boek toe aan de winkelwagen."); return; }
+        if (totals.count === 0) { showToast("Voeg eerst een boek of abonnement toe aan de winkelwagen."); return; }
         const id = "QR-" + Date.now().toString().slice(-6);
         const items = state.cart.map(function (c) {
-          const b = state.books.find(function (x) { return x.id === c.id; });
-          return { id: c.id, title: b ? b.title : c.id, qty: c.qty, price: b ? b.price : 0, vat: b ? b.vat : 9 };
-        });
-        const ttl = [
-          "@prefix schema: <https://schema.org/> .",
-          "<" + state.shopConfig.kioskPodUri + id + "#order> a schema:Order ;",
-          '  schema:orderNumber "' + id + '" ;',
-          '  schema:price "' + totals.total.toFixed(2) + '" ;',
-          '  schema:priceCurrency "EUR" .'
-        ].join("\n");
+          const item = resolveCartEntry(c);
+          return item ? { type: item.type, id: item.id, title: item.title, qty: item.type === "plan" ? 1 : c.qty, price: item.price, vat: item.vat } : null;
+        }).filter(Boolean);
+
+        const targetPod = clean(state.checkout.visitorPodUri) || state.shopConfig.kioskPodUri;
+        const orderObj = {
+          id: id,
+          date: new Date().toLocaleString("nl-NL"),
+          customer: (clean(state.checkout.name) || "Kiosk-bezoeker") + " (QR/POD)",
+          delivery: state.checkout.delivery,
+          method: "Later bestellen (QR/POD)",
+          status: "Nieuw",
+          trackTrace: "",
+          note: "QR-reservering voor POD: " + targetPod,
+          stockDeducted: false,
+          restocked: false,
+          items: items,
+          totals: totals
+        };
+        const ttl = buildOrderTurtle(orderObj, targetPod);
         const hash = await sha256Hex(ttl);
-        state.kioskQrOrder = { id: id, items: items, total: totals.total, ttl: ttl, hash: hash, podStatus: "Gereed voor POD of meenemen via QR." };
-        state.orders.unshift({ id: id, date: new Date().toLocaleString("nl-NL"), customer: "Kiosk-bezoeker (QR/POD)", method: "Later bestellen (QR/POD)", status: "Nieuw", trackTrace: "", note: "Kiosk QR-reservering", stockDeducted: false, restocked: false, items: items, totals: totals, hash: hash });
+        orderObj.hash = hash;
+
+        let podStatus = "Scan de QR-code of download de .ttl bon om later thuis te bestellen.";
+        if (sendToPod && targetPod) {
+          try {
+            const resp = await fetch(targetPod, {
+              method: "POST",
+              headers: { "Content-Type": "text/turtle; charset=utf-8", "Slug": id + ".ttl" },
+              body: ttl
+            });
+            if (resp.ok) podStatus = "Verzonden naar uw Solid POD (" + targetPod + ") — HTTP " + resp.status + ".";
+            else podStatus = "Solid POD gaf HTTP " + resp.status + " — gebruik de QR-code of download de .ttl bon.";
+          } catch (err) {
+            podStatus = "Offline of CORS-beperking op Solid POD — gebruik de QR-code of download de .ttl bon voor thuis.";
+          }
+        }
+
+        state.kioskQrOrder = { id: id, items: items, total: totals.total, ttl: ttl, hash: hash, podUri: targetPod, podStatus: podStatus };
+        state.orders.unshift(orderObj);
         persistState();
         showToast("QR-reservering " + id + " aangemaakt voor later bestellen.");
         render();
@@ -2780,8 +2943,12 @@
           return mCat && mQ;
         });
 
+        if (state.shopSort === "prijs-laag") filtered.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+        else if (state.shopSort === "prijs-hoog") filtered.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+        else if (state.shopSort === "titel") filtered.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "nl"); });
+
         if (!filtered.length) {
-          container.appendChild(el("p", { text: "Geen uitgaven gevonden voor uw zoekopdracht." }));
+          container.appendChild(el("p", { text: "Geen uitgaven gevonden voor uw zoekopdracht of categorie." }));
           return;
         }
 
@@ -2823,35 +2990,59 @@
       function renderPageWinkel() {
         const totals = computeCartTotals();
         const booksGrid = el("div", { className: "grid-3", id: "shop-books-grid" });
-        const discIn = el("input", { type: "text", placeholder: "Kortingscode (bijv. KRING1609)", value: state.activeDiscountCode, style: "max-width:240px;" });
+        const categories = [];
+        state.books.forEach(function (b) {
+          if (b.active && b.category && categories.indexOf(b.category) === -1) categories.push(b.category);
+        });
+
+        const discIn = el("input", {
+          type: "text",
+          placeholder: "Kortingscode (bijv. KRING1609)",
+          value: state.activeDiscountCode,
+          style: "max-width:240px;"
+        });
+        function applyDiscountInput() {
+          const code = discIn.value.trim().toUpperCase();
+          state.activeDiscountCode = code;
+          const found = state.discounts.find(function (d) { return d.active && d.code.toUpperCase() === code; });
+          if (found) { state.appliedDiscount = found; showToast("Kortingscode toegepast: " + found.percent + "%"); }
+          else { state.appliedDiscount = null; showToast("Ongeldige of inactieve kortingscode."); }
+          render();
+        }
+        discIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); applyDiscountInput(); } });
+
+        const podUriIn = el("input", {
+          type: "url",
+          placeholder: "Uw eigen Solid POD URI (optioneel)",
+          value: state.checkout.visitorPodUri || state.shopConfig.kioskPodUri,
+          style: "flex:1; min-width:220px;",
+          onInput: function (e) { state.checkout.visitorPodUri = e.target.value; }
+        });
 
         const qrCanvas = state.kioskQrOrder ? el("canvas", { id: "kiosk-qr-canvas", style: "border:2px solid var(--brand); border-radius:8px;" }) : null;
         if (qrCanvas && state.kioskQrOrder) {
           drawPseudoQr(qrCanvas, state.kioskQrOrder.id + "|" + state.kioskQrOrder.hash);
         }
 
+        const w3cSupported = ("PaymentRequest" in window) && state.shopConfig.w3cPaymentEnabled;
+
         const section = el("section", {}, [
-          /* Abonnementen */
+          /* Abonnementen (Lid worden — direct gekoppeld aan kassa) */
           el("div", { className: "card", id: "sec-lid-worden" }, [
             el("h2", { text: "Lid worden — Kringplatform voor Vergeten Streekgeschiedenis" }),
-            el("p", { text: "Steun het historisch onderzoek voor de kringen rond Tholen, Steenbergen en Zeeland. Kies uw abonnement of ontvang direct de privé-podcast." }),
+            el("p", { text: "Steun het historisch onderzoek voor de kringen rond Tholen, Steenbergen en Zeeland. Gratis pakketten zijn direct actief; betaalde pakketten rekent u veilig af in de W3C Kassamodule hieronder." }),
             el("div", { className: "grid-2" }, state.plans.filter(function (p) { return p.active; }).map(function (p) {
               const isCur = state.prefs.subscribedPlan === p.id && !state.prefs.unsubscribed;
-              return el("div", { style: "background:var(--bg); border:2px solid " + (isCur ? "var(--brand)" : "var(--border)") + "; border-radius:10px; padding:14px;" }, [
+              const inCart = state.cart.some(function (c) { return c.type === "plan" && c.id === p.id; });
+              return el("div", { style: "background:var(--bg); border:2px solid " + (isCur ? "var(--brand)" : "var(--border)") + "; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px;" }, [
                 el("strong", { text: p.name, style: "color:var(--brand); font-size:1.05rem;" }),
-                el("div", { text: (p.price === 0 ? "Gratis" : euro(p.price)) + " — " + p.period, style: "font-weight:800; margin:4px 0;" }),
-                el("p", { text: p.perks, style: "font-size:0.86rem; margin:0 0 10px 0;" }),
+                el("div", { text: (Number(p.price) === 0 ? "Gratis" : euro(p.price)) + " — " + p.period, style: "font-weight:800;" }),
+                el("p", { text: p.perks, style: "font-size:0.86rem; margin:0 0 6px 0; flex:1;" }),
                 el("button", {
-                  className: "btn btn-sm " + (isCur ? "btn-active" : "btn-primary"),
+                  className: "btn btn-sm " + (isCur || inCart ? "btn-active" : "btn-primary"),
                   type: "button",
-                  text: isCur ? "Uw huidige pakket" : "Kies dit pakket",
-                  onClick: function () {
-                    state.prefs.subscribedPlan = p.id;
-                    state.prefs.unsubscribed = false;
-                    persistState();
-                    showToast("Pakket gekozen: " + p.name);
-                    render();
-                  }
+                  text: isCur ? "Uw huidige pakket" : (inCart ? "Staat in winkelwagen ✓" : (Number(p.price) === 0 ? "Gratis activeren" : "Kies & naar kassa")),
+                  onClick: function () { addPlanToCart(p.id); }
                 })
               ]);
             })),
@@ -2880,10 +3071,10 @@
             ])
           ]),
 
-          /* Boekwinkel */
+          /* Boekwinkel met zoeken, categoriefilter & sortering */
           el("div", { className: "card", id: "sec-winkel" }, [
             el("h2", { text: "Boekwinkel" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
               el("input", {
                 type: "search",
                 placeholder: "Zoek op titel, auteur of onderwerp...",
@@ -2893,69 +3084,158 @@
                   state.shopQuery = e.target.value;
                   renderShopBooksGrid(booksGrid);
                 }
-              })
+              }),
+              el("select", {
+                style: "max-width:210px;",
+                "aria-label": "Sorteer uitgaven",
+                onChange: function (e) { state.shopSort = e.target.value; renderShopBooksGrid(booksGrid); }
+              }, [
+                ["standaard", "Sorteren: Standaard"],
+                ["prijs-laag", "Prijs: laag → hoog"],
+                ["prijs-hoog", "Prijs: hoog → laag"],
+                ["titel", "Titel: A – Z"]
+              ].map(function (o) {
+                return el("option", { value: o[0], selected: state.shopSort === o[0] ? "true" : null, text: o[1] });
+              }))
             ]),
+            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+              el("button", {
+                className: "btn btn-sm" + (!state.shopCategory ? " btn-active" : ""),
+                type: "button",
+                text: "Alle categorieën",
+                onClick: function () { state.shopCategory = ""; render(); }
+              })
+            ].concat(categories.map(function (cat) {
+              return el("button", {
+                className: "btn btn-sm" + (state.shopCategory === cat ? " btn-active" : ""),
+                type: "button",
+                text: cat,
+                onClick: function () { state.shopCategory = cat; render(); }
+              });
+            }))),
             booksGrid
           ]),
 
           /* W3C Kassamodule & Winkelwagen */
           el("div", { className: "card", id: "sec-kassa" }, [
-            el("h2", { text: "Winkelwagen & W3C Kassamodule (" + totals.count + ")" }),
+            el("div", { style: "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;" }, [
+              el("h2", { text: "Winkelwagen & W3C Kassamodule (" + totals.count + ")", style: "margin:0;" }),
+              el("span", { className: "pill", text: w3cSupported ? "W3C Payment Request: Actief" : "Offline / Veilige Kassa" })
+            ]),
             state.cart.length === 0
-              ? el("p", { text: "Uw winkelwagen is nog leeg." })
+              ? el("p", { text: "Uw winkelwagen is nog leeg. Kies hierboven een uitgave of abonnement." })
               : el("div", {}, [
                   el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-bottom:12px;" }, state.cart.map(function (c) {
-                    const b = state.books.find(function (x) { return x.id === c.id; });
-                    if (!b) return null;
+                    const item = resolveCartEntry(c);
+                    if (!item) return null;
                     return el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);" }, [
-                      el("strong", { text: b.title }),
+                      el("div", {}, [
+                        el("strong", { text: item.title }),
+                        el("div", { text: euro(item.price) + " p.st. (" + item.vat + "% BTW)", style: "font-size:0.8rem; color:var(--muted);" })
+                      ]),
                       el("div", { className: "toolbar-row" }, [
-                        el("button", { className: "btn btn-sm", type: "button", text: "−", onClick: function () { c.qty -= 1; if (c.qty <= 0) state.cart = state.cart.filter(function (x) { return x.id !== c.id; }); render(); } }),
-                        el("span", { text: String(c.qty), style: "font-weight:800; min-width:24px; text-align:center;" }),
-                        el("button", { className: "btn btn-sm", type: "button", text: "+", onClick: function () { addToCart(b.id); } }),
-                        el("span", { text: euro(b.price * c.qty), style: "font-weight:700;" })
+                        item.type === "book" ? el("button", {
+                          className: "btn btn-sm", type: "button", text: "−",
+                          onClick: function () { c.qty -= 1; if (c.qty <= 0) removeCartItem(c.id, "book"); else { persistState(); render(); } }
+                        }) : null,
+                        el("span", { text: String(item.type === "plan" ? 1 : c.qty), style: "font-weight:800; min-width:24px; text-align:center;" }),
+                        item.type === "book" ? el("button", { className: "btn btn-sm", type: "button", text: "+", onClick: function () { addToCart(c.id); } }) : null,
+                        el("span", { text: euro(item.price * (item.type === "plan" ? 1 : c.qty)), style: "font-weight:700; min-width:68px; text-align:right;" }),
+                        el("button", { className: "btn btn-sm", type: "button", "aria-label": "Verwijder artikel", text: "✕", onClick: function () { removeCartItem(c.id, c.type || "book"); } })
                       ])
                     ]);
                   })),
-                  el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-                    discIn,
+
+                  /* Kortingscode + Winkelwagen legen */
+                  el("div", { className: "toolbar-row", style: "margin-bottom:12px; justify-content:space-between;" }, [
+                    el("div", { className: "toolbar-row" }, [
+                      discIn,
+                      el("button", { className: "btn btn-sm", type: "button", text: "Pas kortingscode toe", onClick: applyDiscountInput }),
+                      state.appliedDiscount ? el("button", {
+                        className: "btn btn-sm", type: "button", text: "Verwijder code",
+                        onClick: function () { state.appliedDiscount = null; state.activeDiscountCode = ""; render(); }
+                      }) : null
+                    ]),
                     el("button", {
-                      className: "btn btn-sm",
-                      type: "button",
-                      text: "Pas kortingscode toe",
-                      onClick: function () {
-                        const code = discIn.value.trim().toUpperCase();
-                        state.activeDiscountCode = code;
-                        const found = state.discounts.find(function (d) { return d.active && d.code.toUpperCase() === code; });
-                        if (found) { state.appliedDiscount = found; showToast("Kortingscode toegepast: " + found.percent + "%"); }
-                        else { state.appliedDiscount = null; showToast("Ongeldige of inactieve kortingscode."); }
-                        render();
-                      }
+                      className: "btn btn-sm", type: "button", text: "Winkelwagen legen",
+                      onClick: function () { state.cart = []; state.appliedDiscount = null; persistState(); showToast("Winkelwagen geleegd."); render(); }
                     })
                   ]),
+
+                  /* Klant- en bezorggegevens */
+                  el("div", { style: "background:var(--bg); padding:14px; border-radius:8px; border:1.5px solid var(--border); margin-bottom:12px;" }, [
+                    el("strong", { text: "Uw gegevens & levering", style: "color:var(--brand); display:block; margin-bottom:8px;" }),
+                    el("div", { className: "grid-2" }, [
+                      el("div", {}, [
+                        el("label", { className: "form-lbl", for: "checkout-name-in", text: "Naam:" }),
+                        el("input", { id: "checkout-name-in", type: "text", placeholder: "Uw voor- en achternaam", value: state.checkout.name, onInput: function (e) { state.checkout.name = e.target.value; } })
+                      ]),
+                      el("div", {}, [
+                        el("label", { className: "form-lbl", text: "E-mailadres (voor digitale bon):" }),
+                        el("input", { type: "email", placeholder: "naam@voorbeeld.nl", value: state.checkout.email, onInput: function (e) { state.checkout.email = e.target.value; } })
+                      ]),
+                      totals.hasPhysical ? el("div", {}, [
+                        el("label", { className: "form-lbl", text: "Leveringswijze:" }),
+                        el("div", { className: "toolbar-row" }, [
+                          el("button", {
+                            className: "btn btn-sm" + (state.checkout.delivery !== "afhalen" ? " btn-active" : ""),
+                            type: "button",
+                            text: "Bezorgen (" + (totals.subtotal - totals.discount >= state.shopConfig.freeShippingThreshold ? "Gratis" : euro(state.shopConfig.shippingCost)) + ")",
+                            onClick: function () { state.checkout.delivery = "bezorgen"; persistState(); render(); }
+                          }),
+                          el("button", {
+                            className: "btn btn-sm" + (state.checkout.delivery === "afhalen" ? " btn-active" : ""),
+                            type: "button",
+                            text: "Afhalen Archief Tholen (Gratis)",
+                            onClick: function () { state.checkout.delivery = "afhalen"; persistState(); render(); }
+                          })
+                        ])
+                      ]) : null,
+                      (totals.hasPhysical && state.checkout.delivery !== "afhalen") ? el("div", {}, [
+                        el("label", { className: "form-lbl", text: "Bezorgadres (straat, postcode & plaats):" }),
+                        el("input", { type: "text", placeholder: "Bijv. Hoogstraat 12, 4691 CB Tholen", value: state.checkout.address, onInput: function (e) { state.checkout.address = e.target.value; } })
+                      ]) : null
+                    ])
+                  ]),
+
+                  /* Totaaloverzicht + BTW */
                   el("div", { style: "background:var(--bg); padding:12px; border-radius:8px; border:1.5px solid var(--brand); font-size:0.9rem; margin-bottom:12px;" }, [
                     el("div", { text: "Subtotaal: " + euro(totals.subtotal) }),
-                    totals.discount > 0 ? el("div", { text: "Korting (" + state.appliedDiscount.code + "): − " + euro(totals.discount) }) : null,
-                    el("div", { text: "Verzendkosten: " + (totals.shipping === 0 ? "Gratis" : euro(totals.shipping)) }),
+                    totals.discount > 0 ? el("div", { text: "Korting (" + state.appliedDiscount.code + " — " + state.appliedDiscount.percent + "%): − " + euro(totals.discount) }) : null,
+                    el("div", { text: "Verzendkosten: " + (totals.shipping === 0 ? "Gratis" : euro(totals.shipping)) + (totals.hasPhysical && totals.shipping > 0 ? (" (gratis vanaf " + euro(state.shopConfig.freeShippingThreshold) + ")") : "") }),
                     el("div", { text: "Waarvan BTW 9%: " + euro(totals.btw9) + " • BTW 21%: " + euro(totals.btw21), style: "font-size:0.82rem; color:var(--muted);" }),
-                    el("div", { text: "Totaal te betalen: " + euro(totals.total), style: "font-weight:800; font-size:1.1rem; color:var(--brand); margin-top:4px;" })
+                    el("div", { text: "Totaal te betalen: " + euro(totals.total), style: "font-weight:800; font-size:1.12rem; color:var(--brand); margin-top:4px;" })
                   ]),
-                  el("div", { className: "toolbar-row" }, [
+
+                  /* Betaalmethoden */
+                  el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
                     el("button", { className: "btn btn-primary", type: "button", text: "Afrekenen (W3C Payment Request)", onClick: function () { placeOrder("W3C Payment Request API"); } }),
                     el("button", { className: "btn", type: "button", text: "SEPA-overboeking (" + state.shopConfig.iban + ")", onClick: function () { placeOrder("SEPA-overboeking"); } }),
-                    el("button", { className: "btn", type: "button", text: "Lokale Kringkas", onClick: function () { placeOrder("Lokale Kringkas"); } }),
-                    el("button", { className: "btn btn-accent", type: "button", text: "Later bestellen (QR-code / POD)", onClick: createKioskQrOrder })
+                    el("button", { className: "btn", type: "button", text: "Lokale Kringkas", onClick: function () { placeOrder("Lokale Kringkas"); } })
+                  ]),
+
+                  /* Later bestellen via QR-code of eigen Solid POD */
+                  el("div", { style: "background:var(--bg); padding:12px; border-radius:8px; border:1.5px dashed var(--accent);" }, [
+                    el("strong", { text: "Later bestellen (Kiosk / Eigen Solid POD)", style: "color:var(--brand); font-size:0.9rem;" }),
+                    el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                      podUriIn,
+                      el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Maak QR-code voor later", onClick: function () { createKioskQrOrder(false); } }),
+                      el("button", { className: "btn btn-sm", type: "button", text: "Verstuur naar mijn Solid POD", onClick: function () { createKioskQrOrder(true); } })
+                    ])
                   ])
                 ]),
 
             /* QR-code voor later bestellen */
             state.kioskQrOrder ? el("div", { style: "margin-top:16px; background:var(--bg); border:2px solid var(--accent); border-radius:10px; padding:14px;" }, [
-              el("h3", { text: "Later bestellen — QR-code (" + state.kioskQrOrder.id + ")" }),
-              el("div", { style: "display:flex; gap:16px; flex-wrap:wrap; align-items:center;" }, [
+              el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px;" }, [
+                el("h3", { text: "Later bestellen — QR-code (" + state.kioskQrOrder.id + ")", style: "margin:0;" }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.kioskQrOrder = null; render(); } })
+              ]),
+              el("div", { style: "display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-top:10px;" }, [
                 qrCanvas,
                 el("div", { style: "flex:1; min-width:200px; font-size:0.86rem;" }, [
                   el("div", { text: "Totaalbedrag: " + euro(state.kioskQrOrder.total), style: "font-weight:800;" }),
-                  el("div", { text: state.kioskQrOrder.podStatus }),
+                  el("div", { text: state.kioskQrOrder.podStatus, style: "margin:4px 0;" }),
                   el("div", { text: "SHA-256: " + state.kioskQrOrder.hash.slice(0, 24) + "…", style: "font-family:var(--font-mono); font-size:0.78rem; margin:6px 0;" }),
                   el("div", { className: "toolbar-row" }, [
                     el("button", {
@@ -2973,28 +3253,63 @@
               ])
             ]) : null,
 
-            /* Laatste kassabon */
+            /* Volledige kassabon */
             state.lastReceipt ? el("div", { style: "margin-top:16px; background:var(--bg); border:2px solid var(--brand); border-radius:10px; padding:14px;" }, [
-              el("h3", { text: "Kassabon " + state.lastReceipt.id + " (" + state.lastReceipt.method + ")" }),
-              el("div", { text: "Datum: " + state.lastReceipt.date + " • Totaal: " + euro(state.lastReceipt.totals.total), style: "font-weight:700;" }),
-              el("div", { text: "SHA-256 verificatie: " + state.lastReceipt.hash, style: "font-family:var(--font-mono); font-size:0.76rem; word-break:break-all; margin:6px 0;" }),
-              el("div", { className: "toolbar-row" }, [
+              el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px;" }, [
+                el("h3", { text: "Kassabon " + state.lastReceipt.id + " (" + state.lastReceipt.method + ")", style: "margin:0;" }),
+                el("button", { className: "btn btn-sm no-print", type: "button", text: "Sluiten ✕", onClick: function () { state.lastReceipt = null; render(); } })
+              ]),
+              el("div", { text: "Datum: " + state.lastReceipt.date + " • Klant: " + (state.lastReceipt.customer || "Bezoeker"), style: "font-size:0.86rem; margin:6px 0;" }),
+              el("div", { style: "border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:8px 0; margin:8px 0; font-size:0.86rem;" },
+                (state.lastReceipt.items || []).map(function (it) {
+                  return el("div", { style: "display:flex; justify-content:space-between; gap:8px;" }, [
+                    el("span", { text: it.qty + "× " + it.title }),
+                    el("strong", { text: euro(it.price * it.qty) })
+                  ]);
+                })
+              ),
+              el("div", { style: "font-size:0.86rem;" }, [
+                el("div", { text: "Subtotaal: " + euro(state.lastReceipt.totals.subtotal) + (state.lastReceipt.totals.discount > 0 ? (" • Korting: − " + euro(state.lastReceipt.totals.discount)) : "") + " • Verzending: " + (state.lastReceipt.totals.shipping === 0 ? "Gratis" : euro(state.lastReceipt.totals.shipping)) }),
+                el("div", { text: "BTW 9%: " + euro(state.lastReceipt.totals.btw9) + " • BTW 21%: " + euro(state.lastReceipt.totals.btw21), style: "color:var(--muted);" }),
+                el("div", { text: "Totaal betaald: " + euro(state.lastReceipt.totals.total), style: "font-weight:800; font-size:1.05rem; color:var(--brand); margin-top:4px;" })
+              ]),
+              el("div", { text: "SHA-256 verificatie: " + state.lastReceipt.hash, style: "font-family:var(--font-mono); font-size:0.75rem; word-break:break-all; margin:8px 0;" }),
+              el("div", { className: "toolbar-row no-print" }, [
                 el("button", {
                   className: "btn btn-sm",
                   type: "button",
                   text: "Download JSON-LD",
                   onClick: function () {
-                    const jld = { "@context": "https://schema.org", "@type": "Order", orderNumber: state.lastReceipt.id, price: state.lastReceipt.totals.total.toFixed(2), priceCurrency: "EUR", identifier: state.lastReceipt.hash };
+                    const jld = { "@context": "https://schema.org", "@type": "Order", orderNumber: state.lastReceipt.id, customer: state.lastReceipt.customer, price: state.lastReceipt.totals.total.toFixed(2), priceCurrency: "EUR", identifier: state.lastReceipt.hash, orderedItem: state.lastReceipt.items };
                     downloadFile(state.lastReceipt.id + ".jsonld", JSON.stringify(jld, null, 2), "application/ld+json");
                   }
                 }),
                 el("button", {
                   className: "btn btn-sm",
                   type: "button",
-                  text: "Download .txt",
-                  onClick: function () { downloadFile(state.lastReceipt.id + ".txt", "Kassabon " + state.lastReceipt.id + "\nTotaal: " + euro(state.lastReceipt.totals.total) + "\nSHA-256: " + state.lastReceipt.hash); }
+                  text: "Download .ttl",
+                  onClick: function () { downloadFile(state.lastReceipt.id + ".ttl", buildOrderTurtle(state.lastReceipt), "text/turtle"); }
                 }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Afdrukken", onClick: function () { window.print(); } })
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Download .txt",
+                  onClick: function () {
+                    const lines = [
+                      "Kassabon " + state.lastReceipt.id + " (" + state.lastReceipt.method + ")",
+                      "Datum: " + state.lastReceipt.date,
+                      "Klant: " + (state.lastReceipt.customer || "-"),
+                      "",
+                      (state.lastReceipt.items || []).map(function (it) { return it.qty + "x " + it.title + " — " + euro(it.price * it.qty); }).join("\n"),
+                      "",
+                      "Totaal: " + euro(state.lastReceipt.totals.total),
+                      "BTW 9%: " + euro(state.lastReceipt.totals.btw9) + " | BTW 21%: " + euro(state.lastReceipt.totals.btw21),
+                      "SHA-256: " + state.lastReceipt.hash
+                    ].join("\n");
+                    downloadFile(state.lastReceipt.id + ".txt", lines);
+                  }
+                }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Afdrukken (A4)", onClick: function () { window.print(); } })
               ])
             ]) : null
           ])
