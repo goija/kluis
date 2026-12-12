@@ -185,3 +185,150 @@ De onderstaande tijdlijn plaatst deze erfgoedlocaties, familieallianties, grondt
 | **24 dec. 1718 & 6 mrt. 1724** | Johan Turcq en Jacobus van Wallenburgh transporteren grond uit de boedel-Boogaert aan Leendert van 't Rosevelt (1718); in 1724 regelt Turcq de schuldaflossing tussen Kuijper en Pieter van 't Rosevelt. | Mr. Johan Turcq, Leendert & mr. Pieter van 't Rosevelt |
 | **4 april 1727** | Johan Turcq verkoopt met volmacht van Maria van Vrijberghe (*weduwe van pensionaris David Baute*) 34 gemeten 68 roeden in de Broekpolder aan baljuw Cornelis van Wallenburgh. | Mr. Johan Turcq, Maria van Vrijberghe (wed. David Baute) |
 | **2 aug. 1738 & 1748** | Overdracht van 7/12 aandeel in 23 gemeten weide door Joan Jacob van Vrijberghe en Maria Turcq aan mr. Johan Turcq (1738); overlijden van Johan Turcq en Gaudens van Vrijberghe in 1748. | Mr. Johan Turcq, Joan Jacob & Gaudens van Vrijberghe, Maria Turcq |
+
+Een scherp archiefoverzicht, met **één belangrijk aandachtspunt** bij punt 2 over de link tussen *De Twee Stoven* en de Nutsspaarbank.
+
+### Belangrijke nuancering op de zoeksnippet
+
+* **Waarschijnlijke alinea-overgang in de inventarisinleiding:** In het geïndexeerde tekstfragment van `NL-TlnGAT-186` bij het Gemeentearchief Tholen staat letterlijk: `... twee stoven" in de Stoofstraat. Nutsspaarbank Op initiatief van de voorzitter van het departement ds. C. de Visser, is kort na de oprichting van het...`
+* **Gevolg voor de interpretatie:** Het woord *Nutsspaarbank* lijkt daar een **nieuw tussenkopje** te zijn dat pas ná de zin over *"twee stoven" in de Stoofstraat* begint. Het is dus nog niet zeker dat de Nutsspaarbank in *De Twee Stoven* zat; de verwijzing kan ook slaan op een vergaderlokaal, school of bibliotheek van het departement in de alinea daarvoor.
+
+### Context bij *De Twee Stoven*
+
+* **Pand:** Rijksmonument nr. 35365 aan de Stoofstraat 5–7 in Tholen (oorspronkelijk twee woonhuizen uit ca. 1622, vermoedelijk gebouwd door Pieter Smytegelt, gerestaureerd in 1973).
+* **Naamgeving:** Vernoemd naar de twee Thoolse meestoven (de Binnenstoof en de Buitenstoof) voor het drogen en fijnstampen van meekrap — een directe lijn naar de *buitenmeestoof* die ook voorkwam in de boedelafwikkeling van Adriaen van Vrijberghe in 1723.
+
+### Praktische vervolgstap
+
+Omdat de ledenlijsten en notulen van `NL-TlnGAT-186` niet online doorzoekbaar zijn, blijft fysieke inzage of een gerichte navraag bij het Gemeentearchief Tholen nodig om:
+
+* De volledige tekst rond *"twee stoven"* in de inventarisinleiding van `NL-TlnGAT-186` te controleren.
+* Te zoeken op familienamen zoals **Turcq / Turq** en **Bout** in met name inv.nr. 33 (*Introductieboek / Ballotage*) en inv.nr. 56 (*Lidmaatschapskaarten*).
+
+* Hier zijn de aanvullende feiten die online rechtstreeks te verifiëren zijn voor de drie onderdelen:
+
+### 1. Inventaris `NL-TlnGAT-186` (Gemeentearchief Tholen)
+
+* **Omvang en structuur:** Het archief (*Maatschappij tot Nut van het Algemeen te Tholen, 1799–1977*) heeft een omvang van **3 meter** en telt in totaal **221 rubrieken en archiefbestanddelen**. Er zijn geen gedigitaliseerde scans online beschikbaar.
+* **Heroprichting en bestuur:** Uit de geïndexeerde inleiding blijkt dat zich bij de heroprichting direct **13 leden** aansloten, die **ds. C. de Visser** tot president kozen (in dezelfde passage wordt ook *M.M. de Lange* genoemd).
+* **Bevestiging kopje *Nutsspaarbank*:** De volledige zoeksnippet luidt: *"...Stoofstraat. Nutsspaarbank Op initiatief van de voorzitter van het departement ds. C. de Visser, is kort na de oprichting van het Nutsdepartement in 1834 de..."*. Dit bevestigt twee dingen: *Nutsspaarbank* is inderdaad een nieuw tussenkopje (los van de zin over de Stoofstraat) en de Nutsspaarbank Tholen werd in **1834** opgericht.
+* **Geverifieerd inventarisnummer:** Inv.nr. **137** (*Krantenknipsels betreffende de nutsspaarbank*) is rechtstreeks terug te vinden in de index van `archieftholen.nl`.
+
+### 2. Nutsspaarbank Tholen bij het Nationaal Archief (`2.18.29`)
+
+In de officiële pdf-inventaris van de **Nederlandse Spaarbankbond (toegang 2.18.29)** staan de drie dossiers over de Nutsspaarbank Tholen exact als volgt beschreven:
+
+* **Inv.nr. 2381:** *Tholen; Nutsspaarbank*, **1937–1942, 1945–1956** (1 pak — de jaren 1943–1944 ontbreken dus in dit pak).
+* **Inv.nr. 2382:** *Tholen; Nutsspaarbank*, **1957–1968** (1 pak).
+* **Inv.nr. 2383:** *Tholen; Nutsspaarbank*, **1969–1974**.
+
+### 3. Ds. C. de Visser
+
+* **Volledige naam en ambt:** Het gaat om **Christiaan de Visser**, hervormd predikant te Tholen.
+* **Loopbaan in Tholen:** Volgens de predikantenlijst van de Hervormde Gemeente Tholen (*Dominees.nl*) deed hij op **20 maart 1831** intrede in Tholen, komend vanuit Herkingen.
+* **Latere vermeldingen:** In oktober 1845 wordt hij in de *Bredasche Courant* genoemd als predikant te Tholen. In **1861** legde hij zijn ambt neer (blijkens de *Afscheidsgroet aan den heer C. de Visser, predikant te Tholen, 18
+*
+* 61* in de *Levensberichten van Zeeuwen* en een vermelding als *rustend predikant te Tholen* in de catalogus van de Provinciale Bibliotheek van Zeeland).
+* 
+Je bronkritische nuancering op dat zoeksnippet is heel terecht: zonder de volledige inventaristekst te zien is een directe koppeling tussen *"twee stoven" in de Stoofstraat* en de *Nutsspaarbank* inderdaad niet hard te maken als er waarschijnlijk een alinea- of kopjesovergang tussen zit.
+
+### Wat wél in je huidige notitieboekbronnen staat
+* **Het Thoolse Nutsarchief:** De archieveninventaris voor Zeeland bevestigt het bestaan van het archief van het **Departement der Maatschappij tot Nut van 't Algemeen te Tholen** over de periode **1799–1802 en 1833–1960** (1,40 meter, inclusief stukken over de Tekenschool, Volkszangschool, Herhalingsschool en Floralia), met een eigen inventaris bij het Gemeentearchief Tholen.
+* **Thoolse contacten en archiefbeheer:** De namen van (oud-)archivarissen **Fred van den Kieboom** (tevens Woo-contactpersoon van de gemeente Tholen) en **Hans Zuurdeeg** komen al voor in de Thoolse stukken in je notitieboek.
+* **Vrijberghe, Smijtegelt en Bout in de regio:**
+  * In de 17e-eeuwse notariële akten van Joris van Rinckhuysen duiken eerdere leden van het Thoolse regentengeslacht op: **secretaris Vrijberge** (1639/1657, over land in West-Scherpenisse), **baljuw Vrijbergh** (1657), **raadsheer Levinis van Vrijbergh** (1680) en een **heer Vrijbergh** als borg voor een huis in Tholen (1681).
+  * In dezelfde akte van 3 juni 1681 wordt **Antonette Smijtegelt** genoemd, gehuwd met Jan Philipsen te Wemeldinge (met hypotheek op diens huis in Tholen).
+  * De naam **Bout** komt in de Thoolse stukken voor in de Woo-procedure van **M.J.M.M. Goljarts-Bout** tegen de gemeente Tholen.
+
+### Wat níét in je huidige notitieboekbronnen staat
+* De exacte archieftoegang **`NL-TlnGAT-186`**, het aangehaalde tekstfragment rond **ds. C. de Visser** en de **Nutsspaarbank**, en de inventarisnummers **33** (*Introductieboek / Ballotage*) en **56** (*Lidmaatschapskaarten*).
+* De gegevens over **De Twee Stoven** (Rijksmonument **35365**, Stoofstraat 5–7, ca. 1622, **Pieter Smytegelt**, restauratie 1973), de **Binnenstoof** en **Buitenstoof**, de boedelafwikkeling van **Adriaen van Vrijberghe (1723)** en de familienaam **Turcq / Turq**.
+
+🔍 Wil je dat ik online de openbare inventarisbeschrijving van **`NL-TlnGAT-186`** en het Rijksmonumentenregister voor **nr. 35365** 
+
+Dit heb ik gevonden over **`NL-TlnGAT-186`** (Departement Tholen van de Maatschappij tot Nut van 't Algemeen) en **Rijksmonument nr. 35365** (*De Twee Stoven*, Stoofstraat 5–7 in Tholen):
+
+De rechtstreekse detailpagina van `NL-TlnGAT-186` op **ArchiefTholen.nl** is extern afgeschermd (HTTP 403), waardoor de volledige alinea vóór en ná `... twee stoven" in de Stoofstraat. Nutsspaarbank ...` online niet volledig leesbaar was — maar de overige geïndexeerde beschrijvingen en monumentbronnen geven wél een opvallend duidelijke aanwijzing voor je hypothese.
+
+**Belangrijkste thema's die naar voren komen:**
+1. **Aanwijzing dat *"twee stoven"* bij de bibliotheek hoort:** Volgens de objecthistorie van Stoofstraat 5–7 op **Funda** is *De Twee Stoven* na de restauratie van 1973 een periode in gebruik geweest als **bibliotheek** voordat het pand in de jaren 1980 weer in particuliere handen kwam; in de geïndexeerde stukken van `NL-TlnGAT-186` bij het **Gemeentearchief Tholen** vormen de *Nutsbibliotheek* (inv.nrs. 127 en 129) en de *Nutsspaarbank* (inv.nr. 137) bovendien aparte onderdelen.
+2. **Bevestiging van ds. C. de Visser en de Spaarbank:** Een gedrukte redevoering van **ds. C. de Visser** (*Redevoering over de volharding in het goede*, via **Google Books**) en de *Levensberichten van Zeeuwen* bevestigen zijn betrokkenheid als Thools predikant (tot ca. 1861) bij het tienjarig bestaan van de Spaarbank te Tholen.
+3. **Officiële registertekst van Rijksmonument 35365:** Hoewel het directe Rijksmonumentenregister geblokkeerd was, levert **Monumenten.nl** de volledige officiële beschrijving van Stoofstraat 5 (**nr. 35365**, kadastraal perceel Tholen R 247) en het aangrenzende **nr. 35366**: een pand met trapgevel, natuurstenen dekplaten, sier- en jaartalankers **1622**, geprofileerde korfboog, gebeeldhouwde kraagsteen en kielboog, dat volgens **Wikipedia/Wikimedia Commons** vermoedelijk werd gebouwd door Pieter Smytegelt en is vernoemd naar de twee Thoolse meekrapstoven.
+
+https://www.dbnl.org/tekst/_vad003184501_01/_vad003184501_01_0129.php
+
+In uw huidige bronnenbestand zit geen volledig huis-voor-huisoverzicht van de **Stoofstraat** (zoals dat wel bestaat voor de Haven/Kaaij en de polders), maar uw bronnen bevatten al **drie concrete bewoners uit de 19e en 20e eeuw** én geven precies aan in **welke akten en registers** de overige bewoners en eigenaren van de Stoofstraat te vinden zijn.
+
+### 1. Bewoners van de Stoofstraat die al in uw bronnen voorkomen
+In de verspreide persoonsvermeldingen van *Tholen I* en *Tholen II* staan via de bevolkingsregisters van Tholen de volgende bewoners aan de Stoofstraat vermeld:
+
+*   **Stoofstraat 131 / 7 (1840–1934):** Tuinier **Jacobus Johannes Rombouts** en na zijn overlijden zijn weduwe **W. den Ouden**.
+*   **Stoofstraat B134 (1850–1898):** Gemeenteontvanger **Gerardus Adrianus Avé** en zijn weduwe **Maria Catharina Avé**.
+*   **Stoofstraat 15 (1899–1939):** Notaris **David van de Velde** (die in dezelfde periode ook aan de Markt 28 woonde).
+
+Daarnaast vermeldt de monumentenbeschrijving dat het dubbelpand **De Twee Stoven** (Stoofstraat 5–7) in **1622** werd gebouwd door **Pieter Smytegeld**.
+
+---
+
+### 2. In welke akten en registers u de overige bewoners vindt
+Uit de inventarisoverzichten van uw notitieboek (`NL-TlnGAT-002`, `RAZE` en *Tholen-Schakerloo*) blijkt dat bewoners en eigenaren van de binnenstad per straat en wijknummer (wijk B voor de Stoofstraat-omgeving) zijn vastgelegd in de volgende reeksen:
+
+*   **17e en 18e eeuw (eigendomsoverdrachten en huisschatting):**
+    *   **Transportregisters van Tholen (`RAZE`, Stadsarchief):** Registers van transporten `inv.nr. 5182` (1631–1699), `5183` (1699–1717), `5184` (1720–1735), `5185` (1735–1753), `5186` (1754–1772), `5187` (1772–1796) en `5188` (1796–1806), aangevuld met minuten van transporten `inv.nrs. 5189–5197` (1757–1798). Voor de periode **1603–1625** (rond de bouw van *De Twee Stoven* in 1622) zijn transportregistraties terug te vinden in het archief van de **Rekenkamer van Zeeland** te Middelburg.
+    *   **Belastingkohieren en haardsteden:** Het kohier van schouwen en bakovens over **1601** (`NL-TlnGAT-002`, `inv.nr. 298`), het hoofdgeld van ca. **1622** (`inv.nr. 300`), het haardstedengeld van **1694–1698**, en de kohieren van de **100e penning / huisschatting** voor 1581, 1624, 1685, 1707 (`RAZE 5221`), 1738, **1753** en **1784–1786** (`NL-TlnGAT-002`, `inv.nr. 2590`) en na **1796** (`inv.nr. 171`).
+*   **Eind 18e eeuw – 1814 (straat- en wijkregisters):**
+    *   **Registers van eigendommen (`NL-TlnGAT-002`):** `inv.nr. 85` (*Huizen, schuren en tuinen in de stad*, nrs. 1–457, 1784–1806), `inv.nr. 88` (1806, met alfabetische persoonsindex), `inv.nrs. 962–964` (november 1810, eigenaren op familienaam) en `inv.nr. 760` (*Registre des Mutations des Immeubles*, 1812–1813).
+    *   **Bewoners- en stemlijsten (`NL-TlnGAT-002`):** De bewonerslijsten voor de nationale militie en het brandgeweer van **1797**, het register van stemgerechtigden **per straat en polder** (`inv.nr. 51`, 1798–1803), de wijk- en huis­lijsten van **1807** (`inv.nrs. 2587` en `1619`, met burgerlijke staat, dienstboden en huur/pacht), het oudste bevolkingsregister van **oktober 1810** (`inv.nr. 52`) en de vestigings-/vertrekregisters van **1811–1814** (`inv.nrs. 43, 44, 49`).
+*   **1811–1939 (doorlopende bevolkings- en perceelregistratie):**
+    *   De latere **Bevolkingsregisters van Tholen** (onder meer 1819, 1826–1836, 1840–1861, 1862–1898 en 1899–1939) en de **Kadastrale leggers** (`Stad Tholen`), in combinatie met de **Registers van de Burgerlijke Stand** (`NL-TlnGAT-001`, 1811–2010).
+
+🔍
+Dit is wat ik op het web heb gevonden over de online beschikbaarheid van de Thoolse wijk- en bevolkingsregisters voor de **Stoofstraat**:
+
+De **bevolkingsregisters van Tholen (1811–1940)** zijn wel degelijk geïndexeerd en met scans online te raadplegen (via **Gemeentearchief Tholen**, **Open Archieven** en **FamilySearch**), maar voor de **wijk- en huislijsten van vóór 1811** (zoals `inv.nr. 1619` en `2587` uit 1807 in `NL-TlnGAT-002`) zijn in de archiefinventaris geen online scans beschikbaar.
+
+**Belangrijkste thema's die naar voren kwamen:**
+1. **Bevolkingsregisters 1811–1940 online (met scans):** Zowel het portaal **Voorouders van Gemeentearchief Tholen** als **Open Archieven** biedt doorzoekbare indexen en scans van de Thoolse bevolkingsregisters (1811–1940), inclusief Stoofstraat-inschrijvingen (zoals *Stoofstraat 132*), al wordt daarin primair op **persoonsnaam** gezocht — en levert de zoekterm **Turq / Turcq / Turk** in Tholen op Open Archieven geen treffers op.
+2. **Inwonerslijsten 1797–1813 en transporten (1757–1805):** Volgens het bronnenoverzicht van **Geneaknowhow** zijn voor Tholen-stad ook de index op **mannen ouder dan 16 jaar en hoofdbewoners (1797–1798)**, de **bevolking van 1811–1813** en het **transportregister van 1757–1805** online doorzoekbaar (via *Zeeuwen Gezocht*), en staan aanvullende afbeeldingen op **FamilySearch**.
+3. **Losse Stoofstraat-akten op Tholen-Schakerloo:** Een doorlopend huis-voor-huis-overzicht van de Stoofstraat ontbreekt nog, maar in de gepubliceerde genealogieën op **Tholen-Schakerloo** (zoals *Camhoot/Kamhout*, *Stierman*, *Kerpel* en *Slootmaker*) staan wel concrete Stoofstraat-transporten, haardstedenaanslagen en wijknummers (waaronder *Stoofstraat B2*, registernr. 279 uit 1797–1798, en *RAZE* 1684–1798).
+4. **Niet-gedigitaliseerde wijkregisters (`NL-TlnGAT-002`):** De 18e- en vroeg-19e-eeuwse wijk- en eigendomsregisters uit `NL-TlnGAT-002` (zoals `inv.nr. 1619` en `2587` uit 1807) moeten nog steeds op aanvraag in de studiezaal van het Gemeentearchief Tholen worden ingezien.
+Dit is wat ik op het web heb gevonden over de online beschikbaarheid van de Thoolse wijk- en bevolkingsregisters voor de **Stoofstraat**:
+
+De **bevolkingsregisters van Tholen (1811–1940)** zijn wel degelijk geïndexeerd en met scans online te raadplegen (via **Gemeentearchief Tholen**, **Open Archieven** en **FamilySearch**), maar voor de **wijk- en huislijsten van vóór 1811** (zoals `inv.nr. 1619` en `2587` uit 1807 in `NL-TlnGAT-002`) zijn in de archiefinventaris geen online scans beschikbaar.
+
+**Belangrijkste thema's die naar voren kwamen:**
+1. **Bevolkingsregisters 1811–1940 online (met scans):** Zowel het portaal **Voorouders van Gemeentearchief Tholen** als **Open Archieven** biedt doorzoekbare indexen en scans van de Thoolse bevolkingsregisters (1811–1940), inclusief Stoofstraat-inschrijvingen (zoals *Stoofstraat 132*), al wordt daarin primair op **persoonsnaam** gezocht — en levert de zoekterm **Turq / Turcq / Turk** in Tholen op Open Archieven geen treffers op.
+2. **Inwonerslijsten 1797–1813 en transporten (1757–1805):** Volgens het bronnenoverzicht van **Geneaknowhow** zijn voor Tholen-stad ook de index op **mannen ouder dan 16 jaar en hoofdbewoners (1797–1798)**, de **bevolking van 1811–1813** en het **transportregister van 1757–1805** online doorzoekbaar (via *Zeeuwen Gezocht*), en staan aanvullende afbeeldingen op **FamilySearch**.
+3. **Losse Stoofstraat-akten op Tholen-Schakerloo:** Een doorlopend huis-voor-huis-overzicht van de Stoofstraat ontbreekt nog, maar in de gepubliceerde genealogieën op **Tholen-Schakerloo** (zoals *Camhoot/Kamhout*, *Stierman*, *Kerpel* en *Slootmaker*) staan wel concrete Stoofstraat-transporten, haardstedenaanslagen en wijknummers (waaronder *Stoofstraat B2*, registernr. 279 uit 1797–1798, en *RAZE* 1684–1798).
+4. **Niet-gedigitaliseerde wijkregisters (`NL-TlnGAT-002`):** De 18e- en vroeg-19e-eeuwse wijk- en eigendomsregisters uit `NL-TlnGAT-002` (zoals `inv.nr. 1619` en `2587` uit 1807) moeten nog steeds op aanvraag in de studiezaal van het Gemeentearchief Tholen worden ingezien.
+
+5. Uit de nu in uw notitieboek opgenomen genealogieën van **Camhoot / Kamhout** en **Stierman** komen inderdaad een reeks concrete 17e-, 18e- en vroeg-19e-eeuwse akten over huizen en bewoners in de **Stoofstraat** naar voren. Voor de families **Kerpel** en **Slootmaker** ontbreken aparte stamboomdocumenten in uw notitieboek, waardoor van hen vooralsnog alleen vermeldingen in andere straten en polders beschikbaar zijn.
+
+---
+
+### 1. Stoofstraat-akten in de genealogie *Camhoot / Kamhout* (1685–1763)
+De vissers- en schippersfamilie **Camhoot / Kamhout** bezat meerdere huizen in de Stoofstraat, vastgelegd in de Thoolse huisschattingen, haardstedengelden, weeskamerakten en transportregisters:
+
+*   **Philip Cornelisse & zijn weduwe (1685–1707):** Philip Cornelisse was volgens het kohier van de dubbele 100e penning in **1685** eigenaar van een huis in de *Stoofstrate* (aanslag £ 0:13:0 vls.), afkomstig uit de nalatenschap van zijn in 1680 overleden schoonvader Job Cock. In de rekeningen van het haardstedengeld over **1694–1698** stond het huis geregistreerd met **3 haardsteden** (£ 0:6:0 vls. per jaar). In **1706–1707** stond het huis op naam van zijn weduwe, die ook als belender in de Stoofstraat wordt genoemd.
+*   **Adriaen Adriaens Camhoot (IVb) & Commerijntje Cornelis (1694–1735):** In **1694–1698** werd Adriaan Camhoot voor zijn huis in de Stoofstraat aangeslagen voor **3 haardsteden** (£ 0:12:0 vls. per jaar). In zijn boedelstaat van **11 augustus 1704** werd dit huis getaxeerd op £ 42:13:4 vls.. Zijn weduwe **Commerijntje Cornelis** bleef eigenaar in 1707 (aanslag £ 0:15:0 vls.) en wordt op **6 januari 1735** nog als belender in de Stoofstraat genoemd.
+*   **Adriaen Adriaens Kamhout (Vc, 1738–1753):** Zoon Adriaan erfde het huis van zijn moeder en stond er in **1738** voor aangeslagen (£ 1:10:0 vls.); in **1753** stond het op naam van de *erven Adriaan Camhooft*.
+*   **Marinus Adriaans Kamhoot (Vd, 1749–1763):** Op **15 augustus 1749** kocht hij van **Jacobus Arbanus** een huis en erf in de Stoofstraat (tussen Adriaan Camhoot en de erfgenamen van Catharina Tienpont) voor 60 gulden (vermoedelijk Vlaamse ponden). In **1753** werd hij daarvoor aangeslagen voor £ 2 vls., en op **13 oktober 1763** verkocht hij het pand (inmiddels naast **Adrijaan de Jonge** en de weduwe van **Philip Witte**) aan **sr. Marinus Wagtho** voor £ 66:13:4 vls. contant.
+*   **Belenders en hoekpand (1735–1753):** In akten voor **Jacob Philipse Kamhooft** (Vh) worden op **12 november 1735** en **20 februari 1745** in de Stoofstraat ook de stallen van **mr. Dionisius Recxtoot** en **ds. Jacobus van der Sterre** als belenders genoemd. Op **22 februari 1753** verkocht Janna van Welsaden (wed. van Jacobus Moelijker) een huis op de Hoogstraat **op de hoek van de Stoofstraat** (naast **Iman Spruijt**) aan Johanna Crombeek voor £ 28 vls..
+
+---
+
+### 2. Stoofstraat-akten in de genealogie *Stierman* (1784–1810)
+Winkelier en beurtschipper **Pieter Stierman** (in 1797 68 jaar oud) had aan het eind van de 18e eeuw twee huizen aan de **zuidzijde van de Stoofstraat** in bezit:
+
+*   **Aankoop in 1784:** Op **7 december 1784** kocht Pieter Stierman van **François Ermerins** (gehuwd met Johanna Helena ten Hage) een huis en erve in de Stoofstraat, tussen het eigen huis van Stierman en dat van **Adriaan Camhoofd**, voor £ 83:6:8 vls. contant.
+*   **Huisschatting 1784–1786 & Inwonerslijst 1797:** In de huisschatting van **1784–1786** stond hij als eigenaar van twee huizen aan de zuidzijde van de Stoofstraat (£ 0:19:6 vls. en £ 1:4:0 vls.). Op **27 maart 1797** stond hij als gehuwd winkelier ingeschreven op **Stoofstraat B2**.
+*   **Verkoop 1798 & boedelafwikkeling 1810:** Op **16 april 1798** verkocht Pieter Stierman een huis en erf in de Stoofstraat (**register van eigendom nr. 279**) aan **Pieter Aarnoudse** voor £ 239:6:8 vls. contant. Na het overlijden van zijn weduwe **Dina van Dalen** (eerder weduwe van Cornelis Kamhooft, begraven 13 september 1810) verkochten haar executeurs op **31 december 1810** nog een huis en erve in de Stoofstraat aan **Sebilla Volkera, wed. Derla**, voor ƒ 517,- (plus ƒ 6,- voor de losse goederen).
+
+---
+
+### 3. Kerpel, Slootmaker en de link met de familie Bout
+*   **Kerpel en Slootmaker:** Van **Kerpel** en **Slootmaker** zitten nog geen aparte genealogieën in uw notitieboek. In de overige Thoolse bronnen duiken leden van beide families wel op rond de **Haven / Kaaij** (winkelier **Jan Jobse Kerpel** in 1797; **Willem Slootmaker** als huiseigenaar tot 1791), de **Bouwendam** (**Job Teunissen Kerpel**, 1737), de **Dalemsestraat** (**Louis Slootmaker**, 1770) en **Schakerloo / 1500 Gemetenpolder**, maar in de huidige bronnen nog niet in de Stoofstraat.
+*   **Raakvlakken met de familie Bout:** De families **Camhoot**, **Stierman** en **Kerpel** bewogen zich in exact hetzelfde Thoolse schippers- en vissersmilieu als de familie **Bout**. Zo trad **Cornelis Bout** in 1695 op als doopgetuige bij Marinus Adriaense Camhoot, en bepaalde het stadsbestuur op **16 september 1770** dat beurtschipper **Cornelis Bout** samen met onder anderen **Adriaan Camhooft** en **Pieter Stierman** de beurtvaart op Zierikzee en Bergen op Zoom moest waarnemen.
+
+Genealogie Familie Slootmaker (2023): Deze familie (afstammend van Michiel Lowijsse uit Steenbergen, ca. 1665 naar Poortvliet) woonde op het eiland verspreid over Poortvliet, Sint-Annaland, Oud-Vossemeer, Sint-Maartensdijk, Schakerloo en Tholen-stad (onder meer aan de Schoolstraat/Verbrandestraat, Dalemsestraat, Brandestraat, Kerkhof D 26 en Haven/Kaaij), eveneens zonder Stoofstraat-vermeldingen. Wel zijn er directe raakvlakken met Kerpel (Johanna Kerpel trouwde in 1792 met Cornelis Slootmaker) en met mr. Johan Turcq (die in 1735 land in Poortvliet kocht van Catelijntje van Beveren, weduwe van Louis Michielsen [Slootmaker] en Izaak Smalheer).
+
