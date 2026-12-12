@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheaterSentiment — Magazine, CMS &amp; W3C Solid POD</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASISSTIJLEN (WCAG AAA, Krijtwit, Meekrabrood, Diepzwart)
+       ========================================================================== */
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-soft: #F6F5F3;
+      --bg-panel: #F0ECE8;
+      --brand-red: #A31C1C;
+      --brand-red-dark: #7D1414;
+      --ink-black: #111111;
+      --ink-muted: #444444;
+      --border-light: #DCD7D0;
+      --focus-ring: #111111;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --cover-width: 48%;
+      --content-width: 52%;
+      --topbar-height: 64px;
+      --transition: 0.25s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-white);
+      color: var(--ink-black);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Toegankelijke focusstijl */
+    :focus-visible {
+      outline: 3px solid var(--brand-red);
+      outline-offset: 2px;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       2. SPLIT-SCREEN MAGAZINE LAYOUT (ANYMAG-STIJL)
+       ========================================================================== */
+    .magazine-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Linker vaste cover-kolom (48%) */
+    .mag-cover {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--cover-width);
+      height: 100vh;
+      background-color: var(--ink-black);
+      overflow: hidden;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: opacity 0.4s ease, transform 0.6s ease;
+      z-index: 1;
+    }
+
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(17, 17, 17, 0.52) 0%,
+        rgba(17, 17, 17, 0.22) 45%,
+        rgba(17, 17, 17, 0.72) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Boekvouw-schaduw in het midden */
+    .fold-shadow-left {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 34px;
+      height: 100%;
+      background: linear-gradient(to left, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0));
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .fold-shadow-right {
+      position: fixed;
+      top: 0;
+      left: var(--cover-width);
+      width: 24px;
+      height: 100vh;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0));
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Cover header: hamburger + logo */
+    .cover-header {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 24px;
+    }
+
+    .hamburger-btn {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      background: var(--ink-black);
+      color: var(--bg-white);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .hamburger-btn:hover {
+      background: var(--brand-red);
+      border-color: var(--bg-white);
+    }
+
+    .hamburger-bar {
+      width: 22px;
+      height: 2.5px;
+      background: var(--bg-white);
+      display: block;
+      border-radius: 2px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      color: var(--bg-white);
+      text-decoration: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    .brand-tagline {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    /* Cover onderste balk: snelle vorige/volgende + status */
+    .cover-footer {
+      position: relative;
+      z-index: 6;
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--bg-white);
+    }
+
+    .cover-caption {
+      max-width: 65%;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      background: rgba(17, 17, 17, 0.72);
+      padding: 8px 12px;
+      border-left: 3px solid var(--brand-red);
+      border-radius: var(--radius-sm);
+    }
+
+    .cover-nav-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cover-nav-btn {
+      width: 46px;
+      height: 46px;
+      background: rgba(17, 17, 17, 0.85);
+      color: var(--bg-white);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition);
+    }
+
+    .cover-nav-btn:hover {
+      background: var(--brand-red);
+    }
+
+    /* Meekrabrood navigatiepaneel (schuift over linker cover) */
+    .nav-drawer {
+      position: absolute;
+      inset: 0;
+      background: var(--brand-red);
+      color: var(--bg-white);
+      z-index: 30;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-102%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .nav-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .nav-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      padding-bottom: 16px;
+    }
+
+    .nav-drawer-close {
+      background: var(--ink-black);
+      color: var(--bg-white);
+      border: 2px solid var(--bg-white);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .nav-drawer-list {
+      list-style: none;
+      margin: 28px 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-drawer-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--bg-white);
+      border: 2px solid transparent;
+      padding: 12px 14px;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition), padding-left var(--transition);
+    }
+
+    .nav-drawer-btn:hover,
+    .nav-drawer-btn:focus-visible {
+      background: var(--ink-black);
+      padding-left: 20px;
+    }
+
+    .nav-drawer-meta {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      background: rgba(17, 17, 17, 0.25);
+      padding: 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       3. RECHTER SCROLLBARE ARTIKELKOLOM (52%)
+       ========================================================================== */
+    .mag-content {
+      margin-left: var(--cover-width);
+      width: var(--content-width);
+      min-height: 100vh;
+      background: var(--bg-white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbalk rechts */
+    .content-topbar {
+      position: sticky;
+      top: 0;
+      height: var(--topbar-height);
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 12;
+      backdrop-filter: blur(6px);
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand-red);
+      display: inline-block;
+    }
+
+    .status-dot.is-unlocked {
+      background: #1B6B3A;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--bg-white);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .topbar-btn:hover {
+      background: var(--ink-black);
+      color: var(--bg-white);
+    }
+
+    .topbar-btn.is-accent {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      border-color: var(--brand-red);
+    }
+
+    .topbar-btn.is-accent:hover {
+      background: var(--brand-red-dark);
+      border-color: var(--brand-red-dark);
+    }
+
+    /* Artikelcontainer */
+    .article-main {
+      flex: 1;
+      padding: 40px clamp(24px, 4.5vw, 56px) 56px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .category-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .category-badge {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      border: none;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-radius: var(--radius-sm);
+    }
+
+    .category-badge:hover {
+      background: var(--ink-black);
+    }
+
+    .entry-title {
+      font-family: var(--font-sans);
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink-black);
+      margin: 0 0 16px 0;
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.92rem;
+      color: var(--brand-red);
+      font-weight: 700;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      border-bottom: 3px solid var(--ink-black);
+    }
+
+    .meta-sep {
+      color: var(--ink-black);
+    }
+
+    /* Openingsalinea met drop-cap */
+    .article-lead {
+      font-weight: 700;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: var(--ink-black);
+      margin: 0 0 24px 0;
+    }
+
+    .article-lead::first-letter {
+      float: left;
+      font-family: var(--font-serif);
+      font-size: 4.1rem;
+      line-height: 0.82;
+      padding-right: 12px;
+      padding-top: 6px;
+      font-weight: 700;
+      color: var(--brand-red);
+    }
+
+    .article-body p {
+      margin: 0 0 20px 0;
+      font-size: 19px;
+      line-height: 1.65;
+      color: var(--ink-black);
+    }
+
+    .article-body h2 {
+      font-family: var(--font-sans);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin: 34px 0 14px 0;
+      padding-left: 14px;
+      border-left: 4px solid var(--brand-red);
+      line-height: 1.3;
+    }
+
+    /* Optionele fotogalerij */
+    .article-gallery {
+      margin: 32px 0;
+      padding: 16px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      display: block;
+    }
+
+    .gallery-caption {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* Rode tag-pills */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .tag-pill {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: none;
+    }
+
+    .tag-pill:hover {
+      background: var(--ink-black);
+    }
+
+    /* Vorige / Volgende artikelnavigatie */
+    .post-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 3px solid var(--ink-black);
+    }
+
+    .post-nav-card {
+      background: var(--bg-soft);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      transition: border-color var(--transition), background var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .post-nav-card:hover {
+      border-color: var(--brand-red);
+      background: var(--bg-white);
+    }
+
+    .post-nav-card.is-next {
+      text-align: right;
+    }
+
+    .post-nav-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-red);
+      font-weight: 800;
+    }
+
+    .post-nav-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink-black);
+      line-height: 1.3;
+    }
+
+    /* Rode footer */
+    .mag-footer {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      padding: 28px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .mag-footer strong {
+      color: var(--bg-white);
+    }
+
+    /* ==========================================================================
+       4. RECHTER ZIJBALK (ZOEKEN, CATEGORIEËN, PODCAST/VOORLEES-OVERZICHT)
+       ========================================================================== */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.55);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .sidebar-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .right-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(400px, 92vw);
+      height: 100vh;
+      background: var(--bg-white);
+      z-index: 45;
+      transform: translateX(102%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 24px;
+      overflow-y: auto;
+      border-left: 4px solid var(--brand-red);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .right-sidebar.is-open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink-black);
+      padding-bottom: 12px;
+    }
+
+    .sidebar-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-left: 4px solid var(--brand-red);
+      padding-left: 10px;
+      margin: 0 0 12px 0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+    }
+
+    .sidebar-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-item-btn:hover,
+    .sidebar-item-btn.is-active {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      border-color: var(--brand-red);
+    }
+
+    .audio-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       5. MODALS: PIN-INLOG & CMS / SOLID POD BEHEERINTERFACE
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.72);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-white);
+      color: var(--ink-black);
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--ink-black);
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-card.is-wide {
+      max-width: 1080px;
+    }
+
+    .modal-header {
+      background: var(--ink-black);
+      color: var(--bg-white);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    /* PIN-toetsenbord */
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 12px;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--ink-black);
+      background: var(--bg-white);
+    }
+
+    .pin-dot.is-filled {
+      background: var(--brand-red);
+      border-color: var(--brand-red);
+    }
+
+    .pin-hint {
+      text-align: center;
+      font-size: 0.88rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .pin-error {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--brand-red);
+      min-height: 1.4em;
+      margin-bottom: 12px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 290px;
+      margin: 0 auto;
+    }
+
+    .keypad-btn {
+      height: 56px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: var(--bg-soft);
+      color: var(--ink-black);
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-md);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .keypad-btn:hover {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      border-color: var(--brand-red);
+    }
+
+    .keypad-btn.is-action {
+      font-size: 0.92rem;
+      background: var(--ink-black);
+      color: var(--bg-white);
+    }
+
+    /* CMS Tabs */
+    .cms-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--ink-black);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .cms-tab-btn {
+      padding: 10px 18px;
+      background: var(--bg-soft);
+      color: var(--ink-black);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .cms-tab-btn.is-active {
+      background: var(--brand-red);
+      color: var(--bg-white);
+      border-color: var(--brand-red);
+    }
+
+    .cms-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cms-list-panel {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cms-article-card {
+      background: var(--bg-white);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cms-article-card.is-selected {
+      border-color: var(--brand-red);
+    }
+
+    .cms-card-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    .cms-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Formulieren & knoppen */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink-black);
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      background: var(--bg-white);
+      color: var(--ink-black);
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--brand-red);
+      outline: none;
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .form-textarea.is-code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      min-height: 190px;
+      background: #181818;
+      color: #F4F4F4;
+      border-color: var(--ink-black);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--ink-black);
+      background: var(--bg-white);
+      color: var(--ink-black);
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--ink-black);
+      color: var(--bg-white);
+    }
+
+    .btn-primary {
+      background: var(--brand-red);
+      border-color: var(--brand-red);
+      color: var(--bg-white);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-red-dark);
+      border-color: var(--brand-red-dark);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .status-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--brand-red);
+      background: var(--bg-soft);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    .hash-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      word-break: break-all;
+      background: var(--ink-black);
+      color: var(--bg-white);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Toast melding */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink-black);
+      color: var(--bg-white);
+      border-left: 5px solid var(--brand-red);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 90;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE AANPASSINGEN (MOBIEL & TABLET)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .magazine-shell {
+        flex-direction: column;
+      }
+
+      .mag-cover {
+        position: relative;
+        width: 100%;
+        height: 54vh;
+        min-height: 360px;
+      }
+
+      .fold-shadow-left,
+      .fold-shadow-right {
+        display: none;
+      }
+
+      .mag-content {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .cms-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .post-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+         1. VEILIGE DOM-HULPFUNCTIES (GEEN innerHTML, GEEN eval)
+         ========================================================================== */
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            const val = attrs[key];
+            if (key === "className") {
+              node.className = val;
+            } else if (key === "text") {
+              node.textContent = val;
+            } else if (key.startsWith("on") && typeof val === "function") {
+              node.addEventListener(key.slice(2).toLowerCase(), val);
+            } else if (val !== null && val !== undefined && val !== false) {
+              node.setAttribute(key, String(val));
+            }
+          });
+        }
+        if (children) {
+          (Array.isArray(children) ? children : [children]).forEach(function (child) {
+            if (child === null || child === undefined) return;
+            if (typeof child === "string") {
+              node.appendChild(document.createTextNode(child));
+            } else {
+              node.appendChild(child);
+            }
+          });
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function svgIcon(pathD, size) {
+        const s = size || 18;
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(s));
+        svg.setAttribute("height", String(s));
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2.2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", pathD);
+        svg.appendChild(path);
+        return svg;
+      }
+
+      /* ==========================================================================
+         2. LOKALE SVG-ILLUSTRATIES (OFFLINE FALLBACKS)
+         ========================================================================== */
+      function makePosterSvg(title, subtitle, year, accentHex, motif) {
+        const bg = accentHex || "#A31C1C";
+        let motifSvg = "";
+        if (motif === "curtain") {
+          motifSvg =
+            '<path d="M0 0 Q120 220 40 520 L0 520 Z" fill="#111111" opacity="0.55"/>' +
+            '<path d="M600 0 Q480 220 560 520 L600 520 Z" fill="#111111" opacity="0.55"/>' +
+            '<circle cx="300" cy="310" r="135" fill="none" stroke="#F5E6D3" stroke-width="3" opacity="0.7"/>' +
+            '<polygon points="300,200 322,265 390,265 335,305 356,370 300,330 244,370 265,305 210,265 278,265" fill="#F5E6D3" opacity="0.9"/>';
+        } else if (motif === "typewriter") {
+          motifSvg =
+            '<rect x="150" y="210" width="300" height="210" rx="12" fill="none" stroke="#F5E6D3" stroke-width="4" opacity="0.8"/>' +
+            '<line x1="185" y1="260" x2="415" y2="260" stroke="#F5E6D3" stroke-width="3" opacity="0.7"/>' +
+            '<line x1="185" y1="300" x2="380" y2="300" stroke="#F5E6D3" stroke-width="3" opacity="0.7"/>' +
+            '<line x1="185" y1="340" x2="340" y2="340" stroke="#F5E6D3" stroke-width="3" opacity="0.7"/>';
+        } else {
+          motifSvg =
+            '<circle cx="300" cy="310" r="145" fill="#111111" stroke="#F5E6D3" stroke-width="4"/>' +
+            '<circle cx="300" cy="310" r="105" fill="none" stroke="#F5E6D3" stroke-width="1.5" opacity="0.5"/>' +
+            '<circle cx="300" cy="310" r="65" fill="none" stroke="#F5E6D3" stroke-width="1.5" opacity="0.5"/>' +
+            '<circle cx="300" cy="310" r="34" fill="' + bg + '"/>' +
+            '<circle cx="300" cy="310" r="8" fill="#F5E6D3"/>';
+        }
+
+        const safeTitle = String(title).replace(/[<>&"]/g, "");
+        const safeSub = String(subtitle).replace(/[<>&"]/g, "");
+        const safeYear = String(year).replace(/[<>&"]/g, "");
+
+        const svgStr =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#1A1414"/><stop offset="55%" stop-color="' + bg + '"/><stop offset="100%" stop-color="#111111"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="600" height="800" fill="url(#g)"/>' +
+          '<rect x="26" y="26" width="548" height="748" fill="none" stroke="#F5E6D3" stroke-width="2" opacity="0.45"/>' +
+          motifSvg +
+          '<text x="300" y="540" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="38" font-weight="bold">' + safeTitle + '</text>' +
+          '<text x="300" y="585" text-anchor="middle" fill="#F5E6D3" font-family="sans-serif" font-size="18" letter-spacing="4">' + safeSub.toUpperCase() + '</text>' +
+          '<text x="300" y="645" text-anchor="middle" fill="#F5E6D3" font-family="Georgia, serif" font-size="22" opacity="0.85">' + safeYear + '</text>' +
+          '</svg>';
+
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+      }
+
+      /* ==========================================================================
+         3. CRYPTOGRAFIE (WEB CRYPTO SHA-256 IN RAM)
+         ========================================================================== */
+      async function sha256Hex(text) {
+        const data = new TextEncoder().encode(text);
+        if (window.crypto && window.crypto.subtle) {
+          const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+          const bytes = Array.from(new Uint8Array(hashBuffer));
+          return bytes.map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        }
+        // Fallback voor omgevingen zonder subtle crypto (bijv. file:// in oude browsers)
+        let h = 2166136261;
+        for (let i = 0; i < data.length; i++) {
+          h ^= data[i];
+          h = Math.imul(h, 16777619);
+        }
+        return ("fallback-" + (h >>> 0).toString(16).padStart(8, "0"));
+      }
+
+      /* ==========================================================================
+         4. VOORAF GEVULDE ARTIKELEN & APPLICATIESTATUS (VLUCHTIG RAM)
+         ========================================================================== */
+      const INITIAL_ARTICLES = [
+        {
+          id: "louisette-de-diva-van-de-revue",
+          title: "Louisette: de diva van de revue",
+          author: "Jacky de Vries",
+          date: "2025-11-01",
+          categories: ["Editie 19", "Revue"],
+          tags: ["boek", "louisette", "Revue", "Walburg Pers"],
+          coverImage: makePosterSvg("Louisette", "De ster van de revue", "Amsterdam • 1940", "#A31C1C", "curtain"),
+          galleryImage: makePosterSvg("Armand Haagman", "Archief Stadsarchief Amsterdam", "1925 — 1943", "#6B1616", "curtain"),
+          galleryCaption: "Louisette en componist Armand Haagman. Archief TheaterSentiment / Stadsarchief Amsterdam.",
+          lead: "Het is een gure dag in oktober 1962 wanneer de deur van een oud huis aan de Amsterdamse Overtoom openzwaait. Twee mannen van de GGD stappen naar binnen. De geur van vergeelde gordijnen, stof en parfum uit een ander tijdperk hangt in de lucht. Op de tafel liggen foto’s van revues, affiches uit Carré, brieven vol sierlijke handschriften. En daar, tussen zijden jurken en herinneringen, zit Louisette. Ooit de ster van de revue, nu vergeten door de wereld die ze ooit betoverde.",
+          body: [
+            "Zestig jaar later blaast theatermaker Danny van Zuijlen het stof van haar naam. In zijn boek Louisette – De Ster van de Revue (Walburg Pers, oktober 2025) brengt hij haar opnieuw tot leven. 'Ze was misschien wel de eerste echte diva van Nederland', zegt hij. 'Een vrouw die de wereld aan haar voeten had, maar alles verloor.'",
+            "## Een vonk in Westerbork",
+            "Van Zuijlen vertelt hoe zijn fascinatie begon: 'In 2009 lees ik een artikel in NRC, Een heidetakje uit Westerbork, over Louisettes man, de componist Armand Haagman. Hij stuurde haar vanuit Westerbork een brief, met op de achterkant een takje geplakt. Kort daarna werd hij in Auschwitz vermoord. Dat beeld, een brief vol liefde, verzonden uit de hel, liet me niet meer los.'",
+            "Hij ontdekt dat het Stadsarchief Amsterdam een compleet archief van Louisette bezit: duizenden brieven, foto’s, jurken en contracten. 'Alles wat ooit haar wereld was, lag daar. In dozen. Alsof ze alleen maar wachtte tot iemand haar weer zou horen zingen.'",
+            "## Van de Nes naar Nederlands-Indië",
+            "Louisette wordt geboren in de Nes in Amsterdam als Louisa van Geijtenbeek. Haar moeder is wasvrouw, haar toekomst ongewis. Tot ze wordt opgemerkt door komiek Chrétienni, de man die ook Michel Solser aan het publiek presenteerde. Binnen twee jaar stonden ze samen in Carré. Hun revue was een sensatie, nog vóór Louis Davids zijn eerste succes in dat genre kende.",
+            "De wereld ligt aan haar voeten. Louisette reist naar Nederlands-Indië, speelt voor planters en militairen die hunkeren naar de geur van thuis, en treedt later zelfs op in Amerika. De kranten noemen haar 'de parel van de Nederlandse revue'.",
+            "## De diva van de Nes",
+            "In de jaren twintig ontmoet ze componist Armand Haagman. Hij brengt jazz en ragtime in haar repertoire, moderne klanken voor een moderne vrouw. Maar de oorlog maakt alles kapot. Na 1945 verandert de wereld, de revue sterft langzaam en Louisettes stijl past niet meer bij de nieuwe tijd. Toch bleef ze tot het laatst de diva van de Nes — trots, koppig en onvergetelijk."
+          ].join("\n\n")
+        },
+        {
+          id: "willy-corsari-en-de-wereld-achter-de-glitter",
+          title: "Willy Corsari en de wereld achter de glitter",
+          author: "Redactie TheaterSentiment",
+          date: "2025-10-18",
+          categories: ["Editie 19", "Toneel"],
+          tags: ["Willy Corsari", "toneel", "literatuur"],
+          coverImage: makePosterSvg("Willy Corsari", "Achter de glitter", "Toneel & Roman • 1936", "#5E1914", "typewriter"),
+          galleryImage: "",
+          galleryCaption: "",
+          lead: "Voordat Willy Corsari uitgroeide tot een van de meest gelezen schrijfsters van Nederland, kende zij de planken van het cabaret en het toneel van binnenuit. Haar scherpe blik op het artiestenleven gaf haar romans een onmiskenbare echtheid.",
+          body: [
+            "Geboren als Wilhelmina Angela Douwens-Schmidt begon ze haar loopbaan in de kleinkunst. In rokerige zalen en achter zware fluwelen gordijnen observeerde ze de ambities, twijfels en kleine rivaliteiten van de theaterwereld.",
+            "## Schrijven vanuit de coulissen",
+            "Waar veel tijdgenoten het toneel romantiseerden, legde Corsari juist de kwetsbaarheid bloot achter de schijnwerpers. Haar personages worstelen met roem, financiële onzekerheid en de vraag wat er overblijft wanneer het doek valt.",
+            "In haar nalatenschap vinden onderzoekers nog altijd aantekeningenboekjes vol dialogen die ze tussen twee voorstellingen door opschreef — directe echo's van het vooroorlogse Nederlandse theater."
+          ].join("\n\n")
+        },
+        {
+          id: "nieuwe-beelden-van-the-ramblers",
+          title: "Nieuwe beelden van The Ramblers",
+          author: "Redactie TheaterSentiment",
+          date: "2025-10-04",
+          categories: ["Editie 19", "Dansmuziek"],
+          tags: ["The Ramblers", "dansmuziek", "radio", "archief"],
+          coverImage: makePosterSvg("The Ramblers", "Swing & Radio", "Hilversum • 1938", "#2B2B2B", "vinyl"),
+          galleryImage: "",
+          galleryCaption: "",
+          lead: "In een particuliere nalatenschap zijn onlangs niet eerder vertoonde 16mm-filmbeelden opgedoken van The Ramblers tijdens een live-uitzending in de jaren dertig. De opnamen tonen het legendarische dansorkest op het hoogtepunt van zijn kunnen.",
+          body: [
+            "Onder leiding van Theo Uden Masman veroverden The Ramblers de Nederlandse huiskamers via de VARA-radio. De nieuwe filmfragmenten laten zien met hoeveel energie en precisie de musici voor de microfoon stonden.",
+            "## Een tijdcapsule uit de studio",
+            "Op de beelden is niet alleen het orkest te zien, maar ook de technici met hun grote bandmicrofoons en het enthousiaste studiopubliek. Voor liefhebbers van de Nederlandse lichte muziek vormt deze vondst een waardevolle aanvulling op het bestaande geluidserfgoed.",
+            "De fragmenten worden momenteel gedigitaliseerd en zullen binnenkort worden gekoppeld aan de oorspronkelijke radio-opnamen uit het omroeparchief."
+          ].join("\n\n")
+        }
+      ];
+
+      const state = {
+        articles: JSON.parse(JSON.stringify(INITIAL_ARTICLES)),
+        currentIndex: 0,
+        navOpen: false,
+        sidebarOpen: false,
+        searchQuery: "",
+        activeCategory: "",
+        // PIN & CMS beveiliging (vluchtig RAM)
+        pinHash: "",
+        cmsUnlocked: false,
+        pinModalOpen: false,
+        pinInput: "",
+        pinError: "",
+        failedAttempts: 0,
+        lockoutUntil: 0,
+        // CMS modal
+        cmsModalOpen: false,
+        cmsTab: "articles", // 'articles' | 'solid' | 'security'
+        editingId: INITIAL_ARTICLES[0].id,
+        deleteConfirmId: null,
+        // Solid POD configuratie (vluchtig RAM)
+        solidConfig: {
+          webId: "https://danny.solidcommunity.net/profile/card#me",
+          podUrl: "https://pod.example.org/public/theatersentiment/",
+          token: ""
+        },
+        solidStatus: "Gereed. Geen actieve verbinding met een externe Solid POD (offline-modus actief).",
+        turtleHash: "Berekenen...",
+        // Voorleesfunctie
+        speaking: false
+      };
+
+      /* ==========================================================================
+         5. TOAST MELDINGEN
+         ========================================================================== */
+      let toastTimer = null;
+      const toastNode = el("div", { className: "toast-banner", role: "status", "aria-live": "polite" });
+
+      function showToast(msg) {
+        toastNode.textContent = msg;
+        toastNode.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastNode.classList.remove("is-visible");
+        }, 3200);
+      }
+
+      /* ==========================================================================
+         6. W3C SOLID RDF/TURTLE (.ttl) & WEB ACCESS CONTROL (.acl) GENERATOR
+         ========================================================================== */
+      function escapeTurtleStr(str) {
+        return String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"')
+          .replace(/\r?\n/g, "\\n");
+      }
+
+      function generateTurtle() {
+        const base = (state.solidConfig.podUrl || "https://pod.example.org/public/theatersentiment/").replace(/\/?$/, "/");
+        const lines = [
+          "@prefix schema: <https://schema.org/> .",
+          "@prefix dcterms: <http://purl.org/dc/terms/> .",
+          "@prefix ldp: <http://www.w3.org/ns/ldp#> .",
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+          "",
+          "<" + base + "> a ldp:BasicContainer ;",
+          '  dcterms:title "TheaterSentiment Magazine Archief"@nl ;',
+          "  ldp:contains " + state.articles.map(function (a) { return "<" + base + encodeURIComponent(a.id) + "#article>"; }).join(", ") + " .",
+          ""
+        ];
+
+        state.articles.forEach(function (art) {
+          const uri = "<" + base + encodeURIComponent(art.id) + "#article>";
+          lines.push(uri + " a schema:Article ;");
+          lines.push('  dcterms:identifier "' + escapeTurtleStr(art.id) + '" ;');
+          lines.push('  schema:headline "' + escapeTurtleStr(art.title) + '"@nl ;');
+          lines.push('  dcterms:creator [ a foaf:Person ; foaf:name "' + escapeTurtleStr(art.author) + '" ] ;');
+          lines.push('  dcterms:issued "' + escapeTurtleStr(art.date) + '"^^xsd:date ;');
+          if (art.categories && art.categories.length) {
+            lines.push('  schema:articleSection ' + art.categories.map(function (c) { return '"' + escapeTurtleStr(c) + '"@nl'; }).join(", ") + " ;");
+          }
+          if (art.tags && art.tags.length) {
+            lines.push('  schema:keywords ' + art.tags.map(function (t) { return '"' + escapeTurtleStr(t) + '"@nl'; }).join(", ") + " ;");
+          }
+          lines.push('  schema:description "' + escapeTurtleStr(art.lead) + '"@nl ;');
+          lines.push('  schema:articleBody "' + escapeTurtleStr(art.body) + '"@nl .');
+          lines.push("");
+        });
+
+        return lines.join("\n");
+      }
+
+      function generateAcl() {
+        const webId = (state.solidConfig.webId || "https://pod.example.org/profile/card#me").trim();
+        return [
+          "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          "",
+          "# Publieke leestoegang voor het magazine",
+          "<#public>",
+          "  a acl:Authorization ;",
+          "  acl:agentClass foaf:Agent ;",
+          "  acl:accessTo <./> ;",
+          "  acl:default <./> ;",
+          "  acl:mode acl:Read .",
+          "",
+          "# Volledige eigenaarstoegang (Read, Write, Control) via WebID",
+          "<#owner>",
+          "  a acl:Authorization ;",
+          "  acl:agent <" + webId + "> ;",
+          "  acl:accessTo <./> ;",
+          "  acl:default <./> ;",
+          "  acl:mode acl:Read, acl:Write, acl:Control ."
+        ].join("\n");
+      }
+
+      function parseTurtleToArticles(ttlText) {
+        const blocks = ttlText.split(/\n\s*\n/);
+        const parsed = [];
+        blocks.forEach(function (block) {
+          if (block.indexOf("schema:Article") === -1) return;
+          const getVal = function (pred) {
+            const re = new RegExp(pred + '\\s+"((?:\\\\.|[^"\\\\])*)"');
+            const m = block.match(re);
+            if (!m) return "";
+            return m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+          };
+          const getList = function (pred) {
+            const re = new RegExp(pred + "\\s+([^;.]+)");
+            const m = block.match(re);
+            if (!m) return [];
+            const items = [];
+            const itemRe = /"((?:\\.|[^"\\])*)"/g;
+            let im;
+            while ((im = itemRe.exec(m[1])) !== null) {
+              items.push(im[1].replace(/\\"/g, '"'));
+            }
+            return items;
+          };
+          const title = getVal("schema:headline");
+          if (!title) return;
+          const id = getVal("dcterms:identifier") || title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          parsed.push({
+            id: id,
+            title: title,
+            author: getVal("foaf:name") || "Onbekende auteur",
+            date: getVal("dcterms:issued") || new Date().toISOString().slice(0, 10),
+            categories: getList("schema:articleSection").length ? getList("schema:articleSection") : ["Archief"],
+            tags: getList("schema:keywords"),
+            coverImage: makePosterSvg(title.slice(0, 22), "Geïmporteerd uit Solid TTL", new Date().getFullYear(), "#A31C1C", "curtain"),
+            galleryImage: "",
+            galleryCaption: "",
+            lead: getVal("schema:description") || "Geïmporteerd artikel uit RDF/Turtle.",
+            body: getVal("schema:articleBody") || ""
+          });
+        });
+        return parsed;
+      }
+
+      async function refreshTurtleHash() {
+        const ttl = generateTurtle();
+        state.turtleHash = await sha256Hex(ttl);
+        const hashEl = document.getElementById("solid-hash-display");
+        if (hashEl) hashEl.textContent = state.turtleHash;
+      }
+
+      function downloadTextFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = el("a", { href: url, download: filename });
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      /* ==========================================================================
+         7. SOLID LDP NETWERKACTIES (MET CORS / OFFLINE-FALLBACK UITLEG)
+         ========================================================================== */
+      async function solidTestConnection() {
+        const url = state.solidConfig.podUrl.trim();
+        if (!url) {
+          state.solidStatus = "Vul eerst een geldige Solid POD Container URL in.";
+          render();
+          return;
+        }
+        state.solidStatus = "Verbinding testen met " + url + "...";
+        render();
+        try {
+          const headers = {};
+          if (state.solidConfig.token.trim()) {
+            headers["Authorization"] = "Bearer " + state.solidConfig.token.trim();
+          }
+          const res = await fetch(url, { method: "HEAD", headers: headers });
+          state.solidStatus = "Verbinding geslaagd (HTTP " + res.status + "). LDP-container bereikbaar.";
+          showToast("Solid POD bereikbaar (HTTP " + res.status + ")");
+        } catch (err) {
+          state.solidStatus =
+            "Offline of CORS-beperking gedetecteerd (" + err.message + "). " +
+            "Gebruik 'Exporteer .ttl' en 'Exporteer .acl' hieronder om bestanden lokaal op te slaan en handmatig naar uw Solid POD te uploaden.";
+          showToast("Offline/CORS fallback actief");
+        }
+        render();
+      }
+
+      async function solidFetchPod() {
+        const url = state.solidConfig.podUrl.trim().replace(/\/?$/, "/articles.ttl");
+        state.solidStatus = "Ophalen via LDP GET: " + url + "...";
+        render();
+        try {
+          const headers = { Accept: "text/turtle" };
+          if (state.solidConfig.token.trim()) {
+            headers["Authorization"] = "Bearer " + state.solidConfig.token.trim();
+          }
+          const res = await fetch(url, { method: "GET", headers: headers });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const ttl = await res.text();
+          const imported = parseTurtleToArticles(ttl);
+          if (imported.length) {
+            state.articles = imported;
+            state.currentIndex = 0;
+            state.editingId = imported[0].id;
+            state.solidStatus = imported.length + " artikelen succesvol opgehaald van Solid POD.";
+            showToast("Artikelen geladen van Solid POD");
+          } else {
+            state.solidStatus = "Bestand opgehaald, maar geen schema:Article-blokken gevonden.";
+          }
+        } catch (err) {
+          state.solidStatus =
+            "LDP GET mislukt (" + err.message + "). Controleer CORS-headers op uw POD of gebruik 'Importeer .ttl bestand' voor offline gebruik.";
+          showToast("LDP GET niet mogelijk (offline/CORS)");
+        }
+        await refreshTurtleHash();
+        render();
+      }
+
+      async function solidSavePod() {
+        const url = state.solidConfig.podUrl.trim().replace(/\/?$/, "/articles.ttl");
+        const ttl = generateTurtle();
+        state.solidStatus = "Opslaan via LDP PUT (text/turtle) naar " + url + "...";
+        render();
+        try {
+          const headers = { "Content-Type": "text/turtle; charset=utf-8" };
+          if (state.solidConfig.token.trim()) {
+            headers["Authorization"] = "Bearer " + state.solidConfig.token.trim();
+          }
+          const res = await fetch(url, { method: "PUT", headers: headers, body: ttl });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          state.solidStatus = "Dataset succesvol opgeslagen naar Solid POD (HTTP " + res.status + ").";
+          showToast("Opgeslagen naar Solid POD");
+        } catch (err) {
+          state.solidStatus =
+            "LDP PUT geblokkeerd of offline (" + err.message + "). " +
+            "Uw wijzigingen zijn veilig in RAM. Gebruik 'Exporteer .ttl' als directe offline-back-up.";
+          showToast("LDP PUT fallback: exporteer .ttl");
+        }
+        render();
+      }
+
+      /* ==========================================================================
+         8. PIN-VERIFICATIE & BEVEILIGING
+         ========================================================================== */
+      function openPinOrCms() {
+        if (state.cmsUnlocked) {
+          state.cmsModalOpen = true;
+          refreshTurtleHash();
+          render();
+        } else {
+          state.pinModalOpen = true;
+          state.pinInput = "";
+          state.pinError = "";
+          render();
+        }
+      }
+
+      function lockCms() {
+        state.cmsUnlocked = false;
+        state.cmsModalOpen = false;
+        state.pinInput = "";
+        showToast("CMS & Solid POD vergrendeld");
+        render();
+      }
+
+      async function submitPin() {
+        const now = Date.now();
+        if (now < state.lockoutUntil) {
+          const sec = Math.ceil((state.lockoutUntil - now) / 1000);
+          state.pinError = "Te veel foute pogingen. Wacht nog " + sec + " seconden.";
+          render();
+          return;
+        }
+        if (state.pinInput.length < 4) {
+          state.pinError = "Voer minimaal 4 cijfers in.";
+          render();
+          return;
+        }
+        const enteredHash = await sha256Hex(state.pinInput);
+        if (enteredHash === state.pinHash) {
+          state.cmsUnlocked = true;
+          state.pinModalOpen = false;
+          state.cmsModalOpen = true;
+          state.pinInput = "";
+          state.pinError = "";
+          state.failedAttempts = 0;
+          showToast("CMS & Solid POD ontgrendeld");
+          await refreshTurtleHash();
+          render();
+        } else {
+          state.failedAttempts += 1;
+          state.pinInput = "";
+          if (state.failedAttempts >= 3) {
+            state.lockoutUntil = Date.now() + 15000;
+            state.failedAttempts = 0;
+            state.pinError = "3x onjuiste PIN. Afkoelperiode van 15 seconden actief.";
+          } else {
+            state.pinError = "Onjuiste PIN (" + state.failedAttempts + "/3). Probeer opnieuw.";
+          }
+          render();
+        }
+      }
+
+      /* ==========================================================================
+         9. VOORLEESFUNCTIE (OFFLINE WEB SPEECH API)
+         ========================================================================== */
+      function toggleReadAloud(article) {
+        if (!("speechSynthesis" in window)) {
+          showToast("Voorlezen wordt niet ondersteund door deze browser.");
+          return;
+        }
+        if (state.speaking) {
+          window.speechSynthesis.cancel();
+          state.speaking = false;
+          render();
+          return;
+        }
+        const text = article.title + ". " + article.lead + " " + article.body.replace(/##\s*/g, "");
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "nl-NL";
+        utter.onend = function () {
+          state.speaking = false;
+          render();
+        };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+        state.speaking = true;
+        showToast("Voorlezen gestart");
+        render();
+      }
+
+      /* ==========================================================================
+         10. RENDERERS VOOR DE VOLLEDIGE APPLICATIE
+         ========================================================================== */
+      function getCurrentArticle() {
+        if (!state.articles.length) return null;
+        if (state.currentIndex >= state.articles.length) state.currentIndex = 0;
+        if (state.currentIndex < 0) state.currentIndex = state.articles.length - 1;
+        return state.articles[state.currentIndex];
+      }
+
+      function goToArticle(idx) {
+        if (!state.articles.length) return;
+        state.currentIndex = (idx + state.articles.length) % state.articles.length;
+        if (state.speaking && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          state.speaking = false;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      }
+
+      function renderCoverColumn(article) {
+        const prevIdx = (state.currentIndex - 1 + state.articles.length) % state.articles.length;
+        const nextIdx = (state.currentIndex + 1) % state.articles.length;
+
+        const coverImg = el("img", {
+          className: "cover-bg-img",
+          src: article.coverImage,
+          alt: "Coverafbeelding bij " + article.title
+        });
+
+        const hamburger = el("button", {
+          className: "hamburger-btn",
+          type: "button",
+          "aria-label": "Open navigatiemenu",
+          "aria-expanded": state.navOpen ? "true" : "false",
+          onClick: function () {
+            state.navOpen = true;
+            render();
+          }
+        }, [
+          el("span", { className: "hamburger-bar" }),
+          el("span", { className: "hamburger-bar" }),
+          el("span", { className: "hamburger-bar" })
+        ]);
+
+        const lockup = el("a", {
+          className: "brand-lockup",
+          href: "#top",
+          onClick: function (e) {
+            e.preventDefault();
+            goToArticle(0);
+          }
+        }, [
+          el("span", { className: "brand-title", text: "TheaterSentiment" }),
+          el("span", { className: "brand-tagline", text: "De artiesten • De verhalen" })
+        ]);
+
+        const coverHeader = el("header", { className: "cover-header" }, [hamburger, lockup]);
+
+        const coverFooter = el("div", { className: "cover-footer" }, [
+          el("div", { className: "cover-caption" }, [
+            el("strong", { text: (state.currentIndex + 1) + " / " + state.articles.length + " — " }),
+            document.createTextNode(article.title)
+          ]),
+          el("div", { className: "cover-nav-btns" }, [
+            el("button", {
+              className: "cover-nav-btn",
+              type: "button",
+              "aria-label": "Vorig artikel: " + state.articles[prevIdx].title,
+              onClick: function () { goToArticle(prevIdx); }
+            }, [svgIcon("M15 18l-6-6 6-6", 20)]),
+            el("button", {
+              className: "cover-nav-btn",
+              type: "button",
+              "aria-label": "Volgend artikel: " + state.articles[nextIdx].title,
+              onClick: function () { goToArticle(nextIdx); }
+            }, [svgIcon("M9 18l6-6-6-6", 20)])
+          ])
+        ]);
+
+        // Meekrabrood navigatiepaneel
+        const navDrawer = el("nav", {
+          className: "nav-drawer" + (state.navOpen ? " is-open" : ""),
+          "aria-label": "Hoofdnavigatie"
+        }, [
+          el("div", {}, [
+            el("div", { className: "nav-drawer-top" }, [
+              el("strong", { text: "TheaterSentiment" }),
+              el("button", {
+                className: "nav-drawer-close",
+                type: "button",
+                onClick: function () {
+                  state.navOpen = false;
+                  render();
+                },
+                text: "Sluiten ✕"
+              })
+            ]),
+            el("ul", { className: "nav-drawer-list" }, [
+              el("li", {}, [
+                el("button", {
+                  className: "nav-drawer-btn",
+                  type: "button",
+                  text: "De verhalen",
+                  onClick: function () {
+                    state.navOpen = false;
+                    state.sidebarOpen = true;
+                    render();
+                  }
+                })
+              ]),
+              el("li", {}, [
+                el("button", {
+                  className: "nav-drawer-btn",
+                  type: "button",
+                  text: "Categorieën",
+                  onClick: function () {
+                    state.navOpen = false;
+                    state.sidebarOpen = true;
+                    render();
+                  }
+                })
+              ]),
+              el("li", {}, [
+                el("button", {
+                  className: "nav-drawer-btn",
+                  type: "button",
+                  text: "Solid POD Status",
+                  onClick: function () {
+                    state.navOpen = false;
+                    state.cmsTab = "solid";
+                    openPinOrCms();
+                  }
+                })
+              ]),
+              el("li", {}, [
+                el("button", {
+                  className: "nav-drawer-btn",
+                  type: "button",
+                  text: "CMS Beheer (PIN)",
+                  onClick: function () {
+                    state.navOpen = false;
+                    state.cmsTab = "articles";
+                    openPinOrCms();
+                  }
+                })
+              ])
+            ])
+          ]),
+          el("div", { className: "nav-drawer-meta" }, [
+            el("div", { text: "Solid POD: " + state.solidConfig.podUrl }),
+            el("div", { text: "Status: " + (state.cmsUnlocked ? "CMS Ontgrendeld (RAM)" : "CMS Vergrendeld (PIN)") })
+          ])
+        ]);
+
+        return el("aside", { className: "mag-cover", "aria-label": "Magazine cover" }, [
+          coverImg,
+          el("div", { className: "cover-overlay" }),
+          el("div", { className: "fold-shadow-left" }),
+          coverHeader,
+          coverFooter,
+          navDrawer
+        ]);
+      }
+
+      function renderArticleColumn(article) {
+        const prevIdx = (state.currentIndex - 1 + state.articles.length) % state.articles.length;
+        const nextIdx = (state.currentIndex + 1) % state.articles.length;
+
+        const topbar = el("div", { className: "content-topbar" }, [
+          el("div", { className: "topbar-status" }, [
+            el("span", { className: "status-dot" + (state.cmsUnlocked ? " is-unlocked" : "") }),
+            el("span", { text: state.cmsUnlocked ? "CMS Ontgrendeld" : "Lezersmodus" })
+          ]),
+          el("div", { className: "topbar-actions" }, [
+            el("button", {
+              className: "topbar-btn",
+              type: "button",
+              "aria-label": "Open zijbalk met zoeken, categorieën en voorlezen",
+              onClick: function () {
+                state.sidebarOpen = true;
+                render();
+              }
+            }, [
+              svgIcon("M21 21l-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", 16),
+              el("span", { text: "Zijbalk" })
+            ]),
+            el("button", {
+              className: "topbar-btn is-accent",
+              type: "button",
+              "aria-label": state.cmsUnlocked ? "Open CMS & Solid Beheer" : "Ontgrendel CMS met PIN",
+              onClick: openPinOrCms
+            }, [
+              svgIcon(
+                state.cmsUnlocked
+                  ? "M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5z"
+                  : "M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z",
+                16
+              ),
+              el("span", { text: state.cmsUnlocked ? "CMS & Solid" : "CMS (PIN)" })
+            ])
+          ])
+        ]);
+
+        // Categorie-labels
+        const catRow = el("div", { className: "category-list" }, article.categories.map(function (cat) {
+          return el("button", {
+            className: "category-badge",
+            type: "button",
+            text: cat,
+            onClick: function () {
+              state.activeCategory = cat;
+              state.sidebarOpen = true;
+              render();
+            }
+          });
+        }));
+
+        // Artikeltekst parsen (## voor tussenkoppen, lege regels voor alinea's)
+        const bodyNodes = [];
+        const blocks = String(article.body || "").split(/\n\s*\n/);
+        blocks.forEach(function (blk) {
+          const trimmed = blk.trim();
+          if (!trimmed) return;
+          if (trimmed.startsWith("## ")) {
+            bodyNodes.push(el("h2", { text: trimmed.slice(3).trim() }));
+          } else {
+            bodyNodes.push(el("p", { text: trimmed }));
+          }
+        });
+
+        // Optionele fotogalerij
+        let galleryNode = null;
+        if (article.galleryImage || article.galleryCaption) {
+          galleryNode = el("figure", { className: "article-gallery" }, [
+            el("div", { className: "gallery-grid" }, [
+              el("img", {
+                className: "gallery-img",
+                src: article.coverImage,
+                alt: "Archiefbeeld 1 bij " + article.title
+              }),
+              article.galleryImage
+                ? el("img", {
+                    className: "gallery-img",
+                    src: article.galleryImage,
+                    alt: "Archiefbeeld 2 bij " + article.title
+                  })
+                : null
+            ]),
+            article.galleryCaption
+              ? el("figcaption", { className: "gallery-caption", text: article.galleryCaption })
+              : null
+          ]);
+        }
+
+        // Tags
+        const tagRow = el("div", { className: "tag-list" }, article.tags.map(function (t) {
+          return el("button", {
+            className: "tag-pill",
+            type: "button",
+            text: "#" + t,
+            onClick: function () {
+              state.searchQuery = t;
+              state.sidebarOpen = true;
+              render();
+            }
+          });
+        }));
+
+        // Vorige / Volgende navigatie
+        const postNav = el("nav", { className: "post-nav", "aria-label": "Artikelnavigatie" }, [
+          el("button", {
+            className: "post-nav-card",
+            type: "button",
+            onClick: function () { goToArticle(prevIdx); }
+          }, [
+            el("span", { className: "post-nav-label", text: "← Vorig verhaal" }),
+            el("span", { className: "post-nav-title", text: state.articles[prevIdx].title })
+          ]),
+          el("button", {
+            className: "post-nav-card is-next",
+            type: "button",
+            onClick: function () { goToArticle(nextIdx); }
+          }, [
+            el("span", { className: "post-nav-label", text: "Volgend verhaal →" }),
+            el("span", { className: "post-nav-title", text: state.articles[nextIdx].title })
+          ])
+        ]);
+
+        const mainArticle = el("main", { className: "article-main", id: "top" }, [
+          el("article", {}, [
+            catRow,
+            el("h1", { className: "entry-title", text: article.title }),
+            el("div", { className: "article-meta" }, [
+              el("span", { text: "Door " + article.author }),
+              el("span", { className: "meta-sep", text: "•" }),
+              el("time", { datetime: article.date, text: article.date })
+            ]),
+            el("p", { className: "article-lead", text: article.lead }),
+            el("div", { className: "article-body" }, bodyNodes),
+            galleryNode,
+            tagRow,
+            postNav
+          ])
+        ]);
+
+        const footer = el("footer", { className: "mag-footer" }, [
+          el("div", {}, [
+            el("strong", { text: "TheaterSentiment" }),
+            document.createTextNode(" — Offline-vriendelijk Magazine & W3C Solid POD CMS")
+          ]),
+          el("div", { text: "redactie@theatersentiment.nl" })
+        ]);
+
+        return el("div", { className: "mag-content" }, [topbar, mainArticle, footer]);
+      }
+
+      function renderRightSidebar(article) {
+        const allCategories = [];
+        state.articles.forEach(function (a) {
+          a.categories.forEach(function (c) {
+            if (allCategories.indexOf(c) === -1) allCategories.push(c);
+          });
+        });
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.articles.filter(function (a) {
+          const matchCat = !state.activeCategory || a.categories.indexOf(state.activeCategory) !== -1;
+          const matchQ =
+            !q ||
+            a.title.toLowerCase().indexOf(q) !== -1 ||
+            a.lead.toLowerCase().indexOf(q) !== -1 ||
+            a.tags.join(" ").toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchQ;
+        });
+
+        const backdrop = el("div", {
+          className: "sidebar-backdrop" + (state.sidebarOpen ? " is-open" : ""),
+          onClick: function () {
+            state.sidebarOpen = false;
+            render();
+          }
+        });
+
+        const sidebar = el("aside", {
+          className: "right-sidebar" + (state.sidebarOpen ? " is-open" : ""),
+          "aria-label": "Zoeken, categorieën en voorlezen"
+        }, [
+          el("div", { className: "sidebar-header" }, [
+            el("h2", { className: "sidebar-title", text: "Verhalen & Archief" }),
+            el("button", {
+              className: "btn btn-sm",
+              type: "button",
+              text: "Sluiten ✕",
+              onClick: function () {
+                state.sidebarOpen = false;
+                render();
+              }
+            })
+          ]),
+          // Zoekveld
+          el("div", {}, [
+            el("h3", { className: "sidebar-section-title", text: "Zoeken in magazine" }),
+            el("input", {
+              className: "search-input",
+              type: "search",
+              placeholder: "Zoek op titel, tag of inhoud...",
+              value: state.searchQuery,
+              "aria-label": "Zoek artikelen",
+              onInput: function (e) {
+                state.searchQuery = e.target.value;
+                render();
+              }
+            })
+          ]),
+          // Categoriefilter
+          el("div", {}, [
+            el("h3", { className: "sidebar-section-title", text: "Categorieën" }),
+            el("ul", { className: "sidebar-list" }, [
+              el("li", {}, [
+                el("button", {
+                  className: "sidebar-item-btn" + (!state.activeCategory ? " is-active" : ""),
+                  type: "button",
+                  text: "Alle categorieën (" + state.articles.length + ")",
+                  onClick: function () {
+                    state.activeCategory = "";
+                    render();
+                  }
+                })
+              ])
+            ].concat(allCategories.map(function (cat) {
+              return el("li", {}, [
+                el("button", {
+                  className: "sidebar-item-btn" + (state.activeCategory === cat ? " is-active" : ""),
+                  type: "button",
+                  text: cat,
+                  onClick: function () {
+                    state.activeCategory = cat;
+                    render();
+                  }
+                })
+              ]);
+            })))
+          ]),
+          // Artikelenlijst
+          el("div", {}, [
+            el("h3", { className: "sidebar-section-title", text: "Resultaten (" + filtered.length + ")" }),
+            el("ul", { className: "sidebar-list" }, filtered.map(function (a) {
+              const realIdx = state.articles.findIndex(function (x) { return x.id === a.id; });
+              return el("li", {}, [
+                el("button", {
+                  className: "sidebar-item-btn" + (realIdx === state.currentIndex ? " is-active" : ""),
+                  type: "button",
+                  text: a.title,
+                  onClick: function () {
+                    state.sidebarOpen = false;
+                    goToArticle(realIdx);
+                  }
+                })
+              ]);
+            }))
+          ]),
+          // Podcast / Voorlees-overzicht
+          el("div", {}, [
+            el("h3", { className: "sidebar-section-title", text: "Verhalen uit het oude theater" }),
+            el("div", { className: "audio-card" }, [
+              el("div", { text: "Laat het huidige artikel voorlezen met de ingebouwde spraaksynthese van uw browser (volledig offline)." }),
+              el("button", {
+                className: "btn btn-primary",
+                type: "button",
+                text: state.speaking ? "⏹ Stop voorlezen" : "▶ Lees huidig artikel voor",
+                onClick: function () { toggleReadAloud(article); }
+              })
+            ])
+          ])
+        ]);
+
+        return [backdrop, sidebar];
+      }
+
+      /* ==========================================================================
+         11. PIN-MODAL RENDERER
+         ========================================================================== */
+      function renderPinModal() {
+        const dots = [];
+        for (let i = 0; i < 4; i++) {
+          dots.push(el("span", { className: "pin-dot" + (i < state.pinInput.length ? " is-filled" : "") }));
+        }
+
+        const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Wis", "0", "OK"];
+        const keypad = el("div", { className: "keypad-grid" }, keys.map(function (k) {
+          const isAct = k === "Wis" || k === "OK";
+          return el("button", {
+            className: "keypad-btn" + (isAct ? " is-action" : ""),
+            type: "button",
+            text: k,
+            onClick: function () {
+              if (k === "Wis") {
+                state.pinInput = state.pinInput.slice(0, -1);
+                render();
+              } else if (k === "OK") {
+                submitPin();
+              } else if (state.pinInput.length < 8) {
+                state.pinInput += k;
+                render();
+              }
+            }
+          });
+        }));
+
+        return el("div", {
+          className: "modal-overlay" + (state.pinModalOpen ? " is-open" : ""),
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": "PIN-beveiliging voor CMS en Solid POD"
+        }, [
+          el("div", { className: "modal-card" }, [
+            el("div", { className: "modal-header" }, [
+              el("h2", { text: "CMS & Solid POD — PIN Vereist" }),
+              el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "✕",
+                "aria-label": "Sluit PIN-venster",
+                onClick: function () {
+                  state.pinModalOpen = false;
+                  render();
+                }
+              })
+            ]),
+            el("div", { className: "modal-body" }, [
+              el("div", { className: "pin-hint", text: "Demo-PIN: 1962 (SHA-256 verificatie in vluchtig RAM)" }),
+              el("div", { className: "pin-display", "aria-label": state.pinInput.length + " cijfers ingevoerd" }, dots),
+              el("div", { className: "pin-error", role: "alert", text: state.pinError }),
+              keypad
+            ])
+          ])
+        ]);
+      }
+
+      /* ==========================================================================
+         12. CMS & W3C SOLID POD BEHEERMODAL
+         ========================================================================== */
+      function renderCmsArticlesTab() {
+        const currentEdit = state.articles.find(function (a) { return a.id === state.editingId; }) || state.articles[0];
+
+        const listPanel = el("div", { className: "cms-list-panel" }, [
+          el("button", {
+            className: "btn btn-primary",
+            type: "button",
+            text: "+ Nieuw artikel",
+            onClick: function () {
+              const newId = "artikel-" + Date.now();
+              const newArt = {
+                id: newId,
+                title: "Nieuw verhaal",
+                author: "Redactie TheaterSentiment",
+                date: new Date().toISOString().slice(0, 10),
+                categories: ["Editie 19"],
+                tags: ["nieuw"],
+                coverImage: makePosterSvg("Nieuw verhaal", "TheaterSentiment", new Date().getFullYear(), "#A31C1C", "curtain"),
+                galleryImage: "",
+                galleryCaption: "",
+                lead: "Schrijf hier de dikgedrukte openingsalinea met drop-cap.",
+                body: "Begin hier met de broodtekst.\n\n## Tussenkop\n\nVoeg extra alinea's toe gescheiden door een lege regel."
+              };
+              state.articles.unshift(newArt);
+              state.editingId = newId;
+              state.currentIndex = 0;
+              refreshTurtleHash();
+              showToast("Nieuw artikel aangemaakt");
+              render();
+            }
+          })
+        ].concat(state.articles.map(function (art, idx) {
+          const isDelConfirm = state.deleteConfirmId === art.id;
+          return el("div", {
+            className: "cms-article-card" + (currentEdit && currentEdit.id === art.id ? " is-selected" : "")
+          }, [
+            el("div", { className: "cms-card-title", text: art.title }),
+            el("div", { className: "cms-card-actions" }, [
+              el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "Bewerken",
+                onClick: function () {
+                  state.editingId = art.id;
+                  state.deleteConfirmId = null;
+                  render();
+                }
+              }),
+              el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "Bekijk",
+                onClick: function () {
+                  state.cmsModalOpen = false;
+                  goToArticle(idx);
+                }
+              }),
+              el("button", {
+                className: "btn btn-sm",
+                type: "button",
+                text: "Dupliceer",
+                onClick: function () {
+                  const copy = JSON.parse(JSON.stringify(art));
+                  copy.id = art.id + "-kopie-" + Date.now().toString().slice(-4);
+                  copy.title = art.title + " (kopie)";
+                  state.articles.splice(idx + 1, 0, copy);
+                  state.editingId = copy.id;
+                  refreshTurtleHash();
+                  showToast("Artikel gedupliceerd");
+                  render();
+                }
+              }),
+              state.articles.length > 1
+                ? el("button", {
+                    className: "btn btn-sm" + (isDelConfirm ? " btn-primary" : ""),
+                    type: "button",
+                    text: isDelConfirm ? "Bevestig wissen?" : "Verwijder",
+                    onClick: function () {
+                      if (!isDelConfirm) {
+                        state.deleteConfirmId = art.id;
+                        render();
+                      } else {
+                        state.articles.splice(idx, 1);
+                        state.deleteConfirmId = null;
+                        state.currentIndex = 0;
+                        state.editingId = state.articles[0].id;
+                        refreshTurtleHash();
+                        showToast("Artikel verwijderd");
+                        render();
+                      }
+                    }
+                  })
+                : null
+            ])
+          ]);
+        })));
+
+        if (!currentEdit) return el("div", { text: "Geen artikelen beschikbaar." });
+
+        // Gestructureerde editor
+        const titleInput = el("input", { className: "form-input", type: "text", value: currentEdit.title });
+        const authorInput = el("input", { className: "form-input", type: "text", value: currentEdit.author });
+        const dateInput = el("input", { className: "form-input", type: "date", value: currentEdit.date });
+        const catInput = el("input", { className: "form-input", type: "text", value: currentEdit.categories.join(", ") });
+        const tagInput = el("input", { className: "form-input", type: "text", value: currentEdit.tags.join(", ") });
+        const coverUrlInput = el("input", { className: "form-input", type: "text", value: currentEdit.coverImage });
+        const coverFileInput = el("input", {
+          className: "form-input",
+          type: "file",
+          accept: "image/*",
+          onChange: function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              coverUrlInput.value = String(reader.result);
+              currentEdit.coverImage = String(reader.result);
+              showToast("Lokale coverafbeelding geladen");
+              render();
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+        const captionInput = el("input", { className: "form-input", type: "text", value: currentEdit.galleryCaption || "" });
+        const leadInput = el("textarea", { className: "form-textarea" }, currentEdit.lead);
+        const bodyInput = el("textarea", { className: "form-textarea", style: "min-height: 210px;" }, currentEdit.body);
+
+        const editorForm = el("form", {
+          onSubmit: function (e) {
+            e.preventDefault();
+            currentEdit.title = titleInput.value.trim() || "Zonder titel";
+            currentEdit.author = authorInput.value.trim() || "Redactie";
+            currentEdit.date = dateInput.value || new Date().toISOString().slice(0, 10);
+            currentEdit.categories = catInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+            currentEdit.tags = tagInput.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+            currentEdit.coverImage = coverUrlInput.value.trim() || currentEdit.coverImage;
+            currentEdit.galleryCaption = captionInput.value.trim();
+            currentEdit.lead = leadInput.value.trim();
+            currentEdit.body = bodyInput.value;
+            const idx = state.articles.findIndex(function (x) { return x.id === currentEdit.id; });
+            if (idx !== -1) state.currentIndex = idx;
+            refreshTurtleHash();
+            showToast("Artikel direct bijgewerkt in magazine");
+            render();
+          }
+        }, [
+          el("div", { className: "form-grid" }, [
+            el("div", { className: "form-group is-full" }, [
+              el("label", { className: "form-label", text: "Titel" }),
+              titleInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Auteur" }),
+              authorInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Publicatiedatum" }),
+              dateInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Categorieën (komma-gescheiden)" }),
+              catInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Tags (komma-gescheiden)" }),
+              tagInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Cover-afbeelding URL / DataURL" }),
+              coverUrlInput
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Of upload lokale cover-afbeelding" }),
+              coverFileInput
+            ]),
+            el("div", { className: "form-group is-full" }, [
+              el("label", { className: "form-label", text: "Galerij-bijschrift (optioneel)" }),
+              captionInput
+            ]),
+            el("div", { className: "form-group is-full" }, [
+              el("label", { className: "form-label", text: "Openingsalinea (drop-cap)" }),
+              leadInput
+            ]),
+            el("div", { className: "form-group is-full" }, [
+              el("label", { className: "form-label", text: "Artikeltekst (gebruik ## voor tussenkoppen en lege regels voor alinea's)" }),
+              bodyInput
+            ])
+          ]),
+          el("div", { className: "btn-row" }, [
+            el("button", { className: "btn btn-primary", type: "submit", text: "Wijzigingen opslaan" })
+          ])
+        ]);
+
+        return el("div", { className: "cms-grid" }, [listPanel, editorForm]);
+      }
+
+      function renderSolidTab() {
+        const ttlContent = generateTurtle();
+        const aclContent = generateAcl();
+
+        const importInput = el("input", {
+          type: "file",
+          accept: ".ttl,text/turtle,text/plain",
+          className: "sr-only",
+          onChange: function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function () {
+              const imported = parseTurtleToArticles(String(reader.result));
+              if (imported.length) {
+                state.articles = imported;
+                state.currentIndex = 0;
+                state.editingId = imported[0].id;
+                state.solidStatus = imported.length + " artikelen geïmporteerd uit lokaal .ttl-bestand.";
+                await refreshTurtleHash();
+                showToast("Turtle-bestand geïmporteerd");
+                render();
+              } else {
+                state.solidStatus = "Geen geldige schema:Article-gegevens gevonden in dit bestand.";
+                render();
+              }
+            };
+            reader.readAsText(file);
+          }
+        });
+
+        return el("div", {}, [
+          el("div", { className: "form-grid" }, [
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "WebID URI" }),
+              el("input", {
+                className: "form-input",
+                type: "url",
+                value: state.solidConfig.webId,
+                onInput: function (e) {
+                  state.solidConfig.webId = e.target.value;
+                  const aclBox = document.getElementById("solid-acl-preview");
+                  if (aclBox) aclBox.value = generateAcl();
+                }
+              })
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Solid POD Container URL" }),
+              el("input", {
+                className: "form-input",
+                type: "url",
+                value: state.solidConfig.podUrl,
+                onInput: function (e) {
+                  state.solidConfig.podUrl = e.target.value;
+                  const ttlBox = document.getElementById("solid-ttl-preview");
+                  if (ttlBox) ttlBox.value = generateTurtle();
+                  refreshTurtleHash();
+                }
+              })
+            ]),
+            el("div", { className: "form-group is-full" }, [
+              el("label", { className: "form-label", text: "Optionele Bearer / Auth Token (uitsluitend in vluchtig RAM)" }),
+              el("input", {
+                className: "form-input",
+                type: "password",
+                placeholder: "Wordt nooit opgeslagen op schijf",
+                value: state.solidConfig.token,
+                onInput: function (e) { state.solidConfig.token = e.target.value; }
+              })
+            ])
+          ]),
+          el("div", { className: "btn-row" }, [
+            el("button", { className: "btn", type: "button", text: "Verbinding testen", onClick: solidTestConnection }),
+            el("button", { className: "btn", type: "button", text: "Ophalen van POD (LDP GET)", onClick: solidFetchPod }),
+            el("button", { className: "btn btn-primary", type: "button", text: "Opslaan naar POD (LDP PUT text/turtle)", onClick: solidSavePod })
+          ]),
+          el("div", { className: "status-box", role: "status", text: state.solidStatus }),
+          el("div", { className: "form-group" }, [
+            el("label", { className: "form-label", text: "SHA-256 Integriteitshash (huidige Turtle-dataset)" }),
+            el("div", { id: "solid-hash-display", className: "hash-badge", text: state.turtleHash })
+          ]),
+          el("div", { className: "form-grid" }, [
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Live RDF / Turtle (.ttl)" }),
+              el("textarea", { id: "solid-ttl-preview", className: "form-textarea is-code", readonly: "true" }, ttlContent)
+            ]),
+            el("div", { className: "form-group" }, [
+              el("label", { className: "form-label", text: "Live Web Access Control (.acl)" }),
+              el("textarea", { id: "solid-acl-preview", className: "form-textarea is-code", readonly: "true" }, aclContent)
+            ])
+          ]),
+          el("div", { className: "btn-row" }, [
+            el("button", {
+              className: "btn btn-primary",
+              type: "button",
+              text: "Exporteer .ttl bestand",
+              onClick: function () {
+                downloadTextFile("theatersentiment-articles.ttl", generateTurtle(), "text/turtle;charset=utf-8");
+                showToast(".ttl bestand geëxporteerd");
+              }
+            }),
+            el("button", {
+              className: "btn",
+              type: "button",
+              text: "Exporteer .acl bestand",
+              onClick: function () {
+                downloadTextFile(".acl", generateAcl(), "text/turtle;charset=utf-8");
+                showToast(".acl bestand geëxporteerd");
+              }
+            }),
+            el("button", {
+              className: "btn",
+              type: "button",
+              text: "Importeer .ttl bestand",
+              onClick: function () { importInput.click(); }
+            }),
+            importInput
+          ])
+        ]);
+      }
+
+      function renderSecurityTab() {
+        const newPinInput = el("input", {
+          className: "form-input",
+          type: "password",
+          inputmode: "numeric",
+          placeholder: "Nieuwe PIN (min. 4 cijfers)"
+        });
+        const confirmPinInput = el("input", {
+          className: "form-input",
+          type: "password",
+          inputmode: "numeric",
+          placeholder: "Herhaal nieuwe PIN"
+        });
+
+        return el("div", {}, [
+          el("div", { className: "status-box" }, [
+            el("strong", { text: "Vluchtige RAM-sessie actief. " }),
+            document.createTextNode("Er worden geen cookies, localStorage of externe trackers gebruikt. Bij het sluiten of herladen van het tabblad worden alle tijdelijke tokens en wijzigingen automatisch gewist.")
+          ]),
+          el("form", {
+            onSubmit: async function (e) {
+              e.preventDefault();
+              const p1 = newPinInput.value.trim();
+              const p2 = confirmPinInput.value.trim();
+              if (!/^\d{4,8}$/.test(p1)) {
+                showToast("PIN moet uit 4 tot 8 cijfers bestaan.");
+                return;
+              }
+              if (p1 !== p2) {
+                showToast("PIN-codes komen niet overeen.");
+                return;
+              }
+              state.pinHash = await sha256Hex(p1);
+              newPinInput.value = "";
+              confirmPinInput.value = "";
+              showToast("PIN succesvol bijgewerkt (SHA-256 in RAM)");
+            }
+          }, [
+            el("div", { className: "form-grid" }, [
+              el("div", { className: "form-group" }, [
+                el("label", { className: "form-label", text: "Nieuwe PIN-code" }),
+                newPinInput
+              ]),
+              el("div", { className: "form-group" }, [
+                el("label", { className: "form-label", text: "Bevestig nieuwe PIN-code" }),
+                confirmPinInput
+              ])
+            ]),
+            el("div", { className: "btn-row" }, [
+              el("button", { className: "btn btn-primary", type: "submit", text: "PIN wijzigen" }),
+              el("button", { className: "btn", type: "button", text: "Vergrendel CMS direct", onClick: lockCms }),
+              el("button", {
+                className: "btn",
+                type: "button",
+                text: "Wis alle tijdelijke RAM-gegevens",
+                onClick: function () {
+                  state.solidConfig.token = "";
+                  state.articles = JSON.parse(JSON.stringify(INITIAL_ARTICLES));
+                  state.currentIndex = 0;
+                  state.editingId = state.articles[0].id;
+                  refreshTurtleHash();
+                  lockCms();
+                  showToast("RAM-sessie en tokens gewist");
+                }
+              })
+            ])
+          ])
+        ]);
+      }
+
+      function renderCmsModal() {
+        let tabBody = null;
+        if (state.cmsTab === "articles") tabBody = renderCmsArticlesTab();
+        else if (state.cmsTab === "solid") tabBody = renderSolidTab();
+        else tabBody = renderSecurityTab();
+
+        return el("div", {
+          className: "modal-overlay" + (state.cmsModalOpen ? " is-open" : ""),
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": "CMS en W3C Solid POD Beheerinterface"
+        }, [
+          el("div", { className: "modal-card is-wide" }, [
+            el("div", { className: "modal-header" }, [
+              el("h2", { text: "TheaterSentiment — CMS & W3C Solid POD Beheer" }),
+              el("div", { className: "btn-row", style: "margin-top:0;" }, [
+                el("button", { className: "btn btn-sm btn-primary", type: "button", text: "Vergrendel CMS", onClick: lockCms }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Sluiten ✕",
+                  onClick: function () {
+                    state.cmsModalOpen = false;
+                    render();
+                  }
+                })
+              ])
+            ]),
+            el("div", { className: "modal-body" }, [
+              el("div", { className: "cms-tabs", role: "tablist" }, [
+                el("button", {
+                  className: "cms-tab-btn" + (state.cmsTab === "articles" ? " is-active" : ""),
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": state.cmsTab === "articles" ? "true" : "false",
+                  text: "Artikelen (CMS)",
+                  onClick: function () { state.cmsTab = "articles"; render(); }
+                }),
+                el("button", {
+                  className: "cms-tab-btn" + (state.cmsTab === "solid" ? " is-active" : ""),
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": state.cmsTab === "solid" ? "true" : "false",
+                  text: "Solid POD & RDF",
+                  onClick: function () { state.cmsTab = "solid"; refreshTurtleHash(); render(); }
+                }),
+                el("button", {
+                  className: "cms-tab-btn" + (state.cmsTab === "security" ? " is-active" : ""),
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": state.cmsTab === "security" ? "true" : "false",
+                  text: "Beveiliging & PIN",
+                  onClick: function () { state.cmsTab = "security"; render(); }
+                })
+              ]),
+              tabBody
+            ])
+          ])
+        ]);
+      }
+
+      /* ==========================================================================
+         13. HOOFDRENDERER & TOETSENBORD-ONDERSTEUNING
+         ========================================================================== */
+      function render() {
+        const root = document.getElementById("app");
+        clearNode(root);
+
+        const article = getCurrentArticle();
+        if (!article) return;
+
+        const shell = el("div", { className: "magazine-shell" }, [
+          renderCoverColumn(article),
+          el("div", { className: "fold-shadow-right" }),
+          renderArticleColumn(article)
+        ]);
+
+        root.appendChild(shell);
+        renderRightSidebar(article).forEach(function (n) { root.appendChild(n); });
+        root.appendChild(renderPinModal());
+        root.appendChild(renderCmsModal());
+        if (!toastNode.parentNode) document.body.appendChild(toastNode);
+      }
+
+      // Toetsenbordinvoer voor PIN-modal en Escape om modals te sluiten
+      document.addEventListener("keydown", function (e) {
+        if (state.pinModalOpen) {
+          if (/^\d$/.test(e.key) && state.pinInput.length < 8) {
+            state.pinInput += e.key;
+            render();
+          } else if (e.key === "Backspace") {
+            state.pinInput = state.pinInput.slice(0, -1);
+            render();
+          } else if (e.key === "Enter") {
+            submitPin();
+          } else if (e.key === "Escape") {
+            state.pinModalOpen = false;
+            render();
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          if (state.cmsModalOpen) { state.cmsModalOpen = false; render(); }
+          else if (state.sidebarOpen) { state.sidebarOpen = false; render(); }
+          else if (state.navOpen) { state.navOpen = false; render(); }
+        }
+      });
+
+      // Initialisatie bij laden
+      window.onload = async function () {
+        state.pinHash = await sha256Hex("1962");
+        await refreshTurtleHash();
+        render();
+      };
+    })();
+  </script>
+</body>
+</html>
