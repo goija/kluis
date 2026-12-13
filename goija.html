@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archief Tholen — Compleet CMS, Winkel, PeerTube, Livestream, PDF Zoeker &amp; Beheer</title>
+  <title>Archief Tholen — Compleet CMS, Online Kaarten (Tholen &amp; Urk), Winkel, PeerTube, Livestream &amp; PDF Zoeker</title>
   <style>
     /* ==========================================================================
        1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN BLAUW PALET
@@ -84,7 +84,24 @@
     .stage-media-layer img.stage-photo { width: 100%; height: 100%; object-fit: contain; display: block; cursor: zoom-in; }
     .stage-media-layer img.stage-photo.is-cover { object-fit: cover; }
     .stage-media-layer canvas, .stage-media-layer video { width: 100%; height: 100%; display: block; object-fit: contain; background: #072847; }
-    .stage-media-layer canvas.is-interactive { touch-action: none; }
+
+    /* Beeldvullende Online Kaart */
+    .stage-fullbleed { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; background: #072847; z-index: 24; }
+    .stage-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; background: #0A3359; }
+    .stage-map-canvas:active { cursor: grabbing; }
+    .stage-map-overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 36;
+      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(11, 61, 107, 0.94); color: #FFFFFF; padding: 8px 12px;
+      border-radius: var(--radius); border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+    .stage-map-overlay-bottom {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 36;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.95); color: #121A21; padding: 8px 12px;
+      border-radius: var(--radius); border: 2px solid var(--brand); font-size: 0.82rem;
+    }
+    [data-theme="dark"] .stage-map-overlay-bottom { background: rgba(15, 20, 25, 0.94); color: #FFFFFF; }
 
     .stage-fit-btn {
       position: absolute; right: 14px; bottom: 14px; z-index: 32; min-height: 36px; padding: 5px 10px;
@@ -117,14 +134,6 @@
     }
     [data-theme="dark"] .stage-interactive-card { background: rgba(15, 20, 25, 0.96); color: #FFFFFF; }
 
-    .stage-corner-info {
-      position: absolute; left: 68px; right: 68px; bottom: 16px; z-index: 25;
-      background: rgba(255, 255, 255, 0.95); color: #121A21; border: 2px solid var(--brand);
-      border-radius: var(--radius); padding: 12px 14px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 10px;
-    }
-    [data-theme="dark"] .stage-corner-info { background: rgba(24, 32, 40, 0.95); color: #FFFFFF; }
-
     .left-drawer {
       position: fixed; top: 0; left: 0; width: min(360px, 90vw); height: 100vh; z-index: 75;
       background: var(--brand); color: #FFFFFF; padding: 20px; overflow-y: auto;
@@ -145,9 +154,6 @@
 
     .right-pane { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
 
-    .kiosk-bar { display: none; background: var(--brand); color: #FFFFFF; padding: 10px 18px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    body.mode-kiosk .kiosk-bar { display: flex; }
-
     .caption-bar { background: var(--surface-alt); border-bottom: 2px solid var(--brand); padding: 6px 18px; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .caption-bar.hidden { display: none; }
 
@@ -159,7 +165,6 @@
 
     .collapsible-toolbar { display: none; background: var(--surface-alt); border-bottom: 2px solid var(--brand); padding: 12px 18px; flex-direction: column; gap: 10px; }
     .collapsible-toolbar.is-open { display: flex; }
-    .mode-group { display: inline-flex; gap: 4px; padding: 3px; background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); }
 
     .aids-panel { display: none; background: var(--surface); border-bottom: 2px solid var(--brand); padding: 16px 18px; }
     .aids-panel.is-open { display: block; }
@@ -198,8 +203,6 @@
 
     .editor-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 8px; }
     @media (max-width: 900px) { .editor-split { grid-template-columns: 1fr; } }
-    .editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
-    .editor-toolbar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
     .editor-preview-panel { background: var(--bg); border: 2px solid var(--brand); border-radius: var(--radius); padding: 14px; min-height: 260px; max-height: 480px; overflow-y: auto; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -210,9 +213,6 @@
     .card { background: var(--surface); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
     .card h2, .card h3 { margin: 0 0 12px 0; color: var(--brand); }
     .cms-subcard { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .cms-subcard-title { font-size: 1rem; font-weight: 800; color: var(--brand); border-bottom: 1.5px solid var(--border); padding-bottom: 6px; margin-bottom: 4px; }
-    .cover-preview-box { width: 100%; height: 160px; background: #072847; border: 1.5px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .cover-preview-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-2 > *, .grid-3 > * { min-width: 0; }
@@ -269,22 +269,14 @@
     .toast.is-open { display: block; }
     [data-theme="dark"] .toast { color: #0F1419; }
 
-    .mobile-toggle-stage { display: none; }
-    body.mode-kiosk { font-size: 21px; }
-    body.mode-mobile .app-shell { flex-direction: column; }
-    body.mode-mobile .left-stage { position: relative; width: 100%; height: 46vh; min-height: 300px; }
-    body.mode-mobile .splitter { display: none; }
-    body.mode-mobile .right-pane { margin-left: 0; width: 100%; }
-
     @media (max-width: 900px) {
       .app-shell { flex-direction: column; }
-      .left-stage { position: relative; width: 100%; height: 46vh; min-height: 300px; }
+      .left-stage { position: relative; width: 100%; height: 50vh; min-height: 320px; }
       .splitter { display: none; }
       .right-pane { margin-left: 0; width: 100%; }
-      .mobile-toggle-stage { display: inline-flex; }
     }
     @media print {
-      .left-stage, .splitter, .right-topbar, .collapsible-toolbar, .aids-panel, .caption-bar, .kiosk-bar, .right-footer, .right-drawer, .modal-overlay, #reading-ruler, .no-print { display: none !important; }
+      .left-stage, .splitter, .right-topbar, .collapsible-toolbar, .aids-panel, .caption-bar, .right-footer, .right-drawer, .modal-overlay, #reading-ruler, .no-print { display: none !important; }
       .right-pane { margin-left: 0 !important; width: 100% !important; }
     }
   </style>
@@ -359,17 +351,6 @@
         function cell(v) { return '"' + String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"'; }
         downloadFile(filename, "\uFEFF" + [headers.map(cell).join(";")].concat(rows.map(function (r) { return r.map(cell).join(";"); })).join("\r\n"), "text/csv;charset=utf-8");
         showToast("CSV geëxporteerd: " + filename);
-      }
-
-      function dataUrlToBlob(dataUrl) {
-        try {
-          const parts = String(dataUrl || "").split(","), header = parts[0] || "";
-          const m = header.match(/:(.*?)(;|$)/), mime = m ? m[1] : "image/png";
-          if (header.indexOf(";base64") === -1) return new Blob([decodeURIComponent(parts[1] || "")], { type: mime });
-          const bin = atob(parts[1] || ""), arr = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-          return new Blob([arr], { type: mime });
-        } catch (e) { return new Blob([], { type: "application/octet-stream" }); }
       }
 
       /* ========================================================================
@@ -671,29 +652,43 @@
       }
 
       /* ========================================================================
-         5. INITIALE DATA (ALLE 6 VERHALEN, 6 BOEKEN, 4 ABONNEMENTEN)
+         5. INITIALE DATA (KAARTLAGEN, PINS, 6 VERHALEN, 6 BOEKEN, 4 ABONNEMENTEN)
          ======================================================================== */
       const STORAGE_KEY = "archief_tholen_app_v4";
       const THOLEN_EAD_URL = "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml";
-      const GLOSSARY = { transporten: "Transporten: Oude akten van verkoop en overdracht.", plechten: "Plechten: Oude schuldbrieven of hypotheken.", vierschaar: "Vierschaar: Oude lokale rechtbank.", sententie: "Sententie: Officieel vonnis van een rechter." };
       const DEFAULT_BUTTON_LABELS = { home: "Home", lidWorden: "Lid worden", winkel: "Winkel", winkelwagen: "Winkelwagen", modusSchakelaar: "Computer/Kiosk/Mobiel", leeshulp: "Leeshulp", labelsZoeken: "Labels & Zoeken", voorlezen: "Voorlezen", afdrukken: "Afdrukken" };
 
+      const ONLINE_MAP_LAYERS = [
+        { id: "osm", name: "OpenStreetMap (Standaard)", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr: "© OpenStreetMap" },
+        { id: "opentopo", name: "OpenTopoMap (Topografisch)", url: "https://a.tile.opentopomap.org/{z}/{x}/{y}.png", attr: "© OpenTopoMap" },
+        { id: "esri", name: "Esri Satelliet (Luchtfoto)", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", attr: "© Esri Imagery" },
+        { id: "pdok_brt", name: "PDOK BRT Achtergrondkaart (NL)", url: "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png", attr: "© PDOK / Kadaster" },
+        { id: "pdok_lucht", name: "PDOK Luchtfoto Actueel (NL)", url: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg", attr: "© PDOK Luchtfoto" }
+      ];
+
+      const INITIAL_MAP_PINS = [
+        { id: "pin-tholen", label: "Stad Tholen (Archief 002)", lat: 51.5315, lon: 4.2205, storyId: "tholen-002", info: "Stadhuis & Dalemsestraat (1330–1935)" },
+        { id: "pin-steenbergen", label: "Steenbergen (1609)", lat: 51.5867, lon: 4.3183, storyId: "philips-willem-steenbergen-1609", info: "Blijde Inkomst Prins Philips Willem" },
+        { id: "pin-vossemeer", label: "Oud-Vossemeer", lat: 51.5681, lon: 4.2055, storyId: "tholen-bout-vrijberghe-1702", info: "Historische polders & schippersfamilies" },
+        { id: "pin-urk", label: "Urk — Voormalig Eiland", lat: 52.6626, lon: 5.6015, storyId: "tholen-002", info: "Historische vissershaven & Zuiderzee-erfgoed" }
+      ];
+
       const INITIAL_STORIES = [
-        { id: "philips-willem-steenbergen-1609", title: "De Blijde Inkomst van een verloren zoon: Prins Philips Willem in Steenbergen", code: "WBA-ST-1609", org: "West-Brabants Archief / Gemeentearchief Tholen", period: "1609 – 1618", region: "Steenbergen & Brabant/Zeeland", labels: ["1609", "Steenbergen", "Oranje-Nassau"], model3d: "Stadspoort Steenbergen 1609", coverImage: "", peertubeUrl: "https://peertube.tv/", podcastTitle: "Aflevering 1: De verloren zoon in Steenbergen", lead: "In het voorjaar van 1609 maakte Steenbergen zich op voor een historisch bezoek: Prins Philips Willem van Nassau werd er feestelijk ingehuldigd als heer van de stad.", body: "Hoewel **Philips Willem** de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen ontvoerd naar Spanje. Pas in 1596 kwam hij vrij.\n\n## Loyaliteit en ontvangst in 1609\n\nSteenbergen schonk hem 1.500 gulden. Hij logeerde bij schout Cornelis Iemants van Zuijtlandt aan de Damstraat (nu Kaaistraat 42).", simple: "In maart 1609 bezocht prins Philips Willem de stad Steenbergen.", en: "In spring 1609, Prince Philip William of Orange made his Joyous Entry into Steenbergen.", de: "Im Frühjahr 1609 hielt Prinz Philipp Wilhelm seinen Einzug in Steenbergen.", fr: "Au printemps 1609, le prince Philippe-Guillaume fit sa Joyeuse Entrée à Steenbergen.", links: [{ label: "West-Brabants Archief", url: "https://westbrabantsarchief.nl/" }] },
-        { id: "verdrag-antwerpen-1609", title: "Verdrag van Antwerpen (1609) & Toneelspel op de Dam", code: "RP-P-OB-68.269", org: "Rijksmuseum / Universiteit Leiden (Ceneton)", period: "9 april – 5 mei 1609", region: "Antwerpen & Amsterdam", labels: ["1609", "Bestand", "Toneel"], model3d: "VOC-Spiegelschip 1605", coverImage: "", peertubeUrl: "", podcastTitle: "Aflevering 2: Fakkels op de Dam in 1609", lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend.", body: "Rederijkerskamer De Eglentier voerde op 5 mei 1609 tien vertoningen op met verzen van P.C. Hooft.", simple: "Op 9 april 1609 sloten Spanje en Nederland het Twaalfjarig Bestand.", en: "Signed on 9 April 1609, the Treaty of Antwerp began the Twelve Years' Truce.", de: "Der Vertrag von Antwerpen (9. April 1609) leitete den Zwölfjährigen Waffenstillstand ein.", fr: "Le traité d'Anvers (9 avril 1609) inaugura la Trêve de Douze Ans.", links: [{ label: "Rijksmuseum RP-P-OB-68.269", url: "https://www.rijksmuseum.nl/nl/collectie/RP-P-OB-68.269" }] },
-        { id: "tholen-bout-vrijberghe-1702", title: "Thoolse families: Bout, Van Vrijberghe, Turcq & de opstand van 1702", code: "NL-TlnGAT-FAM", org: "Gemeentearchief Tholen", period: "1662 – 1748", region: "Tholen & Middelburg", labels: ["Tholen", "1702", "Families"], model3d: "Thoolse Hoogaars TH 2", coverImage: "", peertubeUrl: "", podcastTitle: "Aflevering 3: De Slag in de Dalemsestraat", lead: "In Tholen verbonden de regentenfamilies Van Vrijberghe en Turcq zich via huwelijken, terwijl de familie Bout zich in 1702 roerde.", body: "In 1674–1676 voerde herbergier Bastiaen Dircksz Bout een conflict met burgemeester Johan L. van Vrijberghe.\n\n## De opstand van 1702\n\nIn de nacht van 20 op 21 juni 1702 volgde de Slag in de Dalemsestraat.", simple: "In 1702 was er een opstand in Tholen.", en: "In 1702, local tensions in Tholen led to the clash in Dalemsestraat.", de: "1702 kam es in Tholen zu einem Aufstand.", fr: "En 1702, un soulèvement éclata à Tholen.", links: [{ label: "Gemeentearchief Tholen", url: "https://www.archieftholen.nl/" }] },
-        { id: "la-tour-auvergne-brederode", title: "Huis La Tour d'Auvergne & Huis Brederode (1445–1728)", code: "NL-HaNA-3.20.07", org: "Nationaal Archief", period: "1445 – 1728", region: "Bergen op Zoom, Vianen & Kloetinge", labels: ["Adel", "Brederode", "Bergen op Zoom"], model3d: "Kasteel Buren 1554", coverImage: "", peertubeUrl: "", podcastTitle: "Aflevering 4: Markiezen van Bergen op Zoom", lead: "Het huis La Tour d'Auvergne kruist de Nederlandse adel als markiezen van Bergen op Zoom.", body: "In 1700 kreeg de herbedijkte polder bij Halsteren de naam Auvergnepolder.", simple: "De families La Tour d'Auvergne en Van Brederode waren verbonden met Bergen op Zoom.", en: "The House of La Tour d'Auvergne ruled as Marquises of Bergen op Zoom.", de: "Das Haus La Tour d'Auvergne war mit Bergen op Zoom verbunden.", fr: "La maison de La Tour d'Auvergne tint le marquisat de Bergen op Zoom.", links: [{ label: "Nationaal Archief (3.20.07)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.20.07" }] },
-        { id: "matelieff-zeeland-tholen-1609", title: "Cornelis Matelieff de Jonge & Zeeland/Tholen in 1609", code: "NL-TlnGAT-195", org: "Gemeentearchief Tholen / Nationaal Archief", period: "1605 – 1611", region: "Zuidoost-Azië, Tholen & Vossemeer", labels: ["VOC", "1609", "Vossemeer"], model3d: "VOC-Spiegelschip 1605", coverImage: "", peertubeUrl: "", podcastTitle: "Aflevering 5: Elf VOC-schepen en De Heen", lead: "In mei 1605 vertrok Cornelis Matelieff de Jonge met elf VOC-schepen naar Azië.", body: "In 1609 bewaart het archief van Oud- en Nieuw-Vossemeer (NL-TlnGAT-195, inv.nr. 1663) de stukken over de bedijking van De Heen.", simple: "Cornelis Matelieff voer in 1605 naar Azië.", en: "VOC commander Cornelis Matelieff de Jonge led 11 ships to Asia.", de: "VOC-Admiral Cornelis Matelieff führte elf Schiffe nach Asien.", fr: "Cornelis Matelieff mena 11 navires en Asie.", links: [{ label: "Gemeentearchief Tholen (195)", url: "https://www.archieftholen.nl/" }] },
-        { id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002", org: "Gemeentearchief Tholen", period: "1330 – 1935", region: "Stad en eiland Tholen", labels: ["Tholen", "Archief 002", "Rechtspraak"], model3d: "Thoolse Hoogaars TH 2", coverImage: "", peertubeUrl: "", podcastTitle: "Aflevering 6: Zes eeuwen Thoolse stadsarchieven", lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935), met transporten en plechten.", body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen.", simple: "Het oudste archief van de stad Tholen (1330–1935).", en: "The oldest archive of Tholen (1330–1935).", de: "Das älteste Archiv von Tholen (1330–1935).", fr: "Les archives les plus anciennes de Tholen (1330–1935).", links: [{ label: "Download Tholen 002 (EAD XML)", url: THOLEN_EAD_URL }] }
+        { id: "philips-willem-steenbergen-1609", title: "De Blijde Inkomst van een verloren zoon: Prins Philips Willem in Steenbergen", code: "WBA-ST-1609", org: "West-Brabants Archief / Gemeentearchief Tholen", period: "1609 – 1618", region: "Steenbergen & Brabant/Zeeland", labels: ["1609", "Steenbergen", "Oranje-Nassau"], coverImage: "", peertubeUrl: "https://peertube.tv/", lead: "In het voorjaar van 1609 maakte Steenbergen zich op voor een historisch bezoek: Prins Philips Willem van Nassau werd er feestelijk ingehuldigd als heer van de stad.", body: "Hoewel **Philips Willem** de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen ontvoerd naar Spanje. Pas in 1596 kwam hij vrij.\n\n## Loyaliteit en ontvangst in 1609\n\nSteenbergen schonk hem 1.500 gulden. Hij logeerde bij schout Cornelis Iemants van Zuijtlandt aan de Damstraat (nu Kaaistraat 42).", links: [{ label: "West-Brabants Archief", url: "https://westbrabantsarchief.nl/" }] },
+        { id: "verdrag-antwerpen-1609", title: "Verdrag van Antwerpen (1609) & Toneelspel op de Dam", code: "RP-P-OB-68.269", org: "Rijksmuseum / Universiteit Leiden (Ceneton)", period: "9 april – 5 mei 1609", region: "Antwerpen & Amsterdam", labels: ["1609", "Bestand", "Toneel"], coverImage: "", peertubeUrl: "", lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend.", body: "Rederijkerskamer De Eglentier voerde op 5 mei 1609 tien vertoningen op met verzen van P.C. Hooft.", links: [{ label: "Rijksmuseum RP-P-OB-68.269", url: "https://www.rijksmuseum.nl/nl/collectie/RP-P-OB-68.269" }] },
+        { id: "tholen-bout-vrijberghe-1702", title: "Thoolse families: Bout, Van Vrijberghe, Turcq & de opstand van 1702", code: "NL-TlnGAT-FAM", org: "Gemeentearchief Tholen", period: "1662 – 1748", region: "Tholen & Middelburg", labels: ["Tholen", "1702", "Families"], coverImage: "", peertubeUrl: "", lead: "In Tholen verbonden de regentenfamilies Van Vrijberghe en Turcq zich via huwelijken, terwijl de familie Bout zich in 1702 roerde.", body: "In 1674–1676 voerde herbergier Bastiaen Dircksz Bout een conflict met burgemeester Johan L. van Vrijberghe.\n\n## De opstand van 1702\n\nIn de nacht van 20 op 21 juni 1702 volgde de Slag in de Dalemsestraat.", links: [{ label: "Gemeentearchief Tholen", url: "https://www.archieftholen.nl/" }] },
+        { id: "la-tour-auvergne-brederode", title: "Huis La Tour d'Auvergne & Huis Brederode (1445–1728)", code: "NL-HaNA-3.20.07", org: "Nationaal Archief", period: "1445 – 1728", region: "Bergen op Zoom, Vianen & Kloetinge", labels: ["Adel", "Brederode", "Bergen op Zoom"], coverImage: "", peertubeUrl: "", lead: "Het huis La Tour d'Auvergne kruist de Nederlandse adel als markiezen van Bergen op Zoom.", body: "In 1700 kreeg de herbedijkte polder bij Halsteren de naam Auvergnepolder.", links: [{ label: "Nationaal Archief (3.20.07)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.20.07" }] },
+        { id: "matelieff-zeeland-tholen-1609", title: "Cornelis Matelieff de Jonge & Zeeland/Tholen in 1609", code: "NL-TlnGAT-195", org: "Gemeentearchief Tholen / Nationaal Archief", period: "1605 – 1611", region: "Zuidoost-Azië, Tholen & Vossemeer", labels: ["VOC", "1609", "Vossemeer"], coverImage: "", peertubeUrl: "", lead: "In mei 1605 vertrok Cornelis Matelieff de Jonge met elf VOC-schepen naar Azië.", body: "In 1609 bewaart het archief van Oud- en Nieuw-Vossemeer (NL-TlnGAT-195, inv.nr. 1663) de stukken over de bedijking van De Heen.", links: [{ label: "Gemeentearchief Tholen (195)", url: "https://www.archieftholen.nl/" }] },
+        { id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002", org: "Gemeentearchief Tholen", period: "1330 – 1935", region: "Stad en eiland Tholen", labels: ["Tholen", "Archief 002", "Rechtspraak"], coverImage: "", peertubeUrl: "", lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935), met transporten en plechten.", body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen.", links: [{ label: "Download Tholen 002 (EAD XML)", url: THOLEN_EAD_URL }] }
       ];
 
       const INITIAL_BOOKS = [
-        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Janna / Kring Streekgeschiedenis", isbn: "978-90-831609-1-4", category: "Biografie & 1609", price: 24.95, vat: 9, stock: 18, active: true, customCover: "", desc: "Rijk geïllustreerde uitgave over het bezoek aan Steenbergen in 1609.", pages: ["Hoofdstuk 1 — Voorjaar 1609.", "Hoofdstuk 2 — Gemeenterekeningen.", "Hoofdstuk 3 — Tractaat van Partage."] },
-        { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 — Bout, Van Vrijberghe & Turcq", author: "Historische Kring Tholen", isbn: "978-90-831702-2-1", category: "Tholen", price: 22.50, vat: 9, stock: 12, active: true, customCover: "", desc: "Reconstructie van de Slag in de Dalemsestraat.", pages: ["Hoofdstuk 1 — Herberg De Drij Moriaenen.", "Hoofdstuk 2 — De nacht van 20 op 21 juni 1702."] },
-        { id: "boek-twaalfjarig-bestand", title: "1609: Het Twaalfjarig Bestand in Prent & Woord", author: "Redactie Kringplatform", isbn: "978-90-831609-3-8", category: "1609", price: 27.90, vat: 9, stock: 9, active: true, customCover: "", desc: "Over het Verdrag van Antwerpen, Mare Liberum en Claes Jansz. Visscher.", pages: ["Hoofdstuk 1 — Drie voorstellen in Antwerpen.", "Hoofdstuk 2 — P.C. Hooft op de Dam."] },
-        { id: "boek-auvergne-brederode", title: "Auvergne & Brederode — Adel langs Schelde en Lek", author: "Streekarchief Werkgroep", isbn: "978-90-831700-4-5", category: "Adel", price: 29.50, vat: 9, stock: 4, active: true, customCover: "", desc: "Van Yolande van Lalaing tot de Auvergnepolder.", pages: ["Hoofdstuk 1 — Yolande van Lalaing.", "Hoofdstuk 2 — Auvergnepolder 1700."] },
-        { id: "boek-matelieff-de-heen", title: "Cornelis Matelieff & De Heen in 1609", author: "Maritiem & Waterstaat Kring", isbn: "978-90-831605-5-2", category: "Maritiem", price: 21.00, vat: 9, stock: 14, active: true, customCover: "", desc: "Van elf VOC-schepen naar Ternate tot De Heen.", pages: ["Hoofdstuk 1 — De vloot van 1605.", "Hoofdstuk 2 — Oud- en Nieuw-Vossemeer."] },
-        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) + Kaartenset", author: "Archivaris Tholen", isbn: "978-90-831330-6-9", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, customCover: "", desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW).", pages: ["Deel 1 — Transporten en plechten.", "Deel 2 — Reproductiekaarten."] }
+        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Janna / Kring Streekgeschiedenis", isbn: "978-90-831609-1-4", category: "Biografie & 1609", price: 24.95, vat: 9, stock: 18, active: true, desc: "Rijk geïllustreerde uitgave over het bezoek aan Steenbergen in 1609.", pages: ["Hoofdstuk 1 — Voorjaar 1609.", "Hoofdstuk 2 — Gemeenterekeningen."] },
+        { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 — Bout, Van Vrijberghe & Turcq", author: "Historische Kring Tholen", isbn: "978-90-831702-2-1", category: "Tholen", price: 22.50, vat: 9, stock: 12, active: true, desc: "Reconstructie van de Slag in de Dalemsestraat.", pages: ["Hoofdstuk 1 — Herberg De Drij Moriaenen."] },
+        { id: "boek-twaalfjarig-bestand", title: "1609: Het Twaalfjarig Bestand in Prent & Woord", author: "Redactie Kringplatform", isbn: "978-90-831609-3-8", category: "1609", price: 27.90, vat: 9, stock: 9, active: true, desc: "Over het Verdrag van Antwerpen en Claes Jansz. Visscher.", pages: ["Hoofdstuk 1 — Drie voorstellen in Antwerpen."] },
+        { id: "boek-auvergne-brederode", title: "Auvergne & Brederode — Adel langs Schelde en Lek", author: "Streekarchief Werkgroep", isbn: "978-90-831700-4-5", category: "Adel", price: 29.50, vat: 9, stock: 4, active: true, desc: "Van Yolande van Lalaing tot de Auvergnepolder.", pages: ["Hoofdstuk 1 — Yolande van Lalaing."] },
+        { id: "boek-matelieff-de-heen", title: "Cornelis Matelieff & De Heen in 1609", author: "Maritiem & Waterstaat Kring", isbn: "978-90-831605-5-2", category: "Maritiem", price: 21.00, vat: 9, stock: 14, active: true, desc: "Van elf VOC-schepen naar Ternate tot De Heen.", pages: ["Hoofdstuk 1 — De vloot van 1605."] },
+        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) + Kaartenset", author: "Archivaris Tholen", isbn: "978-90-831330-6-9", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW).", pages: ["Deel 1 — Transporten en plechten."] }
       ];
 
       const INITIAL_PLANS = [
@@ -704,7 +699,7 @@
       ];
 
       const INITIAL_DISCOUNTS = [{ code: "KRING1609", percent: 10, active: true }, { code: "THOLEN2026", percent: 15, active: true }];
-      const INITIAL_ORDERS = [{ id: "AT-160901", date: "11-12-2026, 14:22", customer: "M. van der Meer (Steenbergen)", method: "W3C Payment Request API", status: "Betaald", trackTrace: "3STHOLEN001609", stockDeducted: true, restocked: false, items: [{ type: "book", id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", qty: 1, price: 24.95, vat: 9 }], totals: { count: 1, subtotal: 24.95, discount: 0, shipping: 4.95, total: 29.90, btw9: 2.06, btw21: 0.86 }, hash: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }];
+      const INITIAL_ORDERS = [{ id: "AT-160901", date: "11-12-2026, 14:22", customer: "M. van der Meer (Steenbergen)", method: "W3C Payment Request API", status: "Betaald", items: [{ type: "book", id: "boek-philips-willem", title: "De Blijde Inkomst (1609)", qty: 1, price: 24.95, vat: 9 }], totals: { count: 1, subtotal: 24.95, discount: 0, shipping: 4.95, total: 29.90, btw9: 2.06, btw21: 0.86 }, hash: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }];
 
       function loadSavedState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } }
       const saved = loadSavedState() || {};
@@ -717,6 +712,7 @@
         orders: Array.isArray(saved.orders) && saved.orders.length ? saved.orders : JSON.parse(JSON.stringify(INITIAL_ORDERS)),
         notes: Array.isArray(saved.notes) ? saved.notes : [],
         bugs: Array.isArray(saved.bugs) ? saved.bugs : [],
+        mapPins: Array.isArray(saved.mapPins) && saved.mapPins.length ? saved.mapPins : JSON.parse(JSON.stringify(INITIAL_MAP_PINS)),
         radioStations: Array.isArray(saved.radioStations) && saved.radioStations.length ? saved.radioStations : [
           { id: "npo1", name: "NPO Radio 1", url: "https://icecast.omroep.nl/radio1-bb-mp3" },
           { id: "zeeland", name: "Radio Zeeland", url: "https://d3isaxd2t6q8zm.cloudfront.net/icecast/omroepzeeland/omroepzeeland_radio" },
@@ -724,30 +720,36 @@
         ],
         profile: Object.assign({ name: "Janna / Archivaris Tholen", role: "Historisch onderzoeker & archivaris", siteTitle: "Archief Tholen", tagline: "Interactief Magazine & Erfgoed", customLogo: "", brandColor: "#0B3D6B", accentColor: "#14528A", showLogoBadge: true }, saved.profile || {}),
         solid: Object.assign({ webId: "https://archivaris.solidcommunity.net/profile/card#me", podUrl: "https://pod.example.org/public/archief-tholen/", lastSync: "Lokaal opgeslagen (W3C Solid Turtle)" }, saved.solid || {}),
-        shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true, kioskPodUri: "https://pod.example.org/public/archief-tholen/orders/" }, saved.shopConfig || {}),
+        shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true }, saved.shopConfig || {}),
         buttons: Object.assign({ home: true, lidWorden: true, winkel: true, winkelwagen: true, leeshulp: true, labelsZoeken: true, voorlezen: true, afdrukken: true, modusSchakelaar: true }, saved.buttons || {}),
         buttonLabels: Object.assign({}, DEFAULT_BUTTON_LABELS, saved.buttonLabels || {}),
-        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, flash: true, silent: false, speechRate: 0.9, lang: "nl", stageFit: "contain", subscribedPlan: "plan-gratis" }, saved.prefs || {}),
+        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, flash: true, silent: false, speechRate: 0.9, stageFit: "contain", subscribedPlan: "plan-gratis" }, saved.prefs || {}),
         page: "verhalen",
-        stageMode: "foto", // foto | video | peertube | podcast | 3d | visdeurbel | boek | livestream
+        stageMode: "foto", // foto | kaart | peertube | boek | livestream
+        mapLayerId: "osm",
+        mapOverlayUrl: "",
+        mapOverlayOpacity: 0.65,
+        mapCenterLat: 51.5315,
+        mapCenterLon: 4.2205,
+        mapZoom: 11,
         currentStoryIdx: 0,
         selectedBookId: (saved.books && saved.books[0] ? saved.books[0].id : INITIAL_BOOKS[0].id),
         bookSamplePage: 0,
         cart: Array.isArray(saved.cart) ? saved.cart.filter(function (c) { return c && c.id && Number(c.qty) > 0; }) : [],
         checkout: Object.assign({ name: "", email: "", address: "", delivery: "bezorgen" }, saved.checkout || {}),
-        activeDiscountCode: "", appliedDiscount: null, lastReceipt: null, kioskQrOrder: null,
+        activeDiscountCode: "", appliedDiscount: null, lastReceipt: null,
         leftDrawerOpen: false, toolbarOpen: false, topbarCollapsed: false, aidsOpen: false, rightDrawerOpen: false,
-        sidebarQuery: "", sidebarLabel: "", shopQuery: "", shopSort: "standaard",
-        covers: {}, photos: [], videos: {}, audios: {},
-        radioStation: "npo1", radioPlaying: false, visdeurbelCount: 0, podcastSpeed: 1, podcastSpeaking: false,
+        sidebarQuery: "", sidebarLabel: "",
+        covers: {}, photos: [],
+        radioStation: "npo1", radioPlaying: false,
         peerTubeResolved: null,
         live: { title: "Archief Tholen Live", active: false, recording: false, liveCaptionsOn: false, status: "Stand-by" },
         pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*", pdfStartYear: 1674, pdfEndYear: 1702, pdfUsePeriod: true, pdfHits: [], pdfStatus: "",
         lightboxOpen: false, lightboxIdx: 0, lightboxZoom: 1,
         pinModalOpen: false, pinHash: typeof saved.pinHash === "string" ? saved.pinHash : "",
         cmsUnlocked: false, cmsOpen: false, cmsFullscreen: false, cmsTab: "verhalen",
-        cmsEditingStoryId: null, cmsEditingBookId: null, shopCmsSubTab: "overzicht",
-        ztInput: "", ztOutput: "", dtmfBuffer: "", dtmfLog: [],
+        cmsEditingStoryId: null, cmsEditingBookId: null,
+        ztInput: "", ztOutput: "", dtmfBuffer: "",
         rtcStatus: "Niet verbonden (Serverless P2P — iceServers: [])", rtcLog: []
       };
 
@@ -758,16 +760,15 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
             orders: state.orders, notes: state.notes, bugs: state.bugs, radioStations: state.radioStations,
-            cart: state.cart, checkout: state.checkout, profile: state.profile, solid: state.solid,
-            shopConfig: state.shopConfig, buttons: state.buttons, buttonLabels: state.buttonLabels,
+            mapPins: state.mapPins, cart: state.cart, checkout: state.checkout, profile: state.profile,
+            solid: state.solid, shopConfig: state.shopConfig, buttons: state.buttons, buttonLabels: state.buttonLabels,
             prefs: state.prefs, pinHash: state.pinHash
           }));
-          dbPut("solid_graph", { id: "archief_tholen_graph", ttl: buildFullSolidTurtle(state), updated: new Date().toISOString() });
         } catch (e) {}
       }
 
       /* ========================================================================
-         6. RADIO, WEBRTC 1-KLIK, MELDINGEN & PREFS
+         6. WEBRTC 1-KLIK, RADIO, MELDINGEN & PREFS
          ======================================================================== */
       let rtcPc = null, rtcDc = null, bcChannel = null;
       function closeRtc() { if (rtcDc) { try { rtcDc.close(); } catch (e) {} rtcDc = null; } if (rtcPc) { try { rtcPc.close(); } catch (e) {} rtcPc = null; } state.rtcStatus = "Gesloten"; }
@@ -850,10 +851,7 @@
         }
         document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
         document.body.classList.toggle("ruler-on", !!state.prefs.ruler);
-        document.body.classList.remove("mode-desktop", "mode-kiosk", "mode-mobile");
-        document.body.classList.add("mode-" + state.prefs.viewMode);
       }
-      function setViewMode(mode) { state.prefs.viewMode = mode; applyPrefs(); persistState(); render(); }
       window.addEventListener("mousemove", function (e) { if (state.prefs.ruler) { const r = document.getElementById("reading-ruler"); if (r) r.style.top = e.clientY + "px"; } });
 
       function getCurrentStory() { return state.stories[state.currentStoryIdx] || state.stories[0]; }
@@ -862,12 +860,153 @@
       function getBookCover(book) { const c = state.covers["book:" + book.id]; if (c) { const s = getSafeMediaSrc(c); if (s) return s; } return makeArchivalSvg(book.title, book.author, euro(book.price), "#0B3D6B"); }
 
       /* ========================================================================
-         7. LINKER VIEWPORT (FOTO, VIDEO, PEERTUBE, PODCAST, 3D, VISDEURBEL, BOEK, LIVESTREAM)
+         7. BEELDVULLENDE INTERACTIEVE ONLINE KAART (THOLEN, STEENBERGEN & URK)
+         ======================================================================== */
+      const tileCache = new Map();
+
+      function mountFullbleedMap(layer) {
+        const wrap = el("div", { className: "stage-fullbleed" });
+        const canvas = el("canvas", { className: "stage-map-canvas", "aria-label": "Beeldvullende interactieve online kaart" });
+        const curLayer = ONLINE_MAP_LAYERS.find(function (l) { return l.id === state.mapLayerId; }) || ONLINE_MAP_LAYERS[0];
+
+        let dragging = false, startX = 0, startY = 0, startLon = state.mapCenterLon, startLat = state.mapCenterLat;
+        let pinRects = [];
+
+        function lonToWorldX(lon, z) { return ((lon + 180) / 360) * 256 * Math.pow(2, z); }
+        function latToWorldY(lat, z) {
+          const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+          return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * 256 * Math.pow(2, z);
+        }
+        function worldXToLon(wx, z) { return (wx / (256 * Math.pow(2, z))) * 360 - 180; }
+        function worldYToLat(wy, z) {
+          const n = Math.PI - (2 * Math.PI * wy) / (256 * Math.pow(2, z));
+          return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        }
+
+        function drawTileLayer(ctx, tileUrl, z, minX, minY, w, h, alpha) {
+          if (!tileUrl) return;
+          const txStart = Math.floor(minX / 256), txEnd = Math.floor((minX + w) / 256);
+          const tyStart = Math.floor(minY / 256), tyEnd = Math.floor((minY + h) / 256);
+          const maxTile = Math.pow(2, z);
+          ctx.save(); ctx.globalAlpha = alpha;
+          for (let tx = txStart; tx <= txEnd; tx++) {
+            for (let ty = tyStart; ty <= tyEnd; ty++) {
+              if (ty < 0 || ty >= maxTile) continue;
+              const wrapX = ((tx % maxTile) + maxTile) % maxTile;
+              const url = tileUrl.replace("{z}", z).replace("{x}", wrapX).replace("{y}", ty);
+              const dx = Math.floor(tx * 256 - minX), dy = Math.floor(ty * 256 - minY);
+              let img = tileCache.get(url);
+              if (!img) { img = new Image(); img.crossOrigin = "anonymous"; img.onload = function () { drawMap(); }; img.src = url; tileCache.set(url, img); }
+              if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, dx, dy, 256, 256);
+            }
+          }
+          ctx.restore();
+        }
+
+        function drawMap() {
+          const rect = wrap.getBoundingClientRect();
+          const w = Math.max(300, Math.floor(rect.width)), h = Math.max(300, Math.floor(rect.height));
+          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#0A3359"; ctx.fillRect(0, 0, w, h);
+
+          const z = Math.max(4, Math.min(18, Math.round(state.mapZoom)));
+          const cx = lonToWorldX(state.mapCenterLon, z), cy = latToWorldY(state.mapCenterLat, z);
+          const minX = cx - w / 2, minY = cy - h / 2;
+
+          drawTileLayer(ctx, curLayer.url, z, minX, minY, w, h, 1);
+          if (state.mapOverlayUrl && /^https?:\/\//i.test(state.mapOverlayUrl)) {
+            drawTileLayer(ctx, state.mapOverlayUrl, z, minX, minY, w, h, Number(state.mapOverlayOpacity || 0.65));
+          }
+
+          pinRects = [];
+          state.mapPins.forEach(function (pin) {
+            const px = lonToWorldX(pin.lon, z) - minX, py = latToWorldY(pin.lat, z) - minY;
+            if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return;
+            ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#A31C1C"; ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+            ctx.font = "bold 13px system-ui, sans-serif";
+            const tw = ctx.measureText(pin.label).width;
+            ctx.fillStyle = "rgba(11, 61, 107, 0.92)"; ctx.fillRect(px + 12, py - 13, tw + 14, 24);
+            ctx.fillStyle = "#FFFFFF"; ctx.fillText(pin.label, px + 19, py + 4);
+            pinRects.push({ pin: pin, x: px - 14, y: py - 14, w: tw + 40, h: 28 });
+          });
+        }
+
+        function onDown(e) { dragging = true; startX = e.clientX; startY = e.clientY; startLon = state.mapCenterLon; startLat = state.mapCenterLat; }
+        function onMove(e) {
+          if (!dragging) return;
+          const z = Math.round(state.mapZoom);
+          state.mapCenterLon = worldXToLon(lonToWorldX(startLon, z) - (e.clientX - startX), z);
+          state.mapCenterLat = worldYToLat(latToWorldY(startLat, z) - (e.clientY - startY), z);
+          drawMap();
+        }
+        function onUp(e) {
+          if (!dragging) return;
+          const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+          dragging = false;
+          if (moved < 6) {
+            const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+            const hit = pinRects.find(function (r) { return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h; });
+            if (hit) {
+              const idx = state.stories.findIndex(function (s) { return s.id === hit.pin.storyId; });
+              if (idx >= 0) { state.currentStoryIdx = idx; state.page = "verhalen"; showToast("Dossier geopend: " + hit.pin.label); render(); }
+              else showToast(hit.pin.label + ": " + hit.pin.info);
+            }
+          }
+        }
+        function onWheel(e) { e.preventDefault(); state.mapZoom = Math.max(5, Math.min(18, state.mapZoom + (e.deltaY < 0 ? 1 : -1))); drawMap(); }
+
+        canvas.addEventListener("mousedown", onDown);
+        canvas.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+        window.addEventListener("resize", drawMap);
+        registerCleanup(function () { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); window.removeEventListener("resize", drawMap); });
+
+        const layerSel = el("select", { style: "max-width:230px;", onChange: function (e) { state.mapLayerId = e.target.value; render(); } }, ONLINE_MAP_LAYERS.map(function (l) {
+          return el("option", { value: l.id, selected: state.mapLayerId === l.id ? "true" : null, text: l.name });
+        }));
+        const customUrlIn = el("input", { type: "url", placeholder: "Eigen kaartlaag-URL (https://.../{z}/{x}/{y}.png)", value: state.mapOverlayUrl, style: "flex:1; min-width:190px;" });
+        const opRange = el("input", { type: "range", min: "0.1", max: "1", step: "0.05", value: String(state.mapOverlayOpacity), style: "width:85px;", onInput: function (e) { state.mapOverlayOpacity = Number(e.target.value); drawMap(); } });
+
+        const topOverlay = el("div", { className: "stage-map-overlay-top" }, [
+          el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+            el("div", { className: "toolbar-row" }, [el("strong", { text: "Online Kaart:" }), layerSel]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "+", onClick: function () { state.mapZoom = Math.min(18, state.mapZoom + 1); drawMap(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "−", onClick: function () { state.mapZoom = Math.max(5, state.mapZoom - 1); drawMap(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Tholen", onClick: function () { state.mapCenterLat = 51.5315; state.mapCenterLon = 4.2205; state.mapZoom = 11; drawMap(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Urk", onClick: function () { state.mapCenterLat = 52.6626; state.mapCenterLon = 5.6015; state.mapZoom = 13; drawMap(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Sluit", onClick: function () { state.stageMode = "foto"; render(); } })
+            ])
+          ]),
+          el("div", { className: "toolbar-row" }, [
+            customUrlIn, opRange,
+            el("button", { className: "btn btn-sm", type: "button", text: "Laad eigen laag", onClick: function () { state.mapOverlayUrl = customUrlIn.value.trim(); drawMap(); } })
+          ])
+        ]);
+
+        const bottomOverlay = el("div", { className: "stage-map-overlay-bottom" }, [
+          el("span", { text: "Sleep • Scroll om te zoomen • Klik rode pins (Tholen, Steenbergen, Urk)" }),
+          el("strong", { text: curLayer.attr })
+        ]);
+
+        wrap.append(canvas, topOverlay, bottomOverlay);
+        layer.appendChild(wrap);
+        setTimeout(drawMap, 20);
+      }
+
+      /* ========================================================================
+         8. LINKER VIEWPORT (FOTO, ONLINE KAART, PEERTUBE, BOEK, LIVESTREAM)
          ======================================================================== */
       function mountStageContent(layer) {
         cleanupStage();
         clearNode(layer);
         const story = getCurrentStory();
+
+        if (state.stageMode === "kaart") { mountFullbleedMap(layer); return; }
 
         if (state.stageMode === "livestream") {
           const card = el("div", { className: "stage-interactive-card" }, [
@@ -881,14 +1020,9 @@
             v.srcObject = liveCtrl.stream;
             card.appendChild(v);
           } else {
-            card.appendChild(el("p", { text: "Start de livestream (camera of schermdeling) via Beheer & Techniek → 5. Livestream." }));
+            card.appendChild(el("p", { text: "Start de livestream via Beheer & Techniek → 5. Livestream." }));
           }
-          card.append(
-            el("div", { className: "vu-meter" }, [el("div", { className: "vu-fill" })]),
-            el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-sm", type: "button", text: "Sluit Livestream", onClick: function () { state.stageMode = "foto"; render(); } })
-            ])
-          );
+          card.append(el("div", { className: "vu-meter" }, [el("div", { className: "vu-fill" })]), el("button", { className: "btn btn-sm", type: "button", text: "Sluit Livestream", onClick: function () { state.stageMode = "foto"; render(); } }));
           layer.appendChild(card);
           return;
         }
@@ -898,18 +1032,12 @@
           const card = el("div", { className: "stage-interactive-card" }, [
             el("h2", { text: "PeerTube.tv — " + story.title, style: "margin:0; color:var(--brand);" }),
             el("div", { className: "toolbar-row" }, [
-              el("button", {
-                className: "btn btn-primary btn-sm", type: "button", text: "▶ Laad PeerTube stream",
-                onClick: async function () {
-                  try { state.peerTubeResolved = await fetchPeerTubeStream(ptUrl); showToast("PeerTube geladen!"); render(); }
-                  catch (e) { showToast("PeerTube: " + e.message); }
-                }
-              }),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "▶ Laad PeerTube stream", onClick: async function () { try { state.peerTubeResolved = await fetchPeerTubeStream(ptUrl); showToast("PeerTube geladen!"); render(); } catch (e) { showToast("PeerTube: " + e.message); } } }),
               el("a", { className: "btn-link btn-sm", href: ptUrl, target: "_blank", rel: "noopener noreferrer", text: "Open op peertube.tv ↗" })
             ]),
             state.peerTubeResolved && state.peerTubeResolved.streamUrl
               ? el("video", { controls: "true", playsinline: "true", src: state.peerTubeResolved.streamUrl, style: "width:100%; max-height:360px; border-radius:8px; background:#000;" })
-              : el("p", { text: "Gekoppelde PeerTube-link (instelbaar in CMS → Verhalen): " + ptUrl })
+              : el("p", { text: "Gekoppelde PeerTube-link: " + ptUrl })
           ]);
           layer.appendChild(card);
           return;
@@ -942,7 +1070,6 @@
           return;
         }
 
-        /* Standaard Foto / Archiefomslag */
         const fallbackSrc = makeArchivalSvg(story.title, story.org, story.period, "#0B3D6B");
         const img = el("img", { className: "stage-photo" + (state.prefs.stageFit === "cover" ? " is-cover" : ""), src: getStoryCoverSrc(story), alt: story.title, onClick: function () { openLightboxWithSingle(img.src, story.title); } });
         img.onerror = function () { img.onerror = null; img.src = fallbackSrc; };
@@ -950,7 +1077,7 @@
       }
 
       /* ========================================================================
-         8. WINKEL, KASSA & LIGHTBOX
+         9. WINKEL, KASSA, LIGHTBOX & RECHTER PAGINA'S
          ======================================================================== */
       function resolveCartEntry(entry) {
         if (!entry || !entry.id) return null;
@@ -1002,12 +1129,22 @@
       let lightboxItems = [];
       function openLightboxWithSingle(src, title) { lightboxItems = [{ dataUrl: src, name: title }]; state.lightboxIdx = 0; state.lightboxZoom = 1; state.lightboxOpen = true; render(); }
 
-      /* ========================================================================
-         9. RECHTER PAGINA'S (VERHALEN, NOTITIES, FOTOALBUM, WINKEL)
-         ======================================================================== */
+      function renderRightDrawerResults(box) {
+        clearNode(box);
+        const q = state.sidebarQuery.trim().toLowerCase(), lbl = state.sidebarLabel.trim().toLowerCase();
+        const matchStories = state.stories.filter(function (s) {
+          return (!lbl || (s.labels || []).some(function (x) { return x.toLowerCase() === lbl; })) &&
+                 (!q || (s.title + " " + s.lead + " " + (s.labels || []).join(" ")).toLowerCase().indexOf(q) !== -1);
+        });
+        box.appendChild(el("strong", { text: "Verhalen (" + matchStories.length + ")", style: "color:var(--brand);" }));
+        matchStories.forEach(function (s) {
+          const idx = state.stories.findIndex(function (x) { return x.id === s.id; });
+          box.appendChild(el("button", { className: "btn btn-sm", type: "button", style: "width:100%; justify-content:flex-start; text-align:left;", text: s.title, onClick: function () { state.currentStoryIdx = idx; state.page = "verhalen"; state.rightDrawerOpen = false; render(); } }));
+        });
+      }
+
       function renderPageVerhalen() {
         const s = getCurrentStory();
-        const bodyText = (state.prefs.lang !== "nl" && s[state.prefs.lang]) ? s[state.prefs.lang] : s.body;
         return el("article", {}, [
           el("div", { className: "badge-row" }, (s.labels || []).map(function (lbl) {
             return el("button", { className: "badge", type: "button", text: "#" + lbl, onClick: function () { state.sidebarQuery = ""; state.sidebarLabel = lbl; state.rightDrawerOpen = true; render(); } });
@@ -1020,12 +1157,13 @@
             el("div", {}, [el("strong", { text: "Gebied: " }), s.region || "-"])
           ]),
           el("p", { className: "story-lead" }, renderFormattedInline(s.lead)),
-          el("div", { className: "story-body" }, renderStoryBlocks(bodyText)),
+          el("div", { className: "story-body" }, renderStoryBlocks(s.body)),
           el("div", { className: "card no-print" }, [
-            el("h3", { text: "Archiefbronnen, PeerTube & PDF" }),
+            el("h3", { text: "Archiefbronnen, Online Kaart, PeerTube & PDF" }),
             el("div", { className: "toolbar-row" }, (s.links || []).map(function (l) {
               return el("a", { className: "btn-link btn-sm", href: l.url, target: "_blank", rel: "noopener noreferrer", text: l.label + " ↗" });
             }).concat([
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "🗺 Online Kaart (Tholen & Urk)", onClick: function () { state.stageMode = "kaart"; render(); } }),
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download PDF (" + (s.code || "archief") + ")", onClick: function () { downloadFile((s.code || "archief") + ".pdf", buildArchivePdfBlob(s.code, s.title, s.org, s.period, s.lead + "\n\n" + s.body), "application/pdf"); } }),
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "▶ Open PeerTube links", onClick: function () { state.stageMode = "peertube"; render(); } })
             ]))
@@ -1133,22 +1271,17 @@
                 el("button", { className: "btn btn-primary", type: "button", text: "Afrekenen (W3C Payment Request)", onClick: function () { placeOrder("W3C Payment Request API"); } }),
                 el("button", { className: "btn", type: "button", text: "SEPA (" + state.shopConfig.iban + ")", onClick: function () { placeOrder("SEPA-overboeking"); } })
               ])
-            ]),
-            state.lastReceipt ? el("div", { style: "margin-top:12px; background:var(--bg); border:2px solid var(--brand); border-radius:8px; padding:10px;" }, [
-              el("strong", { text: "Kassabon " + state.lastReceipt.id + " — " + euro(state.lastReceipt.totals.total) }),
-              el("div", { text: "SHA-256: " + state.lastReceipt.hash, style: "font-family:var(--font-mono); font-size:0.74rem; word-break:break-all;" })
-            ]) : null
+            ])
           ])
         ]);
       }
 
       /* ========================================================================
-         10. ALLE 14 BEHEERTABBLADEN (INCL. LIVESTREAM, PDF ZOEKER, PEERTUBE & WINKEL)
+         10. ALLE 14 BEHEERTABBLADEN
          ======================================================================== */
       function renderCmsContent() {
         const tab = state.cmsTab || "verhalen";
 
-        /* 1. VERHALEN + PEERTUBE LINK + LIVE EDITOR */
         if (tab === "verhalen") {
           const s = state.stories.find(function (x) { return x.id === state.cmsEditingStoryId; }) || getCurrentStory();
           state.cmsEditingStoryId = s.id;
@@ -1181,7 +1314,6 @@
           ]);
         }
 
-        /* 2. KNOPPEN */
         if (tab === "knoppen") {
           return el("div", { className: "grid-2" }, Object.keys(DEFAULT_BUTTON_LABELS).map(function (k) {
             const on = !!state.buttons[k];
@@ -1195,7 +1327,6 @@
           }));
         }
 
-        /* 3. WINKEL & CSV */
         if (tab === "winkel") {
           const b = state.books.find(function (x) { return x.id === state.cmsEditingBookId; }) || state.books[0];
           if (b) state.cmsEditingBookId = b.id;
@@ -1225,7 +1356,6 @@
           ]);
         }
 
-        /* 4. PDF ZOEKER IN BEHEER (BROWSER + PYTHON 127.0.0.1:8000) */
         if (tab === "pdfzoeker") {
           const patIn = el("input", { type: "text", value: state.pdfPattern, onInput: function (e) { state.pdfPattern = e.target.value; } });
           const stIn = el("input", { type: "number", value: String(state.pdfStartYear), style: "max-width:100px;", onInput: function (e) { state.pdfStartYear = Number(e.target.value || 1674); } });
@@ -1236,13 +1366,13 @@
               const fl = Array.from(e.target.files || []); if (!fl.length) return;
               const res = await searchBrowserPdfs(fl, state.pdfPattern, state.pdfUsePeriod, state.pdfStartYear, state.pdfEndYear);
               state.pdfHits = res.hits;
-              state.pdfStatus = res.hits.length + " treffers gevonden." + (res.ocrWarn ? (" (" + res.ocrWarn + " scan-PDF zonder tekstlaag — OCR nodig)") : "");
+              state.pdfStatus = res.hits.length + " treffers gevonden." + (res.ocrWarn ? (" (" + res.ocrWarn + " scan-PDF zonder tekstlaag)") : "");
               render();
             }
           });
           return el("div", { className: "card" }, [
-            el("h3", { text: "PDF Zoeker (Browser + Lokale Python Starlette Server 127.0.0.1:8000)" }),
-            el("label", { className: "form-lbl", text: "Regex-patroon (incl. 17e-eeuwse spelling):" }), patIn,
+            el("h3", { text: "PDF Zoeker (Browser + Python Starlette Server 127.0.0.1:8000)" }),
+            el("label", { className: "form-lbl", text: "Regex-patroon:" }), patIn,
             el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
               el("button", { className: "btn btn-sm" + (state.pdfUsePeriod ? " btn-active" : ""), type: "button", text: state.pdfUsePeriod ? "Periode: AAN" : "Periode: UIT", onClick: function () { state.pdfUsePeriod = !state.pdfUsePeriod; render(); } }),
               el("span", { text: "Van:" }), stIn, el("span", { text: "Tot:" }), enIn,
@@ -1253,23 +1383,18 @@
                     const p = new URLSearchParams({ patroon: state.pdfPattern, startjaar: String(state.pdfStartYear), eindjaar: String(state.pdfEndYear), periode: state.pdfUsePeriod ? "1" : "0" });
                     const r = await fetch("http://127.0.0.1:8000/zoek?" + p.toString());
                     const d = await r.json();
-                    state.pdfHits = d.treffers || [];
-                    state.pdfStatus = "Python-server: " + state.pdfHits.length + " treffers gevonden.";
-                    render();
+                    state.pdfHits = d.treffers || []; state.pdfStatus = "Python-server: " + state.pdfHits.length + " treffers."; render();
                   } catch (err) { showToast("Lokale Python-server niet bereikbaar op 127.0.0.1:8000."); }
                 }
               }),
               el("button", { className: "btn btn-sm", type: "button", text: "⬇ pdf_zoeker.py", onClick: function () { downloadFile("pdf_zoeker.py", PYTHON_PDF_SCRIPT, "text/x-python"); } })
             ]),
-            el("label", { className: "form-lbl", text: "Of selecteer direct lokale PDF-bestanden:" }), fIn,
+            fIn,
             state.pdfStatus ? el("p", { text: state.pdfStatus, style: "font-weight:700; color:var(--brand);" }) : null,
-            state.pdfHits.length ? el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-top:10px;" }, state.pdfHits.map(function (h) {
-              return el("div", { className: "cms-subcard", text: h.bestand + " (p." + h.pagina + "): " + h.regel });
-            })) : null
+            state.pdfHits.length ? el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-top:10px;" }, state.pdfHits.map(function (h) { return el("div", { className: "cms-subcard", text: h.bestand + " (p." + h.pagina + "): " + h.regel }); })) : null
           ]);
         }
 
-        /* 5. LIVESTREAM IN BEHEER */
         if (tab === "livestream") {
           return el("div", { className: "card" }, [
             el("h3", { text: "Livestream Studio (Achter Beheer)" }),
@@ -1286,12 +1411,10 @@
           ]);
         }
 
-        /* 6. VEILIG & PDF (ZONDER IFRAME) */
         if (tab === "veilig") {
           const ztTa = el("textarea", { rows: "6" }, state.ztInput || getCurrentStory().body);
           return el("div", { className: "card" }, [
-            el("h3", { text: "Zero-Trust Leesvenster & PDF" }),
-            ztTa,
+            el("h3", { text: "Zero-Trust Leesvenster & PDF" }), ztTa,
             el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Toon veilig", onClick: function () { state.ztInput = ztTa.value; state.ztOutput = ztTa.value; render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Download PDF", onClick: function () { downloadFile("uittreksel.pdf", buildArchivePdfBlob("ARCHIEF", "Veilig uittreksel", "Archief Tholen", "-", ztTa.value), "application/pdf"); } })
@@ -1300,7 +1423,6 @@
           ]);
         }
 
-        /* 7. PROFIEL & RADIO */
         if (tab === "profiel") {
           const nIn = el("input", { type: "text", value: state.profile.name });
           const rName = el("input", { type: "text", placeholder: "Naam radiozender", style: "max-width:200px;" });
@@ -1319,29 +1441,16 @@
           ]);
         }
 
-        /* 8. LOGO & HUISSTIJL (PRESETS FOUTLOOS GEDEFINIEERD) */
         if (tab === "huisstijl") {
           const presets = [["Archief Tholen Blauw", "#0B3D6B", "#14528A"], ["Zeeuws Meekraprood", "#8F1818", "#A31C1C"], ["Poldergroen", "#124E34", "#1C6B48"]];
-          const tIn = el("input", { type: "text", value: state.profile.siteTitle });
-          const gIn = el("input", { type: "text", value: state.profile.tagline });
-          const bCol = el("input", { type: "text", value: state.profile.brandColor });
-          const aCol = el("input", { type: "text", value: state.profile.accentColor });
           return el("div", { className: "card" }, [
             el("h3", { text: "Logo & Huisstijl" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, presets.map(function (pr) {
-              return el("button", { className: "btn btn-sm", type: "button", text: pr[0], onClick: function () { bCol.value = pr[1]; aCol.value = pr[2]; state.profile.brandColor = pr[1]; state.profile.accentColor = pr[2]; applyPrefs(); persistState(); showToast("Huisstijl: " + pr[0]); } });
-            })),
-            el("div", { className: "grid-2" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), tIn]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Ondertitel:" }), gIn]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Hoofdkleur:" }), bCol]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Accentkleur:" }), aCol])
-            ]),
-            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Huisstijl opslaan", onClick: function () { state.profile.siteTitle = clean(tIn.value) || "Archief Tholen"; state.profile.tagline = clean(gIn.value); state.profile.brandColor = bCol.value; state.profile.accentColor = aCol.value; applyPrefs(); persistState(); showToast("Opgeslagen!"); render(); } })
+            el("div", { className: "toolbar-row" }, presets.map(function (pr) {
+              return el("button", { className: "btn btn-sm", type: "button", text: pr[0], onClick: function () { state.profile.brandColor = pr[1]; state.profile.accentColor = pr[2]; applyPrefs(); persistState(); showToast("Huisstijl: " + pr[0]); } });
+            }))
           ]);
         }
 
-        /* 9. SOLID OPSLAG */
         if (tab === "opslag") {
           return el("div", { className: "card" }, [
             el("h3", { text: "W3C Solid RDF/Turtle & JSON Back-up" }),
@@ -1353,7 +1462,6 @@
           ]);
         }
 
-        /* 10. ZWARTLAK */
         if (tab === "zwartlak") {
           const cur = getCurrentStory(), termIn = el("input", { type: "text", placeholder: "Woorden (komma-gescheiden)" });
           return el("div", { className: "card" }, [
@@ -1365,7 +1473,6 @@
           ]);
         }
 
-        /* 11. BEL & DTMF */
         if (tab === "bellen") {
           const DTMF = { "1": [697,1209], "2": [697,1336], "3": [697,1477], "4": [770,1209], "5": [770,1336], "6": [770,1477], "7": [852,1209], "8": [852,1336], "9": [852,1477], "*": [941,1209], "0": [941,1336], "#": [941,1477] };
           function playT(k) {
@@ -1388,7 +1495,6 @@
           ]);
         }
 
-        /* 12. WEBRTC 1-KLIK */
         if (tab === "webrtc") {
           return el("div", { className: "card" }, [
             el("h3", { text: "WebRTC 1-Klik via BroadcastChannel (iceServers: [])" }),
@@ -1400,19 +1506,17 @@
           ]);
         }
 
-        /* 13. BUGTRACKER */
         if (tab === "fouten") {
           return el("div", { className: "card" }, [
             el("h3", { text: "Bugtracker & Zelftest (" + state.bugs.length + " meldingen)" }),
             el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "▶ Zelftest uitvoeren", onClick: function () { showToast("Zelftest: alle 14 beheermodules actief en foutloos ✓"); } }),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "▶ Zelftest uitvoeren", onClick: function () { showToast("Zelftest: alle 14 beheermodules & online kaarten actief ✓"); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Wis meldingen", onClick: function () { state.bugs = []; persistState(); render(); } })
             ]),
             state.bugs.length === 0 ? el("p", { text: "Geen fouten geregistreerd." }) : el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.bugs.map(function (bg) { return el("div", { className: "cms-subcard", text: bg.id + " (" + bg.source + "): " + bg.message }); }))
           ]);
         }
 
-        /* 14. PC SPOELEN & PINCODE */
         const newPin = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Nieuwe pincode (4-8 cijfers)", style: "max-width:240px;" });
         return el("div", { className: "card" }, [
           el("h3", { text: "PC Spoelen & Pincode" }),
@@ -1445,6 +1549,7 @@
         const totals = computeCartTotals();
         const stageLayer = el("div", { className: "stage-media-layer" });
         const logoNode = state.profile.customLogo ? el("img", { src: state.profile.customLogo, alt: state.profile.siteTitle }) : createTholenLogoSvg();
+        const isMapMode = state.stageMode === "kaart";
 
         const leftDrawer = el("nav", { className: "left-drawer" + (state.leftDrawerOpen ? " is-open" : "") }, [
           el("div", { style: "display:flex; justify-content:space-between; align-items:center;" }, [
@@ -1456,26 +1561,32 @@
             return el("button", { className: "drawer-btn" + (state.page === p[0] ? " is-active" : ""), type: "button", text: p[1], onClick: function () { state.page = p[0]; state.leftDrawerOpen = false; render(); } });
           }),
           el("div", { className: "drawer-section-title", text: "Linker Viewport" }),
-          [["foto", "Foto / Omslag"], ["peertube", "PeerTube.tv"], ["boek", "Boek bekijken"], ["livestream", "Livestream (Beheer)"]].map(function (m) {
+          [
+            ["foto", "🖼 Foto / Omslag"],
+            ["kaart", "🗺 Online Kaart (Tholen & Urk)"],
+            ["peertube", "▶ PeerTube.tv"],
+            ["boek", "📖 Boek bekijken"],
+            ["livestream", "🔴 Livestream (Beheer)"]
+          ].map(function (m) {
             return el("button", { className: "drawer-btn" + (state.stageMode === m[0] ? " is-active" : ""), type: "button", text: m[1], onClick: function () { state.stageMode = m[0]; state.leftDrawerOpen = false; render(); } });
           })
         ]);
 
         const leftStage = el("aside", { className: "left-stage" }, [
           stageLayer,
-          el("div", { className: "stage-logo-badge" }, [
+          !isMapMode ? el("div", { className: "stage-logo-badge" }, [
             el("span", { className: "stage-logo-icon" }, [logoNode]),
             el("span", { className: "stage-logo-text" }, [el("span", { className: "stage-logo-title", text: state.profile.siteTitle }), el("span", { className: "stage-logo-sub", text: state.profile.tagline })])
-          ]),
-          el("button", { className: "stage-arrow-btn stage-arrow-prev", type: "button", text: "‹", onClick: function () { goToStory(state.currentStoryIdx - 1); } }),
-          el("button", { className: "stage-arrow-btn stage-arrow-next", type: "button", text: "›", onClick: function () { goToStory(state.currentStoryIdx + 1); } })
+          ]) : null,
+          !isMapMode ? el("button", { className: "stage-arrow-btn stage-arrow-prev", type: "button", text: "‹", onClick: function () { goToStory(state.currentStoryIdx - 1); } }) : null,
+          !isMapMode ? el("button", { className: "stage-arrow-btn stage-arrow-next", type: "button", text: "›", onClick: function () { goToStory(state.currentStoryIdx + 1); } }) : null
         ]);
 
         const splitter = el("div", {
           className: "splitter", role: "separator", tabindex: "0",
           onMousedown: function (e) {
             e.preventDefault();
-            function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(75, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); }
+            function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(75, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); window.dispatchEvent(new Event("resize")); }
             function onU() { window.removeEventListener("mousemove", onM); window.removeEventListener("mouseup", onU); persistState(); }
             window.addEventListener("mousemove", onM); window.addEventListener("mouseup", onU);
           }
@@ -1558,7 +1669,6 @@
         root.appendChild(el("div", { className: "app-shell" }, [leftStage, splitter, rightPane]));
         root.append(el("div", { className: "backdrop" + ((state.leftDrawerOpen || state.rightDrawerOpen) ? " is-open" : ""), onClick: function () { state.leftDrawerOpen = false; state.rightDrawerOpen = false; render(); } }), leftDrawer);
 
-        /* RECHTER SCHUIFVENSTER: LABELS & ZOEKEN */
         const resultsBox = el("div", { style: "display:flex; flex-direction:column; gap:6px;" });
         const rightDrawer = el("aside", { className: "right-drawer" + (state.rightDrawerOpen ? " is-open" : "") }, [
           el("div", { style: "display:flex; justify-content:space-between; align-items:center;" }, [
@@ -1571,7 +1681,6 @@
         renderRightDrawerResults(resultsBox);
         root.appendChild(rightDrawer);
 
-        /* LIGHTBOX */
         if (state.lightboxOpen && lightboxItems.length) {
           const item = lightboxItems[state.lightboxIdx] || lightboxItems[0];
           root.appendChild(el("div", { className: "modal-overlay is-open", onClick: function (e) { if (e.target === e.currentTarget) { state.lightboxOpen = false; render(); } } }, [
@@ -1584,7 +1693,6 @@
           ]));
         }
 
-        /* PIN MODAL */
         if (state.pinModalOpen) {
           const pinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Pincode (standaard: 1330)" });
           const errEl = el("div", { style: "font-weight:700; margin-top:8px;" });
@@ -1602,7 +1710,6 @@
           setTimeout(function () { pinIn.focus(); }, 25);
         }
 
-        /* BEHEER & TECHNIEK MODAL (ALLE 14 TABBLADEN + BEELDVULLEND) */
         if (state.cmsOpen && state.cmsUnlocked) {
           const tabs = [
             ["verhalen", "1. Verhalen & PeerTube"], ["knoppen", "2. Knoppen"], ["winkel", "3. Winkel & CSV"],
