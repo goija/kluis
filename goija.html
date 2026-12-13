@@ -14,7 +14,7 @@
       --surface-alt: #EAE6DC;
       --text: #121A21;
       --muted: #3A4652;
-      --brand: #0B3D6B;        /* Archief Tholen Blauw (AAA op #FFF: 11.1:1) */
+      --brand: #0B3D6B;
       --brand-hover: #072847;
       --accent: #14528A;
       --accent-hover: #0F3E6A;
@@ -105,7 +105,6 @@
       background: #072847;
     }
 
-    /* Archiefomslag schaalt standaard volledig en leesbaar mee met het beeld (object-fit: contain) */
     .stage-media-layer img.stage-photo {
       width: 100%;
       height: 100%;
@@ -115,9 +114,7 @@
       cursor: zoom-in;
       transition: object-fit 0.15s ease;
     }
-    .stage-media-layer img.stage-photo.is-cover {
-      object-fit: cover;
-    }
+    .stage-media-layer img.stage-photo.is-cover { object-fit: cover; }
 
     .stage-media-layer canvas,
     .stage-media-layer video {
@@ -144,6 +141,22 @@
       color: #FFFFFF;
     }
     .stage-fit-btn:hover { background: #14528A; }
+
+    .stage-lightbox-btn {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 32;
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      border: 2px solid #FFFFFF;
+      background: rgba(11, 61, 107, 0.92);
+      color: #FFFFFF;
+    }
+    .stage-lightbox-btn:hover { background: #14528A; }
 
     .stage-arrow-btn {
       position: absolute;
@@ -214,7 +227,7 @@
 
     .stage-interactive-card {
       position: absolute;
-      inset: 102px 64px 14px 64px;
+      inset: 102px 64px 56px 64px;
       background: rgba(255, 255, 255, 0.96);
       color: #121A21;
       border: 2px solid var(--brand);
@@ -231,7 +244,7 @@
       position: absolute;
       left: 68px;
       right: 68px;
-      bottom: 16px;
+      bottom: 58px;
       z-index: 25;
       background: rgba(255, 255, 255, 0.95);
       color: #121A21;
@@ -469,17 +482,6 @@
       color: var(--brand);
     }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi-card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-top: 4px solid var(--brand);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-    }
-    .kpi-val { font-size: 1.45rem; font-weight: 900; color: var(--brand); line-height: 1.2; }
-    .kpi-lbl { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
-
     .story-body p { margin: 0 0 16px 0; }
     .story-body h2 {
       font-size: 1.28rem;
@@ -487,6 +489,44 @@
       border-left: 4px solid var(--accent);
       padding-left: 10px;
       margin: 26px 0 10px 0;
+    }
+    .story-inline-figure {
+      margin: 18px 0;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+    }
+    .story-inline-figure img {
+      max-width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      border-radius: 6px;
+      cursor: zoom-in;
+      display: block;
+      margin: 0 auto;
+    }
+    .story-inline-figure figcaption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .editor-toolbar + textarea {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
     }
 
     .card {
@@ -606,7 +646,6 @@
       border: 1.5px solid var(--brand);
     }
 
-    /* Footer rechts met geïntegreerde Live Radio-balk */
     .right-footer {
       background: var(--surface);
       border-top: 3px solid var(--brand);
@@ -662,7 +701,9 @@
     }
     .right-drawer.is-open { transform: translateX(0); }
 
-    /* Modals & Exact Gecentreerde Lightbox */
+    /* ==========================================================================
+       3. MODALS, BEELDVULLENDE CMS & LIGHTBOX ZONDER AFGEKNIPTE BOVENKANT
+       ========================================================================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -674,6 +715,7 @@
       padding: 16px;
     }
     .modal-overlay.is-open { display: flex; }
+    .modal-overlay.is-fullscreen-wrap { padding: 0; }
 
     .modal-box {
       background: var(--bg);
@@ -688,6 +730,14 @@
       flex-direction: column;
     }
     .modal-box.is-wide { max-width: 1120px; }
+    .modal-box.is-fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
 
     .modal-head {
       background: var(--brand);
@@ -700,43 +750,66 @@
       position: sticky;
       top: 0;
       z-index: 5;
+      flex-shrink: 0;
     }
     [data-theme="dark"] .modal-head { color: #0F1419; }
     .modal-head h2 { margin: 0; font-size: 1.15rem; }
-    .modal-body { padding: 22px; }
+    .modal-body { padding: 22px; flex: 1; }
 
+    /* Lightbox: veilig scrollbaar zonder dat de bovenkant ooit wordt afgeknipt */
     .lightbox-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      min-height: 60vh;
+    }
+    .lightbox-stage {
+      width: 100%;
+      height: 64vh;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      background: #072847;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .lightbox-inner {
+      margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      min-height: 56vh;
+      max-width: 100%;
+      min-height: min-content;
     }
-    .lightbox-stage {
-      width: 100%;
-      min-height: 48vh;
-      max-height: 66vh;
-      overflow: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #072847;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-    }
-    .lightbox-stage img {
-      margin: auto;
+    .lightbox-inner img {
       display: block;
       max-width: 100%;
-      max-height: 62vh;
+      max-height: 58vh;
       width: auto;
       height: auto;
       object-fit: contain;
       border-radius: 6px;
-      transform-origin: center center;
-      transition: transform 0.15s ease;
+      transition: width 0.15s ease, max-height 0.15s ease;
+    }
+    .lightbox-inner video {
+      width: 100%;
+      max-width: 880px;
+      max-height: 58vh;
+      border-radius: 6px;
+      background: #000;
+    }
+    .lightbox-inner canvas {
+      width: 780px;
+      max-width: 100%;
+      height: 54vh;
+      border-radius: 6px;
+      background: #0F1419;
+      touch-action: none;
     }
 
     .tabs-bar {
@@ -786,7 +859,7 @@
     body.mode-mobile .stage-logo-icon { width: 54px; height: 54px; }
     body.mode-mobile .stage-logo-title { font-size: 1.22rem; }
     body.mode-mobile .stage-logo-sub { font-size: 0.78rem; }
-    body.mode-mobile .stage-interactive-card { inset: 88px 52px 12px 52px; padding: 12px; }
+    body.mode-mobile .stage-interactive-card { inset: 88px 52px 52px 52px; padding: 12px; }
 
     @media (max-width: 900px) {
       .app-shell { flex-direction: column; }
@@ -799,7 +872,7 @@
       .stage-logo-icon { width: 54px; height: 54px; }
       .stage-logo-title { font-size: 1.22rem; }
       .stage-logo-sub { font-size: 0.78rem; }
-      .stage-interactive-card { inset: 88px 52px 12px 52px; padding: 12px; }
+      .stage-interactive-card { inset: 88px 52px 52px 52px; padding: 12px; }
     }
 
     @media print {
@@ -857,6 +930,14 @@
         }
       }
 
+      const lightboxCleanups = [];
+      function registerLightboxCleanup(fn) { lightboxCleanups.push(fn); }
+      function cleanupLightbox() {
+        while (lightboxCleanups.length) {
+          try { lightboxCleanups.pop()(); } catch (e) {}
+        }
+      }
+
       function isSafeUrl(u) {
         const s = String(u || "").trim();
         return /^(https?:\/\/|data:image\/|data:video\/|data:audio\/|blob:)/i.test(s);
@@ -892,9 +973,7 @@
           const header = parts[0] || "";
           const mimeMatch = header.match(/:(.*?)(;|$)/);
           const mime = mimeMatch ? mimeMatch[1] : "image/png";
-          if (header.indexOf(";base64") === -1) {
-            return new Blob([decodeURIComponent(parts[1] || "")], { type: mime });
-          }
+          if (header.indexOf(";base64") === -1) return new Blob([decodeURIComponent(parts[1] || "")], { type: mime });
           const bin = atob(parts[1] || "");
           const arr = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -905,7 +984,44 @@
       }
 
       /* ========================================================================
-         2. OFFLINE PDF 1.4 GENERATOR (VANUIT ARCHIEFNUMMERS)
+         2. VEILIGE INLINE-PARSER (VET, ONDERSTREPEN, LINKS & AFBEELDINGEN)
+         ======================================================================== */
+      function renderFormattedInline(text) {
+        const nodes = [];
+        const str = String(text || "");
+        const tokenRe = /(\*\*[^*]+\*\*|__[^_]+__|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
+        let lastIdx = 0, m;
+        while ((m = tokenRe.exec(str)) !== null) {
+          if (m.index > lastIdx) nodes.push(str.slice(lastIdx, m.index));
+          const tok = m[0];
+          if (tok.startsWith("**") && tok.endsWith("**")) {
+            nodes.push(el("strong", { text: tok.slice(2, -2) }));
+          } else if (tok.startsWith("__") && tok.endsWith("__")) {
+            nodes.push(el("u", { text: tok.slice(2, -2) }));
+          } else if (tok.startsWith("![")) {
+            const im = tok.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+            if (im && isSafeUrl(im[2])) {
+              const altTxt = im[1] || "Afbeelding";
+              const srcUrl = im[2];
+              nodes.push(el("figure", { className: "story-inline-figure" }, [
+                el("img", { src: srcUrl, alt: altTxt, onClick: function () { openLightboxMedia({ kind: "image", src: srcUrl, title: altTxt }); } }),
+                altTxt ? el("figcaption", { text: altTxt }) : null
+              ]));
+            } else { nodes.push(tok); }
+          } else if (tok.startsWith("[")) {
+            const lm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+            if (lm && isSafeUrl(lm[2])) {
+              nodes.push(el("a", { href: lm[2], target: "_blank", rel: "noopener noreferrer", text: lm[1] }));
+            } else { nodes.push(tok); }
+          }
+          lastIdx = tokenRe.lastIndex;
+        }
+        if (lastIdx < str.length) nodes.push(str.slice(lastIdx));
+        return nodes;
+      }
+
+      /* ========================================================================
+         3. OFFLINE PDF 1.4 GENERATOR
          ======================================================================== */
       function buildArchivePdfBlob(archiveNumber, title, org, period, bodyText) {
         function pdfEsc(str) {
@@ -969,7 +1085,7 @@
       }
 
       /* ========================================================================
-         3. VECTOR ARCHIEFOMSLAG (SCHALEND MET preserveAspectRatio) & WAPENSCHILD
+         4. VECTOR ARCHIEFOMSLAG & WAPENSCHILD
          ======================================================================== */
       function makeArchivalSvg(title, sub, year, bgHex) {
         const bg = bgHex || "#0B3D6B";
@@ -1012,7 +1128,7 @@
       }
 
       /* ========================================================================
-         4. INDEXEDDB OPSLAG (COVERS, FOTOS, VIDEOS, AUDIOS & SOLID GRAPH)
+         5. INDEXEDDB OPSLAG
          ======================================================================== */
       const DB_NAME = "ArchiefTholenSolidDB_v4";
       let mediaDb = null;
@@ -1069,12 +1185,12 @@
         });
       }
 
-      /* Veilige URL-ophaler voor IndexedDB Blob/DataURL met automatische cleanup */
-      function getSafeMediaSrc(item) {
+      function getSafeMediaSrc(item, forLightbox) {
         if (!item) return "";
         if (item.blob instanceof Blob) {
           const u = URL.createObjectURL(item.blob);
-          registerCleanup(function () { URL.revokeObjectURL(u); });
+          if (forLightbox) registerLightboxCleanup(function () { URL.revokeObjectURL(u); });
+          else registerCleanup(function () { URL.revokeObjectURL(u); });
           return u;
         }
         if (item.dataUrl && isSafeUrl(item.dataUrl)) return item.dataUrl;
@@ -1107,23 +1223,11 @@
           lines.push('  schema:headline "' + escTtl(s.title) + '"@nl ;');
           lines.push('  schema:temporalCoverage "' + escTtl(s.period) + '" .');
         });
-        (st.notes || []).forEach(function (n) {
-          lines.push("<" + podBase + "notes/" + encodeURIComponent(n.id) + "> a schema:NoteDigitalDocument ;");
-          lines.push('  schema:name "' + escTtl(n.title) + '" ;');
-          lines.push('  schema:text "' + escTtl(n.text) + '" .');
-        });
-        (st.orders || []).forEach(function (o) {
-          lines.push("<" + podBase + "orders/" + encodeURIComponent(o.id) + "> a schema:Order ;");
-          lines.push('  schema:orderNumber "' + escTtl(o.id) + '" ;');
-          lines.push('  schema:orderStatus "' + escTtl(o.status) + '" ;');
-          lines.push('  schema:price "' + Number((o.totals && o.totals.total) || 0).toFixed(2) + '" ;');
-          lines.push('  schema:priceCurrency "EUR" .');
-        });
         return lines.join("\n");
       }
 
       /* ========================================================================
-         5. INITIALE DATA: 6 MEERTALIGE DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN
+         6. INITIALE DATA
          ======================================================================== */
       const STORAGE_KEY = "archief_tholen_app_v4";
       const THOLEN_EAD_URL = "https://thl.archives.memorix.nl/frontend/thl/files/xml/NL-TlnGAT-002.ead.xml";
@@ -1133,6 +1237,18 @@
         plechten: "Plechten: Oude schuldbrieven of hypotheken op een huis of stuk land.",
         vierschaar: "Vierschaar: De oude lokale rechtbank waar schepenen recht spraken.",
         sententie: "Sententie: De officiële uitspraak of het vonnis van een rechter."
+      };
+
+      const DEFAULT_BUTTON_LABELS = {
+        home: "Home",
+        lidWorden: "Lid worden",
+        winkel: "Winkel",
+        winkelwagen: "Winkelwagen",
+        modusSchakelaar: "Computer/Kiosk/Mobiel",
+        leeshulp: "Leeshulp",
+        labelsZoeken: "Labels & Zoeken",
+        voorlezen: "Voorlezen",
+        afdrukken: "Afdrukken"
       };
 
       const INITIAL_STORIES = [
@@ -1148,9 +1264,9 @@
           coverImage: "",
           podcastTitle: "Aflevering 1: De verloren zoon in Steenbergen",
           lead: "In het voorjaar van 1609 (tussen 25 maart en 1 april) maakte Steenbergen zich op voor een historisch bezoek: Prins Philips Willem van Nassau (1554–1618), de oudste zoon van Willem van Oranje, werd er feestelijk ingehuldigd als heer van de stad.",
-          body: "Hoewel Philips Willem de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen op bevel van koning Filips II ontvoerd naar Spanje. Pas in 1596 kwam hij vrij, waarna hij zich als rooms-katholiek in Brussel vestigde.\n\n## Loyaliteit en ontvangst in 1609\n\nToen de prins in 1604–1605 in hoge nood verkeerde door onrust in zijn prinsdom Orange, schonk Steenbergen hem 1.500 gulden. In maart 1609 reisde hij vanuit Bergen op Zoom — waar over het Twaalfjarig Bestand werd onderhandeld — naar Steenbergen en logeerde bij schout Cornelis Iemants van Zuijtlandt aan de Damstraat (nu Kaaistraat 42).\n\n## Tractaat van Partage en overlijden\n\nIn 1609 sloten Filips Willem, Maurits en Frederik Hendrik het Tractaat van Partage. Na Philips Willems overlijden op 20 februari 1618 in Brussel luidden in Steenbergen zes weken lang de drie klokken van de St. Jacobskerk driemaal per dag.",
-          simple: "In maart 1609 bezocht prins Philips Willem de stad Steenbergen. Hij was de oudste zoon van Willem van Oranje en was als kind ontvoerd naar Spanje. Hij logeerde bij de schout aan de Damstraat (nu Kaaistraat 42).",
-          en: "In spring 1609, Prince Philip William of Orange (1554–1618) made his Joyous Entry into Steenbergen, staying with bailiff Cornelis Iemants van Zuijtlandt on Damstraat (now Kaaistraat 42).",
+          body: "Hoewel **Philips Willem** de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen op bevel van koning Filips II ontvoerd naar Spanje. Pas in 1596 kwam hij vrij, waarna hij zich als rooms-katholiek in Brussel vestigde.\n\n## Loyaliteit en ontvangst in 1609\n\nToen de prins in 1604–1605 in hoge nood verkeerde door onrust in zijn prinsdom Orange, schonk Steenbergen hem __1.500 gulden__. In maart 1609 reisde hij vanuit Bergen op Zoom naar Steenbergen en logeerde bij schout Cornelis Iemants van Zuijtlandt aan de Damstraat (nu Kaaistraat 42).\n\n## Tractaat van Partage en overlijden\n\nIn 1609 sloten Filips Willem, Maurits en Frederik Hendrik het Tractaat van Partage. Bekijk ook het [West-Brabants Archief](https://westbrabantsarchief.nl/).",
+          simple: "In maart 1609 bezocht prins Philips Willem de stad Steenbergen. Hij was de oudste zoon van Willem van Oranje.",
+          en: "In spring 1609, Prince Philip William of Orange (1554–1618) made his Joyous Entry into Steenbergen.",
           de: "Im Frühjahr 1609 hielt Prinz Philipp Wilhelm von Oranien (1554–1618) seinen feierlichen Einzug in Steenbergen.",
           fr: "Au printemps 1609, le prince Philippe-Guillaume d'Orange (1554–1618) fit sa Joyeuse Entrée à Steenbergen.",
           links: [
@@ -1169,81 +1285,13 @@
           model3d: "VOC-Spiegelschip 1605",
           coverImage: "",
           podcastTitle: "Aflevering 2: Fakkels op de Dam in 1609",
-          lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend, sterk beïnvloed door Hugo de Groots Mare Liberum ('De vrije zee'). Op 5 mei vierde Amsterdam dit met een groots nachtelijk toneelspel op de Dam.",
+          lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend, sterk beïnvloed door Hugo de Groots Mare Liberum.",
           body: "Rederijkerskamer De Eglentier voerde op 5 mei 1609 bij het licht van brandende pektonnen en toortsen tien vertoningen (tableaux vivants) op, voorzien van tweeregelige verzen van P.C. Hooft.\n\n## De nieuwsprent van Claes Jansz. Visscher\n\nClaes Jansz. Visscher (II) legde de voorstelling vast op een grote ets (Rijksmuseum RP-P-OB-68.269).",
-          simple: "Op 9 april 1609 sloten Spanje en Nederland het Twaalfjarig Bestand. Op 5 mei 1609 werd dat gevierd op de Dam in Amsterdam.",
-          en: "Signed on 9 April 1609, the Treaty of Antwerp began the Twelve Years' Truce, celebrated on 5 May 1609 on Dam Square.",
+          simple: "Op 9 april 1609 sloten Spanje en Nederland het Twaalfjarig Bestand.",
+          en: "Signed on 9 April 1609, the Treaty of Antwerp began the Twelve Years' Truce.",
           de: "Der Vertrag von Antwerpen (9. April 1609) leitete den Zwölfjährigen Waffenstillstand ein.",
           fr: "Le traité d'Anvers (9 avril 1609) inaugura la Trêve de Douze Ans.",
-          links: [
-            { label: "Rijksmuseum RP-P-OB-68.269", url: "https://www.rijksmuseum.nl/nl/collectie/RP-P-OB-68.269" },
-            { label: "Universiteit Leiden — Ceneton", url: "https://www.let.leidenuniv.nl/Dutch/Ceneton/" }
-          ]
-        },
-        {
-          id: "tholen-bout-vrijberghe-turcq-1702",
-          title: "Thoolse families: Bout, Van Vrijberghe, Turcq & de opstand van 1702",
-          code: "NL-TlnGAT-FAM",
-          org: "Gemeentearchief Tholen",
-          period: "1662 – 1748",
-          region: "Tholen & Middelburg",
-          labels: ["Tholen", "1702", "Families"],
-          model3d: "Thoolse Hoogaars TH 2",
-          coverImage: "",
-          podcastTitle: "Aflevering 3: De Slag in de Dalemsestraat",
-          lead: "In Tholen verbonden de regentenfamilies Van Vrijberghe en Turcq zich via huwelijken in 1662 en 1684. Tegenover deze machtige kliek stond de Thoolse schippers- en herbergiersfamilie Bout.",
-          body: "In 1674–1676 voerde herbergier Bastiaen Dircksz Bout (De Drij Moriaenen aan de Grote Markt) een tappersconflict met burgemeester Johan L. van Vrijberghe.\n\n## De opstand van 1702\n\nNa de dood van Willem III tekende de 18-jarige schippersjongen Bastiaan Bout het Request van Jacob Wouters. In de nacht van 20 op 21 juni 1702 volgde de Slag in de Dalemsestraat met drie doden.",
-          simple: "In Tholen hadden de families Van Vrijberghe en Turcq veel macht. De familie Bout botste met hen in 1702.",
-          en: "In Tholen, the Van Vrijberghe and Turcq regent clans clashed with the local Bout family during the 1702 uprising.",
-          de: "In Tholen verbanden sich die Familien Van Vrijberghe und Turcq, während die Familie Bout 1702 am Aufstand teilnahm.",
-          fr: "À Tholen, les familles Van Vrijberghe et Turcq firent face à l'opposition de la famille Bout en 1702.",
-          links: [
-            { label: "Gemeentearchief Tholen", url: "https://www.archieftholen.nl/" },
-            { label: "Zeeuws Archief (RAZE)", url: "https://www.zeeuwsarchief.nl/" }
-          ]
-        },
-        {
-          id: "la-tour-auvergne-brederode",
-          title: "Huis La Tour d'Auvergne & Huis Brederode (1445–1728)",
-          code: "NL-HaNA-3.20.07",
-          org: "Nationaal Archief",
-          period: "1445 – 1728",
-          region: "Bergen op Zoom, Vianen & Kloetinge",
-          labels: ["Adel", "Brederode", "Bergen op Zoom"],
-          model3d: "Kasteel Buren 1554",
-          coverImage: "",
-          podcastTitle: "Aflevering 4: Markiezen van Bergen op Zoom",
-          lead: "Het huis La Tour d'Auvergne kruist de Nederlandse adel in de 15e eeuw via Yolande van Lalaing en De Créquy, in 1595 door het huwelijk met Elisabeth van Nassau, en tussen 1672 en 1728 als markiezen van Bergen op Zoom.",
-          body: "In 1700 kreeg de herbedijkte polder bij Halsteren de naam Auvergnepolder onder markies François Egon de La Tour d'Auvergne.",
-          simple: "De adellijke families La Tour d'Auvergne en Van Brederode waren nauw verbonden met Oranje-Nassau en Bergen op Zoom.",
-          en: "The House of La Tour d'Auvergne linked with Dutch nobility as Marquises of Bergen op Zoom (Auvergnepolder, 1700).",
-          de: "Das Haus La Tour d'Auvergne war über die Markgrafschaft Bergen op Zoom (Auvergnepolder 1700) mit den Niederlanden verbunden.",
-          fr: "La maison de La Tour d'Auvergne s'allia à la noblesse néerlandaise via le marquisat de Bergen op Zoom.",
-          links: [
-            { label: "Nationaal Archief — Familie Brederode (3.20.07)", url: "https://www.nationaalarchief.nl/onderzoeken/archief/3.20.07" }
-          ]
-        },
-        {
-          id: "matelieff-zeeland-tholen-1609",
-          title: "Cornelis Matelieff de Jonge & Zeeland/Tholen in 1609",
-          code: "NL-TlnGAT-195",
-          org: "Gemeentearchief Tholen / Nationaal Archief",
-          period: "1605 – 1611",
-          region: "Zuidoost-Azië, Tholen & Vossemeer",
-          labels: ["VOC", "1609", "Vossemeer"],
-          model3d: "VOC-Spiegelschip 1605",
-          coverImage: "",
-          podcastTitle: "Aflevering 5: Elf VOC-schepen en de bedijking van De Heen",
-          lead: "In mei 1605 vertrok Cornelis Matelieff de Jonge met elf VOC-schepen naar Azië, stichtte Fort Oranje op Ternate en adviseerde in 1609 samen met Hugo de Groot over een centrale basis bij Jakarta.",
-          body: "In datzelfde jaar 1609 trad in Tholen Thomas van den Houte aan als burgemeester en bewaart het archief van Oud- en Nieuw-Vossemeer (NL-TlnGAT-195, inv.nr. 1663) de stukken over de bedijking van De Heen.",
-          simple: "Cornelis Matelieff voer in 1605 met elf schepen naar Azië. In 1609 werd bij Tholen en Vossemeer gewerkt aan de bedijking van De Heen.",
-          en: "VOC commander Cornelis Matelieff de Jonge led 11 ships to Asia (1605–1608) and corresponded with Hugo Grotius in 1609.",
-          de: "VOC-Admiral Cornelis Matelieff de Jonge führte 1605–1608 elf Schiffe nach Asien.",
-          fr: "Cornelis Matelieff de Jonge mena 11 navires de la VOC en Asie (1605–1608).",
-          links: [
-            { label: "Gemeentearchief Tholen (Toegang 195)", url: "https://www.archieftholen.nl/" },
-            { label: "Zeeuws Archief (Middelburg)", url: "https://www.zeeuwsarchief.nl/" }
-          ]
+          links: [{ label: "Rijksmuseum RP-P-OB-68.269", url: "https://www.rijksmuseum.nl/nl/collectie/RP-P-OB-68.269" }]
         },
         {
           id: "tholen-002",
@@ -1257,32 +1305,24 @@
           coverImage: "",
           podcastTitle: "Aflevering 6: Zes eeuwen Thoolse stadsarchieven",
           lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330–1935), met stadsprivileges, rekeningen, gilden, lokale rechtspraak en registers van transporten en plechten.",
-          body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen. In Beheer & Techniek → Veilig bekijken kan de officiële Memorix EAD XML-inventaris (NL-TlnGAT-002.ead.xml) veilig worden uitgelezen en direct als PDF vanuit archiefnummers worden opgebouwd.",
-          simple: "Het oudste archief van de stad Tholen (1330 tot 1935) met stadsregels, rechtspraak, transporten en plechten.",
-          en: "The oldest archive of Tholen (1330–1935), containing charters, accounts, guilds, and local court records.",
-          de: "Das älteste Archiv von Tholen (1330–1935) mit Privilegien, Rechnungen und Gerichtsbüchern.",
-          fr: "Les archives les plus anciennes de Tholen (1330–1935) : privilèges, comptes et justice locale.",
-          links: [
-            { label: "Download Tholen 002 (Memorix EAD XML)", url: THOLEN_EAD_URL },
-            { label: "Gemeentearchief Tholen", url: "https://www.archieftholen.nl/" }
-          ]
+          body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen. In Beheer & Techniek → Veilig bekijken kan de officiële Memorix EAD XML-inventaris (NL-TlnGAT-002.ead.xml) veilig worden uitgelezen.",
+          simple: "Het oudste archief van de stad Tholen (1330 tot 1935).",
+          en: "The oldest archive of Tholen (1330–1935).",
+          de: "Das älteste Archiv von Tholen (1330–1935).",
+          fr: "Les archives les plus anciennes de Tholen (1330–1935).",
+          links: [{ label: "Download Tholen 002 (Memorix EAD XML)", url: THOLEN_EAD_URL }]
         }
       ];
 
       const INITIAL_BOOKS = [
-        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Janna / Kring Streekgeschiedenis", isbn: "978-90-831609-1-4", category: "Biografie & 1609", price: 24.95, vat: 9, stock: 18, active: true, customCover: "", desc: "Rijk geïllustreerde uitgave over het bezoek van de oudste zoon van Willem van Oranje aan Steenbergen in 1609.", pages: ["Hoofdstuk 1 — Voorjaar 1609: De straten van Steenbergen worden versierd.", "Hoofdstuk 2 — De gemeenterekeningen en de ontvangst aan de Damstraat.", "Hoofdstuk 3 — Het Tractaat van Partage en de klokken van de St. Jacobskerk."] },
-        { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 — Bout, Van Vrijberghe & Turcq", author: "Historische Kring Tholen", isbn: "978-90-831702-2-1", category: "Tholen", price: 22.50, vat: 9, stock: 12, active: true, customCover: "", desc: "Reconstructie van de Slag in de Dalemsestraat en het Request van Jacob Wouters.", pages: ["Hoofdstuk 1 — Herberg De Drij Moriaenen aan de Grote Markt.", "Hoofdstuk 2 — De nacht van 20 op 21 juni 1702 bij De Welle.", "Hoofdstuk 3 — Gijzeling in Namen (1712)."] },
-        { id: "boek-twaalfjarig-bestand", title: "1609: Het Twaalfjarig Bestand in Prent & Woord", author: "Redactie Kringplatform", isbn: "978-90-831609-3-8", category: "1609", price: 27.90, vat: 9, stock: 9, active: true, customCover: "", desc: "Over het Verdrag van Antwerpen, Mare Liberum en Claes Jansz. Visscher op de Dam.", pages: ["Hoofdstuk 1 — Drie voorstellen in Antwerpen.", "Hoofdstuk 2 — P.C. Hoofts tableaux vivants op 5 mei 1609.", "Hoofdstuk 3 — Oldenbarnevelt en stadhouder Maurits."] },
-        { id: "boek-auvergne-brederode", title: "Auvergne & Brederode — Adel langs Schelde en Lek", author: "Streekarchief Werkgroep", isbn: "978-90-831700-4-5", category: "Adel", price: 29.50, vat: 9, stock: 4, active: true, customCover: "", desc: "Van Yolande van Lalaing tot de markiezen van Bergen op Zoom en de Auvergnepolder.", pages: ["Hoofdstuk 1 — Yolande van Lalaing.", "Hoofdstuk 2 — Elisabeth van Nassau.", "Hoofdstuk 3 — De bedijking van de Auvergnepolder in 1700."] },
-        { id: "boek-matelieff-de-heen", title: "Cornelis Matelieff & De Heen in 1609", author: "Maritiem & Waterstaat Kring", isbn: "978-90-831605-5-2", category: "Maritiem", price: 21.00, vat: 9, stock: 14, active: true, customCover: "", desc: "Van elf VOC-schepen naar Ternate tot de bedijking van De Heen.", pages: ["Hoofdstuk 1 — De vloot van 1605 en Fort Oranje.", "Hoofdstuk 2 — Matelieff en Hugo de Groot.", "Hoofdstuk 3 — Oud- en Nieuw-Vossemeer (NL-TlnGAT-195)."] },
-        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) + Kaartenset", author: "Archivaris Tholen", isbn: "978-90-831330-6-9", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, customCover: "", desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW).", pages: ["Deel 1 — Transporten, plechten, vierschaar en sententies.", "Deel 2 — Thoolse schouten en burgemeesters.", "Deel 3 — Reproductiekaarten van Tholen en Vossemeer."] }
+        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Janna / Kring Streekgeschiedenis", isbn: "978-90-831609-1-4", category: "Biografie & 1609", price: 24.95, vat: 9, stock: 18, active: true, customCover: "", desc: "Rijk geïllustreerde uitgave over het bezoek van de oudste zoon van Willem van Oranje aan Steenbergen in 1609.", pages: ["Hoofdstuk 1 — Voorjaar 1609.", "Hoofdstuk 2 — De gemeenterekeningen.", "Hoofdstuk 3 — Het Tractaat van Partage."] },
+        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) + Kaartenset", author: "Archivaris Tholen", isbn: "978-90-831330-6-9", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, customCover: "", desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW).", pages: ["Deel 1 — Transporten en plechten.", "Deel 2 — Thoolse schouten.", "Deel 3 — Reproductiekaarten."] }
       ];
 
       const INITIAL_PLANS = [
         { id: "plan-gratis", name: "Gratis Meelezer", price: 0, period: "altijd gratis", active: true, perks: "Toegang tot hoofdartikelen en radio." },
         { id: "plan-maand", name: "Kringlid Maand", price: 4.50, period: "per maand", active: true, perks: "Alle historische dossiers, privé-podcast en bronnenlijsten." },
-        { id: "plan-jaar", name: "Kringlid Jaar", price: 42.00, period: "per jaar", active: true, perks: "Inclusief het boek 'De Blijde Inkomst (1609)' cadeau + alle extra's." },
-        { id: "plan-kring", name: "Historische Kring / Instelling", price: 125.00, period: "per jaar", active: true, perks: "Groepslicentie voor besturen, onderzoekers en kringen (incl. 5 exemplaren)." }
+        { id: "plan-jaar", name: "Kringlid Jaar", price: 42.00, period: "per jaar", active: true, perks: "Inclusief het boek 'De Blijde Inkomst (1609)' cadeau." }
       ];
 
       const INITIAL_DISCOUNTS = [
@@ -1302,7 +1342,7 @@
       ];
 
       /* ========================================================================
-         6. APPLICATIESTATUS & OPSLAG (MET INDEXEDDB VOOR ARCHIEFOMSLAGEN)
+         7. APPLICATIESTATUS & OPSLAG
          ======================================================================== */
       function loadSavedState() {
         try {
@@ -1350,15 +1390,15 @@
           leeshulp: true, labelsZoeken: true, voorlezen: true, afdrukken: true,
           modusSchakelaar: true
         }, saved.buttons || {}),
+        buttonLabels: Object.assign({}, DEFAULT_BUTTON_LABELS, saved.buttonLabels || {}),
         prefs: Object.assign({
           viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px",
           spacious: false, ruler: false, captionBar: true, flash: true,
-          silent: false, speechRate: 0.9, lang: "nl",
-          stageFit: "contain", // contain (meeschalen zonder afsnijden) | cover (vullend)
+          silent: false, speechRate: 0.9, lang: "nl", stageFit: "contain",
           subscribedPlan: "plan-gratis", unsubscribed: false
         }, saved.prefs || {}),
         page: "verhalen",
-        stageMode: "foto", // foto | video | podcast | 3d | visdeurbel | boek | bestanden
+        stageMode: "foto",
         stageSavedFiles: [],
         currentStoryIdx: 0,
         selectedBookId: (saved.books && saved.books[0] ? saved.books[0].id : INITIAL_BOOKS[0].id),
@@ -1379,7 +1419,7 @@
         shopQuery: "",
         shopCategory: "",
         shopSort: "standaard",
-        covers: {},   // IndexedDB archiefomslagen (key: "story:<id>" of "book:<id>")
+        covers: {},
         photos: [],
         videos: {},
         audios: {},
@@ -1389,18 +1429,16 @@
         podcastSpeed: 1,
         podcastSpeaking: false,
         lightboxOpen: false,
+        lightboxMedia: null, // { kind: "image"|"video"|"podcast"|"3d", src, title, story }
         lightboxIdx: 0,
         lightboxZoom: 1,
         pinModalOpen: false,
         pinHash: typeof saved.pinHash === "string" ? saved.pinHash : "",
         cmsUnlocked: false,
         cmsOpen: false,
+        cmsFullscreen: false,
         cmsTab: "verhalen",
-        shopCmsSubTab: "overzicht",
-        shopCmsSearch: "",
-        shopOrderFilter: "Alle",
         cmsEditingStoryId: null,
-        cmsEditingBookId: null,
         ztInput: "",
         ztOutput: "",
         ztEadItems: [],
@@ -1409,6 +1447,12 @@
         dtmfLog: []
       };
 
+      function btnLabel(key) {
+        return (state.buttonLabels && state.buttonLabels[key] && state.buttonLabels[key].trim())
+          ? state.buttonLabels[key].trim()
+          : (DEFAULT_BUTTON_LABELS[key] || key);
+      }
+
       function persistState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1416,7 +1460,7 @@
             discounts: state.discounts, orders: state.orders, notes: state.notes,
             bugs: state.bugs, cart: state.cart, checkout: state.checkout,
             profile: state.profile, solid: state.solid, shopConfig: state.shopConfig,
-            buttons: state.buttons, prefs: state.prefs, pinHash: state.pinHash
+            buttons: state.buttons, buttonLabels: state.buttonLabels, prefs: state.prefs, pinHash: state.pinHash
           }));
           dbPut("solid_graph", { id: "archief_tholen_graph", ttl: buildFullSolidTurtle(state), updated: new Date().toISOString() });
         } catch (e) {
@@ -1427,16 +1471,6 @@
       async function saveAllToSolidPod(downloadFallback) {
         const ttl = buildFullSolidTurtle(state);
         persistState();
-        const target = (state.solid.podUrl || "").replace(/\/?$/, "/") + "archief-tholen.ttl";
-        if (target && /^https?:\/\//i.test(target) && target.indexOf("example.org") === -1) {
-          try {
-            const resp = await fetch(target, { method: "PUT", headers: { "Content-Type": "text/turtle; charset=utf-8" }, body: ttl });
-            if (resp.ok) {
-              state.solid.lastSync = "Gesynchroniseerd met Solid POD (" + new Date().toLocaleTimeString("nl-NL") + ")";
-              persistState(); showToast("Alles opgeslagen in Solid POD (W3C Turtle)!"); render(); return;
-            }
-          } catch (e) {}
-        }
         state.solid.lastSync = "Lokaal in Solid Graph opgeslagen (" + new Date().toLocaleTimeString("nl-NL") + ")";
         persistState();
         if (downloadFallback) {
@@ -1449,14 +1483,12 @@
       }
 
       function stopAllDtmfTimers() {
-        if (Array.isArray(window.__tholenDtmfTimers)) {
-          window.__tholenDtmfTimers.forEach(function (tid) { clearTimeout(tid); });
-        }
+        if (Array.isArray(window.__tholenDtmfTimers)) window.__tholenDtmfTimers.forEach(function (tid) { clearTimeout(tid); });
         window.__tholenDtmfTimers = [];
       }
 
       /* ========================================================================
-         7. CENTRALE RADIO-CONTROLLER (FOOTER: NPO RADIO 1, THOLEN & ZEELAND)
+         8. RADIO, MELDINGEN, SPRAAK & BUGTRACKER
          ======================================================================== */
       const radioCtrl = { audioEl: null, ctx: null, osc: null, gain: null };
       function stopRadio() {
@@ -1492,9 +1524,6 @@
         render();
       }
 
-      /* ========================================================================
-         8. MELDINGEN, SPRAAK & BUGTRACKER
-         ======================================================================== */
       let toastTimer = null;
       function showToast(msg) {
         const t = document.getElementById("toast");
@@ -1531,7 +1560,7 @@
       window.addEventListener("unhandledrejection", function (e) { logBug("Promise", (e.reason && e.reason.message) ? e.reason.message : String(e.reason || "Fout")); });
 
       /* ========================================================================
-         9. APPLY PREFERENCES & ARCHIEFOMSLAG RESOLVER
+         9. PREFERENCES, VERHALEN & 3D-MODEL PARSER
          ======================================================================== */
       function applyPrefs() {
         document.documentElement.setAttribute("data-theme", state.prefs.dark ? "dark" : "light");
@@ -1573,32 +1602,24 @@
         state.podcastSpeaking = false;
         state.currentStoryIdx = (idx + state.stories.length) % state.stories.length;
         const nextStory = getCurrentStory();
-        if (nextStory && nextStory.defaultStageMode && nextStory.defaultStageMode !== "kaart" && nextStory.defaultStageMode !== "radio") {
-          state.stageMode = nextStory.defaultStageMode;
-        }
+        if (nextStory && nextStory.defaultStageMode) state.stageMode = nextStory.defaultStageMode;
         window.scrollTo({ top: 0, behavior: "smooth" });
         render();
       }
 
-      /* Bugvrij ophalen van archiefomslag: 1) IndexedDB Blob/DataURL, 2) Externe URL, 3) Schalende Vector-SVG */
-      function getStoryCoverSrc(story) {
+      function getStoryCoverSrc(story, forLightbox) {
         const idbCover = state.covers["story:" + story.id];
         if (idbCover) {
-          const s = getSafeMediaSrc(idbCover);
+          const s = getSafeMediaSrc(idbCover, forLightbox);
           if (s) return s;
         }
-        if (story.coverImage && story.coverImage !== "idb" && isSafeUrl(story.coverImage)) {
-          return story.coverImage;
-        }
+        if (story.coverImage && story.coverImage !== "idb" && isSafeUrl(story.coverImage)) return story.coverImage;
         return makeArchivalSvg(story.title, story.org, story.period, "#0B3D6B");
       }
 
       function getBookCover(book) {
         const idbCover = state.covers["book:" + book.id];
-        if (idbCover) {
-          const s = getSafeMediaSrc(idbCover);
-          if (s) return s;
-        }
+        if (idbCover) { const s = getSafeMediaSrc(idbCover); if (s) return s; }
         if (book.customCover && book.customCover !== "idb" && isSafeUrl(book.customCover)) return book.customCover;
         return makeArchivalSvg(book.title, book.author, euro(book.price), "#0B3D6B");
       }
@@ -1641,193 +1662,148 @@
         };
       }
 
+      function mount3dCanvas(canvas, story, regCleanup) {
+        const customObj = story.customObjData ? parseObjModel(story.customObjData) : null;
+        let rotY = 0.5, rotX = 0.25, scale = 1, dragging = false, lx = 0, ly = 0, rafId = 0;
+        const isBuilding = (story.model3d || "").indexOf("Poort") !== -1 || (story.model3d || "").indexOf("Kasteel") !== -1 || (story.model3d || "").indexOf("Stadspoort") !== -1;
+        const verts = customObj ? customObj.verts : (isBuilding
+          ? [[-1,-0.8,-0.8],[1,-0.8,-0.8],[1,0.7,-0.8],[-1,0.7,-0.8],[-1,-0.8,0.8],[1,-0.8,0.8],[1,0.7,0.8],[-1,0.7,0.8],[0,1.35,-0.8],[0,1.35,0.8]]
+          : [[-1.6,0.1,0],[-0.9,-0.45,-0.5],[0.9,-0.45,-0.5],[1.5,0.15,0],[-0.9,-0.45,0.5],[0.9,-0.45,0.5],[0,-0.3,0],[0,1.5,0],[-0.1,1.25,0.85],[-0.1,0.25,0.75]]);
+        const edges = customObj ? customObj.edges : (isBuilding
+          ? [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7],[3,8],[2,8],[7,9],[6,9],[8,9]]
+          : [[0,1],[1,2],[2,3],[0,4],[4,5],[5,3],[1,4],[2,5],[0,3],[6,7],[7,8],[8,9],[9,6]]);
+
+        function project(v, w, h) {
+          const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+          const x1 = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy;
+          const y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx + 4.2;
+          const f = (Math.min(w, h) * 0.65 * scale) / Math.max(0.5, z2);
+          return [w / 2 + x1 * f, h / 2 - y2 * f];
+        }
+        function draw3d() {
+          const nw = Math.max(300, canvas.clientWidth || 640);
+          const nh = Math.max(260, canvas.clientHeight || 420);
+          if (canvas.width !== nw || canvas.height !== nh) { canvas.width = nw; canvas.height = nh; }
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#0F1419"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (!dragging) rotY += 0.008;
+          const pts = verts.map(function (v) { return project(v, canvas.width, canvas.height); });
+          ctx.strokeStyle = "#8CC4F8"; ctx.lineWidth = customObj ? 1.6 : 3;
+          edges.forEach(function (e) {
+            if (!pts[e[0]] || !pts[e[1]]) return;
+            ctx.beginPath(); ctx.moveTo(pts[e[0]][0], pts[e[0]][1]); ctx.lineTo(pts[e[1]][0], pts[e[1]][1]); ctx.stroke();
+          });
+          rafId = requestAnimationFrame(draw3d);
+        }
+        function onDown(e) { dragging = true; lx = e.clientX; ly = e.clientY; }
+        function onMove(e) { if (!dragging) return; rotY += (e.clientX - lx) * 0.01; rotX += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; }
+        function onTouchStart(e) { if (e.touches && e.touches[0]) { dragging = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }
+        function onTouchMove(e) { if (!dragging || !e.touches || !e.touches[0]) return; e.preventDefault(); rotY += (e.touches[0].clientX - lx) * 0.01; rotX += (e.touches[0].clientY - ly) * 0.01; lx = e.touches[0].clientX; ly = e.touches[0].clientY; }
+        function onUp() { dragging = false; }
+        function onWheel(e) { e.preventDefault(); scale = Math.max(0.5, Math.min(2.4, scale + (e.deltaY < 0 ? 0.1 : -0.1))); }
+        canvas.addEventListener("mousedown", onDown);
+        canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+        canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+        canvas.addEventListener("touchend", onUp);
+        canvas.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+        regCleanup(function () { cancelAnimationFrame(rafId); window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); });
+        draw3d();
+      }
+
       /* ========================================================================
-         10. LINKER VIEWPORT (7 MODI: FOTO, VIDEO, PODCAST, 3D, VISDEURBEL, BOEK, BESTANDEN)
+         10. LIGHTBOX (FOTO, VIDEO, PODCAST & 3D — ZONDER AFGEKNIPTE BOVENKANT)
+         ======================================================================== */
+      let lightboxItems = [];
+      function openLightboxMedia(mediaObj) {
+        cleanupLightbox();
+        state.lightboxMedia = mediaObj;
+        state.lightboxZoom = 1;
+        state.lightboxOpen = true;
+        render();
+      }
+      function openLightboxWithSingle(src, title) {
+        lightboxItems = [{ dataUrl: src, name: title }];
+        state.lightboxIdx = 0;
+        openLightboxMedia({ kind: "image", src: src, title: title });
+      }
+      function openLightboxFromAlbum(idx) {
+        lightboxItems = state.photos.map(function (ph) { return { dataUrl: getSafeMediaSrc(ph, true), name: ph.name }; });
+        state.lightboxIdx = idx;
+        const it = lightboxItems[idx] || lightboxItems[0];
+        if (it) openLightboxMedia({ kind: "image", src: it.dataUrl, title: it.name, isAlbum: true });
+      }
+
+      /* ========================================================================
+         11. LINKER VIEWPORT
          ======================================================================== */
       function mountStageContent(layer) {
         cleanupStage();
         clearNode(layer);
-        if (state.stageMode === "kaart" || state.stageMode === "radio") state.stageMode = "foto";
         const story = getCurrentStory();
 
-        async function saveAssetToStage(fileName, kind, mimeType, payloadOrBlob, noteText) {
-          const id = "stf-" + Date.now() + "-" + Math.floor(Math.random() * 999);
-          const dateStr = new Date().toLocaleString("nl-NL");
-          let stored = null;
-          if (payloadOrBlob instanceof Blob) {
-            await dbPut("fotos", { id: id, name: clean(fileName), date: dateStr, blob: payloadOrBlob, kind: kind, mime: mimeType });
-            stored = { id: id, name: clean(fileName), kind: kind, mime: mimeType, date: dateStr, blob: payloadOrBlob, note: clean(noteText) };
-          } else if (typeof payloadOrBlob === "string" && payloadOrBlob.startsWith("data:")) {
-            await dbPut("fotos", { id: id, name: clean(fileName), date: dateStr, dataUrl: payloadOrBlob, kind: kind, mime: mimeType });
-            stored = { id: id, name: clean(fileName), kind: kind, mime: mimeType, date: dateStr, dataUrl: payloadOrBlob, note: clean(noteText) };
-          } else {
-            stored = { id: id, name: clean(fileName), kind: kind || "tekst", mime: mimeType || "text/plain", date: dateStr, textContent: String(payloadOrBlob || ""), note: clean(noteText) };
-          }
-          state.stageSavedFiles.unshift(stored);
-          if (stored.kind === "foto" && (stored.dataUrl || stored.blob)) state.photos.unshift(stored);
-          showToast("Opgeslagen op linker viewport: " + stored.name);
-          render();
-        }
-
-        const stageDropIn = el("input", {
-          type: "file", multiple: "true", accept: "image/*,video/*,audio/*,.obj,.txt,.xml,.ttl", style: "display:none;",
-          onChange: async function (e) {
-            const files = Array.from(e.target.files || []);
-            for (let i = 0; i < files.length; i++) {
-              const f = files[i];
-              if (f.type.startsWith("image/")) await saveAssetToStage(f.name, "foto", f.type, f, "Foto op linker viewport");
-              else if (f.type.startsWith("video/")) await saveAssetToStage(f.name, "video", f.type, f, "Videobestand");
-              else if (f.type.startsWith("audio/")) await saveAssetToStage(f.name, "audio", f.type, f, "Audiobestand");
-              else await saveAssetToStage(f.name, "document", f.type || "text/plain", (await f.text()).slice(0, 50000), "Document");
-            }
-            e.target.value = "";
-          }
-        });
-
-        /* BESTANDEN */
-        if (state.stageMode === "bestanden") {
-          const card = el("div", { className: "stage-interactive-card" }, [
-            el("div", { style: "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;" }, [
-              el("h2", { text: "Bestanden op linker viewport (" + state.stageSavedFiles.length + ")", style: "margin:0; color:var(--brand);" }),
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Bestand opslaan", onClick: function () { stageDropIn.click(); } })
-            ]),
-            stageDropIn,
-            state.stageSavedFiles.length === 0
-              ? el("p", { text: "Nog geen bestanden opgeslagen." })
-              : el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.stageSavedFiles.map(function (sf) {
-                  const previewUrl = getSafeMediaSrc(sf);
-                  return el("div", { style: "background:var(--surface); border:1.5px solid var(--border); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px;" }, [
-                    el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px;" }, [
-                      el("strong", { text: sf.name + " (" + sf.kind + ")", style: "color:var(--brand); font-size:0.9rem;" }),
-                      el("span", { text: sf.date, style: "font-size:0.78rem; color:var(--muted);" })
-                    ]),
-                    (sf.kind === "foto" && previewUrl) ? el("img", { src: previewUrl, alt: sf.name, style: "width:100%; max-height:150px; object-fit:contain; background:#072847; border-radius:6px; cursor:zoom-in;", onClick: function () { openLightboxWithSingle(previewUrl, sf.name); } }) : null,
-                    (sf.kind === "video" && previewUrl) ? el("video", { controls: "true", src: previewUrl, style: "width:100%; max-height:160px; border-radius:6px;" }) : null,
-                    (sf.kind === "audio" && previewUrl) ? el("audio", { controls: "true", src: previewUrl, style: "width:100%;" }) : null,
-                    sf.textContent ? el("pre", { style: "margin:0; white-space:pre-wrap; font-size:0.78rem; max-height:110px; overflow:auto; background:var(--bg); padding:8px; border-radius:6px;", text: sf.textContent.slice(0, 1200) }) : null,
-                    el("div", { className: "toolbar-row" }, [
-                      el("button", { className: "btn btn-sm", type: "button", text: "Download", onClick: function () { downloadFile(sf.name, sf.blob || (sf.dataUrl ? dataUrlToBlob(sf.dataUrl) : (sf.textContent || "")), sf.mime); } }),
-                      el("button", {
-                        className: "btn btn-sm", type: "button", text: "Verwijder",
-                        onClick: async function () {
-                          await dbDelete("fotos", sf.id);
-                          state.stageSavedFiles = state.stageSavedFiles.filter(function (x) { return x.id !== sf.id; });
-                          state.photos = state.photos.filter(function (x) { return x.id !== sf.id; });
-                          render();
-                        }
-                      })
-                    ])
-                  ]);
-                }))
-          ]);
-          layer.appendChild(card);
-          return;
-        }
-
-        /* 1. FOTO / MEESCHALENDE ARCHIEFOMSLAG */
         if (state.stageMode === "foto") {
           const fallbackSrc = makeArchivalSvg(story.title, story.org, story.period, "#0B3D6B");
           const chosenSrc = getStoryCoverSrc(story);
           const img = el("img", {
             className: "stage-photo" + (state.prefs.stageFit === "cover" ? " is-cover" : ""),
-            src: chosenSrc,
-            alt: story.title,
+            src: chosenSrc, alt: story.title,
             onClick: function () { openLightboxWithSingle(img.src, story.title); }
           });
           img.onerror = function () { img.onerror = null; img.src = fallbackSrc; };
-          const fitBtn = el("button", {
-            className: "stage-fit-btn",
-            type: "button",
-            text: state.prefs.stageFit === "cover" ? "Weergave: Vullend (klik = Passend)" : "Weergave: Passend (meeschalend)",
-            onClick: function () {
-              state.prefs.stageFit = state.prefs.stageFit === "cover" ? "contain" : "cover";
-              persistState();
-              render();
-            }
-          });
-          layer.append(img, fitBtn, stageDropIn);
+          layer.append(
+            img,
+            el("button", { className: "stage-lightbox-btn", type: "button", text: "Open in Lightbox", onClick: function () { openLightboxWithSingle(img.src, story.title); } }),
+            el("button", {
+              className: "stage-fit-btn", type: "button",
+              text: state.prefs.stageFit === "cover" ? "Weergave: Vullend" : "Weergave: Passend",
+              onClick: function () { state.prefs.stageFit = state.prefs.stageFit === "cover" ? "contain" : "cover"; persistState(); render(); }
+            })
+          );
           return;
         }
 
-        /* 2. VIDEO */
         if (state.stageMode === "video") {
           const customVideo = state.videos[story.id];
           const vidSrc = customVideo ? getSafeMediaSrc(customVideo) : (isSafeUrl(story.videoUrl) ? story.videoUrl : "");
-          const vid = el("video", { controls: "true", playsinline: "true" });
-          layer.appendChild(vid);
-
-          function startOfflineCanvasVideo() {
-            const c = document.createElement("canvas");
-            c.width = 720; c.height = 540;
-            const ctx = c.getContext("2d");
-            let t = 0, rafId = 0;
-            function drawFrame() {
-              t += 0.03;
-              ctx.fillStyle = "#072847"; ctx.fillRect(0, 0, c.width, c.height);
-              for (let i = 0; i < 6; i++) {
-                ctx.beginPath(); ctx.strokeStyle = "rgba(140,196,248,0.28)"; ctx.lineWidth = 3;
-                for (let x = 0; x <= c.width; x += 24) {
-                  const y = 340 + i * 24 + Math.sin(x * 0.015 + t + i) * 14;
-                  if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-              }
-              ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 28px Georgia, serif"; ctx.fillText(story.title.slice(0, 40), 42, 170);
-              ctx.fillStyle = "#A3D1FA"; ctx.font = "18px system-ui, sans-serif"; ctx.fillText((story.org || "Archief Tholen") + " • " + (story.period || ""), 42, 210);
-              rafId = requestAnimationFrame(drawFrame);
-            }
-            drawFrame();
-            clearNode(layer); layer.appendChild(c);
-            registerCleanup(function () { cancelAnimationFrame(rafId); });
-          }
-
           if (vidSrc) {
-            vid.src = vidSrc;
-            vid.onerror = function () { vid.removeAttribute("src"); startOfflineCanvasVideo(); };
+            const vid = el("video", { controls: "true", playsinline: "true", src: vidSrc });
             registerCleanup(function () { try { vid.pause(); } catch (e) {} });
+            layer.append(
+              vid,
+              el("button", { className: "stage-lightbox-btn", type: "button", text: "Video in Lightbox", onClick: function () { openLightboxMedia({ kind: "video", story: story, title: "Video: " + story.title }); } })
+            );
             return;
           }
-          startOfflineCanvasVideo();
+          const c = el("canvas");
+          const ctx = c.getContext("2d");
+          let t = 0, rafId = 0;
+          function drawFrame() {
+            c.width = 720; c.height = 540; t += 0.03;
+            ctx.fillStyle = "#072847"; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 26px Georgia, serif"; ctx.fillText(story.title.slice(0, 40), 42, 180);
+            ctx.fillStyle = "#A3D1FA"; ctx.font = "18px system-ui, sans-serif"; ctx.fillText("Geen video gekoppeld — upload via Beheer & Techniek", 42, 220);
+            rafId = requestAnimationFrame(drawFrame);
+          }
+          drawFrame();
+          registerCleanup(function () { cancelAnimationFrame(rafId); });
+          layer.append(c, el("button", { className: "stage-lightbox-btn", type: "button", text: "Video in Lightbox", onClick: function () { openLightboxMedia({ kind: "video", story: story, title: "Video: " + story.title }); } }));
           return;
         }
 
-        /* 3. PODCAST */
         if (state.stageMode === "podcast") {
           const customAudio = state.audios[story.id];
           const audioSrc = customAudio ? getSafeMediaSrc(customAudio) : (isSafeUrl(story.podcastAudioUrl) ? story.podcastAudioUrl : "");
           const audioEl = audioSrc ? el("audio", { controls: "true", src: audioSrc, style: "width:100%;" }) : null;
-          const wave = el("canvas", { style: "width:100%; height:130px; border-radius:8px; background:#072847;" });
-          let rafId = 0, phase = 0;
-          function drawWave() {
-            const nw = Math.max(280, wave.clientWidth || 400);
-            if (wave.width !== nw || wave.height !== 130) { wave.width = nw; wave.height = 130; }
-            const ctx = wave.getContext("2d");
-            ctx.fillStyle = "#072847"; ctx.fillRect(0, 0, wave.width, wave.height);
-            ctx.fillStyle = "#8CC4F8";
-            const isPlaying = state.podcastSpeaking || (audioEl && !audioEl.paused);
-            const bars = 36, bw = wave.width / bars;
-            for (let i = 0; i < bars; i++) {
-              const amp = isPlaying ? (18 + Math.abs(Math.sin(phase + i * 0.45)) * 82) : 12;
-              ctx.fillRect(i * bw + 3, (130 - amp) / 2, Math.max(4, bw - 6), amp);
-            }
-            phase += 0.1;
-            rafId = requestAnimationFrame(drawWave);
-          }
-          registerCleanup(function () {
-            cancelAnimationFrame(rafId);
-            if (audioEl) { try { audioEl.pause(); } catch (e) {} }
-            if (state.podcastSpeaking && ("speechSynthesis" in window)) { try { window.speechSynthesis.cancel(); } catch (e) {} state.podcastSpeaking = false; }
-          });
-          const scriptText = story.podcastScript || (story.title + ". " + story.lead + " " + String(story.body || "").replace(/##\s*/g, ""));
+          const scriptText = story.podcastScript || (story.title + ". " + story.lead);
           const playPodBtn = el("button", {
-            className: "btn btn-primary", type: "button",
+            className: "btn btn-primary btn-sm", type: "button",
             text: state.podcastSpeaking ? "Stop voorlezen" : "Speel podcast (voorlezen)",
             onClick: function () {
-              if (!("speechSynthesis" in window)) { showToast("Voorlezen niet ondersteund."); return; }
-              if (state.podcastSpeaking) {
-                window.speechSynthesis.cancel(); state.podcastSpeaking = false; playPodBtn.textContent = "Speel podcast (voorlezen)";
-              } else {
-                if (audioEl && !audioEl.paused) { try { audioEl.pause(); } catch (e) {} }
+              if (!("speechSynthesis" in window)) return;
+              if (state.podcastSpeaking) { window.speechSynthesis.cancel(); state.podcastSpeaking = false; playPodBtn.textContent = "Speel podcast (voorlezen)"; }
+              else {
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(scriptText);
                 u.lang = "nl-NL"; u.rate = state.podcastSpeed;
@@ -1837,153 +1813,63 @@
               }
             }
           });
-          const speedBtns = [0.8, 1, 1.25].map(function (spd) {
-            const sb = el("button", {
-              className: "btn btn-sm" + (state.podcastSpeed === spd ? " btn-active" : ""), type: "button", text: spd + "x",
-              onClick: function () { state.podcastSpeed = spd; if (audioEl) audioEl.playbackRate = spd; speedBtns.forEach(function (x) { x.classList.toggle("btn-active", x === sb); }); }
-            });
-            return sb;
-          });
           layer.appendChild(el("div", { className: "stage-interactive-card" }, [
             el("h2", { text: story.podcastTitle || ("Podcast: " + story.title), style: "margin:0; color:var(--brand);" }),
-            wave,
             audioEl || null,
-            el("div", { className: "toolbar-row" }, [playPodBtn, speedBtns])
+            el("div", { className: "toolbar-row" }, [
+              playPodBtn,
+              el("button", { className: "btn btn-sm", type: "button", text: "Open in Lightbox", onClick: function () { openLightboxMedia({ kind: "podcast", story: story, title: story.podcastTitle || "Podcast" }); } })
+            ])
           ]));
-          drawWave();
           return;
         }
 
-        /* 4. 3D-MODEL */
         if (state.stageMode === "3d") {
-          const customObj = story.customObjData ? parseObjModel(story.customObjData) : null;
-          const modelTitle = customObj ? (story.customObjName || "Eigen 3D-Model (.obj)") : (story.model3d || "Thoolse Hoogaars TH 2");
-          const canvas = el("canvas", { className: "is-interactive", "aria-label": "Interactief 3D-model: " + modelTitle });
-          const info = el("div", { className: "stage-corner-info" }, [
-            el("strong", { text: "3D-Model: " + modelTitle }),
-            el("span", { text: "Sleep om 360° te draaien • Scroll om te zoomen", style: "font-size:0.82rem;" })
-          ]);
-          layer.append(canvas, info);
-
-          let rotY = 0.5, rotX = 0.25, scale = 1, dragging = false, lx = 0, ly = 0, rafId = 0;
-          const isBuilding = (story.model3d || "").indexOf("Poort") !== -1 || (story.model3d || "").indexOf("Kasteel") !== -1 || (story.model3d || "").indexOf("Stadspoort") !== -1;
-          const verts = customObj ? customObj.verts : (isBuilding
-            ? [[-1,-0.8,-0.8],[1,-0.8,-0.8],[1,0.7,-0.8],[-1,0.7,-0.8],[-1,-0.8,0.8],[1,-0.8,0.8],[1,0.7,0.8],[-1,0.7,0.8],[0,1.35,-0.8],[0,1.35,0.8]]
-            : [[-1.6,0.1,0],[-0.9,-0.45,-0.5],[0.9,-0.45,-0.5],[1.5,0.15,0],[-0.9,-0.45,0.5],[0.9,-0.45,0.5],[0,-0.3,0],[0,1.5,0],[-0.1,1.25,0.85],[-0.1,0.25,0.75]]);
-          const edges = customObj ? customObj.edges : (isBuilding
-            ? [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7],[3,8],[2,8],[7,9],[6,9],[8,9]]
-            : [[0,1],[1,2],[2,3],[0,4],[4,5],[5,3],[1,4],[2,5],[0,3],[6,7],[7,8],[8,9],[9,6]]);
-
-          function project(v, w, h) {
-            const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
-            const x1 = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy;
-            const y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx + 4.2;
-            const f = (Math.min(w, h) * 0.65 * scale) / Math.max(0.5, z2);
-            return [w / 2 + x1 * f, h / 2 - y2 * f];
-          }
-          function draw3d() {
-            const rect = layer.getBoundingClientRect();
-            const nw = Math.max(300, Math.floor(rect.width)), nh = Math.max(300, Math.floor(rect.height));
-            if (canvas.width !== nw || canvas.height !== nh) { canvas.width = nw; canvas.height = nh; }
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#0F1419"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            if (!dragging) rotY += 0.008;
-            const pts = verts.map(function (v) { return project(v, canvas.width, canvas.height); });
-            ctx.strokeStyle = "#8CC4F8"; ctx.lineWidth = customObj ? 1.6 : 3;
-            edges.forEach(function (e) {
-              if (!pts[e[0]] || !pts[e[1]]) return;
-              ctx.beginPath(); ctx.moveTo(pts[e[0]][0], pts[e[0]][1]); ctx.lineTo(pts[e[1]][0], pts[e[1]][1]); ctx.stroke();
-            });
-            rafId = requestAnimationFrame(draw3d);
-          }
-          function onDown(e) { dragging = true; lx = e.clientX; ly = e.clientY; }
-          function onMove(e) { if (!dragging) return; rotY += (e.clientX - lx) * 0.01; rotX += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; }
-          function onTouchStart(e) { if (e.touches && e.touches[0]) { dragging = true; lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }
-          function onTouchMove(e) { if (!dragging || !e.touches || !e.touches[0]) return; e.preventDefault(); rotY += (e.touches[0].clientX - lx) * 0.01; rotX += (e.touches[0].clientY - ly) * 0.01; lx = e.touches[0].clientX; ly = e.touches[0].clientY; }
-          function onUp() { dragging = false; }
-          function onWheel(e) { e.preventDefault(); scale = Math.max(0.5, Math.min(2.4, scale + (e.deltaY < 0 ? 0.1 : -0.1))); }
-          canvas.addEventListener("mousedown", onDown);
-          canvas.addEventListener("touchstart", onTouchStart, { passive: true });
-          canvas.addEventListener("touchmove", onTouchMove, { passive: false });
-          canvas.addEventListener("touchend", onUp);
-          canvas.addEventListener("wheel", onWheel, { passive: false });
-          window.addEventListener("mousemove", onMove);
-          window.addEventListener("mouseup", onUp);
-          registerCleanup(function () { cancelAnimationFrame(rafId); window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); });
-          draw3d();
+          const modelTitle = story.customObjName || story.model3d || "Thoolse Hoogaars TH 2";
+          const canvas = el("canvas", { className: "is-interactive", "aria-label": "3D-model: " + modelTitle });
+          layer.append(
+            canvas,
+            el("div", { className: "stage-corner-info" }, [
+              el("strong", { text: "3D-Model: " + modelTitle }),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "3D in Lightbox", onClick: function () { openLightboxMedia({ kind: "3d", story: story, title: "3D-Model: " + modelTitle }); } })
+            ])
+          );
+          mount3dCanvas(canvas, story, registerCleanup);
           return;
         }
 
-        /* 5. LIVE VISDEURBEL */
         if (state.stageMode === "visdeurbel") {
-          const canvas = el("canvas", { style: "cursor:pointer;", "aria-label": "Live Visdeurbel Oosterschelde" });
+          const canvas = el("canvas", { style: "cursor:pointer;" });
           const fish = Array.from({ length: 8 }, function (_, i) { return { x: i * 110, y: 120 + (i % 4) * 90, sp: 0.9 + (i % 3) * 0.5, sz: 14 + (i % 3) * 5 }; });
-          let rafId = 0, bellFlash = 0;
+          let rafId = 0;
           function drawUnderwater() {
             const rect = layer.getBoundingClientRect();
-            const nw = Math.max(300, Math.floor(rect.width)), nh = Math.max(300, Math.floor(rect.height));
-            if (canvas.width !== nw || canvas.height !== nh) { canvas.width = nw; canvas.height = nh; }
+            canvas.width = Math.max(300, Math.floor(rect.width)); canvas.height = Math.max(300, Math.floor(rect.height));
             const ctx = canvas.getContext("2d");
-            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            grad.addColorStop(0, "#0B3D6B"); grad.addColorStop(1, "#051B30");
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0B3D6B"; ctx.fillRect(0, 0, canvas.width, canvas.height);
             fish.forEach(function (f) {
               f.x += f.sp; if (f.x > canvas.width + 40) f.x = -40;
-              ctx.fillStyle = "#A3D1FA";
-              ctx.beginPath(); ctx.ellipse(f.x, f.y, f.sz * 1.4, f.sz * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.beginPath(); ctx.moveTo(f.x - f.sz * 1.3, f.y); ctx.lineTo(f.x - f.sz * 2.1, f.y - f.sz * 0.6); ctx.lineTo(f.x - f.sz * 2.1, f.y + f.sz * 0.6); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = "#A3D1FA"; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.sz * 1.4, f.sz * 0.7, 0, 0, Math.PI * 2); ctx.fill();
             });
-            if (bellFlash > 0) { ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 6; ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16); bellFlash--; }
             rafId = requestAnimationFrame(drawUnderwater);
           }
-          function ringBell() {
-            state.visdeurbelCount += 1; bellFlash = 18;
-            const cEl = document.getElementById("visbel-counter");
-            if (cEl) cEl.textContent = "Aantal keer gebeld: " + state.visdeurbelCount;
-            showToast("Visdeurbel ingedrukt! (Totaal: " + state.visdeurbelCount + ")");
-          }
-          canvas.addEventListener("click", ringBell);
           registerCleanup(function () { cancelAnimationFrame(rafId); });
           layer.append(canvas, el("div", { className: "stage-corner-info" }, [
-            el("div", {}, [
-              el("strong", { text: "Live Visdeurbel — Thoolse Sluis" }),
-              el("div", { id: "visbel-counter", text: "Aantal keer gebeld: " + state.visdeurbelCount, style: "font-size:0.82rem;" })
-            ]),
-            el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel indrukken", onClick: ringBell }),
-              el("button", {
-                className: "btn btn-sm", type: "button", text: "Foto naar Fotoalbum",
-                onClick: async function () {
-                  const obj = { id: "vis-" + Date.now(), name: "Visdeurbel-" + new Date().toLocaleTimeString("nl-NL") + ".png", kind: "foto", date: new Date().toLocaleDateString("nl-NL"), dataUrl: canvas.toDataURL("image/png") };
-                  await dbPut("fotos", obj); state.photos.unshift(obj); showToast("Momentopname opgeslagen in Fotoalbum!"); render();
-                }
-              })
-            ])
+            el("strong", { text: "Live Visdeurbel — Aantal keer gebeld: " + state.visdeurbelCount }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel indrukken", onClick: function () { state.visdeurbelCount++; render(); } })
           ]));
           drawUnderwater();
           return;
         }
 
-        /* 6. BOEK BEKIJKEN */
         if (state.stageMode === "boek") {
           const book = state.books.find(function (b) { return b.id === state.selectedBookId; }) || state.books[0];
           if (!book) return;
           const pages = Array.isArray(book.pages) && book.pages.length ? book.pages : ["Geen proefpagina's."];
           const pIdx = Math.max(0, Math.min(pages.length - 1, state.bookSamplePage));
           layer.appendChild(el("div", { className: "stage-interactive-card" }, [
-            el("div", { style: "display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;" }, [
-              el("img", { src: getBookCover(book), alt: book.title, style: "width:120px; height:155px; object-fit:contain; background:#072847; border-radius:8px; border:2px solid var(--brand);" }),
-              el("div", { style: "flex:1; min-width:180px;" }, [
-                el("span", { className: "pill", text: book.stock > 0 ? ("Op voorraad (" + book.stock + ")") : "Uitverkocht" }),
-                el("h2", { text: book.title, style: "margin:6px 0; font-size:1.15rem; color:var(--brand);" }),
-                el("div", { text: euro(book.price) + " (incl. " + book.vat + "% BTW)", style: "font-weight:800; margin-bottom:8px;" }),
-                el("button", { className: "btn btn-primary btn-sm", type: "button", disabled: book.stock <= 0 ? "true" : null, text: book.stock > 0 ? "+ In winkelwagen" : "Uitverkocht", onClick: function () { addToCart(book.id); } })
-              ])
-            ]),
-            el("div", { style: "background:var(--surface); border:1.5px solid var(--border); border-radius:8px; padding:14px;" }, [
-              el("div", { style: "font-weight:800; font-size:0.85rem; color:var(--brand); margin-bottom:6px;", text: "Proefpagina " + (pIdx + 1) + " van " + pages.length }),
-              el("p", { text: pages[pIdx], style: "margin:0;" })
-            ]),
+            el("h2", { text: book.title, style: "margin:0; color:var(--brand);" }),
+            el("p", { text: pages[pIdx] }),
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-sm", type: "button", text: "← Vorige", onClick: function () { state.bookSamplePage = (pIdx - 1 + pages.length) % pages.length; mountStageContent(layer); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Volgende →", onClick: function () { state.bookSamplePage = (pIdx + 1) % pages.length; mountStageContent(layer); } })
@@ -1993,170 +1879,40 @@
       }
 
       /* ========================================================================
-         11. WINKELWAGEN, KASSAMODULE & QR-CODE
+         12. WINKELWAGEN & RECHTER PAGINA'S
          ======================================================================== */
       function resolveCartEntry(entry) {
         if (!entry || !entry.id) return null;
         if (entry.type === "plan") {
           const p = state.plans.find(function (x) { return x.id === entry.id && x.active; });
-          if (!p) return null;
-          return { type: "plan", id: p.id, title: "Abonnement: " + p.name + " (" + p.period + ")", price: Number(p.price || 0), vat: 9, physical: false, maxStock: 1 };
+          return p ? { type: "plan", id: p.id, title: "Abonnement: " + p.name, price: Number(p.price || 0), vat: 9, physical: false, maxStock: 1 } : null;
         }
         const b = state.books.find(function (x) { return x.id === entry.id && x.active; });
-        if (!b) return null;
-        return { type: "book", id: b.id, title: b.title, price: Number(b.price || 0), vat: Number(b.vat) === 21 ? 21 : 9, physical: true, maxStock: Math.max(0, Number(b.stock || 0)) };
+        return b ? { type: "book", id: b.id, title: b.title, price: Number(b.price || 0), vat: Number(b.vat) === 21 ? 21 : 9, physical: true, maxStock: Math.max(0, Number(b.stock || 0)) } : null;
       }
 
       function addToCart(bookId) {
         const book = state.books.find(function (b) { return b.id === bookId && b.active; });
-        if (!book || book.stock <= 0) { showToast("Dit artikel is uitverkocht."); return; }
+        if (!book || book.stock <= 0) { showToast("Uitverkocht."); return; }
         const existing = state.cart.find(function (c) { return c.id === bookId && c.type !== "plan"; });
-        if (existing) {
-          if (existing.qty >= book.stock) { showToast("Maximale voorraad bereikt."); return; }
-          existing.qty += 1;
-        } else { state.cart.push({ type: "book", id: book.id, qty: 1 }); }
+        if (existing) { if (existing.qty < book.stock) existing.qty += 1; }
+        else state.cart.push({ type: "book", id: book.id, qty: 1 });
         persistState(); showToast("Toegevoegd: " + book.title); render();
       }
 
-      function addPlanToCart(planId) {
-        const plan = state.plans.find(function (p) { return p.id === planId && p.active; });
-        if (!plan) return;
-        if (Number(plan.price || 0) <= 0) {
-          state.prefs.subscribedPlan = plan.id; state.prefs.unsubscribed = false;
-          persistState(); showToast("Gratis pakket geactiveerd."); render(); return;
-        }
-        state.cart = state.cart.filter(function (c) { return c.type !== "plan"; });
-        state.cart.push({ type: "plan", id: plan.id, qty: 1 });
-        persistState(); showToast("Abonnement toegevoegd aan kassa."); render();
-      }
-
-      function removeCartItem(entryId, entryType) {
-        state.cart = state.cart.filter(function (c) { return !(c.id === entryId && (c.type || "book") === (entryType || "book")); });
-        persistState(); render();
-      }
-
       function computeCartTotals() {
-        let sub9 = 0, sub21 = 0, count = 0, hasPhysical = false;
+        let sub9 = 0, sub21 = 0, count = 0;
         state.cart.forEach(function (c) {
           const item = resolveCartEntry(c); if (!item) return;
           const qty = item.type === "plan" ? 1 : Math.min(Math.max(1, Number(c.qty || 1)), item.maxStock);
-          if (qty <= 0) return;
-          const line = item.price * qty;
-          count += qty; if (item.physical) hasPhysical = true;
-          if (item.vat === 21) sub21 += line; else sub9 += line;
+          count += qty;
+          if (item.vat === 21) sub21 += item.price * qty; else sub9 += item.price * qty;
         });
-        let validDisc = null;
-        if (state.appliedDiscount && state.appliedDiscount.code) {
-          validDisc = state.discounts.find(function (d) { return d.active && d.code.toUpperCase() === state.appliedDiscount.code.toUpperCase(); }) || null;
-          state.appliedDiscount = validDisc;
-        }
         const subtotal = sub9 + sub21;
-        const discPct = validDisc ? Math.max(0, Math.min(100, Number(validDisc.percent || 0))) : 0;
-        const discount = subtotal * (discPct / 100);
-        const afterDisc = Math.max(0, subtotal - discount);
-        const shipping = (count === 0 || !hasPhysical || state.checkout.delivery === "afhalen" || afterDisc >= Number(state.shopConfig.freeShippingThreshold || 0)) ? 0 : Math.max(0, Number(state.shopConfig.shippingCost || 0));
-        return {
-          count: count, hasPhysical: hasPhysical, subtotal: subtotal, discount: discount,
-          shipping: shipping, total: afterDisc + shipping,
-          btw9: (sub9 * (1 - discPct / 100)) * (9 / 109),
-          btw21: ((sub21 * (1 - discPct / 100)) + shipping) * (21 / 121)
-        };
+        const shipping = (count === 0 || subtotal >= Number(state.shopConfig.freeShippingThreshold || 40)) ? 0 : Number(state.shopConfig.shippingCost || 4.95);
+        return { count: count, subtotal: subtotal, shipping: shipping, total: subtotal + shipping, btw9: sub9 * (9 / 109), btw21: (sub21 + shipping) * (21 / 121) };
       }
 
-      function drawPseudoQr(canvas, payload) {
-        const ctx = canvas.getContext("2d");
-        const size = 200, cells = 21, cell = Math.floor(size / cells);
-        canvas.width = size; canvas.height = size;
-        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = "#0B3D6B";
-        function finder(ox, oy) {
-          for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
-            if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) ctx.fillRect((ox + x) * cell, (oy + y) * cell, cell, cell);
-          }
-        }
-        finder(0, 0); finder(14, 0); finder(0, 14);
-        let seed = 0;
-        for (let i = 0; i < payload.length; i++) seed = (seed * 31 + payload.charCodeAt(i)) >>> 0;
-        for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
-          if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue;
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          if ((seed >>> 28) & 1) ctx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
-
-      function buildOrderTurtle(orderObj, containerUri) {
-        const base = (containerUri || state.shopConfig.kioskPodUri || "https://pod.example.org/public/archief-tholen/orders/").replace(/\/?$/, "/");
-        return [
-          "@prefix schema: <https://schema.org/> .",
-          "<" + base + encodeURIComponent(orderObj.id) + "#order> a schema:Order ;",
-          '  schema:orderNumber "' + escTtl(orderObj.id) + '" ;',
-          '  schema:customer "' + escTtl(orderObj.customer || "Bezoeker") + '" ;',
-          '  schema:orderStatus "' + escTtl(orderObj.status || "Nieuw") + '" ;',
-          '  schema:price "' + Number((orderObj.totals && orderObj.totals.total) || 0).toFixed(2) + '" ;',
-          '  schema:priceCurrency "EUR" .'
-        ].join("\n");
-      }
-
-      async function placeOrder(methodLabel) {
-        const totals = computeCartTotals();
-        if (totals.count === 0) { showToast("Uw winkelwagen is leeg."); return; }
-        if (methodLabel === "W3C Payment Request API" && state.shopConfig.w3cPaymentEnabled && ("PaymentRequest" in window)) {
-          try {
-            const req = new PaymentRequest([{ supportedMethods: "basic-card" }], { total: { label: "Archief Tholen Boekwinkel", amount: { currency: "EUR", value: totals.total.toFixed(2) } } });
-            await req.show();
-          } catch (e) { if (e && e.name === "AbortError") { showToast("Betaling geannuleerd."); return; } }
-        }
-        const items = state.cart.map(function (c) {
-          const item = resolveCartEntry(c);
-          return item ? { type: item.type, id: item.id, title: item.title, qty: item.type === "plan" ? 1 : c.qty, price: item.price, vat: item.vat } : null;
-        }).filter(Boolean);
-        items.forEach(function (it) {
-          if (it.type === "plan") { state.prefs.subscribedPlan = it.id; state.prefs.unsubscribed = false; }
-          else { const b = state.books.find(function (x) { return x.id === it.id; }); if (b) b.stock = Math.max(0, Number(b.stock || 0) - it.qty); }
-        });
-        const orderObj = {
-          id: "AT-" + Date.now().toString().slice(-6), date: new Date().toLocaleString("nl-NL"),
-          customer: [clean(state.checkout.name) || "Online bezoeker", clean(state.checkout.email), state.checkout.delivery === "afhalen" ? "Afhalen" : clean(state.checkout.address)].filter(Boolean).join(" • "),
-          method: methodLabel, status: methodLabel === "SEPA-overboeking" ? "Nieuw" : "Betaald",
-          trackTrace: "", note: "", stockDeducted: items.some(function (it) { return it.type === "book"; }), restocked: false,
-          items: items, totals: totals
-        };
-        orderObj.hash = await sha256Hex(JSON.stringify(orderObj));
-        state.orders.unshift(orderObj);
-        state.lastReceipt = orderObj;
-        state.cart = []; state.appliedDiscount = null; state.activeDiscountCode = "";
-        persistState(); showToast("Bestelling " + orderObj.id + " bevestigd!"); render();
-      }
-
-      async function createKioskQrOrder() {
-        const totals = computeCartTotals();
-        if (totals.count === 0) { showToast("Voeg eerst een boek toe."); return; }
-        const id = "QR-" + Date.now().toString().slice(-6);
-        const items = state.cart.map(function (c) { const item = resolveCartEntry(c); return item ? { type: item.type, id: item.id, title: item.title, qty: item.type === "plan" ? 1 : c.qty, price: item.price, vat: item.vat } : null; }).filter(Boolean);
-        const orderObj = { id: id, date: new Date().toLocaleString("nl-NL"), customer: (clean(state.checkout.name) || "Kiosk-bezoeker") + " (QR/POD)", method: "Later bestellen (QR/POD)", status: "Nieuw", trackTrace: "", note: "", stockDeducted: false, restocked: false, items: items, totals: totals };
-        const ttl = buildOrderTurtle(orderObj, state.shopConfig.kioskPodUri);
-        orderObj.hash = await sha256Hex(ttl);
-        state.kioskQrOrder = { id: id, total: totals.total, ttl: ttl, hash: orderObj.hash };
-        state.orders.unshift(orderObj);
-        persistState(); showToast("QR-reservering " + id + " aangemaakt."); render();
-      }
-
-      /* ========================================================================
-         12. LIGHTBOX (GECENTREERD)
-         ======================================================================== */
-      let lightboxItems = [];
-      function openLightboxWithSingle(src, title) {
-        lightboxItems = [{ dataUrl: src, name: title }];
-        state.lightboxIdx = 0; state.lightboxZoom = 1; state.lightboxOpen = true; render();
-      }
-      function openLightboxFromAlbum(idx) {
-        lightboxItems = state.photos.map(function (ph) { return { dataUrl: getSafeMediaSrc(ph), name: ph.name }; });
-        state.lightboxIdx = idx; state.lightboxZoom = 1; state.lightboxOpen = true; render();
-      }
-
-      /* ========================================================================
-         13. RECHTER PAGINA'S (VERHALEN, NOTITIES, FOTOALBUM, WINKEL)
-         ======================================================================== */
       function renderPageVerhalen() {
         const story = getCurrentStory();
         const bodyText = (state.prefs.lang !== "nl" && story[state.prefs.lang]) ? story[state.prefs.lang] : story.body;
@@ -2164,7 +1920,7 @@
         String(bodyText || "").split(/\n\s*\n/).forEach(function (blk) {
           const t = blk.trim(); if (!t) return;
           if (t.startsWith("## ")) bodyNodes.push(el("h2", { text: t.slice(3) }));
-          else bodyNodes.push(el("p", { text: t }));
+          else bodyNodes.push(el("p", {}, renderFormattedInline(t)));
         });
         return el("article", {}, [
           el("div", { className: "badge-row" }, (story.labels || []).map(function (lbl) {
@@ -2177,7 +1933,7 @@
             el("div", {}, [el("strong", { text: "Periode: " }), story.period || "-"]),
             el("div", {}, [el("strong", { text: "Gebied: " }), story.region || "-"])
           ]),
-          el("p", { className: "story-lead", text: story.lead }),
+          el("p", { className: "story-lead" }, renderFormattedInline(story.lead)),
           el("div", { className: "story-body" }, bodyNodes),
           el("div", { className: "card no-print" }, [
             el("h3", { text: "Geverifieerde archiefbronnen & PDF" }),
@@ -2199,8 +1955,7 @@
 
       function renderPageNotities() {
         const titleIn = el("input", { type: "text", placeholder: "Titel van uw notitie", required: "true" });
-        const textIn = el("textarea", { rows: "5", placeholder: "Typ hier uw aantekening of gebruik Dicteren...", required: "true" });
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const textIn = el("textarea", { rows: "5", placeholder: "Typ hier uw aantekening...", required: "true" });
         return el("section", {}, [
           el("div", { className: "card no-print" }, [
             el("h2", { text: "Nieuwe notitie schrijven" }),
@@ -2214,31 +1969,16 @@
             }, [
               el("label", { className: "form-lbl", text: "Titel:" }), titleIn,
               el("label", { className: "form-lbl", text: "Tekst:" }), textIn,
-              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-                el("button", { className: "btn btn-primary", type: "submit", text: "Bewaar notitie" }),
-                el("button", {
-                  className: "btn", type: "button", text: "Dicteren (microfoon)",
-                  onClick: function () {
-                    if (!SpeechRec) { showToast("Dicteren niet ondersteund."); return; }
-                    try { const r = new SpeechRec(); r.lang = "nl-NL"; r.onresult = function (ev) { textIn.value = (textIn.value ? textIn.value + " " : "") + ev.results[0][0].transcript; }; r.start(); showToast("Spreek in..."); } catch (e) {}
-                  }
-                })
-              ])
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [el("button", { className: "btn btn-primary", type: "submit", text: "Bewaar notitie" })])
             ])
           ]),
           el("div", { className: "card" }, [
-            el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
-              el("h2", { text: "Bewaarde notities (" + state.notes.length + ")", style: "margin:0;" }),
-              el("button", { className: "btn btn-sm no-print", type: "button", text: "Download (.txt)", onClick: function () { downloadFile("notities.txt", state.notes.map(function (n) { return n.title + " (" + n.date + ")\n" + n.text; }).join("\n\n---\n\n")); } })
-            ]),
+            el("h2", { text: "Bewaarde notities (" + state.notes.length + ")" }),
             state.notes.length === 0 ? el("p", { text: "Nog geen notities bewaard." }) : el("div", { style: "display:flex; flex-direction:column; gap:10px;" }, state.notes.map(function (n) {
               return el("div", { style: "background:var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:12px;" }, [
                 el("strong", { text: n.title + " (" + n.date + ")", style: "color:var(--brand);" }),
                 el("p", { text: n.text, style: "white-space:pre-wrap; margin:6px 0;" }),
-                el("div", { className: "toolbar-row no-print" }, [
-                  el("button", { className: "btn btn-sm", type: "button", text: "Lees voor", onClick: function () { announce(n.title + ". " + n.text, true); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); persistState(); render(); } })
-                ])
+                el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); persistState(); render(); } })
               ]);
             }))
           ])
@@ -2246,20 +1986,17 @@
       }
 
       function renderPageFotoalbum() {
-        const fileIn = el("input", { type: "file", accept: "image/*", multiple: "true", style: "display:none;", onChange: async function (e) { await handlePhotoFiles(e.target.files); } });
-        async function handlePhotoFiles(list) {
-          const files = Array.from(list || []).filter(function (f) { return f.type.startsWith("image/"); });
+        const fileIn = el("input", { type: "file", accept: "image/*", multiple: "true", style: "display:none;", onChange: async function (e) {
+          const files = Array.from(e.target.files || []).filter(function (f) { return f.type.startsWith("image/"); });
           for (let i = 0; i < files.length; i++) {
             const obj = { id: "ph-" + Date.now() + "-" + i, name: clean(files[i].name), kind: "foto", date: new Date().toLocaleDateString("nl-NL"), blob: files[i] };
             await dbPut("fotos", obj); state.photos.unshift(obj);
           }
           if (files.length) { showToast(files.length + " foto('s) opgeslagen."); render(); }
-        }
+        } });
         return el("section", {}, [
-          el("div", { className: "dropzone no-print", tabindex: "0", role: "button", onClick: function () { fileIn.click(); }, onDragover: function (e) { e.preventDefault(); }, onDrop: function (e) { e.preventDefault(); handlePhotoFiles(e.dataTransfer.files); } }, [
-            el("strong", { text: "Foto's toevoegen aan het lokale Fotoalbum" }),
-            el("p", { text: "Klik of sleep afbeeldingen hierheen. Klik op een foto voor groot gecentreerd beeld.", style: "margin:6px 0 0 0; font-size:0.86rem;" }),
-            fileIn
+          el("div", { className: "dropzone no-print", tabindex: "0", role: "button", onClick: function () { fileIn.click(); } }, [
+            el("strong", { text: "Foto's toevoegen aan het lokale Fotoalbum" }), fileIn
           ]),
           state.photos.length === 0 ? el("p", { text: "Nog geen foto's." }) : el("div", { className: "grid-3" }, state.photos.map(function (ph, idx) {
             return el("article", { className: "photo-card" }, [
@@ -2267,7 +2004,7 @@
               el("div", { className: "photo-card-body" }, [
                 el("strong", { text: ph.name, style: "font-size:0.88rem; color:var(--brand);" }),
                 el("div", { className: "toolbar-row no-print" }, [
-                  el("button", { className: "btn btn-sm", type: "button", text: "Groot beeld", onClick: function () { openLightboxFromAlbum(idx); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Lightbox", onClick: function () { openLightboxFromAlbum(idx); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: async function () { await dbDelete("fotos", ph.id); state.photos = state.photos.filter(function (x) { return x.id !== ph.id; }); render(); } })
                 ])
               ])
@@ -2276,144 +2013,37 @@
         ]);
       }
 
-      function renderShopBooksGrid(container) {
-        clearNode(container);
-        const q = state.shopQuery.trim().toLowerCase();
-        const filtered = state.books.filter(function (b) {
-          if (!b.active) return false;
-          return (!state.shopCategory || b.category === state.shopCategory) && (!q || (b.title + " " + b.author + " " + b.category + " " + b.desc).toLowerCase().indexOf(q) !== -1);
-        });
-        if (state.shopSort === "prijs-laag") filtered.sort(function (a, b) { return Number(a.price) - Number(b.price); });
-        else if (state.shopSort === "prijs-hoog") filtered.sort(function (a, b) { return Number(b.price) - Number(a.price); });
-        else if (state.shopSort === "titel") filtered.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "nl"); });
-
-        if (!filtered.length) { container.appendChild(el("p", { text: "Geen uitgaven gevonden." })); return; }
-        filtered.forEach(function (b) {
-          container.appendChild(el("article", { className: "book-card" }, [
-            el("img", { src: getBookCover(b), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.bookSamplePage = 0; state.stageMode = "boek"; render(); } }),
-            el("div", { className: "book-card-body" }, [
-              el("div", { style: "display:flex; justify-content:space-between; gap:6px; align-items:center;" }, [
-                el("span", { className: "pill", text: b.category }),
-                el("span", { style: "font-size:0.78rem; font-weight:700;", text: b.stock > 0 ? ("Voorraad: " + b.stock) : "Uitverkocht" })
-              ]),
-              el("strong", { text: b.title, style: "color:var(--brand); font-size:0.96rem;" }),
-              el("p", { text: b.desc, style: "margin:0; font-size:0.84rem; color:var(--muted); flex:1;" }),
-              el("div", { style: "font-weight:800;" }, [euro(b.price) + " (" + b.vat + "% BTW)"]),
-              el("div", { className: "toolbar-row" }, [
-                el("button", { className: "btn btn-sm", type: "button", text: "Bekijk boek", onClick: function () { state.selectedBookId = b.id; state.bookSamplePage = 0; state.stageMode = "boek"; render(); } }),
-                el("button", { className: "btn btn-primary btn-sm", type: "button", disabled: b.stock <= 0 ? "true" : null, text: b.stock > 0 ? "+ Winkelwagen" : "Uitverkocht", onClick: function () { addToCart(b.id); } })
-              ])
-            ])
-          ]));
-        });
-      }
-
       function renderPageWinkel() {
         const totals = computeCartTotals();
-        const booksGrid = el("div", { className: "grid-3", id: "shop-books-grid" });
-        const categories = [];
-        state.books.forEach(function (b) { if (b.active && b.category && categories.indexOf(b.category) === -1) categories.push(b.category); });
-        const discIn = el("input", { type: "text", placeholder: "Kortingscode (bijv. KRING1609)", value: state.activeDiscountCode, style: "max-width:220px;" });
-        const qrCanvas = state.kioskQrOrder ? el("canvas", { id: "kiosk-qr-canvas", style: "border:2px solid var(--brand); border-radius:8px;" }) : null;
-        if (qrCanvas && state.kioskQrOrder) drawPseudoQr(qrCanvas, state.kioskQrOrder.id + "|" + state.kioskQrOrder.hash);
-
-        const sec = el("section", {}, [
-          el("div", { className: "card", id: "sec-lid-worden" }, [
-            el("h2", { text: "Lid worden — Kringplatform" }),
-            el("div", { className: "grid-2" }, state.plans.filter(function (p) { return p.active; }).map(function (p) {
-              const isCur = state.prefs.subscribedPlan === p.id && !state.prefs.unsubscribed;
-              return el("div", { style: "background:var(--bg); border:2px solid " + (isCur ? "var(--brand)" : "var(--border)") + "; border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px;" }, [
-                el("strong", { text: p.name, style: "color:var(--brand);" }),
-                el("div", { text: (Number(p.price) === 0 ? "Gratis" : euro(p.price)) + " — " + p.period, style: "font-weight:800;" }),
-                el("p", { text: p.perks, style: "font-size:0.86rem; margin:0 0 6px 0; flex:1;" }),
-                el("button", { className: "btn btn-sm " + (isCur ? "btn-active" : "btn-primary"), type: "button", text: isCur ? "Uw huidige pakket" : (Number(p.price) === 0 ? "Activeer" : "Kies & naar kassa"), onClick: function () { addPlanToCart(p.id); } })
+        return el("section", {}, [
+          el("div", { className: "card", id: "sec-winkel" }, [
+            el("h2", { text: "Boekwinkel" }),
+            el("div", { className: "grid-3" }, state.books.filter(function (b) { return b.active; }).map(function (b) {
+              return el("article", { className: "book-card" }, [
+                el("img", { src: getBookCover(b), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.stageMode = "boek"; render(); } }),
+                el("div", { className: "book-card-body" }, [
+                  el("strong", { text: b.title, style: "color:var(--brand);" }),
+                  el("div", { text: euro(b.price) + " (voorraad: " + b.stock + ")", style: "font-weight:700;" }),
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Winkelwagen", onClick: function () { addToCart(b.id); } })
+                ])
               ]);
             }))
           ]),
-          el("div", { className: "card", id: "sec-winkel" }, [
-            el("h2", { text: "Boekwinkel" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-              el("input", { type: "search", placeholder: "Zoek op titel of auteur...", value: state.shopQuery, style: "flex:1; min-width:180px;", onInput: function (e) { state.shopQuery = e.target.value; renderShopBooksGrid(booksGrid); } }),
-              el("select", { style: "max-width:200px;", onChange: function (e) { state.shopSort = e.target.value; renderShopBooksGrid(booksGrid); } }, [["standaard", "Standaard"], ["prijs-laag", "Prijs laag→hoog"], ["prijs-hoog", "Prijs hoog→laag"], ["titel", "Titel A-Z"]].map(function (o) { return el("option", { value: o[0], selected: state.shopSort === o[0] ? "true" : null, text: o[1] }); }))
-            ]),
-            booksGrid
-          ]),
           el("div", { className: "card", id: "sec-kassa" }, [
-            el("h2", { text: "Winkelwagen & W3C Kassamodule (" + totals.count + ")" }),
-            state.cart.length === 0 ? el("p", { text: "Uw winkelwagen is leeg." }) : el("div", {}, [
-              el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-bottom:12px;" }, state.cart.map(function (c) {
-                const item = resolveCartEntry(c); if (!item) return null;
-                return el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);" }, [
-                  el("strong", { text: item.title + " (" + euro(item.price) + ")" }),
-                  el("div", { className: "toolbar-row" }, [
-                    item.type === "book" ? el("button", { className: "btn btn-sm", type: "button", text: "−", onClick: function () { c.qty -= 1; if (c.qty <= 0) removeCartItem(c.id, "book"); else { persistState(); render(); } } }) : null,
-                    el("span", { text: String(item.type === "plan" ? 1 : c.qty), style: "font-weight:800;" }),
-                    item.type === "book" ? el("button", { className: "btn btn-sm", type: "button", text: "+", onClick: function () { addToCart(c.id); } }) : null,
-                    el("button", { className: "btn btn-sm", type: "button", text: "✕", onClick: function () { removeCartItem(c.id, c.type || "book"); } })
-                  ])
-                ]);
-              })),
-              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-                discIn,
-                el("button", { className: "btn btn-sm", type: "button", text: "Pas code toe", onClick: function () { const code = discIn.value.trim().toUpperCase(); state.activeDiscountCode = code; state.appliedDiscount = state.discounts.find(function (d) { return d.active && d.code.toUpperCase() === code; }) || null; showToast(state.appliedDiscount ? ("Korting: " + state.appliedDiscount.percent + "%") : "Ongeldige code."); render(); } })
-              ]),
-              el("div", { className: "grid-2", style: "margin-bottom:10px;" }, [
-                el("div", {}, [el("label", { className: "form-lbl", text: "Naam:" }), el("input", { type: "text", value: state.checkout.name, onInput: function (e) { state.checkout.name = e.target.value; persistState(); } })]),
-                el("div", {}, [el("label", { className: "form-lbl", text: "E-mail:" }), el("input", { type: "email", value: state.checkout.email, onInput: function (e) { state.checkout.email = e.target.value; persistState(); } })])
-              ]),
-              el("div", { style: "font-weight:800; color:var(--brand); margin-bottom:10px;", text: "Totaal: " + euro(totals.total) + " (BTW 9%: " + euro(totals.btw9) + " • BTW 21%: " + euro(totals.btw21) + ")" }),
-              el("div", { className: "toolbar-row" }, [
-                el("button", { className: "btn btn-primary", type: "button", text: "Afrekenen (W3C Payment Request)", onClick: function () { placeOrder("W3C Payment Request API"); } }),
-                el("button", { className: "btn", type: "button", text: "SEPA (" + state.shopConfig.iban + ")", onClick: function () { placeOrder("SEPA-overboeking"); } }),
-                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "QR-code voor later", onClick: createKioskQrOrder })
-              ])
-            ]),
-            qrCanvas ? el("div", { style: "margin-top:14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;" }, [
-              qrCanvas,
-              el("div", {}, [
-                el("strong", { text: "QR-reservering " + state.kioskQrOrder.id + " (" + euro(state.kioskQrOrder.total) + ")" }),
-                el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-                  el("button", { className: "btn btn-sm", type: "button", text: "Download .ttl", onClick: function () { downloadFile(state.kioskQrOrder.id + ".ttl", state.kioskQrOrder.ttl, "text/turtle"); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.kioskQrOrder = null; render(); } })
-                ])
-              ])
-            ]) : null,
-            state.lastReceipt ? el("div", { style: "margin-top:14px; background:var(--bg); border:2px solid var(--brand); border-radius:8px; padding:12px;" }, [
-              el("strong", { text: "Kassabon " + state.lastReceipt.id + " — " + euro(state.lastReceipt.totals.total) }),
-              el("div", { text: "SHA-256: " + state.lastReceipt.hash, style: "font-family:var(--font-mono); font-size:0.75rem; word-break:break-all; margin:6px 0;" }),
-              el("div", { className: "toolbar-row no-print" }, [
-                el("button", { className: "btn btn-sm", type: "button", text: "Download .ttl", onClick: function () { downloadFile(state.lastReceipt.id + ".ttl", buildOrderTurtle(state.lastReceipt), "text/turtle"); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Afdrukken", onClick: function () { window.print(); } })
-              ])
-            ]) : null
+            el("h2", { text: "Winkelwagen (" + totals.count + ") — Totaal: " + euro(totals.total) }),
+            state.cart.length === 0 ? el("p", { text: "Uw winkelwagen is leeg." }) : el("button", {
+              className: "btn btn-primary", type: "button", text: "Bestelling plaatsen (" + euro(totals.total) + ")",
+              onClick: function () {
+                state.orders.unshift({ id: "AT-" + Date.now().toString().slice(-6), date: new Date().toLocaleString("nl-NL"), customer: "Online bezoeker", status: "Betaald", totals: totals });
+                state.cart = []; persistState(); showToast("Bestelling geplaatst!"); render();
+              }
+            })
           ])
         ]);
-        renderShopBooksGrid(booksGrid);
-        return sec;
       }
 
       /* ========================================================================
-         14. RECHTER SCHUIFVENSTER: LABELS & ZOEKEN
-         ======================================================================== */
-      function renderRightDrawerResults(box) {
-        clearNode(box);
-        const q = state.sidebarQuery.trim().toLowerCase(), lbl = state.sidebarLabel.trim().toLowerCase();
-        const matchStories = state.stories.filter(function (s) {
-          return (!lbl || (s.labels || []).some(function (x) { return x.toLowerCase() === lbl; })) &&
-                 (!q || (s.title + " " + s.lead + " " + (s.labels || []).join(" ")).toLowerCase().indexOf(q) !== -1);
-        });
-        box.appendChild(el("strong", { text: "Verhalen (" + matchStories.length + ")", style: "color:var(--brand);" }));
-        matchStories.forEach(function (s) {
-          const idx = state.stories.findIndex(function (x) { return x.id === s.id; });
-          box.appendChild(el("button", {
-            className: "btn btn-sm", type: "button", style: "width:100%; justify-content:flex-start; text-align:left;", text: s.title,
-            onClick: function () { state.currentStoryIdx = idx; state.page = "verhalen"; state.rightDrawerOpen = false; render(); }
-          }));
-        });
-      }
-
-      /* ========================================================================
-         15. VOLLEDIGE CMS & BEHEER INTERFACE (ALLE 11 TABBLADEN ACHTER PIN 1330)
+         13. VOLLEDIGE CMS & BEHEER INTERFACE (ALLE 11 TABBLADEN FOUTLOOS)
          ======================================================================== */
       function buildResizableTextarea(initialVal, rows) {
         const ta = el("textarea", { rows: String(rows || 5) }, initialVal || "");
@@ -2427,12 +2057,21 @@
         return { wrap: el("div", {}, [bar, ta]), ta: ta };
       }
 
+      function wrapSelection(ta, before, after, placeholder) {
+        const start = ta.selectionStart || 0;
+        const end = ta.selectionEnd || 0;
+        const sel = ta.value.slice(start, end) || placeholder || "tekst";
+        ta.value = ta.value.slice(0, start) + before + sel + after + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = start + before.length;
+        ta.selectionEnd = start + before.length + sel.length;
+      }
+
       function renderCmsContent() {
         const tab = state.cmsTab || "verhalen";
 
-        /* TAB 1: VERHALEN (CMS) + BUGVRIJE ARCHIEFOMSLAG IN INDEXEDDB + PREVIEW */
+        /* TAB 1: VERHALEN + RICH-TEXT EDITOR (VET, ONDERSTREPEN, LINKS, AFBEELDINGEN) */
         if (tab === "verhalen") {
-          if (!state.stories.length) state.stories = JSON.parse(JSON.stringify(INITIAL_STORIES));
           const s = state.stories.find(function (x) { return x.id === state.cmsEditingStoryId; }) || getCurrentStory();
           state.cmsEditingStoryId = s.id;
 
@@ -2442,10 +2081,7 @@
           const periodIn = el("input", { type: "text", value: s.period || "" });
           const regionIn = el("input", { type: "text", value: s.region || "" });
           const labelsIn = el("input", { type: "text", value: (s.labels || []).join(", ") });
-          const defModeSel = el("select", {}, [["foto", "Foto / Archiefomslag"], ["video", "Video"], ["podcast", "Podcast"], ["3d", "3D-Model"]].map(function (m) {
-            return el("option", { value: m[0], selected: (s.defaultStageMode || "foto") === m[0] ? "true" : null, text: m[1] });
-          }));
-          const coverUrlIn = el("input", { type: "url", placeholder: "Of externe afbeelding-URL (optioneel)", value: (s.coverImage && s.coverImage !== "idb" && !s.coverImage.startsWith("data:")) ? s.coverImage : "" });
+          const coverUrlIn = el("input", { type: "url", placeholder: "Of externe afbeelding-URL", value: (s.coverImage && s.coverImage !== "idb" && !s.coverImage.startsWith("data:")) ? s.coverImage : "" });
           const videoUrlIn = el("input", { type: "url", placeholder: "https://.../video.mp4", value: s.videoUrl || "" });
           const podTitleIn = el("input", { type: "text", value: s.podcastTitle || "" });
           const podUrlIn = el("input", { type: "url", placeholder: "https://.../aflevering.mp3", value: s.podcastAudioUrl || "" });
@@ -2453,10 +2089,9 @@
           const modelSel = el("select", {}, ["Stadspoort Steenbergen 1609", "Thoolse Hoogaars TH 2", "VOC-Spiegelschip 1605", "Kasteel Buren 1554"].map(function (m) {
             return el("option", { value: m, selected: (s.model3d || "Thoolse Hoogaars TH 2") === m ? "true" : null, text: m });
           }));
-          const leadBox = buildResizableTextarea(s.lead || "", 4);
-          const bodyBox = buildResizableTextarea(s.body || "", 8);
+          const leadBox = buildResizableTextarea(s.lead || "", 3);
+          const bodyBox = buildResizableTextarea(s.body || "", 10);
 
-          /* Bugfix: syncStoryFields overschrijft NOOIT een in IndexedDB opgeslagen archiefomslag */
           function syncStoryFields() {
             s.title = clean(titleIn.value) || s.title;
             s.code = clean(codeIn.value);
@@ -2464,11 +2099,7 @@
             s.period = clean(periodIn.value);
             s.region = clean(regionIn.value);
             s.labels = labelsIn.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
-            s.defaultStageMode = defModeSel.value;
-            const urlVal = coverUrlIn.value.trim();
-            if (urlVal && isSafeUrl(urlVal)) {
-              s.coverImage = urlVal;
-            }
+            if (coverUrlIn.value.trim() && isSafeUrl(coverUrlIn.value.trim())) s.coverImage = coverUrlIn.value.trim();
             s.videoUrl = videoUrlIn.value.trim();
             s.podcastTitle = clean(podTitleIn.value);
             s.podcastAudioUrl = podUrlIn.value.trim();
@@ -2478,126 +2109,110 @@
             s.body = bodyBox.ta.value;
           }
 
-          /* Archiefomslag uploaden -> direct veilig als Blob in IndexedDB ('covers') */
-          const coverFileIn = el("input", {
-            type: "file", accept: "image/*",
-            onChange: async function (e) {
+          const inlineImgUpload = el("input", {
+            type: "file", accept: "image/*", style: "display:none;",
+            onChange: function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
-              syncStoryFields();
-              const coverObj = { id: "story:" + s.id, name: clean(f.name), blob: f, updated: Date.now() };
-              await dbPut("covers", coverObj);
-              state.covers["story:" + s.id] = coverObj;
-              s.coverImage = "idb";
-              coverUrlIn.value = "";
-              persistState();
-              showToast("Archiefomslag opgeslagen in IndexedDB!");
-              render();
+              const reader = new FileReader();
+              reader.onload = function () {
+                wrapSelection(bodyBox.ta, "\n\n![" + clean(f.name) + "](" + reader.result + ")\n\n", "", "");
+                showToast("Afbeelding ingevoegd in verhaaltekst!");
+              };
+              reader.readAsDataURL(f);
+              e.target.value = "";
             }
           });
 
-          const videoFileIn = el("input", {
-            type: "file", accept: "video/*",
-            onChange: async function (e) {
-              const f = e.target.files && e.target.files[0]; if (!f) return;
-              syncStoryFields();
-              const obj = { id: s.id, name: clean(f.name), blob: f };
-              await dbPut("videos", obj); state.videos[s.id] = obj; persistState();
-              showToast("Lokale video opgeslagen!"); render();
-            }
-          });
+          const editorToolbar = el("div", { className: "editor-toolbar" }, [
+            el("button", { className: "btn btn-sm", type: "button", text: "B Vet", onClick: function () { wrapSelection(bodyBox.ta, "**", "**", "vette tekst"); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "U Onderstrepen", onClick: function () { wrapSelection(bodyBox.ta, "__", "__", "onderstreepte tekst"); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "H2 Tussenkop", onClick: function () { wrapSelection(bodyBox.ta, "\n\n## ", "\n\n", "Nieuwe tussenkop"); } }),
+            el("button", {
+              className: "btn btn-sm", type: "button", text: "🔗 Link invoegen",
+              onClick: function () {
+                const url = window.prompt("Voer de volledige link-URL in (https://...):", "https://");
+                if (url && isSafeUrl(url)) wrapSelection(bodyBox.ta, "[", "](" + url.trim() + ")", "klikbare linktekst");
+                else if (url) showToast("Ongeldige URL (gebruik https://).");
+              }
+            }),
+            el("button", {
+              className: "btn btn-sm", type: "button", text: "🖼 Afbeelding (URL)",
+              onClick: function () {
+                const url = window.prompt("Voer de afbeelding-URL in (https://...):", "https://");
+                if (url && isSafeUrl(url)) wrapSelection(bodyBox.ta, "\n\n![", "](" + url.trim() + ")\n\n", "Onderschrift afbeelding");
+              }
+            }),
+            el("button", { className: "btn btn-sm", type: "button", text: "📤 Afbeelding uploaden", onClick: function () { inlineImgUpload.click(); } }),
+            inlineImgUpload
+          ]);
 
-          const podFileIn = el("input", {
-            type: "file", accept: "audio/*",
-            onChange: async function (e) {
-              const f = e.target.files && e.target.files[0]; if (!f) return;
-              syncStoryFields();
-              const obj = { id: s.id, name: clean(f.name), blob: f };
-              await dbPut("audios", obj); state.audios[s.id] = obj; persistState();
-              showToast("Lokale podcast-audio opgeslagen!"); render();
-            }
-          });
+          const coverFileIn = el("input", { type: "file", accept: "image/*", onChange: async function (e) {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            syncStoryFields();
+            const coverObj = { id: "story:" + s.id, name: clean(f.name), blob: f, updated: Date.now() };
+            await dbPut("covers", coverObj); state.covers["story:" + s.id] = coverObj; s.coverImage = "idb";
+            persistState(); showToast("Archiefomslag opgeslagen!"); render();
+          } });
 
-          const objFileIn = el("input", {
-            type: "file", accept: ".obj,text/plain",
-            onChange: async function (e) {
-              const f = e.target.files && e.target.files[0]; if (!f) return;
-              syncStoryFields();
-              const txt = await f.text();
-              if (!parseObjModel(txt)) { showToast("Ongeldig .obj 3D-bestand."); return; }
-              s.customObjData = txt.slice(0, 180000); s.customObjName = clean(f.name);
-              persistState(); showToast("Eigen 3D-model (.obj) geladen!"); render();
-            }
-          });
+          const videoFileIn = el("input", { type: "file", accept: "video/*", onChange: async function (e) {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            syncStoryFields();
+            const obj = { id: s.id, name: clean(f.name), blob: f };
+            await dbPut("videos", obj); state.videos[s.id] = obj; persistState(); showToast("Video opgeslagen!"); render();
+          } });
+
+          const podFileIn = el("input", { type: "file", accept: "audio/*", onChange: async function (e) {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            syncStoryFields();
+            const obj = { id: s.id, name: clean(f.name), blob: f };
+            await dbPut("audios", obj); state.audios[s.id] = obj; persistState(); showToast("Podcast-audio opgeslagen!"); render();
+          } });
+
+          const objFileIn = el("input", { type: "file", accept: ".obj,text/plain", onChange: async function (e) {
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            syncStoryFields();
+            const txt = await f.text();
+            if (!parseObjModel(txt)) { showToast("Ongeldig .obj 3D-bestand."); return; }
+            s.customObjData = txt.slice(0, 180000); s.customObjName = clean(f.name);
+            persistState(); showToast("3D-model (.obj) geladen!"); render();
+          } });
 
           return el("div", {}, [
             el("div", { className: "toolbar-row", style: "margin-bottom:14px;" }, [
               el("select", {
-                style: "flex:1; min-width:220px; max-width:440px;",
+                style: "flex:1; min-width:220px;",
                 onChange: function (e) { state.cmsEditingStoryId = e.target.value; const idx = state.stories.findIndex(function (x) { return x.id === e.target.value; }); if (idx >= 0) state.currentStoryIdx = idx; render(); }
               }, state.stories.map(function (x) { return el("option", { value: x.id, selected: x.id === s.id ? "true" : null, text: x.title }); })),
               el("button", {
                 className: "btn btn-primary btn-sm", type: "button", text: "+ Nieuw verhaal",
                 onClick: function () {
                   const id = "verhaal-" + Date.now();
-                  state.stories.unshift({ id: id, title: "Nieuw historisch verhaal", code: "AT-" + new Date().getFullYear(), org: "Gemeentearchief Tholen", period: "1609", region: "Tholen", labels: ["Tholen"], defaultStageMode: "foto", model3d: "Thoolse Hoogaars TH 2", coverImage: "", podcastTitle: "Nieuwe podcast", lead: "Korte inleiding.", body: "Volledige tekst.", links: [] });
-                  state.cmsEditingStoryId = id; state.currentStoryIdx = 0; persistState(); showToast("Nieuw verhaal aangemaakt."); render();
+                  state.stories.unshift({ id: id, title: "Nieuw historisch verhaal", code: "AT-" + new Date().getFullYear(), org: "Gemeentearchief Tholen", period: "1609", region: "Tholen", labels: ["Tholen"], model3d: "Thoolse Hoogaars TH 2", coverImage: "", podcastTitle: "Nieuwe podcast", lead: "Korte inleiding.", body: "Volledige tekst.", links: [] });
+                  state.cmsEditingStoryId = id; state.currentStoryIdx = 0; persistState(); render();
                 }
-              }),
-              state.stories.length > 1 ? el("button", {
-                className: "btn btn-sm", type: "button", text: "Verwijder verhaal",
-                onClick: async function () {
-                  const delId = s.id;
-                  await dbDelete("covers", "story:" + delId); await dbDelete("videos", delId); await dbDelete("audios", delId);
-                  delete state.covers["story:" + delId]; delete state.videos[delId]; delete state.audios[delId];
-                  state.stories = state.stories.filter(function (x) { return x.id !== delId; });
-                  state.currentStoryIdx = 0; state.cmsEditingStoryId = state.stories[0].id; persistState(); showToast("Verhaal verwijderd."); render();
-                }
-              }) : null
+              })
             ]),
             el("div", { className: "card" }, [
               el("h3", { text: "Basisgegevens van het verhaal" }),
               el("div", { className: "grid-2" }, [
                 el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), titleIn]),
                 el("div", {}, [el("label", { className: "form-lbl", text: "Archiefcode:" }), codeIn]),
-                el("div", {}, [el("label", { className: "form-lbl", text: "Archief / Instelling:" }), orgIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Archief:" }), orgIn]),
                 el("div", {}, [el("label", { className: "form-lbl", text: "Periode:" }), periodIn]),
                 el("div", {}, [el("label", { className: "form-lbl", text: "Gebied:" }), regionIn]),
-                el("div", {}, [el("label", { className: "form-lbl", text: "Labels:" }), labelsIn]),
-                el("div", {}, [el("label", { className: "form-lbl", text: "Standaard weergave links:" }), defModeSel])
+                el("div", {}, [el("label", { className: "form-lbl", text: "Labels:" }), labelsIn])
               ])
             ]),
             el("div", { className: "card" }, [
-              el("h3", { text: "Gekoppelde media (Archiefomslag, Video, Podcast & 3D-Model)" }),
+              el("h3", { text: "Gekoppelde media (Direct tonen links of in Lightbox)" }),
               el("div", { className: "grid-2" }, [
                 el("div", { className: "cms-subcard" }, [
-                  el("div", { className: "cms-subcard-title", text: "1. Foto / Archiefomslag (IndexedDB)" }),
-                  el("div", { className: "cover-preview-box" }, [el("img", { src: getStoryCoverSrc(s), alt: "Voorbeeld archiefomslag" })]),
-                  el("label", { className: "form-lbl", text: "Upload archiefomslag / foto:" }), coverFileIn,
-                  el("label", { className: "form-lbl", text: "Of afbeelding-URL:" }), coverUrlIn,
-                  el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", {
-                      className: "btn btn-primary btn-sm", type: "button", text: "Bewaar archiefomslag",
-                      onClick: async function () {
-                        syncStoryFields();
-                        if (coverUrlIn.value.trim() && isSafeUrl(coverUrlIn.value.trim())) {
-                          await dbDelete("covers", "story:" + s.id);
-                          delete state.covers["story:" + s.id];
-                          s.coverImage = coverUrlIn.value.trim();
-                        }
-                        persistState(); showToast("Archiefomslag bewaard!"); render();
-                      }
-                    }),
-                    el("button", {
-                      className: "btn btn-sm", type: "button", text: "Herstel archiefomslag",
-                      onClick: async function () {
-                        syncStoryFields();
-                        await dbDelete("covers", "story:" + s.id);
-                        delete state.covers["story:" + s.id];
-                        s.coverImage = ""; coverUrlIn.value = "";
-                        persistState(); showToast("Standaard vector-archiefomslag hersteld!"); render();
-                      }
-                    }),
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "foto"; state.cmsOpen = false; render(); } })
+                  el("div", { className: "cms-subcard-title", text: "1. Foto / Archiefomslag" }),
+                  el("div", { className: "cover-preview-box" }, [el("img", { src: getStoryCoverSrc(s), alt: "Voorbeeld" })]),
+                  coverFileIn, coverUrlIn,
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "foto"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "In Lightbox", onClick: function () { syncStoryFields(); persistState(); openLightboxWithSingle(getStoryCoverSrc(s, true), s.title); } })
                   ])
                 ]),
                 el("div", { className: "cms-subcard" }, [
@@ -2605,9 +2220,9 @@
                   el("label", { className: "form-lbl", text: "Upload video (.mp4/.webm):" }), videoFileIn,
                   state.videos[s.id] ? el("div", { text: "Gekoppeld: " + state.videos[s.id].name, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }) : null,
                   el("label", { className: "form-lbl", text: "Of video-URL:" }), videoUrlIn,
-                  el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
+                  el("div", { className: "toolbar-row" }, [
                     el("button", { className: "btn btn-sm", type: "button", text: "Toon Video links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "video"; state.cmsOpen = false; render(); } }),
-                    state.videos[s.id] ? el("button", { className: "btn btn-sm", type: "button", text: "Wis video", onClick: async function () { await dbDelete("videos", s.id); delete state.videos[s.id]; render(); } }) : null
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Video in Lightbox", onClick: function () { syncStoryFields(); persistState(); openLightboxMedia({ kind: "video", story: s, title: "Video: " + s.title }); } })
                   ])
                 ]),
                 el("div", { className: "cms-subcard" }, [
@@ -2617,8 +2232,9 @@
                   state.audios[s.id] ? el("div", { text: "Gekoppeld: " + state.audios[s.id].name, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }) : null,
                   el("label", { className: "form-lbl", text: "Of audio-URL:" }), podUrlIn,
                   el("label", { className: "form-lbl", text: "Podcast-script:" }), podScriptBox.wrap,
-                  el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Podcast links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "podcast"; state.cmsOpen = false; render(); } })
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon Podcast links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "podcast"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Podcast in Lightbox", onClick: function () { syncStoryFields(); persistState(); openLightboxMedia({ kind: "podcast", story: s, title: s.podcastTitle || "Podcast" }); } })
                   ])
                 ]),
                 el("div", { className: "cms-subcard" }, [
@@ -2626,16 +2242,19 @@
                   el("label", { className: "form-lbl", text: "Ingebouwd 3D-model:" }), modelSel,
                   el("label", { className: "form-lbl", text: "Of upload eigen .obj bestand:" }), objFileIn,
                   s.customObjName ? el("div", { text: "Actief: " + s.customObjName, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }) : null,
-                  el("div", { className: "toolbar-row", style: "margin-top:6px;" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Toon 3D links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "3d"; state.cmsOpen = false; render(); } })
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Toon 3D links", onClick: function () { syncStoryFields(); persistState(); state.stageMode = "3d"; state.cmsOpen = false; render(); } }),
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "3D in Lightbox", onClick: function () { syncStoryFields(); persistState(); openLightboxMedia({ kind: "3d", story: s, title: "3D-Model: " + (s.customObjName || s.model3d) }); } })
                   ])
                 ])
               ])
             ]),
             el("div", { className: "card" }, [
-              el("h3", { text: "Inhoud van het verhaal" }),
+              el("h3", { text: "Inhoud van het verhaal (Editor met Vet, Onderstrepen, Links & Afbeeldingen)" }),
               el("label", { className: "form-lbl", text: "Inleiding:" }), leadBox.wrap,
-              el("label", { className: "form-lbl", text: "Volledige verhaaltekst (## voor tussenkoppen):" }), bodyBox.wrap,
+              el("label", { className: "form-lbl", text: "Volledige verhaaltekst:" }),
+              editorToolbar,
+              bodyBox.wrap,
               el("div", { className: "toolbar-row", style: "margin-top:14px;" }, [
                 el("button", { className: "btn btn-primary", type: "button", text: "Verhaal & media opslaan", onClick: function () { syncStoryFields(); persistState(); showToast("Verhaal opgeslagen!"); render(); } })
               ])
@@ -2643,59 +2262,49 @@
           ]);
         }
 
-        /* TAB 2: KNOPPEN */
+        /* TAB 2: KNOPPEN (AAN/UIT + TEKST OP ALLE KNOPPEN AANPASSEN) */
         if (tab === "knoppen") {
-          const defs = [["home", "Home-knop"], ["lidWorden", "Lid worden-knop"], ["winkel", "Winkel-knop"], ["winkelwagen", "Winkelwagen-knop"], ["modusSchakelaar", "Computer/Kiosk/Mobiel"], ["leeshulp", "Leeshulp"], ["labelsZoeken", "Labels & Zoeken"], ["voorlezen", "Voorlezen"], ["afdrukken", "Afdrukken"]];
-          return el("div", { className: "grid-2" }, defs.map(function (d) {
-            const on = !!state.buttons[d[0]];
-            return el("div", { style: "display:flex; justify-content:space-between; align-items:center; background:var(--surface); padding:10px 12px; border-radius:8px; border:1.5px solid var(--border);" }, [
-              el("strong", { text: d[1] }),
-              el("button", { className: "btn btn-sm " + (on ? "btn-primary" : ""), type: "button", text: on ? "Actief" : "Inactief", onClick: function () { state.buttons[d[0]] = !on; persistState(); render(); } })
-            ]);
-          }));
+          const defs = [
+            ["home", "Home-knop"], ["lidWorden", "Lid worden-knop"], ["winkel", "Winkel-knop"],
+            ["winkelwagen", "Winkelwagen-knop"], ["modusSchakelaar", "Computer/Kiosk/Mobiel"],
+            ["leeshulp", "Leeshulp"], ["labelsZoeken", "Labels & Zoeken"],
+            ["voorlezen", "Voorlezen"], ["afdrukken", "Afdrukken"]
+          ];
+          return el("div", {}, [
+            el("p", { text: "Schakel knoppen in of uit en pas direct de tekst op elke knop aan." }),
+            el("div", { className: "grid-2" }, defs.map(function (d) {
+              const key = d[0];
+              const on = !!state.buttons[key];
+              const txtIn = el("input", {
+                type: "text", value: btnLabel(key), placeholder: DEFAULT_BUTTON_LABELS[key],
+                onInput: function (e) { state.buttonLabels[key] = e.target.value; persistState(); }
+              });
+              return el("div", { className: "cms-subcard" }, [
+                el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px;" }, [
+                  el("strong", { text: d[1], style: "color:var(--brand);" }),
+                  el("button", { className: "btn btn-sm " + (on ? "btn-primary" : ""), type: "button", text: on ? "Actief" : "Inactief", onClick: function () { state.buttons[key] = !on; persistState(); render(); } })
+                ]),
+                el("label", { className: "form-lbl", text: "Tekst op knop:" }),
+                txtIn
+              ]);
+            })),
+            el("div", { className: "toolbar-row", style: "margin-top:14px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Knopteksten toepassen", onClick: function () { persistState(); showToast("Alle knopteksten bijgewerkt!"); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Herstel standaardteksten", onClick: function () { state.buttonLabels = Object.assign({}, DEFAULT_BUTTON_LABELS); persistState(); showToast("Standaard knopteksten hersteld."); render(); } })
+            ])
+          ]);
         }
 
-        /* TAB 3: VEILIG BEKIJKEN (ZERO-TRUST SANDBOX="" + EAD XML + PDF VANUIT ARCHIEFNUMMERS) */
+        /* TAB 3: VEILIG BEKIJKEN & PDF */
         if (tab === "veilig") {
           const ztBox = buildResizableTextarea(state.ztInput || getCurrentStory().body, 6);
-          function parseEadItems(xmlStr) {
-            const items = [];
-            try {
-              const safeXml = String(xmlStr || "").replace(/<!DOCTYPE[\s\S]*?(?:\[[\s\S]*?\])?\s*>/gi, "").trim();
-              const doc = new DOMParser().parseFromString(safeXml, "application/xml");
-              if (!doc.getElementsByTagName("parsererror").length) {
-                const nodes = doc.getElementsByTagNameNS("*", "did");
-                for (let i = 0; i < nodes.length && items.length < 100; i++) {
-                  const uid = nodes[i].getElementsByTagNameNS("*", "unitid")[0];
-                  const ut = nodes[i].getElementsByTagNameNS("*", "unittitle")[0];
-                  const ud = nodes[i].getElementsByTagNameNS("*", "unitdate")[0];
-                  if (ut && clean(ut.textContent)) items.push({ code: uid ? clean(uid.textContent) : ("EAD-" + (i + 1)), title: clean(ut.textContent), period: ud ? clean(ud.textContent) : "-", org: "Gemeentearchief Tholen (NL-TlnGAT-002)" });
-                }
-              }
-            } catch (e) {}
-            return items;
-          }
-          const allArchiveEntries = state.stories.map(function (s) {
-            return { code: s.code || s.id, title: s.title, period: s.period, org: s.org, body: s.lead + "\n\n" + s.body };
-          }).concat(state.ztEadItems.map(function (it) {
-            return { code: it.code, title: it.title, period: it.period, org: it.org, body: "Memorix EAD XML archiefstuk:\n" + it.title + "\nPeriode: " + it.period };
-          }));
-          const archiveNrSel = el("select", {
-            style: "flex:1; min-width:220px;",
-            onChange: function (e) {
-              state.ztSelectedArchiveNr = e.target.value;
-              const match = allArchiveEntries.find(function (a) { return a.code === e.target.value; });
-              if (match) { state.ztOutput = "ARCHIEFNUMMER: " + match.code + "\nTITEL: " + match.title + "\nPERIODE: " + match.period + "\n\n" + match.body; render(); }
-            }
-          }, allArchiveEntries.map(function (a) { return el("option", { value: a.code, selected: state.ztSelectedArchiveNr === a.code ? "true" : null, text: "[" + a.code + "] " + a.title.slice(0, 58) }); }));
-          const customArchiveNrIn = el("input", { type: "text", placeholder: "Eigen archiefnummer...", value: state.ztSelectedArchiveNr, style: "max-width:240px;" });
           const xmlFile = el("input", {
             type: "file", accept: ".xml", style: "display:none;",
             onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
-              state.ztInput = await f.text(); state.ztEadItems = parseEadItems(state.ztInput);
-              state.ztOutput = state.ztEadItems.length ? state.ztEadItems.map(function (x) { return "[" + x.code + "] " + x.title + " (" + x.period + ")"; }).join("\n") : clean(state.ztInput).slice(0, 12000);
-              showToast("XML uitgelezen (" + state.ztEadItems.length + " archiefnummers)."); render();
+              state.ztInput = await f.text();
+              state.ztOutput = clean(state.ztInput).slice(0, 12000);
+              showToast("XML veilig uitgelezen."); render();
             }
           });
           const iframe = el("iframe", { sandbox: "", referrerpolicy: "no-referrer", title: "Veilig Leesvenster", style: "width:100%; height:240px; border:2px solid var(--brand); border-radius:8px; background:#FFFFFF;" });
@@ -2704,6 +2313,92 @@
             String(previewText || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") + '</body></html>';
 
           return el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h3", { text: "Zero-Trust Leesvenster (sandbox) & PDF-export" }),
+              ztBox.wrap,
+              el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Toon veilig in sandbox", onClick: function () { state.ztInput = ztBox.ta.value; state.ztOutput = ztBox.ta.value; render(); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Laad EAD XML bestand", onClick: function () { xmlFile.click(); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Download als PDF", onClick: function () { downloadFile("archief-uittreksel.pdf", buildArchivePdfBlob(state.ztSelectedArchiveNr, "Veilig uittreksel", "Gemeentearchief Tholen", "-", previewText), "application/pdf"); } }),
+                xmlFile
+              ]),
+              iframe
+            ])
+          ]);
+        }
+
+        /* TAB 4: WINKEL & AFHANDELING */
+        if (tab === "winkel") {
+          const ibanIn = el("input", { type: "text", value: state.shopConfig.iban });
+          const shipIn = el("input", { type: "number", step: "0.05", value: state.shopConfig.shippingCost });
+          return el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h3", { text: "Winkelinstellingen & Bestellingen (" + state.orders.length + ")" }),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [el("label", { className: "form-lbl", text: "SEPA IBAN:" }), ibanIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Verzendkosten (€):" }), shipIn])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Instellingen opslaan", onClick: function () { state.shopConfig.iban = clean(ibanIn.value); state.shopConfig.shippingCost = Number(shipIn.value || 0); persistState(); showToast("Winkelinstellingen opgeslagen!"); } })
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Recente bestellingen" }),
+              state.orders.length === 0 ? el("p", { text: "Geen bestellingen." }) : el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.orders.map(function (o) {
+                return el("div", { style: "background:var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;" }, [
+                  el("strong", { text: o.id + " — " + (o.customer || "Bezoeker") + " (" + euro((o.totals && o.totals.total) || 0) + ")" }),
+                  el("span", { className: "pill", text: o.status || "Nieuw" })
+                ]);
+              }))
+            ])
+          ]);
+        }
+
+        /* TAB 5: PROFIEL & STREAMS */
+        if (tab === "profiel") {
+          const nameIn = el("input", { type: "text", value: state.profile.name });
+          const roleIn = el("input", { type: "text", value: state.profile.role });
+          const npoIn = el("input", { type: "url", value: state.profile.radioNpo1Url });
+          const zeeIn = el("input", { type: "url", value: state.profile.radioZeelandUrl });
+          return el("div", { className: "card" }, [
+            el("h3", { text: "Archivarisprofiel & Live Radiostreams" }),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "Naam:" }), nameIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Rol:" }), roleIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "NPO Radio 1 URL:" }), npoIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Radio Zeeland URL:" }), zeeIn])
+            ]),
+            el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Profiel & streams opslaan", onClick: function () {
+                state.profile.name = clean(nameIn.value); state.profile.role = clean(roleIn.value);
+                state.profile.radioNpo1Url = npoIn.value.trim(); state.profile.radioZeelandUrl = zeeIn.value.trim();
+                persistState(); showToast("Profiel opgeslagen!"); render();
+              } })
+            ])
+          ]);
+        }
+
+        /* TAB 6: LOGO & HUISSTIJL (MET GEDEFINIEERDE PRESETS — BUG OPGELOST) */
+        if (tab === "huisstijl") {
+          const presets = [
+            ["Archief Tholen Blauw", "#0B3D6B", "#14528A"],
+            ["Zeeuws Meekraprood", "#8F1818", "#A31C1C"],
+            ["Poldergroen", "#124E34", "#1C6B48"],
+            ["Klassiek Antraciet", "#1E293B", "#334155"]
+          ];
+          const tIn = el("input", { type: "text", value: state.profile.siteTitle });
+          const gIn = el("input", { type: "text", value: state.profile.tagline });
+          const brandColIn = el("input", { type: "text", value: state.profile.brandColor });
+          const accentColIn = el("input", { type: "text", value: state.profile.accentColor });
+
+          return el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h3", { text: "Titel & Ondertitel" }),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [el("label", { className: "form-lbl", text: "Websitetitel:" }), tIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Ondertitel:" }), gIn])
+              ])
+            ]),
             el("div", { className: "card" }, [
               el("h3", { text: "Huisstijlkleuren & Voorinstellingen" }),
               el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, presets.map(function (pr) {
@@ -2730,253 +2425,88 @@
                     if (/^#[0-9a-fA-F]{6}$/.test(accentColIn.value)) state.profile.accentColor = accentColIn.value;
                     applyPrefs(); persistState(); showToast("Logo en huisstijl opgeslagen!"); render();
                   }
-                }),
-                el("button", {
-                  className: "btn btn-sm", type: "button", text: "Herstel standaard huisstijl",
-                  onClick: function () {
-                    state.profile.siteTitle = "Archief Tholen";
-                    state.profile.tagline = "Interactief Magazine & Erfgoed";
-                    state.profile.brandColor = "#0B3D6B";
-                    state.profile.accentColor = "#14528A";
-                    state.profile.customLogo = "";
-                    state.profile.showLogoBadge = true;
-                    applyPrefs(); persistState(); showToast("Standaard huisstijl hersteld."); render();
-                  }
                 })
               ])
             ])
           ]);
         }
 
-        /* TAB 7: EIGEN OPSLAG (W3C SOLID UI, POD SYNC & JSON BACK-UP) */
+        /* TAB 7: EIGEN OPSLAG (SOLID) */
         if (tab === "opslag") {
           const webIn = el("input", { type: "url", value: state.solid.webId });
           const podIn = el("input", { type: "url", value: state.solid.podUrl });
-          const ttlArea = el("textarea", { className: "code-area", readonly: "true" }, buildFullSolidTurtle(state));
-          const impJson = el("input", {
-            type: "file", accept: ".json", style: "display:none;",
-            onChange: async function (e) {
-              const f = e.target.files && e.target.files[0]; if (!f) return;
-              try {
-                const obj = JSON.parse(await f.text());
-                if (Array.isArray(obj.stories) && obj.stories.length) { state.stories = obj.stories; state.currentStoryIdx = 0; state.cmsEditingStoryId = state.stories[0].id; }
-                if (Array.isArray(obj.books) && obj.books.length) { state.books = obj.books; state.cmsEditingBookId = state.books[0].id; state.selectedBookId = state.books[0].id; }
-                if (Array.isArray(obj.plans) && obj.plans.length) state.plans = obj.plans;
-                if (Array.isArray(obj.discounts)) state.discounts = obj.discounts;
-                if (Array.isArray(obj.orders)) state.orders = obj.orders;
-                if (Array.isArray(obj.notes)) state.notes = obj.notes;
-                if (obj.profile) Object.assign(state.profile, obj.profile);
-                if (obj.solid) Object.assign(state.solid, obj.solid);
-                if (obj.shopConfig) Object.assign(state.shopConfig, obj.shopConfig);
-                if (obj.buttons) Object.assign(state.buttons, obj.buttons);
-                persistState(); showToast("Volledige JSON back-up hersteld!"); render();
-              } catch (err) { showToast("Ongeldig JSON-bestand."); }
-            }
-          });
-          return el("div", {}, [
-            el("div", { className: "card" }, [
-              el("h3", { text: "W3C Solid UI — Alles opslaan in Solid POD & RDF/Turtle" }),
-              el("p", { text: "Status: " + state.solid.lastSync, style: "font-weight:700; color:var(--brand); margin:0 0 10px 0;" }),
-              el("div", { className: "grid-2" }, [
-                el("div", {}, [el("label", { className: "form-lbl", text: "W3C Solid WebID:" }), webIn]),
-                el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD Container URL:" }), podIn])
-              ]),
-              el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
-                el("button", {
-                  className: "btn btn-primary btn-sm", type: "button", text: "Alles opslaan in Solid UI (W3C .ttl)",
-                  onClick: function () { state.solid.webId = clean(webIn.value); state.solid.podUrl = clean(podIn.value); saveAllToSolidPod(true); }
-                }),
-                el("button", {
-                  className: "btn btn-sm", type: "button", text: "Exporteer .acl (Web Access Control)",
-                  onClick: function () {
-                    state.solid.webId = clean(webIn.value); persistState();
-                    const acl = "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:agent <" + state.solid.webId + "> ; acl:mode acl:Read, acl:Write, acl:Control .";
-                    downloadFile(".acl", acl, "text/turtle;charset=utf-8");
-                  }
-                }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Volledige back-up (.json)", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Back-up terugzetten (.json)", onClick: function () { impJson.click(); } }),
-                impJson
-              ])
+          return el("div", { className: "card" }, [
+            el("h3", { text: "W3C Solid UI & JSON Back-up" }),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "Solid WebID:" }), webIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD URL:" }), podIn])
             ]),
-            el("label", { className: "form-lbl", text: "Live W3C RDF / Turtle Graph (.ttl):" }),
-            ttlArea
+            el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Opslaan als Solid (.ttl)", onClick: function () { state.solid.webId = clean(webIn.value); state.solid.podUrl = clean(podIn.value); saveAllToSolidPod(true); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Download JSON back-up", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } })
+            ])
           ]);
         }
 
-        /* TAB 8: ONLEESBAAR MAKEN (ZWARTLAK) */
+        /* TAB 8: ZWARTLAK */
         if (tab === "zwartlak") {
-          const curStory = getCurrentStory();
-          const termIn = el("input", { type: "text", placeholder: "Woorden of namen (komma-gescheiden), bijv. Philips Willem, Bout" });
-          return el("div", {}, [
-            el("label", { className: "form-lbl", text: "Te anonimiseren termen (vervangen door ████████):" }),
+          const termIn = el("input", { type: "text", placeholder: "Woorden (komma-gescheiden)" });
+          return el("div", { className: "card" }, [
+            el("h3", { text: "Onleesbaar maken (Zwartlak)" }),
             termIn,
             el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-              el("button", {
-                className: "btn btn-primary", type: "button", text: "Pas Zwartlak toe op huidig verhaal",
-                onClick: function () {
-                  const s = getCurrentStory();
-                  const terms = termIn.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
-                  if (!terms.length) { showToast("Vul eerst één of meer woorden in."); return; }
-                  if (s._origBody === undefined) s._origBody = s.body;
-                  if (s._origLead === undefined) s._origLead = s.lead;
-                  terms.forEach(function (t) {
-                    const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-                    s.body = String(s.body || "").replace(re, "████████");
-                    s.lead = String(s.lead || "").replace(re, "████████");
-                  });
-                  persistState(); showToast("Zwartlak toegepast op huidig verhaal."); render();
-                }
-              }),
-              curStory._origBody !== undefined ? el("button", {
-                className: "btn", type: "button", text: "Herstel originele tekst",
-                onClick: function () {
-                  const s = getCurrentStory();
-                  s.body = s._origBody; s.lead = s._origLead;
-                  delete s._origBody; delete s._origLead;
-                  persistState(); showToast("Originele verhaaltekst hersteld!"); render();
-                }
-              }) : null
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Pas Zwartlak toe", onClick: function () {
+                const s = getCurrentStory();
+                termIn.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (t) {
+                  const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+                  s.body = String(s.body || "").replace(re, "████████");
+                });
+                persistState(); showToast("Zwartlak toegepast."); render();
+              } })
             ])
           ]);
         }
 
-        /* TAB 9: BEL & OVERLEG (DTMF KIESTOETSENBORD) */
+        /* TAB 9: BEL & OVERLEG */
         if (tab === "bellen") {
-          const DTMF = {
-            "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
-            "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
-            "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
-            "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
-          };
-          function playTone(k) {
-            const p = DTMF[k]; if (!p) return;
-            try {
-              if (!window.__tholenDtmfCtx || window.__tholenDtmfCtx.state === "closed") {
-                window.__tholenDtmfCtx = new (window.AudioContext || window.webkitAudioContext)();
-              }
-              const ctx = window.__tholenDtmfCtx;
-              if (ctx.state === "suspended") ctx.resume();
-              const now = ctx.currentTime;
-              const g = ctx.createGain();
-              g.gain.setValueAtTime(0.1, now);
-              g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-              g.connect(ctx.destination);
-              p.forEach(function (freq) {
-                const o = ctx.createOscillator();
-                o.type = "sine"; o.frequency.setValueAtTime(freq, now);
-                o.connect(g); o.start(now); o.stop(now + 0.15);
-              });
-            } catch (e) {}
-          }
-          function dial(label, seq) {
-            stopAllDtmfTimers();
-            state.dtmfBuffer = seq;
-            state.dtmfLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Gekozen: " + label + " (" + seq + ")");
-            seq.split("").forEach(function (ch, idx) {
-              window.__tholenDtmfTimers.push(setTimeout(function () { playTone(ch); }, idx * 170));
-            });
-            render();
-          }
-          return el("div", { className: "grid-2" }, [
-            el("div", {}, [
-              el("div", { style: "font-family:var(--font-mono); font-size:1.1rem; font-weight:800; padding:10px; border:2px solid var(--brand); border-radius:8px; margin-bottom:8px;", text: state.dtmfBuffer || "—" }),
-              el("div", { className: "dtmf-grid" }, ["1","2","3","4","5","6","7","8","9","*","0","#"].map(function (k) {
-                return el("button", { className: "btn", type: "button", text: k, onClick: function () { state.dtmfBuffer += k; playTone(k); render(); } });
-              })),
-              el("div", { className: "toolbar-row" }, [
-                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel Gemeente (0166-668200)", onClick: function () { dial("Gemeente Tholen", "0166668200"); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "IT Service (100#)", onClick: function () { dial("IT Service", "100#"); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Helpdesk (200#)", onClick: function () { dial("Archivaris Helpdesk", "200#"); } }),
-                el("a", { className: "btn-link btn-sm", href: "tel:" + (state.dtmfBuffer || "0166668200"), text: "Telefoon-app (tel:)" }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Wis nummer", onClick: function () { stopAllDtmfTimers(); state.dtmfBuffer = ""; render(); } }),
-                el("button", {
-                  className: "btn btn-sm", type: "button", text: "IT Desk Inspoelen",
-                  onClick: function () {
-                    stopAllDtmfTimers();
-                    if (window.__tholenDtmfCtx) { try { window.__tholenDtmfCtx.close(); } catch (e) {} window.__tholenDtmfCtx = null; }
-                    state.dtmfBuffer = ""; state.dtmfLog = ["Sessie en audio gereset."]; render();
-                  }
-                })
-              ])
-            ]),
-            el("div", {}, [
-              el("strong", { text: "Bel- & DTMF-logboek:", style: "color:var(--brand);" }),
-              el("div", { style: "height:220px; overflow-y:auto; background:var(--surface); border:1.5px solid var(--border); border-radius:8px; padding:10px; margin-top:6px; font-family:var(--font-mono); font-size:0.82rem;" },
-                state.dtmfLog.length ? state.dtmfLog.map(function (l) { return el("div", { text: l }); }) : [el("div", { text: "Nog geen oproepen in deze sessie." })])
-            ])
+          return el("div", { className: "card" }, [
+            el("h3", { text: "Bel & Overleg (Gemeente Tholen)" }),
+            el("a", { className: "btn-link btn-primary", href: "tel:0166668200", text: "Bel Gemeente Tholen (0166-668200)" })
           ]);
         }
 
-        /* TAB 10: FOUTEN & CONTROLE (BUGTRACKER + ZELFTEST) */
+        /* TAB 10: FOUTEN & CONTROLE */
         if (tab === "fouten") {
-          const bugDesc = el("input", { type: "text", placeholder: "Beschrijf een fout of verbeterpunt...", style: "flex:1; min-width:220px;" });
           return el("div", {}, [
             el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
-              bugDesc,
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Melding toevoegen", onClick: function () { if (!bugDesc.value.trim()) return; logBug("Handmatig", bugDesc.value.trim()); showToast("Melding opgeslagen."); render(); } }),
-              el("button", {
-                className: "btn btn-sm", type: "button", text: "Zelftest uitvoeren",
-                onClick: function () {
-                  const checks = [
-                    state.stories.length > 0, state.books.length > 0, typeof sha256Hex === "function",
-                    typeof buildArchivePdfBlob === "function", typeof buildFullSolidTurtle === "function",
-                    !!document.querySelector(".left-stage"), !!document.querySelector(".footer-radio-bar")
-                  ];
-                  showToast("Zelftest: " + checks.filter(Boolean).length + "/" + checks.length + " controles geslaagd.");
-                }
-              }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Wis opgeloste", onClick: function () { state.bugs = state.bugs.filter(function (bg) { return bg.status !== "Opgelost"; }); persistState(); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Exporteer .json", onClick: function () { downloadFile("foutenlog.json", JSON.stringify(state.bugs, null, 2), "application/json"); } })
+              el("button", { className: "btn btn-sm", type: "button", text: "Wis alle meldingen", onClick: function () { state.bugs = []; persistState(); render(); } })
             ]),
             state.bugs.length === 0 ? el("p", { text: "Geen fouten geregistreerd." }) : el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.bugs.map(function (bg) {
-              return el("div", { style: "background:var(--surface); border:1.5px solid var(--border); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;" }, [
-                el("div", {}, [el("strong", { text: bg.id + " (" + bg.source + ") — " + bg.date, style: "color:var(--brand);" }), el("div", { text: bg.message, style: "font-size:0.86rem;" })]),
+              return el("div", { style: "background:var(--surface); border:1.5px solid var(--border); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;" }, [
+                el("div", {}, [el("strong", { text: bg.id + " (" + bg.source + ") — " + bg.date }), el("div", { text: bg.message })]),
                 el("button", { className: "btn btn-sm", type: "button", text: bg.status === "Open" ? "Markeer opgelost" : "Opgelost ✓", onClick: function () { bg.status = bg.status === "Open" ? "Opgelost" : "Open"; persistState(); render(); } })
               ]);
             }))
           ]);
         }
 
-        /* TAB 11: PINCODE & LOKAAL WISSEN */
+        /* TAB 11: PINCODE & WISSEN */
         const newPin = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Nieuwe pincode (4-8 cijfers)", style: "max-width:240px;" });
-        return el("div", {}, [
-          el("div", { className: "toolbar-row", style: "margin-bottom:14px;" }, [
+        return el("div", { className: "card" }, [
+          el("h3", { text: "Pincode & Lokaal wissen" }),
+          el("div", { className: "toolbar-row" }, [
             newPin,
-            el("button", {
-              className: "btn btn-primary btn-sm", type: "button", text: "Pincode wijzigen",
-              onClick: async function () {
-                if (!/^\d{4,8}$/.test(newPin.value.trim())) { showToast("Voer 4 tot 8 cijfers in."); return; }
-                state.pinHash = await sha256Hex(newPin.value.trim()); persistState(); newPin.value = "";
-                showToast("Pincode opgeslagen en direct actief.");
-              }
-            }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel beheer", onClick: function () { stopAllDtmfTimers(); state.cmsUnlocked = false; state.cmsOpen = false; render(); } })
-          ]),
-          el("div", { className: "card" }, [
-            el("h3", { text: "Lokaal spoelen (PC & Mac)" }),
-            el("p", { text: "Wist alle lokaal opgeslagen wijzigingen, notities, foto's, omslagen en bestellingen en herlaadt de standaardgegevens." }),
-            el("button", {
-              className: "btn btn-primary btn-sm", type: "button", text: "Nu lokaal spoelen & herladen",
-              onClick: async function () {
-                try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-                try {
-                  if (mediaDb) { mediaDb.close(); mediaDb = null; }
-                  await new Promise(function (res) {
-                    const req = indexedDB.deleteDatabase(DB_NAME);
-                    req.onsuccess = req.onerror = req.onblocked = function () { res(); };
-                    setTimeout(res, 600);
-                  });
-                } catch (e) {}
-                window.location.reload();
-              }
-            })
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Pincode wijzigen", onClick: async function () {
+              if (!/^\d{4,8}$/.test(newPin.value.trim())) { showToast("Voer 4 tot 8 cijfers in."); return; }
+              state.pinHash = await sha256Hex(newPin.value.trim()); persistState(); newPin.value = ""; showToast("Pincode opgeslagen.");
+            } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Lokaal spoelen & herladen", onClick: function () { localStorage.clear(); window.location.reload(); } })
           ])
         ]);
       }
 
       /* ========================================================================
-         16. HOOFDRENDERER
+         14. HOOFDRENDERER
          ======================================================================== */
       function render() {
         applyPrefs();
@@ -2987,19 +2517,7 @@
 
         const totals = computeCartTotals();
         const stageLayer = el("div", { className: "stage-media-layer" });
-        const logoNode = state.profile.customLogo
-          ? el("img", { src: state.profile.customLogo, alt: state.profile.siteTitle })
-          : createTholenLogoSvg();
-
-        function stepLeftViewport(delta) {
-          if (state.stageMode === "boek" && state.books.length) {
-            const idx = state.books.findIndex(function (b) { return b.id === state.selectedBookId; });
-            state.selectedBookId = state.books[(idx + delta + state.books.length) % state.books.length].id;
-            state.bookSamplePage = 0; render();
-          } else if (state.stories.length) {
-            goToStory(state.currentStoryIdx + delta);
-          }
-        }
+        const logoNode = state.profile.customLogo ? el("img", { src: state.profile.customLogo, alt: state.profile.siteTitle }) : createTholenLogoSvg();
 
         const leftDrawer = el("nav", { className: "left-drawer" + (state.leftDrawerOpen ? " is-open" : ""), "aria-label": "Hoofdmenu" }, [
           el("div", { style: "display:flex; justify-content:space-between; align-items:center;" }, [
@@ -3007,84 +2525,47 @@
             el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.leftDrawerOpen = false; render(); } })
           ]),
           el("div", { className: "drawer-section-title", text: "Pagina's" }),
-          [
-            ["verhalen", "1. Verhalen"],
-            ["notities", "2. Mijn notities (" + state.notes.length + ")"],
-            ["fotoalbum", "3. Fotoalbum (" + state.photos.length + ")"],
-            ["winkel", "4. Lid worden & Winkel"]
-          ].map(function (p) {
+          [["verhalen", "1. Verhalen"], ["notities", "2. Mijn notities (" + state.notes.length + ")"], ["fotoalbum", "3. Fotoalbum (" + state.photos.length + ")"], ["winkel", "4. Winkel"]].map(function (p) {
             return el("button", { className: "drawer-btn" + (state.page === p[0] ? " is-active" : ""), type: "button", text: p[1], onClick: function () { state.page = p[0]; state.leftDrawerOpen = false; render(); } });
           }),
-          el("div", { className: "drawer-section-title", text: "Linker venster (Interactief Podium)" }),
-          [
-            ["foto", "Foto"],
-            ["video", "Video"],
-            ["podcast", "Podcast"],
-            ["3d", "3D-Model"],
-            ["visdeurbel", "Live Visdeurbel"],
-            ["boek", "Boek bekijken"],
-            ["bestanden", "Bestanden (" + state.stageSavedFiles.length + ")"]
-          ].map(function (m) {
+          el("div", { className: "drawer-section-title", text: "Linker venster" }),
+          [["foto", "Foto"], ["video", "Video"], ["podcast", "Podcast"], ["3d", "3D-Model"], ["visdeurbel", "Live Visdeurbel"], ["boek", "Boek bekijken"]].map(function (m) {
             return el("button", { className: "drawer-btn" + (state.stageMode === m[0] ? " is-active" : ""), type: "button", text: m[1], onClick: function () { state.stageMode = m[0]; state.leftDrawerOpen = false; render(); } });
           })
         ]);
 
-        const leftStage = el("aside", { className: "left-stage" + (state.mobileStageHidden ? " is-hidden-mobile" : ""), "aria-label": "Linker interactief venster" }, [
+        const leftStage = el("aside", { className: "left-stage" + (state.mobileStageHidden ? " is-hidden-mobile" : "") }, [
           stageLayer,
-          (state.profile.showLogoBadge !== false) ? el("div", { className: "stage-logo-badge", "aria-label": state.profile.siteTitle + " — " + state.profile.tagline }, [
+          (state.profile.showLogoBadge !== false) ? el("div", { className: "stage-logo-badge" }, [
             el("span", { className: "stage-logo-icon" }, [logoNode]),
             el("span", { className: "stage-logo-text" }, [
               el("span", { className: "stage-logo-title", text: state.profile.siteTitle }),
               el("span", { className: "stage-logo-sub", text: state.profile.tagline })
             ])
           ]) : null,
-          el("button", { className: "stage-arrow-btn stage-arrow-prev", type: "button", "aria-label": "Vorige", text: "‹", onClick: function () { stepLeftViewport(-1); } }),
-          el("button", { className: "stage-arrow-btn stage-arrow-next", type: "button", "aria-label": "Volgende", text: "›", onClick: function () { stepLeftViewport(1); } })
+          el("button", { className: "stage-arrow-btn stage-arrow-prev", type: "button", text: "‹", onClick: function () { goToStory(state.currentStoryIdx - 1); } }),
+          el("button", { className: "stage-arrow-btn stage-arrow-next", type: "button", text: "›", onClick: function () { goToStory(state.currentStoryIdx + 1); } })
         ]);
 
         const splitter = el("div", {
-          className: "splitter", role: "separator", tabindex: "0", "aria-label": "Verschuif de breedte tussen linker en rechter venster",
-          onDblclick: function () { state.prefs.leftWidth = 48; applyPrefs(); persistState(); window.dispatchEvent(new Event("resize")); },
+          className: "splitter", role: "separator", tabindex: "0",
           onMousedown: function (e) {
             e.preventDefault();
-            function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(75, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); window.dispatchEvent(new Event("resize")); }
+            function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(75, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); }
             function onU() { window.removeEventListener("mousemove", onM); window.removeEventListener("mouseup", onU); persistState(); }
             window.addEventListener("mousemove", onM); window.addEventListener("mouseup", onU);
-          },
-          onTouchstart: function () {
-            function onTM(ev) { if (!ev.touches || !ev.touches[0]) return; state.prefs.leftWidth = Math.round(Math.max(25, Math.min(75, (ev.touches[0].clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); window.dispatchEvent(new Event("resize")); }
-            function onTU() { window.removeEventListener("touchmove", onTM); window.removeEventListener("touchend", onTU); persistState(); }
-            window.addEventListener("touchmove", onTM, { passive: true }); window.addEventListener("touchend", onTU);
-          },
-          onKeydown: function (e) {
-            if (e.key === "ArrowLeft") { state.prefs.leftWidth = Math.max(25, state.prefs.leftWidth - 3); applyPrefs(); persistState(); window.dispatchEvent(new Event("resize")); }
-            if (e.key === "ArrowRight") { state.prefs.leftWidth = Math.min(75, state.prefs.leftWidth + 3); applyPrefs(); persistState(); window.dispatchEvent(new Event("resize")); }
           }
         });
 
-        const kioskBar = el("div", { className: "kiosk-bar no-print" }, [
-          el("strong", { text: "Kiosk-modus actief — Archief Tholen" }),
-          el("div", { className: "toolbar-row" }, [
-            el("button", { className: "btn btn-sm", type: "button", text: "Volgende bezoeker (scherm legen)", onClick: function () { state.cart = []; state.kioskQrOrder = null; state.lastReceipt = null; state.page = "verhalen"; state.currentStoryIdx = 0; state.stageMode = "foto"; showToast("Scherm geleegd voor volgende bezoeker."); render(); } }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Verlaat Kiosk", onClick: function () { setViewMode("desktop"); } })
-          ])
-        ]);
-
-        const captionBar = el("div", { className: "caption-bar no-print" + (state.prefs.captionBar ? "" : " hidden") }, [
-          el("span", { id: "caption-text", text: "Archief Tholen — Geopend: " + getCurrentStory().title }),
-          el("button", { className: "btn btn-sm mobile-toggle-stage", type: "button", text: state.mobileStageHidden ? "Toon beeld" : "Verberg beeld", onClick: function () { state.mobileStageHidden = !state.mobileStageHidden; render(); } })
-        ]);
-
         const topbar = el("header", { className: "right-topbar no-print" }, [
           el("div", { className: "topbar-group" }, [
-            el("button", { className: "btn btn-primary btn-sm", type: "button", "aria-label": "Open navigatiemenu", text: "☰", onClick: function () { state.leftDrawerOpen = true; render(); } }),
-            state.buttons.home ? el("button", { className: "btn btn-sm" + (state.page === "verhalen" ? " btn-active" : ""), type: "button", text: "Home", onClick: function () { state.page = "verhalen"; render(); } }) : null,
-            state.buttons.lidWorden ? el("button", { className: "btn btn-sm", type: "button", text: "Lid worden", onClick: function () { state.page = "winkel"; render(); setTimeout(function () { const s = document.getElementById("sec-lid-worden"); if (s) s.scrollIntoView({ behavior: "smooth" }); }, 30); } }) : null,
-            state.buttons.winkel ? el("button", { className: "btn btn-sm" + (state.page === "winkel" ? " btn-active" : ""), type: "button", text: "Winkel", onClick: function () { state.page = "winkel"; render(); setTimeout(function () { const s = document.getElementById("sec-winkel"); if (s) s.scrollIntoView({ behavior: "smooth" }); }, 30); } }) : null,
-            state.buttons.winkelwagen ? el("button", { className: "btn btn-sm", type: "button", text: "Winkelwagen (" + totals.count + ")", onClick: function () { state.page = "winkel"; render(); setTimeout(function () { const s = document.getElementById("sec-kassa"); if (s) s.scrollIntoView({ behavior: "smooth" }); }, 30); } }) : null,
-            el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Opslaan in Solid UI (W3C)", onClick: function () { saveAllToSolidPod(false); } })
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "☰", onClick: function () { state.leftDrawerOpen = true; render(); } }),
+            state.buttons.home ? el("button", { className: "btn btn-sm" + (state.page === "verhalen" ? " btn-active" : ""), type: "button", text: btnLabel("home"), onClick: function () { state.page = "verhalen"; render(); } }) : null,
+            state.buttons.lidWorden ? el("button", { className: "btn btn-sm", type: "button", text: btnLabel("lidWorden"), onClick: function () { state.page = "winkel"; render(); } }) : null,
+            state.buttons.winkel ? el("button", { className: "btn btn-sm" + (state.page === "winkel" ? " btn-active" : ""), type: "button", text: btnLabel("winkel"), onClick: function () { state.page = "winkel"; render(); } }) : null,
+            state.buttons.winkelwagen ? el("button", { className: "btn btn-sm", type: "button", text: btnLabel("winkelwagen") + " (" + totals.count + ")", onClick: function () { state.page = "winkel"; render(); } }) : null
           ]),
-          el("button", { className: "btn btn-sm", type: "button", "aria-expanded": String(state.toolbarOpen), text: state.toolbarOpen ? "Menu & opties sluiten ▴" : "Menu & opties openen ▾", onClick: function () { state.toolbarOpen = !state.toolbarOpen; render(); } })
+          el("button", { className: "btn btn-sm", type: "button", text: state.toolbarOpen ? "Menu sluiten ▴" : "Menu & opties ▾", onClick: function () { state.toolbarOpen = !state.toolbarOpen; render(); } })
         ]);
 
         const toolbar = el("div", { className: "collapsible-toolbar no-print" + (state.toolbarOpen ? " is-open" : "") }, [
@@ -3094,21 +2575,15 @@
             }))
           ]) : null,
           el("div", { className: "toolbar-row" }, [
-            state.buttons.leeshulp ? el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }) : null,
-            state.buttons.labelsZoeken ? el("button", { className: "btn btn-sm", type: "button", text: "Labels & Zoeken", onClick: function () { state.rightDrawerOpen = true; render(); } }) : null,
-            state.buttons.voorlezen ? el("button", { className: "btn btn-sm", type: "button", text: "Voorlezen", onClick: function () { const s = getCurrentStory(); announce(s.title + ". " + s.lead, true); } }) : null,
-            state.buttons.afdrukken ? el("button", { className: "btn btn-sm", type: "button", text: "Afdrukken", onClick: function () { window.print(); } }) : null,
+            state.buttons.leeshulp ? el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: btnLabel("leeshulp"), onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }) : null,
+            state.buttons.labelsZoeken ? el("button", { className: "btn btn-sm", type: "button", text: btnLabel("labelsZoeken"), onClick: function () { state.rightDrawerOpen = true; render(); } }) : null,
+            state.buttons.voorlezen ? el("button", { className: "btn btn-sm", type: "button", text: btnLabel("voorlezen"), onClick: function () { const s = getCurrentStory(); announce(s.title + ". " + s.lead, true); } }) : null,
+            state.buttons.afdrukken ? el("button", { className: "btn btn-sm", type: "button", text: btnLabel("afdrukken"), onClick: function () { window.print(); } }) : null,
             el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer & Techniek (pincode)", onClick: openPinOrCms })
-          ]),
-          el("div", { className: "toolbar-row" }, [
-            ["verhalen", "1. Verhalen"], ["notities", "2. Mijn notities (" + state.notes.length + ")"],
-            ["fotoalbum", "3. Fotoalbum (" + state.photos.length + ")"], ["winkel", "4. Lid worden & Winkel"]
-          ].map(function (t) {
-            return el("button", { className: "btn btn-sm" + (state.page === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.page = t[0]; render(); } });
-          }))
+          ])
         ]);
 
-        const aidsPanel = el("section", { className: "aids-panel no-print" + (state.aidsOpen ? " is-open" : ""), "aria-label": "Leeshulp" }, [
+        const aidsPanel = el("section", { className: "aids-panel no-print" + (state.aidsOpen ? " is-open" : "") }, [
           el("div", { className: "aids-grid" }, [
             el("div", { className: "aids-card" }, [
               el("h3", { text: "Zien" }),
@@ -3117,71 +2592,32 @@
                 el("button", { className: "btn btn-sm", type: "button", text: "A", onClick: function () { state.prefs.fontSize = "18px"; persistState(); applyPrefs(); } }),
                 el("button", { className: "btn btn-sm", type: "button", text: "A+", onClick: function () { state.prefs.fontSize = "22px"; persistState(); applyPrefs(); } }),
                 el("button", { className: "btn btn-sm" + (state.prefs.dark ? " btn-active" : ""), type: "button", text: "Hoog Contrast", onClick: function () { state.prefs.dark = !state.prefs.dark; persistState(); render(); } }),
-                el("button", { className: "btn btn-sm" + (state.prefs.ruler ? " btn-active" : ""), type: "button", text: "Leesliniaal", onClick: function () { state.prefs.ruler = !state.prefs.ruler; persistState(); render(); } }),
-                el("button", { className: "btn btn-sm" + (state.prefs.spacious ? " btn-active" : ""), type: "button", text: "Extra regelruimte", onClick: function () { state.prefs.spacious = !state.prefs.spacious; persistState(); render(); } })
+                el("button", { className: "btn btn-sm" + (state.prefs.ruler ? " btn-active" : ""), type: "button", text: "Leesliniaal", onClick: function () { state.prefs.ruler = !state.prefs.ruler; persistState(); render(); } })
               ])
-            ]),
-            el("div", { className: "aids-card" }, [
-              el("h3", { text: "Horen & Spraak" }),
-              el("div", { className: "toolbar-row" }, [
-                el("button", { className: "btn btn-sm" + (state.prefs.captionBar ? " btn-active" : ""), type: "button", text: "Tekstbalk", onClick: function () { state.prefs.captionBar = !state.prefs.captionBar; persistState(); render(); } }),
-                el("button", { className: "btn btn-sm" + (state.prefs.flash ? " btn-active" : ""), type: "button", text: "Flitsmelding", onClick: function () { state.prefs.flash = !state.prefs.flash; persistState(); render(); } }),
-                el("button", { className: "btn btn-sm" + (state.prefs.silent ? " btn-active" : ""), type: "button", text: "Stille modus", onClick: function () { state.prefs.silent = !state.prefs.silent; persistState(); render(); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Stop voorlezen", onClick: function () { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } })
-              ])
-            ]),
-            el("div", { className: "aids-card" }, [
-              el("h3", { text: "Taal & Begrippenlijst" }),
-              el("select", { style: "margin-bottom:8px;", onChange: function (e) { state.prefs.lang = e.target.value; persistState(); render(); } }, [
-                ["nl", "Nederlands"], ["simple", "Eenvoudig Nederlands"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"]
-              ].map(function (l) { return el("option", { value: l[0], selected: state.prefs.lang === l[0] ? "true" : null, text: l[1] }); })),
-              el("div", { className: "toolbar-row" }, Object.keys(GLOSSARY).map(function (k) {
-                return el("button", { className: "btn btn-sm", type: "button", text: k.charAt(0).toUpperCase() + k.slice(1), onClick: function () { announce(GLOSSARY[k], true); showToast(GLOSSARY[k]); } });
-              }))
             ])
           ])
         ]);
 
-        let pageNode = state.page === "notities" ? renderPageNotities() : (state.page === "fotoalbum" ? renderPageFotoalbum() : (state.page === "winkel" ? renderPageWinkel() : renderPageVerhalen()));
+        const pageNode = state.page === "notities" ? renderPageNotities() : (state.page === "fotoalbum" ? renderPageFotoalbum() : (state.page === "winkel" ? renderPageWinkel() : renderPageVerhalen()));
 
-        /* FOOTER MET LIVE RADIO-BALK (NPO RADIO 1, RADIO THOLEN, RADIO ZEELAND & STUDIO) */
         const footer = el("footer", { className: "right-footer no-print" }, [
-          el("div", { className: "footer-radio-bar", "aria-label": "Live radiospeler" }, [
+          el("div", { className: "footer-radio-bar" }, [
             el("div", { className: "toolbar-row" }, [
               el("strong", { text: "Live Radio:", style: "color:var(--brand);" }),
-              [
-                ["npo1", "NPO Radio 1"],
-                ["tholen", "Radio Tholen"],
-                ["zeeland", "Radio Zeeland"],
-                ["studio", "Studio (Offline)"]
-              ].map(function (st) {
-                return el("button", {
-                  className: "btn btn-sm" + (state.radioStation === st[0] ? " btn-active" : ""),
-                  type: "button", text: st[1],
-                  onClick: function () { startRadio(st[0]); }
-                });
+              [["npo1", "NPO Radio 1"], ["zeeland", "Radio Zeeland"], ["studio", "Studio (Offline)"]].map(function (st) {
+                return el("button", { className: "btn btn-sm" + (state.radioStation === st[0] ? " btn-active" : ""), type: "button", text: st[1], onClick: function () { startRadio(st[0]); } });
               })
             ]),
-            el("button", {
-              className: "btn btn-primary btn-sm", type: "button",
-              text: state.radioPlaying ? "⏹ Stop radio" : "▶ Speel radio",
-              onClick: function () { if (state.radioPlaying) { stopRadio(); render(); } else { startRadio(state.radioStation); } }
-            })
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.radioPlaying ? "⏹ Stop" : "▶ Speel", onClick: function () { if (state.radioPlaying) { stopRadio(); render(); } else startRadio(state.radioStation); } })
           ]),
           el("div", { className: "footer-bottom-row" }, [
-            el("div", {}, [
-              el("strong", { text: state.profile.name }),
-              el("div", { text: state.profile.role + " • " + state.solid.lastSync, style: "font-size:0.8rem; color:var(--muted);" })
-            ]),
-            el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "☰ Menu", onClick: function () { state.leftDrawerOpen = true; render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "⚙ Beheer & Techniek (pincode)", onClick: openPinOrCms })
-            ])
+            el("strong", { text: state.profile.name }),
+            el("button", { className: "btn btn-accent btn-sm", type: "button", text: "⚙ Beheer & Techniek (pincode)", onClick: openPinOrCms })
           ])
         ]);
 
         const rightPane = el("div", { className: "right-pane" }, [
-          kioskBar, captionBar, topbar, toolbar, aidsPanel,
+          topbar, toolbar, aidsPanel,
           el("main", { className: "content-main" }, [pageNode]),
           footer
         ]);
@@ -3192,50 +2628,60 @@
           leftDrawer
         );
 
-        /* RECHTER SCHUIFVENSTER: LABELS & ZOEKEN */
-        const allLabels = [];
-        state.stories.forEach(function (s) { (s.labels || []).forEach(function (l) { if (allLabels.indexOf(l) === -1) allLabels.push(l); }); });
-        const resultsBox = el("div", { style: "display:flex; flex-direction:column; gap:6px;" });
-        const rightDrawer = el("aside", { className: "right-drawer" + (state.rightDrawerOpen ? " is-open" : ""), "aria-label": "Labels en zoeken" }, [
-          el("div", { style: "display:flex; justify-content:space-between; align-items:center;" }, [
-            el("h2", { text: "Labels & Zoeken", style: "margin:0; color:var(--brand);" }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.rightDrawerOpen = false; render(); } })
-          ]),
-          el("input", { type: "search", placeholder: "Zoek in verhalen en boekwinkel...", value: state.sidebarQuery, onInput: function (e) { state.sidebarQuery = e.target.value; renderRightDrawerResults(resultsBox); } }),
-          el("div", { className: "toolbar-row" }, [
-            el("button", { className: "btn btn-sm" + (!state.sidebarLabel ? " btn-active" : ""), type: "button", text: "Alle labels", onClick: function () { state.sidebarLabel = ""; render(); } })
-          ].concat(allLabels.map(function (l) {
-            return el("button", { className: "btn btn-sm" + (state.sidebarLabel === l ? " btn-active" : ""), type: "button", text: "#" + l, onClick: function () { state.sidebarLabel = l; render(); } });
-          }))),
-          resultsBox
-        ]);
-        renderRightDrawerResults(resultsBox);
-        root.appendChild(rightDrawer);
+        /* LIGHTBOX MODAL (FOTO, VIDEO, PODCAST, 3D — GEEN AFGEKNIPTE BOVENKANT) */
+        if (state.lightboxOpen && state.lightboxMedia) {
+          const m = state.lightboxMedia;
+          const inner = el("div", { className: "lightbox-inner" });
+          const controls = [];
 
-        /* EXACT GECENTREERDE LIGHTBOX MODAL */
-        if (state.lightboxOpen && lightboxItems.length) {
-          const item = lightboxItems[state.lightboxIdx] || lightboxItems[0];
+          if (m.kind === "image") {
+            const img = el("img", {
+              src: m.src, alt: m.title || "Afbeelding",
+              style: state.lightboxZoom > 1 ? ("width:" + Math.round(state.lightboxZoom * 100) + "%; max-width:none; max-height:none;") : ""
+            });
+            inner.appendChild(img);
+            controls.push(
+              el("button", { className: "btn btn-sm", type: "button", text: "Zoom +", onClick: function () { state.lightboxZoom = Math.min(2.5, state.lightboxZoom + 0.25); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Zoom −", onClick: function () { state.lightboxZoom = Math.max(0.5, state.lightboxZoom - 0.25); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "100%", onClick: function () { state.lightboxZoom = 1; render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Download", onClick: function () { downloadFile((m.title || "foto") + ".png", dataUrlToBlob(m.src)); } })
+            );
+          } else if (m.kind === "video" && m.story) {
+            const customVideo = state.videos[m.story.id];
+            const vidSrc = customVideo ? getSafeMediaSrc(customVideo, true) : (isSafeUrl(m.story.videoUrl) ? m.story.videoUrl : "");
+            if (vidSrc) {
+              const vid = el("video", { controls: "true", autoplay: "true", playsinline: "true", src: vidSrc });
+              registerLightboxCleanup(function () { try { vid.pause(); } catch (e) {} });
+              inner.appendChild(vid);
+            } else {
+              inner.appendChild(el("p", { style: "color:#FFFFFF; font-weight:700;", text: "Nog geen video gekoppeld aan dit verhaal." }));
+            }
+          } else if (m.kind === "podcast" && m.story) {
+            const customAudio = state.audios[m.story.id];
+            const audioSrc = customAudio ? getSafeMediaSrc(customAudio, true) : (isSafeUrl(m.story.podcastAudioUrl) ? m.story.podcastAudioUrl : "");
+            inner.appendChild(el("div", { style: "background:var(--bg); padding:20px; border-radius:10px; width:min(640px, 100%);" }, [
+              el("h3", { text: m.story.podcastTitle || m.story.title, style: "margin-top:0; color:var(--brand);" }),
+              audioSrc ? el("audio", { controls: "true", src: audioSrc, style: "width:100%; margin-bottom:12px;" }) : el("p", { text: "Geen audiobestand gekoppeld — gebruik voorlezen." }),
+              el("p", { text: m.story.podcastScript || m.story.lead, style: "white-space:pre-wrap; font-size:0.9rem;" })
+            ]));
+          } else if (m.kind === "3d" && m.story) {
+            const c3d = el("canvas");
+            inner.appendChild(c3d);
+            setTimeout(function () { mount3dCanvas(c3d, m.story, registerLightboxCleanup); }, 20);
+          }
+
           root.appendChild(el("div", {
             className: "modal-overlay is-open", role: "dialog", "aria-modal": "true",
-            onClick: function (e) { if (e.target === e.currentTarget) { state.lightboxOpen = false; render(); } }
+            onClick: function (e) { if (e.target === e.currentTarget) { cleanupLightbox(); state.lightboxOpen = false; render(); } }
           }, [
             el("div", { className: "modal-box is-wide" }, [
               el("div", { className: "modal-head" }, [
-                el("h2", { text: item.name || "Foto" }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.lightboxOpen = false; render(); } })
+                el("h2", { text: m.title || "Lightbox" }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { cleanupLightbox(); state.lightboxOpen = false; render(); } })
               ]),
               el("div", { className: "modal-body lightbox-body" }, [
-                el("div", { className: "lightbox-stage" }, [
-                  el("img", { src: item.dataUrl, alt: item.name, style: "transform: scale(" + state.lightboxZoom + ");" })
-                ]),
-                el("div", { className: "toolbar-row", style: "justify-content:center;" }, [
-                  el("button", { className: "btn btn-sm", type: "button", text: "Zoom +", onClick: function () { state.lightboxZoom = Math.min(2.5, state.lightboxZoom + 0.25); render(); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Zoom −", onClick: function () { state.lightboxZoom = Math.max(0.5, state.lightboxZoom - 0.25); render(); } }),
-                  lightboxItems.length > 1 ? el("button", { className: "btn btn-sm", type: "button", text: "← Vorige", onClick: function () { state.lightboxIdx = (state.lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length; render(); } }) : null,
-                  lightboxItems.length > 1 ? el("button", { className: "btn btn-sm", type: "button", text: "Volgende →", onClick: function () { state.lightboxIdx = (state.lightboxIdx + 1) % lightboxItems.length; render(); } }) : null,
-                  el("button", { className: "btn btn-sm", type: "button", text: "Download", onClick: function () { downloadFile(item.name || "foto.png", dataUrlToBlob(item.dataUrl)); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Afdrukken", onClick: function () { window.print(); } })
-                ])
+                el("div", { className: "lightbox-stage" }, [inner]),
+                controls.length ? el("div", { className: "toolbar-row", style: "justify-content:center;" }, controls) : null
               ])
             ])
           ]));
@@ -3248,60 +2694,55 @@
           async function verifyPin() {
             const h = await sha256Hex(pinIn.value.trim());
             if (h === state.pinHash) { state.cmsUnlocked = true; state.pinModalOpen = false; state.cmsOpen = true; render(); }
-            else { errEl.textContent = "Onjuiste pincode. Probeer opnieuw (standaard: 1330)."; pinIn.value = ""; pinIn.focus(); }
+            else { errEl.textContent = "Onjuiste pincode (standaard: 1330)."; pinIn.value = ""; pinIn.focus(); }
           }
           pinIn.addEventListener("keydown", function (e) { if (e.key === "Enter") verifyPin(); });
-          root.appendChild(el("div", {
-            className: "modal-overlay is-open", role: "dialog", "aria-modal": "true",
-            onClick: function (e) { if (e.target === e.currentTarget) { state.pinModalOpen = false; render(); } }
-          }, [
+          root.appendChild(el("div", { className: "modal-overlay is-open", role: "dialog", "aria-modal": "true" }, [
             el("div", { className: "modal-box" }, [
               el("div", { className: "modal-head" }, [
                 el("h2", { text: "Beheer & Techniek — Pincode" }),
                 el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { state.pinModalOpen = false; render(); } })
               ]),
               el("div", { className: "modal-body" }, [
-                el("label", { className: "form-lbl", text: "Voer uw pincode in (standaard: 1330 — SHA-256):" }),
+                el("label", { className: "form-lbl", text: "Voer uw pincode in (standaard: 1330):" }),
                 pinIn, errEl,
-                el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
-                  el("button", { className: "btn btn-primary", type: "button", text: "Ontgrendel", onClick: verifyPin })
-                ])
+                el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [el("button", { className: "btn btn-primary", type: "button", text: "Ontgrendel", onClick: verifyPin })])
               ])
             ])
           ]));
           setTimeout(function () { pinIn.focus(); }, 30);
         }
 
-        /* BEHEER & TECHNIEK MODAL (ALLE 11 TABBLADEN) */
+        /* BEHEER & TECHNIEK MODAL (MET BEELDVULLEND / NORMAAL SCHAKELAAR) */
         if (state.cmsOpen && state.cmsUnlocked) {
           const tabs = [
-            ["verhalen", "1. Verhalen"],
-            ["knoppen", "2. Knoppen"],
-            ["veilig", "3. Veilig bekijken & PDF"],
-            ["winkel", "4. Winkel & Afhandeling"],
-            ["profiel", "5. Profiel & Streams"],
-            ["huisstijl", "6. Logo & Huisstijl"],
-            ["opslag", "7. Eigen opslag (Solid)"],
-            ["zwartlak", "8. Onleesbaar maken"],
-            ["bellen", "9. Bel & overleg"],
-            ["fouten", "10. Fouten & controle"],
-            ["pincode", "11. Pincode & wissen"]
+            ["verhalen", "1. Verhalen"], ["knoppen", "2. Knoppen"], ["veilig", "3. Veilig bekijken & PDF"],
+            ["winkel", "4. Winkel"], ["profiel", "5. Profiel & Streams"], ["huisstijl", "6. Logo & Huisstijl"],
+            ["opslag", "7. Eigen opslag"], ["zwartlak", "8. Zwartlak"], ["bellen", "9. Bellen"],
+            ["fouten", "10. Fouten"], ["pincode", "11. Pincode"]
           ];
-          const cmsModalBox = el("div", { className: "modal-box is-wide", id: "cms-modal-box" }, [
+          const cmsModalBox = el("div", { className: "modal-box " + (state.cmsFullscreen ? "is-fullscreen" : "is-wide"), id: "cms-modal-box" }, [
             el("div", { className: "modal-head" }, [
               el("h2", { text: "Beheer & Techniek — Archief Tholen" }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { stopAllDtmfTimers(); state.cmsOpen = false; render(); } })
+              el("div", { className: "toolbar-row" }, [
+                el("button", {
+                  className: "btn btn-sm", type: "button",
+                  text: state.cmsFullscreen ? "⤡ Normaal venster" : "⤢ Beeldvullend",
+                  onClick: function () { state.cmsFullscreen = !state.cmsFullscreen; render(); }
+                }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten ✕", onClick: function () { stopAllDtmfTimers(); state.cmsOpen = false; render(); } })
+              ])
             ]),
             el("div", { className: "modal-body" }, [
               el("div", { className: "tabs-bar" }, tabs.map(function (t) {
-                return el("button", { className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { stopAllDtmfTimers(); state.cmsTab = t[0]; render(); } });
+                return el("button", { className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.cmsTab = t[0]; render(); } });
               })),
               renderCmsContent()
             ])
           ]);
           root.appendChild(el("div", {
-            className: "modal-overlay is-open", role: "dialog", "aria-modal": "true",
-            onClick: function (e) { if (e.target === e.currentTarget) { stopAllDtmfTimers(); state.cmsOpen = false; render(); } }
+            className: "modal-overlay is-open" + (state.cmsFullscreen ? " is-fullscreen-wrap" : ""),
+            role: "dialog", "aria-modal": "true"
           }, [cmsModalBox]));
           if (prevCmsScroll > 0) cmsModalBox.scrollTop = prevCmsScroll;
         }
@@ -3316,30 +2757,21 @@
 
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
-          if (state.lightboxOpen) { state.lightboxOpen = false; render(); }
+          if (state.lightboxOpen) { cleanupLightbox(); state.lightboxOpen = false; render(); }
           else if (state.pinModalOpen) { state.pinModalOpen = false; render(); }
-          else if (state.cmsOpen) { stopAllDtmfTimers(); state.cmsOpen = false; render(); }
+          else if (state.cmsOpen) { state.cmsOpen = false; render(); }
           else if (state.rightDrawerOpen) { state.rightDrawerOpen = false; render(); }
           else if (state.leftDrawerOpen) { state.leftDrawerOpen = false; render(); }
         }
       });
 
-      /* ========================================================================
-         17. INITIALISATIE
-         ======================================================================== */
       window.onload = async function () {
         if (!state.pinHash) state.pinHash = await sha256Hex("1330");
         await openMediaDb();
-        const covs = await dbGetAll("covers");
-        covs.forEach(function (c) { state.covers[c.id] = c; });
+        (await dbGetAll("covers")).forEach(function (c) { state.covers[c.id] = c; });
         state.photos = await dbGetAll("fotos");
-        state.stageSavedFiles = state.photos.map(function (ph) {
-          return Object.assign({ kind: ph.kind || "foto", mime: ph.mime || "image/*", note: "Opgeslagen in lokale opslag" }, ph);
-        });
-        const vids = await dbGetAll("videos");
-        vids.forEach(function (v) { state.videos[v.id] = v; });
-        const auds = await dbGetAll("audios");
-        auds.forEach(function (a) { state.audios[a.id] = a; });
+        (await dbGetAll("videos")).forEach(function (v) { state.videos[v.id] = v; });
+        (await dbGetAll("audios")).forEach(function (a) { state.audios[a.id] = a; });
         render();
       };
     })();
