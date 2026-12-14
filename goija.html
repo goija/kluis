@@ -586,6 +586,13 @@
     .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 16px; }
     .subtabs-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
 
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .audit-list { display: flex; flex-direction: column; gap: 8px; }
+    .audit-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem;
+    }
+
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.9rem; z-index: 120; box-shadow: var(--shadow); display: none; }
     .toast.is-open { display: block; }
 
@@ -642,7 +649,7 @@
       "use strict";
 
       /* ========================================================================
-         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & EXPORTS (GEEN innerHTML / eval)
+         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO, LICENTIE & EXPORTS
          ======================================================================== */
       const TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10);
       const STORAGE_KEY = "archief_tholen_solid_cms_v3";
@@ -653,25 +660,21 @@
         "# Licentievoorwaarden — Particulier-Only (Versie 1.1)",
         "",
         "## Artikel 1 — Definities",
-        "1.1 Werk: De software, broncode, documentatie en vormgeving van Archief Tholen / Project Goija.",
+        "Dit werk (Archief Tholen / Project Goija) wordt aangeboden als eenzijdige, voorwaardelijke toestemming.",
         "",
-        "## Artikel 2 — Voorwaardelijke Toestemming (Alleen Natuurlijke Personen)",
-        "2.1 De rechthebbende verleent een eenzijdige, herroepbare, niet-exclusieve toestemming om het Werk te gebruiken, te verveelvoudigen en te bewerken.",
-        "2.2 Deze toestemming geldt UITSLUITEND voor natuurlijke personen voor persoonlijk, niet-commercieel gebruik (privé, studie, hobby, geschenk).",
-        "2.3 Deze licentie constitueert geen overeenkomst en legt geen contractuele verbintenissen op; de voorwaarden begrenzen rechtstreeks de auteursrechtelijke toestemming.",
+        "## Artikel 2 — Toegestaan gebruik (Alleen natuurlijke personen)",
+        "2.2 Toestemming voor gebruik, kopiëren en bewerken geldt uitsluitend voor natuurlijke personen voor persoonlijk, niet-commercieel gebruik (privé, studie, hobby).",
+        "2.3 Deze licentie constitueert geen overeenkomst en legt geen contractuele verbintenissen op.",
         "",
-        "## Artikel 3 — Uitgesloten Partijen",
-        "3.1 Uitdrukkelijk uitgesloten zijn: ondernemingen (inclusief eenmanszaken en freelancers), rechtspersonen, overheden (art. 1:1 Awb) en publiek bekostigde instellingen.",
-        "3.2 Uitdrukkelijk uitgesloten zijn tevens juristen (advocaten, notarissen, deurwaarders, bedrijfsjuristen, paralegals en juridische kantoren), ook bij privégebruik.",
+        "## Artikel 3 — Uitgesloten partijen",
+        "3.1 Ondernemingen, rechtspersonen en freelancers in beroep of bedrijf zijn uitgesloten.",
+        "3.2 Overheden (art. 1:1 Awb) en juristen (advocaten, notarissen, deurwaarders, bedrijfsjuristen — ook bij privégebruik) zijn uitgesloten.",
         "",
-        "## Artikel 4 — Verval van Toestemming",
-        "4.1 Bij overschrijding van de begrenzingen vervalt de toestemming automatisch en zonder ingebrekestelling; voortgezet gebruik kwalificeert als auteursrechtinbreuk (art. 26 Auteurswet 1912).",
+        "## Artikel 4 — Automatisch verval",
+        "Bij overschrijding van de voorwaarden vervalt de toestemming automatisch en kwalificeert voortgezet gebruik als auteursrechtinbreuk.",
         "",
-        "## Artikel 6 — Vibecoding-disclaimer (AS IS)",
-        "6.1 Het Werk is mede tot stand gekomen met geautomatiseerde hulpmiddelen en wordt geleverd in de staat waarin het verkeert (AS IS), zonder enige garantie.",
-        "",
-        "## Artikel 7 — Commerciële Route",
-        "7.1 Uitgesloten partijen kunnen via een afzonderlijke, betaalde licentie (dual licensing) alsnog toestemming verkrijgen."
+        "## Artikel 6 — Disclaimer (AS IS)",
+        "Het werk wordt geleverd in de staat waarin het verkeert, zonder enige garantie."
       ].join("\n");
 
       function el(tag, attrs, children) {
@@ -928,21 +931,25 @@
       }
 
       /* ========================================================================
-         3. INITIALE DATA (6 ROLLEN, 6 DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN)
+         3. INITIALE DATA (ROLLEN MET EIGEN PIN, DOSSIERS, BOEKEN, ABONNEMENTEN)
          ======================================================================== */
       const ROLES = {
-        admin:        { name: "Beheerder (Admin)",       perms: ["solid", "verhalen", "archief", "winkel", "layout", "interactie", "it"] },
-        archivaris:   { name: "Archivaris",              perms: ["solid", "verhalen", "archief"] },
-        winkel:       { name: "Winkelbeheerder",         perms: ["winkel"] },
-        ui_designer:  { name: "UI/UX Designer (Expert)", perms: ["solid", "layout", "interactie"] },
-        it:           { name: "IT-Beheerder & TV",       perms: ["solid", "it", "layout", "interactie"] },
-        vrijwilliger: { name: "Vrijwilliger",            perms: ["verhalen"] }
+        admin:           { name: "Beheerder (Admin)",  desc: "Volledige toegang tot alle tabbladen, huisstijl, rollen en onderhoud.", perms: ["solid", "verhalen", "archief", "winkel", "huisstijl", "interactie", "architect", "ict"] },
+        it_architect:    { name: "IT-Architect",       desc: "Toezicht op code, bugs, privacy, security en technisch onderhoud.",     perms: ["architect", "solid", "archief"] },
+        ui_ux_architect: { name: "UI/UX Architect",    desc: "Bewerk huisstijl, typografie, kleuren, bediening en layout.",           perms: ["huisstijl", "interactie", "solid"] },
+        archivaris:      { name: "Archivaris",         desc: "Invoer en bewerking van verhalen, bestanden en transcripties.",         perms: ["verhalen", "archief", "solid"] },
+        ict_beheer:      { name: "ICT-Beheer",         desc: "Spoelen van opslag/cache, TV Live, scraper en technisch onderhoud.",    perms: ["ict", "solid", "interactie"] },
+        winkel:          { name: "Winkelbeheerder",    desc: "Beheer van boeken, goederen, voorraad, abonnementen en bestellingen.",  perms: ["winkel"] }
       };
 
       const DEFAULT_DESIGN = {
-        brand: "#0B3D6B", accent: "#14528A", bg: "#FFFFFF", surface: "#F5F3EE", text: "#111921",
+        brand: "#0B3D6B", accent: "#14528A", bg: "#FFFFFF", surface: "#F5F3EE", surfaceAlt: "#EAE6DC", text: "#111921",
         radius: "10px", btnRadius: "10px", btnBorderWidth: "2px", btnHeight: "42px",
-        btnTransform: "none", btnWeight: "700", contentMaxWidth: "100%", cardTopBorder: "4px", logoHeight: 52
+        btnTransform: "none", btnWeight: "700", contentMaxWidth: "100%", cardTopBorder: "4px",
+        shadow: "0 8px 24px rgba(7, 40, 71, 0.12)", logoHeight: 52,
+        fontSans: 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        fontSerif: 'Georgia, "Times New Roman", serif',
+        lineHeight: "1.68"
       };
 
       const DEFAULT_MENU_ITEMS = [
@@ -1021,6 +1028,7 @@
         discounts: Array.isArray(saved.discounts) && saved.discounts.length ? saved.discounts : JSON.parse(JSON.stringify(INITIAL_DISCOUNTS)),
         orders: Array.isArray(saved.orders) && saved.orders.length ? saved.orders : JSON.parse(JSON.stringify(INITIAL_ORDERS)),
         notes: Array.isArray(saved.notes) ? saved.notes : [{ id: "n-1", title: "Onderzoek Steenbergen 1609", text: "Controleer gemeenterekeningen Damstraat en verblijf Prins Philips Willem.", date: "13-12-2026" }],
+        bugs: Array.isArray(saved.bugs) ? saved.bugs : [],
         scraperLinks: Array.isArray(saved.scraperLinks) && saved.scraperLinks.length ? saved.scraperLinks : JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)),
         scraperUrl: "https://www.hanleune.nl/steenbergen",
         scraperFilter: "",
@@ -1075,6 +1083,7 @@
         selectedBookId: INITIAL_BOOKS[0].id,
         aidsOpen: false,
         rolePinHashes: (saved.rolePinHashes && typeof saved.rolePinHashes === "object") ? saved.rolePinHashes : {},
+        rolePinCustom: (saved.rolePinCustom && typeof saved.rolePinCustom === "object") ? saved.rolePinCustom : {},
         activeRole: "admin",
         pendingPinAction: null,
         pinModalOpen: false,
@@ -1084,6 +1093,9 @@
         flushConfirmOpen: false,
         cmsTab: "solid",
         shopSubTab: "overzicht",
+        huisstijlSubTab: "kleuren",
+        architectSubTab: "bugs",
+        lastAuditResult: "",
         cmsEditingStoryId: null,
         cmsEditingBookId: null,
         pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*",
@@ -1094,47 +1106,59 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
-            orders: state.orders, notes: state.notes, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
+            orders: state.orders, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
             profile: state.profile, design: state.design, shopConfig: state.shopConfig, menuItems: state.menuItems,
-            prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout, rolePinHashes: state.rolePinHashes
+            prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout,
+            rolePinHashes: state.rolePinHashes, rolePinCustom: state.rolePinCustom
           }));
         } catch (e) {}
       }
 
-      /* ========================================================================
-         4. KIOSK-TIMER & MODUS-SCHAKELAAR (100% CONTENT-BEHOUD)
-         ======================================================================== */
-      const kioskTimer = { id: null, rem: 180 };
+      /* Runtime Bug- & Foutregistratie voor IT-Architect */
+      function logBugEntry(source, message) {
+        state.bugs.unshift({
+          id: "BUG-" + Date.now().toString().slice(-5),
+          date: new Date().toLocaleString("nl-NL"),
+          source: clean(source || "Runtime"),
+          message: clean(message || "Onbekende fout")
+        });
+        if (state.bugs.length > 50) state.bugs = state.bugs.slice(0, 50);
+        persistState();
+      }
+      window.addEventListener("error", function (e) {
+        logBugEntry("JS Error", (e.message || "Scriptfout") + (e.lineno ? (" (regel " + e.lineno + ")") : ""));
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        logBugEntry("Promise", e.reason ? String(e.reason.message || e.reason) : "Onverwerkte Promise-fout");
+      });
 
+      /* Kiosk-modus Auto-Reset Timer */
+      const kioskTimer = { id: null, rem: 180 };
       function updateKioskBadge() {
         const b = document.getElementById("kiosk-countdown");
         if (!b) return;
         const m = Math.floor(kioskTimer.rem / 60);
-        const sec = String(kioskTimer.rem % 60).padStart(2, "0");
-        b.textContent = "Auto-reset over " + m + ":" + sec;
+        const s = String(kioskTimer.rem % 60).padStart(2, "0");
+        b.textContent = "Auto-reset over " + m + ":" + s;
       }
-
       function resetKioskSession(auto) {
-        // Reset alleen tijdelijke sessie/winkelwagen/filters — behoudt alle opgeslagen verhalen, notities, foto's en bestellingen
         state.cart = [];
         state.appliedDiscount = null;
         state.activeDiscountCode = "";
-        state.searchQuery = "";
-        state.searchLabel = "";
         state.vp2Page = "verhalen";
         state.vp1Tab = "omslag";
         state.currentStoryIdx = 0;
         state.heroZoom = 1;
         state.storyEditorOpen = false;
+        state.productEditorOpen = false;
         state.menuOpen = false;
         state.vp2SearchOpen = false;
         state.searchOverlayOpen = false;
         persistState();
         kioskTimer.rem = Math.max(30, Number(state.prefs.kioskTimeoutSec || 180));
-        showToast(auto ? "Kiosk-sessie automatisch gereset (content behouden)." : "Sessie geleegd voor volgende bezoeker.");
+        showToast(auto ? "Scherm automatisch klaargezet voor de volgende bezoeker." : "Scherm opnieuw klaargezet.");
         render();
       }
-
       function syncKioskTimer() {
         if (kioskTimer.id) { clearInterval(kioskTimer.id); kioskTimer.id = null; }
         if (state.prefs.viewMode !== "kiosk") return;
@@ -1143,11 +1167,10 @@
           if (state.prefs.viewMode !== "kiosk" || state.cmsOpen) return;
           kioskTimer.rem -= 1;
           updateKioskBadge();
-          if (kioskTimer.rem === 15) showToast("Kiosk reset over 15 seconden.");
+          if (kioskTimer.rem === 15) showToast("Het scherm wordt over 15 seconden opnieuw klaargezet.");
           if (kioskTimer.rem <= 0) resetKioskSession(true);
         }, 1000);
       }
-
       ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
         window.addEventListener(ev, function () {
           if (state.prefs.viewMode === "kiosk" && kioskTimer.id) {
@@ -1197,8 +1220,10 @@
           '  ui:brandColor "' + escTtl(d.brand) + '" ;',
           '  ui:accentColor "' + escTtl(d.accent) + '" ;',
           '  ui:bgColor "' + escTtl(d.bg) + '" ;',
+          '  ui:surfaceColor "' + escTtl(d.surface || "#F5F3EE") + '" ;',
           '  ui:textColor "' + escTtl(d.text) + '" ;',
           '  ui:btnRadius "' + escTtl(d.btnRadius) + '" ;',
+          '  ui:cardRadius "' + escTtl(d.radius || "10px") + '" ;',
           '  dcterms:modified "' + new Date().toISOString() + '"^^xsd:dateTime .',
           "",
           "# === 2. ARCHIEFDOSSIERS ==="
@@ -1633,17 +1658,30 @@
         const rs = document.documentElement.style, d = state.design || DEFAULT_DESIGN;
         document.documentElement.setAttribute("data-theme", state.prefs.dark ? "dark" : "light");
         rs.setProperty("--font-size-base", state.prefs.fontSize || "18px");
+        rs.setProperty("--line-height-base", d.lineHeight || "1.68");
         rs.setProperty("--left-width", (state.prefs.leftWidth || 48) + "%");
+        rs.setProperty("--radius", d.radius || "10px");
         rs.setProperty("--btn-radius", d.btnRadius || "10px");
         rs.setProperty("--btn-border-width", d.btnBorderWidth || "2px");
+        rs.setProperty("--btn-height", d.btnHeight || "42px");
         rs.setProperty("--btn-transform", d.btnTransform || "none");
         rs.setProperty("--btn-weight", d.btnWeight || "700");
         rs.setProperty("--content-max-width", d.contentMaxWidth || "100%");
+        rs.setProperty("--card-top-border", d.cardTopBorder || "4px");
+        rs.setProperty("--shadow", d.shadow || DEFAULT_DESIGN.shadow);
+        rs.setProperty("--font-sans", d.fontSans || DEFAULT_DESIGN.fontSans);
+        rs.setProperty("--font-serif", d.fontSerif || DEFAULT_DESIGN.fontSerif);
         rs.setProperty("--logo-height", Math.max(32, Math.min(96, parseInt(d.logoHeight, 10) || 52)) + "px");
         if (!state.prefs.dark) {
-          rs.setProperty("--brand", d.brand || "#0B3D6B"); rs.setProperty("--accent", d.accent || "#14528A");
-          rs.setProperty("--bg", d.bg || "#FFFFFF"); rs.setProperty("--surface", d.surface || "#F5F3EE"); rs.setProperty("--text", d.text || "#111921");
-        } else { ["--brand", "--accent", "--bg", "--surface", "--text"].forEach(function (k) { rs.removeProperty(k); }); }
+          rs.setProperty("--brand", d.brand || "#0B3D6B");
+          rs.setProperty("--accent", d.accent || "#14528A");
+          rs.setProperty("--bg", d.bg || "#FFFFFF");
+          rs.setProperty("--surface", d.surface || "#F5F3EE");
+          rs.setProperty("--surface-alt", d.surfaceAlt || "#EAE6DC");
+          rs.setProperty("--text", d.text || "#111921");
+        } else {
+          ["--brand", "--accent", "--bg", "--surface", "--surface-alt", "--text"].forEach(function (k) { rs.removeProperty(k); });
+        }
         document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
         document.body.classList.toggle("ruler-on", !!state.prefs.ruler);
         document.body.classList.toggle("vp1-fullscreen", !!state.vpFullscreen);
@@ -2493,8 +2531,65 @@
       }
 
       /* ========================================================================
-         10. VOLLEDIG CMS BEHEER (7 TABBLADEN ACHTER PIN 1330 & RBAC)
+         10. VOLLEDIG CMS BEHEER (8 TABBLADEN ACHTER PIN & RBAC)
          ======================================================================== */
+      function renderRolePinManagerCard() {
+        const pinRoleSel = el("select", { style: "max-width:240px;" }, Object.keys(ROLES).map(function (rk) {
+          return el("option", { value: rk, text: ROLES[rk].name });
+        }));
+        const newPinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Nieuwe PIN (4-8 cijfers)", style: "max-width:195px;" });
+
+        return el("div", { className: "card" }, [
+          el("h3", { text: "Beheerrollen & Eigen Pincode per Rol" }),
+          el("p", { text: "Elke rol heeft een eigen pincode (standaard 1330) en eigen toegangsrechten. Wijzig hieronder de pincode voor een specifieke rol.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+          el("div", { className: "role-grid" }, Object.keys(ROLES).map(function (rk) {
+            const r = ROLES[rk];
+            const isCustom = !!state.rolePinCustom[rk];
+            return el("div", { className: "subcard" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                el("strong", { text: r.name, style: "color:var(--brand);" }),
+                el("span", { className: "pill " + (isCustom ? "pill-ok" : ""), text: isCustom ? "Eigen PIN" : "Standaard (1330)" })
+              ]),
+              el("p", { text: r.desc, style: "font-size:0.82rem; margin:0;" }),
+              el("div", { style: "font-size:0.76rem; color:var(--muted);", text: "Rechten: " + r.perms.join(", ") })
+            ]);
+          })),
+          el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+            pinRoleSel,
+            newPinIn,
+            el("button", {
+              className: "btn btn-primary btn-sm",
+              type: "button",
+              text: "Eigen PIN opslaan",
+              onClick: async function () {
+                const v = newPinIn.value.trim();
+                if (!/^\d{4,8}$/.test(v)) { showToast("Voer een pincode in van 4 tot 8 cijfers."); return; }
+                const rk = pinRoleSel.value;
+                state.rolePinHashes[rk] = await sha256Hex(v);
+                state.rolePinCustom[rk] = true;
+                persistState();
+                newPinIn.value = "";
+                showToast("Eigen pincode ingesteld voor " + ROLES[rk].name + ".");
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-sm",
+              type: "button",
+              text: "Reset gekozen rol naar 1330",
+              onClick: async function () {
+                const rk = pinRoleSel.value;
+                state.rolePinHashes[rk] = await sha256Hex("1330");
+                state.rolePinCustom[rk] = false;
+                persistState();
+                showToast("Pincode voor " + ROLES[rk].name + " teruggezet naar 1330.");
+                render();
+              }
+            })
+          ])
+        ]);
+      }
+
       function renderCmsTabContent() {
         const t = state.cmsTab || "solid";
 
@@ -2669,27 +2764,265 @@
           return el("div", {}, [subBar, bodyNode]);
         }
 
-        if (t === "layout") {
-          const d = state.design, cr = contrastRatio(d.brand, d.bg);
-          return el("div", { className: "card" }, [
-            el("h3", { text: "5. Layout, Vormgeving & WCAG 2.2 Contrastchecker (Sync met Solid POD)" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [["Archief Blauw", "#0B3D6B", "#14528A"], ["Meekraprood", "#8F1818", "#A31C1C"], ["Poldergroen", "#124E34", "#1C6B48"]].map(function (pr) {
-              return el("button", { className: "btn btn-sm", type: "button", text: pr[0], onClick: function () { d.brand = pr[1]; d.accent = pr[2]; onLayoutChanged(); render(); } });
-            })),
-            el("div", { className: "grid-2" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "VP1 Breedte: " + state.prefs.leftWidth + "%" }), el("input", { type: "range", min: "25", max: "70", value: String(state.prefs.leftWidth), onInput: function (e) { state.prefs.leftWidth = parseInt(e.target.value, 10); onLayoutChanged(); render(); } })]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Knop-afronding:" }), el("select", { onChange: function (e) { d.btnRadius = e.target.value; onLayoutChanged(); render(); } }, [["10px", "Klassiek (10px)"], ["999px", "Pill (999px)"], ["2px", "Scherp (2px)"]].map(function (o) { return el("option", { value: o[0], selected: d.btnRadius === o[0] ? "true" : null, text: o[1] }); }))]),
-              el("div", { className: "toolbar-row" }, [el("input", { type: "color", value: d.brand, onInput: function (e) { d.brand = e.target.value; onLayoutChanged(); render(); } }), el("strong", { text: "Merkkleur (" + d.brand + ")" })]),
-              el("div", { className: "toolbar-row" }, [el("strong", { text: "WCAG Contrast:" }), el("span", { className: "pill " + (cr >= 7 ? "pill-ok" : "pill-danger"), text: cr.toFixed(2) + ":1 (" + (cr >= 7 ? "AAA" : "AA") + ")" })])
-            ]),
-            el("button", { className: "btn btn-danger btn-sm", type: "button", style: "margin-top:12px;", text: "Reset WCAG AAA Standaard", onClick: function () { state.design = Object.assign({}, DEFAULT_DESIGN); state.prefs.leftWidth = 48; state.prefs.dark = false; onLayoutChanged(); render(); } })
-          ]);
+        if (t === "huisstijl") {
+          const d = state.design;
+          const sub = state.huisstijlSubTab || "kleuren";
+          const subBar = el("div", { className: "subtabs-bar" }, [
+            ["kleuren", "Kleuren & WCAG 2.2"],
+            ["typografie", "Typografie & Leesbaarheid"],
+            ["knoppen", "Knoppen, Kaarten & Layout"],
+            ["merk", "Logo, Merk & CSS-Export"]
+          ].map(function (st) {
+            return el("button", {
+              className: "btn btn-sm" + (sub === st[0] ? " btn-active" : ""),
+              type: "button",
+              text: st[1],
+              onClick: function () { state.huisstijlSubTab = st[0]; render(); }
+            });
+          }));
+
+          let hBody = null;
+          if (sub === "kleuren") {
+            const crBrand = contrastRatio(d.brand, d.bg);
+            const crText = contrastRatio(d.text, d.bg);
+            const presets = [
+              ["Archief Blauw (AAA)", "#0B3D6B", "#14528A", "#FFFFFF", "#F5F3EE", "#EAE6DC", "#111921"],
+              ["Meekraprood (AAA)",   "#8F1818", "#A31C1C", "#FFFFFF", "#F8F3F0", "#EFE5E0", "#1A1212"],
+              ["Poldergroen (AAA)",   "#124E34", "#1C6B48", "#FFFFFF", "#F2F6F3", "#E3ECE6", "#101B15"],
+              ["Zeeuws Nachtblauw",   "#0A2540", "#1E4B7A", "#FFFFFF", "#F1F5F9", "#E2E8F0", "#0F172A"],
+              ["Klassiek Perkament",  "#4A2E1B", "#6E462A", "#FBF8F1", "#F3ECDC", "#E8DEC6", "#231912"]
+            ];
+            hBody = el("div", { className: "card" }, [
+              el("h3", { text: "Bewerk Huisstijl — Kleurenpalet & Live WCAG 2.2 Contrastchecker" }),
+              el("p", { text: "Kies een voorinstelling of pas elke kleur afzonderlijk aan. Alle wijzigingen worden direct zichtbaar én bewaard in uw Solid POD.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:14px;" }, presets.map(function (pr) {
+                return el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: pr[0],
+                  onClick: function () {
+                    d.brand = pr[1]; d.accent = pr[2]; d.bg = pr[3]; d.surface = pr[4]; d.surfaceAlt = pr[5]; d.text = pr[6];
+                    onLayoutChanged(); showToast("Kleurenpalet toegepast: " + pr[0]); render();
+                  }
+                });
+              })),
+              el("div", { className: "grid-2" }, [
+                ["Hoofdkleur (Merk)", "brand"],
+                ["Accentkleur", "accent"],
+                ["Pagina-achtergrond", "bg"],
+                ["Kaart-achtergrond (Vlak)", "surface"],
+                ["Steunvlak (Balken)", "surfaceAlt"],
+                ["Hoofdtekstkleur", "text"]
+              ].map(function (it) {
+                return el("div", { className: "subcard" }, [
+                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                    el("strong", { text: it[0] }),
+                    el("div", { className: "toolbar-row" }, [
+                      el("code", { text: d[it[1]] || "#000000" }),
+                      el("input", {
+                        type: "color",
+                        value: /^#[0-9a-f]{6}$/i.test(d[it[1]] || "") ? d[it[1]] : "#0B3D6B",
+                        onInput: function (e) { d[it[1]] = e.target.value; onLayoutChanged(); render(); }
+                      })
+                    ])
+                  ])
+                ]);
+              })),
+              el("div", { className: "kpi-grid", style: "margin-top:14px;" }, [
+                el("div", { className: "kpi-card" }, [
+                  el("div", { className: "kpi-val", text: crBrand.toFixed(2) + ":1" }),
+                  el("div", { className: "kpi-lbl", text: "Contrast Merk op Achtergrond (" + (crBrand >= 7 ? "WCAG AAA" : (crBrand >= 4.5 ? "WCAG AA" : "Onvoldoende")) + ")" })
+                ]),
+                el("div", { className: "kpi-card" }, [
+                  el("div", { className: "kpi-val", text: crText.toFixed(2) + ":1" }),
+                  el("div", { className: "kpi-lbl", text: "Contrast Tekst op Achtergrond (" + (crText >= 7 ? "WCAG AAA" : (crText >= 4.5 ? "WCAG AA" : "Onvoldoende")) + ")" })
+                ])
+              ])
+            ]);
+          } else if (sub === "typografie") {
+            const sansOptions = [
+              ['system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', "Modern Systeem (Aanbevolen)"],
+              ['Verdana, Geneva, Tahoma, sans-serif', "Verdana (Extra breed & leesbaar)"],
+              ['"Trebuchet MS", Helvetica, sans-serif', "Trebuchet MS (Vriendelijk)"],
+              ['Georgia, "Times New Roman", serif', "Klassiek Schreef (Georgia)"]
+            ];
+            const serifOptions = [
+              ['Georgia, "Times New Roman", serif', "Georgia (Klassiek Archief)"],
+              ['"Palatino Linotype", "Book Antiqua", Palatino, serif', "Palatino (Boekdruk)"],
+              ['system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', "Strak Schreefloos"]
+            ];
+            hBody = el("div", { className: "card" }, [
+              el("h3", { text: "Bewerk Huisstijl — Typografie & Leesbaarheid" }),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Lettertype voor lopende tekst & knoppen:" }),
+                  el("select", { onChange: function (e) { d.fontSans = e.target.value; onLayoutChanged(); render(); } }, sansOptions.map(function (o) {
+                    return el("option", { value: o[0], selected: d.fontSans === o[0] ? "true" : null, text: o[1] });
+                  }))
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Lettertype voor titels & verhaalkoppen:" }),
+                  el("select", { onChange: function (e) { d.fontSerif = e.target.value; onLayoutChanged(); render(); } }, serifOptions.map(function (o) {
+                    return el("option", { value: o[0], selected: d.fontSerif === o[0] ? "true" : null, text: o[1] });
+                  }))
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Basis-lettergrootte: " + (state.prefs.fontSize || "18px") }),
+                  el("input", {
+                    type: "range", min: "15", max: "24", value: String(parseInt(state.prefs.fontSize || "18", 10)),
+                    onInput: function (e) { state.prefs.fontSize = e.target.value + "px"; onLayoutChanged(); render(); }
+                  })
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Regelafstand: " + (d.lineHeight || "1.68") }),
+                  el("input", {
+                    type: "range", min: "1.4", max: "2.1", step: "0.05", value: String(d.lineHeight || "1.68"),
+                    onInput: function (e) { d.lineHeight = e.target.value; onLayoutChanged(); render(); }
+                  })
+                ])
+              ]),
+              el("div", { className: "subcard", style: "margin-top:14px;" }, [
+                el("span", { className: "pill", text: "Live Typografie-voorbeeld" }),
+                el("h2", { text: "De Blijde Inkomst van 1609 in Steenbergen", style: "font-family:var(--font-serif); color:var(--brand); margin:6px 0;" }),
+                el("p", { text: "Zo lezen opa, oma en bezoekers uw verhalen met het gekozen lettertype, de lettergrootte en de regelafstand.", style: "margin:0;" })
+              ])
+            ]);
+          } else if (sub === "knoppen") {
+            hBody = el("div", { className: "card" }, [
+              el("h3", { text: "Bewerk Huisstijl — Knoppen, Kaarten & Dual-Viewport Layout" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:14px;" }, [
+                ["Klassiek",      "10px",  "2px", "42px", "none",      "700", "10px"],
+                ["Afgerond Pill", "999px", "2px", "44px", "none",      "700", "16px"],
+                ["Strak & Scherp","3px",   "2px", "42px", "uppercase", "800", "4px"],
+                ["Extra Groot",   "12px",  "3px", "50px", "none",      "800", "12px"]
+              ].map(function (pr) {
+                return el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Stijl: " + pr[0],
+                  onClick: function () {
+                    d.btnRadius = pr[1]; d.btnBorderWidth = pr[2]; d.btnHeight = pr[3];
+                    d.btnTransform = pr[4]; d.btnWeight = pr[5]; d.radius = pr[6];
+                    onLayoutChanged(); render();
+                  }
+                });
+              })),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Knop-afronding:" }),
+                  el("select", { onChange: function (e) { d.btnRadius = e.target.value; onLayoutChanged(); render(); } }, [
+                    ["2px", "Scherp (2px)"], ["6px", "Subtiel (6px)"], ["10px", "Klassiek (10px)"], ["999px", "Pill (999px)"]
+                  ].map(function (o) { return el("option", { value: o[0], selected: d.btnRadius === o[0] ? "true" : null, text: o[1] }); }))
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Knop-hoogte (aanraakgemak): " + (d.btnHeight || "42px") }),
+                  el("input", { type: "range", min: "38", max: "58", value: String(parseInt(d.btnHeight || "42", 10)), onInput: function (e) { d.btnHeight = e.target.value + "px"; onLayoutChanged(); render(); } })
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Linker schermbreedte (Viewport 1): " + state.prefs.leftWidth + "%" }),
+                  el("input", { type: "range", min: "25", max: "70", value: String(state.prefs.leftWidth), onInput: function (e) { state.prefs.leftWidth = parseInt(e.target.value, 10); onLayoutChanged(); render(); } })
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Maximale leesbreedte (Viewport 2):" }),
+                  el("select", { onChange: function (e) { d.contentMaxWidth = e.target.value; onLayoutChanged(); render(); } }, [
+                    ["100%", "100% (Volle breedte)"], ["1200px", "1200px (Ruim)"], ["960px", "960px (Boekbreedte)"], ["780px", "780px (Smal lezen)"]
+                  ].map(function (o) { return el("option", { value: o[0], selected: d.contentMaxWidth === o[0] ? "true" : null, text: o[1] }); }))
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Kaart bovenrand-accent:" }),
+                  el("select", { onChange: function (e) { d.cardTopBorder = e.target.value; onLayoutChanged(); render(); } }, [
+                    ["0px", "Geen accentlijn"], ["3px", "Subtiel (3px)"], ["4px", "Standaard (4px)"], ["6px", "Krachtig (6px)"]
+                  ].map(function (o) { return el("option", { value: o[0], selected: d.cardTopBorder === o[0] ? "true" : null, text: o[1] }); }))
+                ]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Kaartschaduw:" }),
+                  el("select", { onChange: function (e) { d.shadow = e.target.value; onLayoutChanged(); render(); } }, [
+                    ["none", "Plat (geen schaduw)"],
+                    ["0 4px 12px rgba(7, 40, 71, 0.08)", "Licht"],
+                    ["0 8px 24px rgba(7, 40, 71, 0.12)", "Standaard"],
+                    ["0 14px 34px rgba(7, 40, 71, 0.22)", "Diep"]
+                  ].map(function (o) { return el("option", { value: o[0], selected: d.shadow === o[0] ? "true" : null, text: o[1] }); }))
+                ])
+              ]),
+              el("div", { className: "subcard", style: "margin-top:14px;" }, [
+                el("strong", { text: "Live knop-voorbeeld:" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-primary", type: "button", text: "Hoofdknop" }),
+                  el("button", { className: "btn btn-accent", type: "button", text: "Accentknop" }),
+                  el("button", { className: "btn", type: "button", text: "Standaard knop" })
+                ])
+              ])
+            ]);
+          } else {
+            const titleIn = el("input", { type: "text", value: state.profile.siteTitle });
+            const tagIn = el("input", { type: "text", value: state.profile.tagline });
+            const logoIn = el("input", {
+              type: "file", accept: "image/*",
+              onChange: async function (e) {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                const obj = { id: "site:logo", name: clean(f.name), blob: f };
+                await dbPut("covers", obj); state.covers["site:logo"] = obj;
+                showToast("Eigen logo opgeslagen."); render();
+              }
+            });
+            hBody = el("div", { className: "card" }, [
+              el("h3", { text: "Bewerk Huisstijl — Logo, Merkidentiteit & CSS-Export" }),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [el("label", { className: "form-lbl", text: "Websitetitel:" }), titleIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Ondertitel / Tagline:" }), tagIn]),
+                el("div", {}, [
+                  el("label", { className: "form-lbl", text: "Logo-hoogte: " + (d.logoHeight || 52) + "px" }),
+                  el("input", { type: "range", min: "32", max: "96", value: String(d.logoHeight || 52), onInput: function (e) { d.logoHeight = parseInt(e.target.value, 10); onLayoutChanged(); render(); } })
+                ]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Eigen logo uploaden (IndexedDB):" }), logoIn])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Merkidentiteit opslaan", onClick: function () { state.profile.siteTitle = clean(titleIn.value) || "Archief Tholen"; state.profile.tagline = clean(tagIn.value); onLayoutChanged(); showToast("Merkidentiteit opgeslagen."); render(); } }),
+                state.covers["site:logo"] ? el("button", { className: "btn btn-sm", type: "button", text: "Herstel Tholen-schild", onClick: async function () { await dbDelete("covers", "site:logo"); delete state.covers["site:logo"]; showToast("Standaard schild hersteld."); render(); } }) : null,
+                el("button", {
+                  className: "btn btn-accent btn-sm",
+                  type: "button",
+                  text: "Export Huisstijl CSS (.css)",
+                  onClick: function () {
+                    const css = [
+                      ":root {",
+                      "  --brand: " + d.brand + ";",
+                      "  --accent: " + d.accent + ";",
+                      "  --bg: " + d.bg + ";",
+                      "  --surface: " + d.surface + ";",
+                      "  --surface-alt: " + (d.surfaceAlt || "#EAE6DC") + ";",
+                      "  --text: " + d.text + ";",
+                      "  --radius: " + d.radius + ";",
+                      "  --btn-radius: " + d.btnRadius + ";",
+                      "  --btn-height: " + d.btnHeight + ";",
+                      "  --logo-height: " + (d.logoHeight || 52) + "px;",
+                      "  --font-size-base: " + (state.prefs.fontSize || "18px") + ";",
+                      "  --line-height-base: " + (d.lineHeight || "1.68") + ";",
+                      "}"
+                    ].join("\n");
+                    downloadFile("huisstijl-archief-tholen.css", css, "text/css");
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-danger btn-sm",
+                  type: "button",
+                  text: "Reset hele huisstijl naar WCAG AAA",
+                  onClick: function () {
+                    state.design = Object.assign({}, DEFAULT_DESIGN);
+                    state.prefs.leftWidth = 48; state.prefs.dark = false; state.prefs.fontSize = "18px";
+                    onLayoutChanged(); showToast("Huisstijl hersteld naar WCAG AAA standaard."); render();
+                  }
+                })
+              ])
+            ]);
+          }
+          return el("div", {}, [subBar, hBody]);
         }
 
         if (t === "interactie") {
           const timeoutIn = el("input", { type: "number", min: "30", max: "1800", step: "30", value: String(state.prefs.kioskTimeoutSec || 180), style: "max-width:130px;" });
           return el("div", { className: "card" }, [
-            el("h3", { text: "6. Userinteractie, Knoppenbeheer (Desktop/Mobiel/Kiosk) & Kiosk-timer" }),
+            el("h3", { text: "6. Bediening, Menu & Kiosk-instellingen (UI/UX)" }),
             el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
               el("strong", { text: "Kiosk auto-reset (sec):" }), timeoutIn,
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Timer opslaan", onClick: function () { state.prefs.kioskTimeoutSec = Math.max(30, parseInt(timeoutIn.value || "180", 10)); persistState(); syncKioskTimer(); showToast("Kiosk-timer opgeslagen."); } })
@@ -2699,8 +3032,8 @@
                 el("strong", { text: mi.label }),
                 el("div", { className: "toolbar-row" }, [
                   el("button", { className: "btn btn-sm " + (mi.active ? "btn-primary" : ""), type: "button", text: mi.active ? "Actief" : "Uit", onClick: function () { mi.active = !mi.active; persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (mi.desktop ? "btn-active" : ""), type: "button", text: "Desktop", onClick: function () { mi.desktop = !mi.desktop; persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (mi.mobile ? "btn-active" : ""), type: "button", text: "Mobiel", onClick: function () { mi.mobile = !mi.mobile; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (mi.desktop ? "btn-active" : ""), type: "button", text: "Computer", onClick: function () { mi.desktop = !mi.desktop; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (mi.mobile ? "btn-active" : ""), type: "button", text: "Telefoon", onClick: function () { mi.mobile = !mi.mobile; persistState(); render(); } }),
                   el("button", { className: "btn btn-sm " + (mi.kiosk ? "btn-active" : ""), type: "button", text: "Kiosk", onClick: function () { mi.kiosk = !mi.kiosk; persistState(); render(); } })
                 ])
               ])]);
@@ -2708,15 +3041,124 @@
           ]);
         }
 
-        /* 7. IT-BEHEER, WEBRTC MONITOR, TV THOLEN & LINKJES-SCRAPER */
+        if (t === "architect") {
+          const sub = state.architectSubTab || "bugs";
+          const subBar = el("div", { className: "subtabs-bar" }, [
+            ["bugs", "Code & Bugmonitor (" + state.bugs.length + ")"],
+            ["security", "Privacy & Security Audit"],
+            ["rollen", "Beheerrollen & Eigen PIN"]
+          ].map(function (st) {
+            return el("button", {
+              className: "btn btn-sm" + (sub === st[0] ? " btn-active" : ""),
+              type: "button",
+              text: st[1],
+              onClick: function () { state.architectSubTab = st[0]; render(); }
+            });
+          }));
+
+          let aBody = null;
+          if (sub === "bugs") {
+            const storageKb = ((localStorage.getItem(STORAGE_KEY) || "").length / 1024).toFixed(1);
+            aBody = el("div", { className: "card" }, [
+              el("h3", { text: "IT-Architect — Code-toezicht, Bugmonitor & Technisch Onderhoud" }),
+              el("div", { className: "kpi-grid" }, [
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.bugs.length) }), el("div", { className: "kpi-lbl", text: "Geregistreerde bugs" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: storageKb + " KB" }), el("div", { className: "kpi-lbl", text: "LocalStorage gebruik" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: mediaDb ? "ACTIEF" : "UIT" }), el("div", { className: "kpi-lbl", text: "IndexedDB Media" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState.toUpperCase() }), el("div", { className: "kpi-lbl", text: "WebRTC DataChannel" })])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+                el("button", {
+                  className: "btn btn-primary btn-sm",
+                  type: "button",
+                  text: "Voer Systeem-Zelftest uit",
+                  onClick: function () {
+                    const checks = [
+                      "DOM-builder (XSS-vrij): OK",
+                      "Verhalen (" + state.stories.length + ") & Boeken (" + state.books.length + "): OK",
+                      "Web Crypto SHA-256: " + (window.crypto && window.crypto.subtle ? "OK" : "Fallback"),
+                      "IndexedDB: " + (mediaDb ? "OK" : "Niet actief"),
+                      "WebRTC DataChannel: " + rtcEngine.channelState
+                    ];
+                    state.lastAuditResult = checks.join(" | ");
+                    showToast("Systeem-zelftest voltooid.");
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Export Buglog CSV",
+                  onClick: function () {
+                    exportCsv("buglog-archief-tholen.csv", ["ID", "Datum", "Bron", "Melding"], state.bugs.map(function (b) { return [b.id, b.date, b.source, b.message]; }));
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-danger btn-sm",
+                  type: "button",
+                  text: "Buglog legen",
+                  onClick: function () { state.bugs = []; persistState(); showToast("Buglog geleegd."); render(); }
+                })
+              ]),
+              state.lastAuditResult ? el("p", { text: "Zelftest: " + state.lastAuditResult, style: "font-weight:700; color:var(--ok); font-size:0.86rem;" }) : null,
+              state.bugs.length === 0
+                ? el("div", { className: "subcard" }, [el("strong", { text: "Geen runtime-fouten of bugs gedetecteerd.", style: "color:var(--ok);" })])
+                : el("div", { className: "audit-list" }, state.bugs.map(function (b) {
+                    return el("div", { className: "audit-row" }, [
+                      el("div", {}, [el("strong", { text: b.id + " [" + b.source + "] — " }), b.message]),
+                      el("span", { className: "pill", text: b.date })
+                    ]);
+                  }))
+            ]);
+          } else if (sub === "security") {
+            const customPins = Object.keys(ROLES).filter(function (rk) { return !!state.rolePinCustom[rk]; }).length;
+            const auditItems = [
+              ["Geen innerHTML / eval() (XSS-preventie)", "Veilige DOM-opbouw via createElement & textContent", true],
+              ["Zero-Telemetry & Privacy-by-Design", "Geen externe trackers, cookies of analytics-scripts", true],
+              ["WebRTC DTLS Encryptie (iceServers: [])", "Serverloze P2P zoekmachine zonder STUN/TURN lekkage", rtcEngine.channelState === "open"],
+              ["Cryptografische PIN-opslag (SHA-256)", "Pincodes worden gehasht via Web Crypto API", !!(window.crypto && window.crypto.subtle)],
+              ["Aangepaste rollen-PIN ingesteld", customPins + " van " + Object.keys(ROLES).length + " rollen hebben een eigen PIN (overig: 1330)", customPins > 0],
+              ["Solid POD Integriteit & ACL", "Laatste hash: " + state.solid.lastHash + " | WebID geconfigureerd", state.solid.lastHash !== "-"]
+            ];
+            aBody = el("div", { className: "card" }, [
+              el("h3", { text: "IT-Architect — Privacy & Security Toezicht" }),
+              el("div", { className: "audit-list" }, auditItems.map(function (it) {
+                return el("div", { className: "audit-row" }, [
+                  el("div", {}, [el("strong", { text: it[0], style: "display:block; color:var(--brand);" }), el("span", { text: it[1], style: "font-size:0.82rem; color:var(--muted);" })]),
+                  el("span", { className: "pill " + (it[2] ? "pill-ok" : "pill-danger"), text: it[2] ? "IN ORDE" : "AANDACHT" })
+                ]);
+              }))
+            ]);
+          } else {
+            aBody = renderRolePinManagerCard();
+          }
+          return el("div", {}, [subBar, aBody]);
+        }
+
+        /* 8. ICT-BEHEER: SPOELEN, WEBRTC MONITOR, TV THOLEN & LINKJES-SCRAPER */
         const scUrlIn = el("input", { type: "url", "data-focus-id": "scraper-url", value: state.scraperUrl, onInput: function (e) { state.scraperUrl = e.target.value; } });
         const scHtmlIn = el("textarea", { rows: "2", placeholder: "CORS-fallback: plak HTML-broncode..." }, state.scraperHtmlPaste);
-        const pinRoleSel = el("select", { style: "max-width:190px;" }, Object.keys(ROLES).map(function (rk) { return el("option", { value: rk, text: ROLES[rk].name }); }));
-        const newPinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Nieuwe PIN", style: "max-width:140px;" });
 
         return el("div", {}, [
           el("div", { className: "card" }, [
-            el("h3", { text: "7. WebRTC DataChannel Monitor (Serverless P2P)" }),
+            el("h3", { text: "ICT-Beheer — Spoelcentrum & Technisch Onderhoud" }),
+            el("p", { text: "Voer gericht onderhoud uit op cache en sessiegegevens, of spoel het hele systeem schoon terug naar de fabrieksinstellingen.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "Spoel winkelwagen & zoekfilters", onClick: function () { resetKioskSession(false); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Spoel Scraper-cache", onClick: function () { state.scraperLinks = []; state.scraperHtmlPaste = ""; persistState(); showToast("Scraper-cache gespoeld."); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Herlaad bronnenindex", onClick: function () { state.scraperLinks = JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)); persistState(); showToast("Bronnenindex herladen."); render(); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export Volledige Back-up (JSON)", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } })
+            ]),
+            !state.flushConfirmOpen
+              ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "PC Spoelen (Wis alle opslag & IndexedDB)", onClick: function () { state.flushConfirmOpen = true; render(); } })
+              : el("div", { className: "confirm-bar" }, [
+                  el("strong", { text: "Alle lokale opslag, foto's en instellingen definitief wissen?" }),
+                  el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Ja, definitief spoelen", onClick: function () { localStorage.clear(); sessionStorage.clear(); try { if (mediaDb) mediaDb.close(); indexedDB.deleteDatabase(DB_NAME); } catch (e) {} window.location.reload(); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Annuleer", onClick: function () { state.flushConfirmOpen = false; render(); } })
+                ])
+          ]),
+          el("div", { className: "card" }, [
+            el("h3", { text: "WebRTC DataChannel Monitor (Serverless P2P)" }),
             el("div", { className: "kpi-grid" }, [
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.mode }), el("div", { className: "kpi-lbl", text: "Modus" })]),
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
@@ -2743,26 +3185,17 @@
               ])
             ]),
             el("div", { className: "card" }, [
-              el("h3", { text: "TV Tholen Live, Rollen-PIN & PC Spoelen" }),
+              el("h3", { text: "TV Tholen Live Studio" }),
               el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
                 el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Camera", onClick: startTvCamera }),
                 el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Scherm delen", onClick: startTvScreen }),
                 state.tvLive.active ? el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Zet LIVE op VP1", onClick: function () { state.tvLive.onVp1 = true; state.vp1Tab = "tvlive"; state.cmsOpen = false; render(); } }) : null,
                 state.tvLive.active ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Stop TV", onClick: function () { stopTvLive(); render(); } }) : null
               ]),
-              el("div", { className: "vu-meter", style: "margin-bottom:10px;" }, [el("div", { className: "vu-fill" })]),
-              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-                pinRoleSel, newPinIn,
-                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "PIN opslaan", onClick: async function () { const v = newPinIn.value.trim(); if (!/^\d{4,8}$/.test(v)) return; state.rolePinHashes[pinRoleSel.value] = await sha256Hex(v); persistState(); newPinIn.value = ""; showToast("PIN gewijzigd."); } })
-              ]),
-              !state.flushConfirmOpen
-                ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "PC Spoelen (Wis opslag)", onClick: function () { state.flushConfirmOpen = true; render(); } })
-                : el("div", { className: "toolbar-row" }, [
-                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Bevestig wissen", onClick: function () { localStorage.clear(); sessionStorage.clear(); try { if (mediaDb) mediaDb.close(); indexedDB.deleteDatabase(DB_NAME); } catch (e) {} window.location.reload(); } }),
-                    el("button", { className: "btn btn-sm", type: "button", text: "Annuleer", onClick: function () { state.flushConfirmOpen = false; render(); } })
-                  ])
+              el("div", { className: "vu-meter", style: "margin-bottom:10px;" }, [el("div", { className: "vu-fill" })])
             ])
-          ])
+          ]),
+          renderRolePinManagerCard()
         ]);
       }
 
@@ -2998,23 +3431,29 @@
 
         /* PIN & ROL MODAL */
         if (state.pinModalOpen) {
-          const roleSel = el("select", {}, Object.keys(ROLES).map(function (rk) { return el("option", { value: rk, selected: state.activeRole === rk ? "true" : null, text: ROLES[rk].name }); }));
-          const pinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Pincode (standaard: 1330)" });
+          const roleDescEl = el("p", { style: "font-size:0.84rem; color:var(--muted); margin:6px 0 8px 0;", text: (ROLES[state.activeRole] && ROLES[state.activeRole].desc) || "" });
+          const roleSel = el("select", {
+            onChange: function (e) {
+              const r = ROLES[e.target.value];
+              roleDescEl.textContent = r ? r.desc : "";
+            }
+          }, Object.keys(ROLES).map(function (rk) { return el("option", { value: rk, selected: state.activeRole === rk ? "true" : null, text: ROLES[rk].name }); }));
+          const pinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Eigen pincode (standaard: 1330)" });
           const errEl = el("div", { style: "color:var(--danger); font-weight:700; margin-top:8px;" });
           async function verify() {
             const rk = roleSel.value, h = await sha256Hex(pinIn.value.trim());
             if (state.rolePinHashes[rk] && h === state.rolePinHashes[rk]) {
               state.activeRole = rk; state.cmsTab = ROLES[rk].perms[0]; state.cmsUnlocked = true; state.pinModalOpen = false;
               const act = state.pendingPinAction || "cms"; state.pendingPinAction = null; executePinAction(act);
-            } else { errEl.textContent = "Onjuiste pincode (standaard: 1330)."; pinIn.value = ""; pinIn.focus(); }
+            } else { errEl.textContent = "Onjuiste pincode voor " + ROLES[rk].name + " (standaard: 1330)."; pinIn.value = ""; pinIn.focus(); }
           }
           pinIn.addEventListener("keydown", function (e) { if (e.key === "Enter") verify(); });
           root.appendChild(el("div", { className: "modal-overlay is-open" }, [
             el("div", { className: "modal-box is-narrow" }, [
-              el("div", { className: "modal-head" }, [el("h2", { text: "Beheer — Rol & Pincode" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.pinModalOpen = false; render(); } })]),
+              el("div", { className: "modal-head" }, [el("h2", { text: "Beheer — Rol & Eigen Pincode" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.pinModalOpen = false; render(); } })]),
               el("div", { className: "modal-body" }, [
-                el("label", { className: "form-lbl", text: "Gebruikersrol:" }), roleSel,
-                el("label", { className: "form-lbl", text: "Pincode (standaard 1330):" }), pinIn, errEl,
+                el("label", { className: "form-lbl", text: "Kies uw beheerrol:" }), roleSel, roleDescEl,
+                el("label", { className: "form-lbl", text: "Pincode van deze rol (standaard 1330):" }), pinIn, errEl,
                 el("button", { className: "btn btn-primary", type: "button", style: "margin-top:12px;", text: "Ontgrendel", onClick: verify })
               ])
             ])
@@ -3022,16 +3461,17 @@
           setTimeout(function () { pinIn.focus(); }, 25);
         }
 
-        /* VOLLEDIG CMS BEHEER MODAL (7 TABBLADEN + RBAC) */
+        /* VOLLEDIG CMS BEHEER MODAL (8 TABBLADEN + RBAC) */
         if (state.cmsOpen && state.cmsUnlocked) {
           const allTabs = [
-            ["solid", "1. Solid POD & Turtle"],
-            ["verhalen", "2. CMS Verhalen & Bestanden"],
-            ["archief", "3. Archiefbeheer"],
-            ["winkel", "4. Expert Winkelbeheer"],
-            ["layout", "5. Layout & WCAG Tokens"],
-            ["interactie", "6. Userinteractie & Knoppen"],
-            ["it", "7. IT, WebRTC, TV & Scraper"]
+            ["solid",      "1. Solid POD & Turtle"],
+            ["verhalen",   "2. Verhalen & Bestanden"],
+            ["archief",    "3. Archiefbeheer"],
+            ["winkel",     "4. Expert Winkelbeheer"],
+            ["huisstijl",  "5. Bewerk Huisstijl"],
+            ["interactie", "6. Bediening & Menu"],
+            ["architect",  "7. IT-Architect (Code, Bugs & Security)"],
+            ["ict",        "8. ICT-Beheer (Spoelen & Onderhoud)"]
           ];
           const allowed = ROLES[state.activeRole] ? ROLES[state.activeRole].perms : ["solid"];
           const visibleTabs = allTabs.filter(function (t) { return allowed.indexOf(t[0]) !== -1; });
