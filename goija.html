@@ -1058,6 +1058,13 @@
         { id: "afdrukken",    label: "Pagina afdrukken",          active: true, desktop: true, mobile: false, kiosk: false }
       ];
 
+      const DEFAULT_VP1_BUTTONS = [
+        { id: "omslag",     label: "Foto / Omslag", active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "winkel",     label: "Boekwinkel",    active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "webrtc",     label: "Opslag",        active: true, desktop: true, mobile: true, kiosk: false },
+        { id: "grootbeeld", label: "Groot beeld",   active: true, desktop: true, mobile: true, kiosk: true }
+      ];
+
       const PRELOADED_SCRAPER_LINKS = [
         { title: "Steenbergen - Inleiding en Stadsgeschiedenis", url: "https://www.hanleune.nl/steenbergen", source: "hanleune.nl/steenbergen" },
         { title: "Commandeurs van Steenbergen (1602-1795)", url: "https://www.hanleune.nl/steenbergen#commandeurs", source: "hanleune.nl/steenbergen" },
@@ -1137,8 +1144,15 @@
         design: Object.assign({}, DEFAULT_DESIGN, saved.design || {}),
         shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true }, saved.shopConfig || {}),
         menuItems: Array.isArray(saved.menuItems) && saved.menuItems.length ? saved.menuItems : JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS)),
-        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, kioskTimeoutSec: 180 }, saved.prefs || {}),
-        solid: Object.assign({ podUrl: "http://localhost:3000/archief-tholen/state.ttl", webId: "https://tholen.solidcommunity.net/profile/card#me", lastSync: "Nog niet gesynchroniseerd", lastHash: "-", status: "Lokale Solid POD-kluis gereed" }, saved.solid || {}),
+        vp1Buttons: Array.isArray(saved.vp1Buttons) && saved.vp1Buttons.length ? saved.vp1Buttons : JSON.parse(JSON.stringify(DEFAULT_VP1_BUTTONS)),
+        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, showHideTopbarBtn: true, kioskTimeoutSec: 180 }, saved.prefs || {}),
+        solid: Object.assign({
+          podUrl: "http://localhost:3000/archief-tholen/state.ttl",
+          webId: "https://tholen.solidcommunity.net/profile/card#me",
+          lastSync: "Nog niet gesynchroniseerd",
+          lastHash: "-",
+          status: "Lokale Solid POD-kluis gereed"
+        }, saved.solid || {}),
         cart: Array.isArray(saved.cart) ? saved.cart : [],
         checkout: Object.assign({ name: "", email: "", delivery: "bezorgen" }, saved.checkout || {}),
         activeDiscountCode: "",
@@ -1205,10 +1219,27 @@
             stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
             orders: state.orders, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
             profile: state.profile, design: state.design, shopConfig: state.shopConfig, menuItems: state.menuItems,
-            prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout,
+            vp1Buttons: state.vp1Buttons, prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout,
             rolePinHashes: state.rolePinHashes, rolePinCustom: state.rolePinCustom
           }));
         } catch (e) {}
+      }
+
+      function getMenuItem(id) {
+        return state.menuItems.find(function (m) { return m.id === id; }) || null;
+      }
+      function isMenuBtnVisible(id) {
+        const mi = getMenuItem(id);
+        if (!mi) return true;
+        return !!(mi.active && mi[state.prefs.viewMode || "desktop"]);
+      }
+      function getVp1Btn(id) {
+        return state.vp1Buttons.find(function (b) { return b.id === id; }) || null;
+      }
+      function isVp1BtnVisible(id) {
+        const btn = getVp1Btn(id);
+        if (!btn) return true;
+        return !!(btn.active && btn[state.prefs.viewMode || "desktop"]);
       }
 
       /* Runtime Bug- & Foutregistratie voor IT-Architect */
@@ -1280,6 +1311,7 @@
       function setViewMode(mode) {
         state.prefs.viewMode = mode;
         if (mode !== "mobile") state.mobileStageHidden = false;
+        if (!isVp1BtnVisible("grootbeeld")) state.vpFullscreen = false;
         onLayoutChanged();
         syncKioskTimer();
         showToast("Weergavemodus: " + mode.toUpperCase() + " (alle content behouden).");
@@ -2952,6 +2984,7 @@
                         onClick: async function () {
                           if (state.books.length <= 1) { showToast("Minstens één goed vereist."); return; }
                           state.books = state.books.filter(function (x) { return x.id !== b.id; });
+                          state.cart = state.cart.filter(function (c) { return c.id !== b.id; });
                           await dbDelete("covers", "book:" + b.id);
                           delete state.covers["book:" + b.id];
                           const oldGal = getBookGallery(b.id);
@@ -3261,23 +3294,86 @@
 
         if (t === "interactie") {
           const timeoutIn = el("input", { type: "number", min: "30", max: "1800", step: "30", value: String(state.prefs.kioskTimeoutSec || 180), style: "max-width:130px;" });
-          return el("div", { className: "card" }, [
-            el("h3", { text: "6. Bediening, Menu & Kiosk-instellingen (UI/UX)" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
-              el("strong", { text: "Kiosk auto-reset (sec):" }), timeoutIn,
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Timer opslaan", onClick: function () { state.prefs.kioskTimeoutSec = Math.max(30, parseInt(timeoutIn.value || "180", 10)); persistState(); syncKioskTimer(); showToast("Kiosk-timer opgeslagen."); } })
-            ]),
-            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.menuItems.map(function (mi) {
-              return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                el("strong", { text: mi.label }),
+          function moveListItem(list, idx, dir) {
+            const tg = idx + dir;
+            if (tg < 0 || tg >= list.length) return;
+            const tmp = list[idx];
+            list[idx] = list[tg];
+            list[tg] = tmp;
+            persistState();
+            render();
+          }
+          function renderButtonConfigRow(list, item, idx, allowMove) {
+            const nameIn = el("input", {
+              type: "text",
+              value: item.label,
+              style: "max-width:210px;",
+              onInput: function (e) { item.label = e.target.value; persistState(); },
+              onBlur: function () { if (!clean(item.label)) item.label = item.id; persistState(); render(); }
+            });
+            return el("div", { className: "subcard" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
                 el("div", { className: "toolbar-row" }, [
-                  el("button", { className: "btn btn-sm " + (mi.active ? "btn-primary" : ""), type: "button", text: mi.active ? "Actief" : "Uit", onClick: function () { mi.active = !mi.active; persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (mi.desktop ? "btn-active" : ""), type: "button", text: "Computer", onClick: function () { mi.desktop = !mi.desktop; persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (mi.mobile ? "btn-active" : ""), type: "button", text: "Telefoon", onClick: function () { mi.mobile = !mi.mobile; persistState(); render(); } }),
-                  el("button", { className: "btn btn-sm " + (mi.kiosk ? "btn-active" : ""), type: "button", text: "Kiosk", onClick: function () { mi.kiosk = !mi.kiosk; persistState(); render(); } })
+                  allowMove ? el("button", { className: "btn btn-sm", type: "button", disabled: idx === 0 ? "true" : null, text: "↑", title: "Omhoog", onClick: function () { moveListItem(list, idx, -1); } }) : null,
+                  allowMove ? el("button", { className: "btn btn-sm", type: "button", disabled: idx === list.length - 1 ? "true" : null, text: "↓", title: "Omlaag", onClick: function () { moveListItem(list, idx, 1); } }) : null,
+                  nameIn
+                ]),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", {
+                    className: "btn btn-sm " + (item.active ? "btn-primary" : ""),
+                    type: "button",
+                    text: item.active ? "Aan" : "Uit",
+                    onClick: function () {
+                      item.active = !item.active;
+                      if (item.id === "grootbeeld" && !item.active) state.vpFullscreen = false;
+                      persistState();
+                      render();
+                    }
+                  }),
+                  el("button", { className: "btn btn-sm " + (item.desktop ? "btn-active" : ""), type: "button", text: "Computer", onClick: function () { item.desktop = !item.desktop; if (item.id === "grootbeeld" && !isVp1BtnVisible("grootbeeld")) state.vpFullscreen = false; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (item.mobile ? "btn-active" : ""), type: "button", text: "Telefoon", onClick: function () { item.mobile = !item.mobile; if (item.id === "grootbeeld" && !isVp1BtnVisible("grootbeeld")) state.vpFullscreen = false; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (item.kiosk ? "btn-active" : ""), type: "button", text: "Kiosk", onClick: function () { item.kiosk = !item.kiosk; if (item.id === "grootbeeld" && !isVp1BtnVisible("grootbeeld")) state.vpFullscreen = false; persistState(); render(); } })
                 ])
-              ])]);
-            }))
+              ])
+            ]);
+          }
+
+          return el("div", {}, [
+            el("div", { className: "card" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                el("h3", { text: "6. UI/UX Architect — Knoppenbeheer Viewport 1 (Links)", style: "margin:0;" }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Herstel standaard knoppen",
+                  onClick: function () {
+                    state.vp1Buttons = JSON.parse(JSON.stringify(DEFAULT_VP1_BUTTONS));
+                    state.menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+                    state.prefs.captionBar = true;
+                    state.prefs.showHideTopbarBtn = true;
+                    persistState();
+                    showToast("Alle knoppen hersteld naar standaard.");
+                    render();
+                  }
+                })
+              ]),
+              el("p", { text: "Beheer hier de knoppen 'Foto / Omslag', 'Boekwinkel', 'Opslag' en 'Groot beeld'. U kunt de naam wijzigen, de volgorde aanpassen en per schermtype (Computer, Telefoon, Kiosk) aan- of uitzetten.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+              el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.vp1Buttons.map(function (btn, idx) {
+                return renderButtonConfigRow(state.vp1Buttons, btn, idx, btn.id !== "grootbeeld");
+              }))
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Hoofdmenu & Bovenbalk Viewport 2 (Rechts)" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+                el("button", { className: "btn btn-sm " + (state.prefs.captionBar ? "btn-primary" : ""), type: "button", text: "Welkomstbalk: " + (state.prefs.captionBar ? "Aan" : "Uit"), onClick: function () { state.prefs.captionBar = !state.prefs.captionBar; onLayoutChanged(); render(); } }),
+                el("button", { className: "btn btn-sm " + (state.prefs.showHideTopbarBtn !== false ? "btn-primary" : ""), type: "button", text: "Knop 'Verberg balk': " + (state.prefs.showHideTopbarBtn !== false ? "Aan" : "Uit"), onClick: function () { state.prefs.showHideTopbarBtn = !(state.prefs.showHideTopbarBtn !== false); if (!state.prefs.showHideTopbarBtn) state.topbarHidden = false; onLayoutChanged(); render(); } }),
+                el("strong", { text: "Kiosk auto-reset (sec):" }), timeoutIn,
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Timer opslaan", onClick: function () { state.prefs.kioskTimeoutSec = Math.max(30, parseInt(timeoutIn.value || "180", 10)); persistState(); syncKioskTimer(); showToast("Kiosk-timer opgeslagen."); } })
+              ]),
+              el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.menuItems.map(function (mi, idx) {
+                return renderButtonConfigRow(state.menuItems, mi, idx, true);
+              }))
+            ])
           ]);
         }
 
@@ -3513,16 +3609,36 @@
         const allLabels = collectStoryLabels();
 
         const vp1Stage = el("div", { className: "vp1-stage" });
-        const vp1Tabs = [["omslag", "Foto / Omslag"], ["winkel", "Boekwinkel"], ["webrtc", "Opslag"]];
+        const vp1Tabs = state.vp1Buttons.filter(function (b) {
+          return b.id !== "grootbeeld" && b.active && b[curMode];
+        }).map(function (b) { return [b.id, b.label]; });
         if (state.tvLive.active && state.tvLive.onVp1) vp1Tabs.unshift(["tvlive", "TV Live"]);
+        const grootBeeldBtn = getVp1Btn("grootbeeld");
+        const showGrootBeeld = isVp1BtnVisible("grootbeeld");
 
         const vp1 = el("aside", { className: "vp1" + (state.mobileStageHidden ? " is-hidden-mobile" : "") }, [
           el("div", { className: "vp1-topbar" }, [
             el("div", { className: "vp1-brand", role: "button", tabindex: "0", title: "Terug naar de verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; state.menuOpen = false; render(); } }, [createSiteLogoNode(), el("span", { text: state.profile.siteTitle })]),
             el("div", { className: "vp1-tabs" }, vp1Tabs.map(function (t) {
-              return el("button", { className: "vp1-tab-btn" + (state.vp1Tab === t[0] ? " is-active" : ""), type: "button", text: t[1], onClick: function () { state.vp1Tab = t[0]; if (t[0] === "winkel") state.vp2Page = "winkel"; render(); } });
+              return el("button", {
+                className: "vp1-tab-btn" + (state.vp1Tab === t[0] ? " is-active" : ""),
+                type: "button",
+                text: t[1],
+                onClick: function () {
+                  state.vp1Tab = t[0];
+                  if (t[0] === "omslag") { state.vp2Page = "verhalen"; }
+                  else if (t[0] === "winkel") { state.vp2Page = "winkel"; }
+                  else if (t[0] === "webrtc") { state.vp2Page = "solidpod"; }
+                  render();
+                }
+              });
             })),
-            el("button", { className: "vp1-tab-btn", type: "button", text: state.vpFullscreen ? "Naast elkaar" : "Groot beeld", onClick: function () { state.vp2Fullscreen = false; state.vpFullscreen = !state.vpFullscreen; render(); } })
+            showGrootBeeld ? el("button", {
+              className: "vp1-tab-btn" + (state.vpFullscreen ? " is-active" : ""),
+              type: "button",
+              text: state.vpFullscreen ? "Naast elkaar" : ((grootBeeldBtn && grootBeeldBtn.label) || "Groot beeld"),
+              onClick: function () { state.vp2Fullscreen = false; state.vpFullscreen = !state.vpFullscreen; render(); }
+            }) : null
           ]),
           vp1Stage
         ]);
@@ -3617,13 +3733,13 @@
           el("header", { className: "vp2-topbar no-print" }, [
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.menuOpen ? "Menu sluiten" : "Menu", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: "Verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.searchOverlayOpen ? " btn-active" : ""), type: "button", text: "Zoeken", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: "Boekwinkel (" + totals.count + ")", onClick: function () { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; render(); } })
+              isMenuBtnVisible("home") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: (getMenuItem("home") && getMenuItem("home").label) || "Verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; render(); } }) : null,
+              isMenuBtnVisible("zoekmachine") ? el("button", { className: "btn btn-sm" + (state.searchOverlayOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("zoekmachine") && getMenuItem("zoekmachine").label) || "Zoeken", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }) : null,
+              isMenuBtnVisible("winkel") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: ((getMenuItem("winkel") && getMenuItem("winkel").label) || "Boekwinkel") + " (" + totals.count + ")", onClick: function () { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; render(); } }) : null
             ]),
             el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Verberg balk", title: "Verberg de bovenbalk met knoppen", onClick: function () { state.topbarHidden = true; render(); } }),
+              isMenuBtnVisible("leeshulp") ? el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("leeshulp") && getMenuItem("leeshulp").label) || "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }) : null,
+              state.prefs.showHideTopbarBtn !== false ? el("button", { className: "btn btn-sm", type: "button", text: "Verberg balk", title: "Verberg de bovenbalk met knoppen", onClick: function () { state.topbarHidden = true; render(); } }) : null,
               state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer", onClick: function () { requirePin("cms"); } })
             ])
