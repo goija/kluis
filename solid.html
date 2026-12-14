@@ -2235,6 +2235,69 @@
         const storyList = (state.goijaStories && state.goijaStories.length) ? state.goijaStories : STORIES;
         const story = storyList[state.currentStoryIdx] || storyList[0];
 
+        /* 0. KLANTENSERVICE IN VIEWPORT 1 */
+        if (state.vp1Tab === "klantenservice") {
+          const vraagNaamIn = el("input", { type: "text", placeholder: "Uw naam" });
+          const vraagTekstIn = el("textarea", { rows: "3", placeholder: "Stel uw vraag aan de klantenservice van Archief Tholen..." });
+          const dtmfKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+
+          stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
+            el("div", { className: "vp1-goija-reader" }, [
+              el("div", { className: "vp1-goija-banner" }, [
+                el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                  el("span", { className: "pill pill-ok", text: "KLANTENSERVICE • ARCHIEF THOLEN" }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Terug naar Goija Verhalen", onClick: function () { activateGoijaInVp1(); } })
+                ]),
+                el("h2", { text: "Klantenservice & Direct Contact", style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif); font-size:1.2rem;" }),
+                el("div", { text: "Telefoon balie: 0166-668200 | Maandag t/m vrijdag 09:00 – 17:00", style: "font-size:0.82rem; color:#D5E0EB;" })
+              ]),
+              el("div", { className: "card", style: "margin:0;" }, [
+                el("h3", { text: "Direct Bellen (Tele-API & DTMF)" }),
+                state.callActive ? el("div", { className: "subcard", style: "margin-bottom:8px; border-left-color:var(--ok);" }, [
+                  el("strong", { text: "Verbonden met: " + state.callTargetName, style: "color:var(--ok);" }),
+                  el("button", { className: "btn btn-danger btn-sm", type: "button", style: "align-self:flex-start;", text: "Ophangen", onClick: hangupBelApiCall })
+                ]) : null,
+                el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel Archief Tholen (0166-668200)", onClick: function () { state.dtmfBuffer = "0166-668200"; startBelApiCall("0166-668200", "Gemeentearchief Tholen"); } }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Open Tele-API in VP2", onClick: function () { openResearcherTool("teleapi", false); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Livestream Hulp", onClick: function () { openResearcherTool("livestream", false); } })
+                ]),
+                el("div", { style: "font-size:0.82rem; font-weight:700; margin-bottom:4px;", text: "DTMF-toetsen (" + (state.dtmfBuffer || "geen invoer") + "):" }),
+                el("div", { className: "toolbar-row" }, dtmfKeys.map(function (k) {
+                  return el("button", { className: "btn btn-sm", type: "button", style: "min-width:38px;", text: k, onClick: function () { pressDtmfKey(k); } });
+                }))
+              ]),
+              el("div", { className: "card", style: "margin:0;" }, [
+                el("h3", { text: "Stuur een bericht naar de balie" }),
+                vraagNaamIn,
+                el("div", { style: "margin-top:8px;" }, [vraagTekstIn]),
+                el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                  el("button", {
+                    className: "btn btn-primary btn-sm",
+                    type: "button",
+                    text: "Verstuur klantvraag",
+                    onClick: function () {
+                      if (!vraagTekstIn.value.trim()) { showToast("Typ eerst uw vraag."); return; }
+                      state.notes.unshift({
+                        id: "ks-" + Date.now(),
+                        title: "Klantenservice: " + (clean(vraagNaamIn.value) || "Bezoeker"),
+                        text: vraagTekstIn.value.trim(),
+                        date: new Date().toLocaleDateString("nl-NL")
+                      });
+                      saveToLocalSolidVault(true);
+                      vraagNaamIn.value = "";
+                      vraagTekstIn.value = "";
+                      showToast("Uw vraag is geregistreerd bij de klantenservice.");
+                      render();
+                    }
+                  })
+                ])
+              ])
+            ])
+          ]));
+          return;
+        }
+
         /* 1. GOIJA VERHALEN & CONTENT IN VIEWPORT 1 */
         if (state.vp1Tab === "goija") {
           const goijaFileIn = el("input", {
@@ -3388,48 +3451,21 @@
 
         const vp1Stage = el("div", { className: "vp1-stage" });
 
-        /* Alle tools in Viewport 1 gekoppeld aan knoppen */
-        const vp1ToolDockButtons = [
-          ["Goija Verhalen",        function () { activateGoijaInVp1(); }, state.vp1Tab === "goija"],
-          ["PDF & Transcripter",    function () { openResearcherTool("pdf"); }, state.vp1Tab === "document"],
-          ["Boeken Lezer",          function () { openResearcherTool("boeken"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "boeken"],
-          ["MD & Notebooks",        function () { openResearcherTool("md"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "md"],
-          ["Archiefnummers",        function () { openResearcherTool("archiefnummers"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "archiefnummers"],
-          ["Fotoalbums",            function () { openResearcherTool("fotoalbum"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "fotoalbum"],
-          ["Vertalen GR/LA",        function () { openResearcherTool("vertalen"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "vertalen"],
-          ["XML Bewerker",          function () { openResearcherTool("xml"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "xml"],
-          ["Scraper",               function () { openResearcherTool("scraper"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "scraper"],
-          ["Archieven & Kranten",   function () { openResearcherTool("archieven"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "archieven"],
-          ["Tele-API DTMF",         function () { openResearcherTool("teleapi"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "teleapi"],
-          ["Livestream",            function () { openResearcherTool("livestream"); }, state.vp1Tab === "livestream"],
-          ["Upload & Beheer",       function () { openResearcherTool("upload_beheer"); }, state.vp1Tab === "tool_stage" && state.researcherTab === "upload_beheer"],
-          ["Solid POD",             function () { state.vp2Page = "solidpod"; state.vp1Tab = "tool_stage"; render(); }, state.vp2Page === "solidpod" && state.vp1Tab === "tool_stage"],
-          ["Netwerk Architect",     function () { state.vp2Page = "netwerk_architect"; state.vp1Tab = "tool_stage"; render(); }, state.vp2Page === "netwerk_architect" && state.vp1Tab === "tool_stage"]
-        ];
-
         const vp1 = el("aside", { className: "vp1" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("button", {
-              className: "vp1-brand",
-              type: "button",
-              onClick: function () { activateGoijaInVp1(); }
-            }, [createTholenLogoSvg(), el("span", { text: "Archief Tholen • Goija" })]),
+            el("div", { className: "vp1-brand" }, [createTholenLogoSvg(), el("span", { text: "Archief Tholen • Goija" })]),
             el("div", { className: "vp1-tabs" }, [
-              el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "goija" ? " is-active" : ""), type: "button", text: "Goija Verhalen", onClick: function () { activateGoijaInVp1(); } }),
-              el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "omslag" ? " is-active" : ""), type: "button", text: "Omslag", onClick: function () { state.vp1Tab = "omslag"; render(); } }),
-              el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "document" ? " is-active" : ""), type: "button", text: "Document", onClick: function () { state.vp1Tab = "document"; render(); } }),
-              el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "livestream" ? " is-active" : ""), type: "button", text: "Livestream", onClick: function () { openResearcherTool("livestream"); } }),
-              el("button", { className: "vp1-tab-btn" + (state.vp1Fullscreen ? " is-active" : ""), type: "button", text: state.vp1Fullscreen ? "Naast elkaar" : "Groot beeld", onClick: function () { state.vp1Fullscreen = !state.vp1Fullscreen; render(); } })
+              el("button", {
+                className: "vp1-tab-btn" + (state.vp1Tab === "klantenservice" ? " is-active" : ""),
+                type: "button",
+                text: "Klantenservice",
+                onClick: function () {
+                  state.vp1Tab = state.vp1Tab === "klantenservice" ? "goija" : "klantenservice";
+                  render();
+                }
+              })
             ])
           ]),
-          el("div", { className: "vp1-tools-dock", "aria-label": "Gekoppelde tools in Viewport 1" }, vp1ToolDockButtons.map(function (tb) {
-            return el("button", {
-              className: "vp1-tool-btn" + (tb[2] ? " is-active" : ""),
-              type: "button",
-              text: tb[0],
-              onClick: tb[1]
-            });
-          })),
           vp1Stage
         ]);
 
