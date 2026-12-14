@@ -116,10 +116,6 @@
     body.vp2-fullscreen .splitter { display: none !important; }
     body.vp2-fullscreen .vp2 { margin-left: 0 !important; width: 100vw !important; }
 
-    /* Alle balken standaard verbergen totdat ze worden opgeklapt */
-    body.topbar-hidden .vp1-topbar,
-    body.topbar-hidden .vp2-topbar,
-    body.topbar-hidden .caption-bar { display: none !important; }
     .floating-controls {
       position: fixed;
       top: 12px;
@@ -1252,13 +1248,14 @@
          3. INITIALE DATA (ROLLEN MET EIGEN PIN, DOSSIERS, BOEKEN, ABONNEMENTEN)
          ======================================================================== */
       const ROLES = {
-        admin:           { name: "Beheerder (Admin)",                     desc: "Volledige toegang tot alle tabbladen, huisstijl, WebRTC/Bel-API, rollen en onderhoud.", perms: ["solid", "verhalen", "archief", "winkel", "huisstijl", "interactie", "architect", "ict", "webrtc_bel"] },
+        admin:           { name: "Beheerder (Admin)",                     desc: "Volledige toegang tot alle tabbladen, huisstijl, klantservice, WebRTC/Bel-API, rollen en onderhoud.", perms: ["solid", "verhalen", "archief", "winkel", "huisstijl", "interactie", "architect", "ict", "webrtc_bel", "klantservice_expert"] },
+        klantservice:    { name: "Expert Klantservice",                   desc: "Beheer van klantvragen, tickets, live oproepen (Bel-API/DTMF), bestellingen en klantservice-studio.", perms: ["klantservice_expert", "webrtc_bel", "winkel"] },
         editor:          { name: "Editor / Redacteur",                    desc: "Verhalen schrijven, bewerken en documenten/transcripties beheren (achter PIN).",        perms: ["verhalen", "archief"] },
         ui_ux_architect: { name: "UI/UX Designer & Architect",            desc: "Bewerk huisstijl, knoppen, layout en verhalen (achter PIN).",                           perms: ["huisstijl", "interactie", "verhalen", "solid"] },
-        archivaris:      { name: "Archivaris",                            desc: "Invoer verhalen, bestanden, transcripties én Expert WebRTC & Bel-API met DTMF-toetsen.", perms: ["verhalen", "archief", "webrtc_bel", "solid"] },
+        archivaris:      { name: "Archivaris",                            desc: "Invoer verhalen, bestanden, transcripties én Expert WebRTC & Bel-API met DTMF-toetsen.", perms: ["verhalen", "archief", "webrtc_bel", "klantservice_expert", "solid"] },
         it_architect:    { name: "Information & Infrastructuur Architect",desc: "Expert-omgeving voor informatie-architectuur, infrastructuur, code, bugs, privacy en security.", perms: ["architect", "webrtc_bel", "solid", "archief"] },
         ict_beheer:      { name: "ICT-Beheer",                            desc: "Expert-omgeving voor spoelen, netwerk/WebRTC-beheer, TV Live, scraper en onderhoud.",   perms: ["ict", "webrtc_bel", "solid", "interactie"] },
-        winkel:          { name: "Winkelbeheerder",                       desc: "Beheer van boeken, goederen, voorraad, abonnementen en bestellingen.",                  perms: ["winkel"] }
+        winkel:          { name: "Winkelbeheerder",                       desc: "Beheer van boeken, goederen, voorraad, abonnementen en bestellingen.",                  perms: ["winkel", "klantservice_expert"] }
       };
 
       const DEFAULT_DESIGN = {
@@ -1272,17 +1269,20 @@
       };
 
       const DEFAULT_MENU_ITEMS = [
-        { id: "home",         label: "Verhalen lezen",            active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "home",         label: "Home (Verhalen)",           active: true, desktop: true, mobile: true, kiosk: true },
         { id: "zoekenLabels", label: "Snel zoeken & onderwerpen", active: true, desktop: true, mobile: true, kiosk: true },
-        { id: "zoekmachine",  label: "Uitgebreid zoeken",         active: true, desktop: true, mobile: true, kiosk: true },
-        { id: "winkel",       label: "Boekwinkel & Kassa",        active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "zoekmachine",  label: "Zoeken",                    active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "klantservice", label: "Klantservice",              active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "winkel",       label: "Boekwinkel & Winkelwagen",  active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "leeshulp",     label: "Leeshulp",                  active: true, desktop: true, mobile: true, kiosk: true },
         { id: "notities",     label: "Mijn notities",             active: true, desktop: true, mobile: true, kiosk: false },
         { id: "fotoalbum",    label: "Fotoalbum",                 active: true, desktop: true, mobile: true, kiosk: true },
         { id: "taalstaat",    label: "Radio (De Taalstaat)",      active: true, desktop: true, mobile: true, kiosk: false },
-        { id: "leeshulp",     label: "Leeshulp (grotere letters)",active: true, desktop: true, mobile: true, kiosk: true },
         { id: "solidpod",     label: "Opslag & Kluis",            active: true, desktop: true, mobile: true, kiosk: false },
         { id: "transcriptie", label: "Documenten & Transcriptie", active: true, desktop: true, mobile: true, kiosk: true },
-        { id: "afdrukken",    label: "Pagina afdrukken",          active: true, desktop: true, mobile: false, kiosk: false }
+        { id: "afdrukken",    label: "Pagina afdrukken",          active: true, desktop: true, mobile: false, kiosk: false },
+        { id: "klantservice_expert", label: "Expert Klantservice (PIN)", active: true, desktop: true, mobile: true, kiosk: false },
+        { id: "beheer",       label: "Beheer (PIN)",              active: true, desktop: true, mobile: true, kiosk: false }
       ];
 
       const DEFAULT_VP1_BUTTONS = [
@@ -1344,6 +1344,17 @@
         }
       ];
 
+      const INITIAL_TICKETS = [
+        { id: "KS-1001", date: "13-12-2026, 10:15", customer: "Mevr. J. de Vries", channel: "Telefoon / Bel-API", subject: "Vraag over bezorging boek 1609", status: "In behandeling", priority: "Normaal", notes: "Bestelling AT-160901 gecontroleerd; track & trace verzonden." },
+        { id: "KS-1002", date: "14-12-2026, 09:05", customer: "Dhr. P. van Dijk", channel: "Klantservice Studio", subject: "Hulp bij grotere letters instellen", status: "Opgelost", priority: "Laag", notes: "Uitleg gegeven over Leeshulp -> Letters groot." }
+      ];
+
+      const INITIAL_FAQ = [
+        { id: "faq-1", q: "Hoe maak ik de letters groter?", a: "Klik bovenin op 'Leeshulp' en kies daarna 'Letters groot' of 'Ruime regels'." },
+        { id: "faq-2", q: "Hoe bekijk ik mijn bestelling of winkelwagen?", a: "Klik bovenin op 'Winkelwagen' om direct naar uw bestelling en afrekenen te gaan." },
+        { id: "faq-3", q: "Hoe neem ik telefonisch contact op met het archief?", a: "Open 'Klantservice' in het menu of bel het Gemeentearchief Tholen op 0166-668200." }
+      ];
+
       function loadSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } }
       const saved = loadSaved() || {};
 
@@ -1353,6 +1364,8 @@
         plans: Array.isArray(saved.plans) && saved.plans.length ? saved.plans : JSON.parse(JSON.stringify(INITIAL_PLANS)),
         discounts: Array.isArray(saved.discounts) && saved.discounts.length ? saved.discounts : JSON.parse(JSON.stringify(INITIAL_DISCOUNTS)),
         orders: Array.isArray(saved.orders) && saved.orders.length ? saved.orders : JSON.parse(JSON.stringify(INITIAL_ORDERS)),
+        tickets: Array.isArray(saved.tickets) && saved.tickets.length ? saved.tickets : JSON.parse(JSON.stringify(INITIAL_TICKETS)),
+        faq: Array.isArray(saved.faq) && saved.faq.length ? saved.faq : JSON.parse(JSON.stringify(INITIAL_FAQ)),
         notes: Array.isArray(saved.notes) ? saved.notes : [{ id: "n-1", title: "Onderzoek Steenbergen 1609", text: "Controleer gemeenterekeningen Damstraat en verblijf Prins Philips Willem.", date: "13-12-2026" }],
         bugs: Array.isArray(saved.bugs) ? saved.bugs : [],
         scraperLinks: Array.isArray(saved.scraperLinks) && saved.scraperLinks.length ? saved.scraperLinks : JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)),
@@ -1372,7 +1385,7 @@
         shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true }, saved.shopConfig || {}),
         menuItems: Array.isArray(saved.menuItems) && saved.menuItems.length ? saved.menuItems : JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS)),
         vp1Buttons: Array.isArray(saved.vp1Buttons) && saved.vp1Buttons.length ? saved.vp1Buttons : JSON.parse(JSON.stringify(DEFAULT_VP1_BUTTONS)),
-        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, showHideTopbarBtn: true, kioskTimeoutSec: 180 }, saved.prefs || {}),
+        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, kioskTimeoutSec: 180 }, saved.prefs || {}),
         solid: Object.assign({
           podUrl: "http://localhost:3000/archief-tholen/state.ttl",
           webId: "https://tholen.solidcommunity.net/profile/card#me",
@@ -1404,7 +1417,6 @@
         mobileStageHidden: false,
         vpFullscreen: false,
         vp2Fullscreen: false,
-        topbarHidden: true,
         storyBarOpen: false,
         vp1Tab: "omslag",
         vp2Page: "verhalen",
@@ -1450,6 +1462,8 @@
         architectSubTab: "bugs",
         ictSubTab: "spoelen",
         webrtcSubTab: "belapi",
+        klantserviceSubTab: "tickets",
+        ticketFilter: "alle",
         lastAuditResult: "",
         storageQuotaInfo: "Klik op 'Meet opslag' om quotum uit te lezen.",
         dtmfBuffer: "",
@@ -1469,7 +1483,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
-            orders: state.orders, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
+            orders: state.orders, tickets: state.tickets, faq: state.faq, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
             profile: state.profile, design: state.design, shopConfig: state.shopConfig, menuItems: state.menuItems,
             vp1Buttons: state.vp1Buttons, prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout,
             rolePinHashes: state.rolePinHashes, rolePinCustom: state.rolePinCustom
@@ -2190,6 +2204,16 @@
           state.vp2Page = "transcriptie";
           state.menuOpen = false;
           render();
+        } else if (action === "klantservice_expert") {
+          if (!roleHasPerm("klantservice_expert")) {
+            showToast("Uw rol heeft geen rechten voor Expert Klantservice.");
+            state.cmsOpen = true;
+            render();
+            return;
+          }
+          state.cmsTab = "klantservice_expert";
+          state.cmsOpen = true;
+          render();
         } else {
           state.cmsOpen = true;
           render();
@@ -2346,7 +2370,6 @@
         document.body.classList.toggle("ruler-on", !!state.prefs.ruler);
         document.body.classList.toggle("vp1-fullscreen", !!state.vpFullscreen);
         document.body.classList.toggle("vp2-fullscreen", !!state.vp2Fullscreen);
-        document.body.classList.toggle("topbar-hidden", !!state.topbarHidden);
         document.body.classList.remove("mode-desktop", "mode-kiosk", "mode-mobile");
         document.body.classList.add("mode-" + (state.prefs.viewMode || "desktop"));
       }
@@ -2447,7 +2470,7 @@
           const panel = el("div", { className: "vp1-scroll-panel" }, [
             el("div", { className: "vp1-scan-bar" }, [
               el("strong", { text: activeDoc ? activeDoc.name : "Oude Documenten" }),
-              el("button", { className: "vp1-tab-btn", type: "button", text: "Open in Lightbox", onClick: function () { openLightbox("transcripties"); } })
+              el("button", { className: "vp1-tab-btn", type: "button", text: "Open in Klantservice", onClick: function () { openLightbox("transcripties"); } })
             ])
           ]);
           if (activeDoc) {
@@ -2513,7 +2536,7 @@
                 el("div", { text: euro(book.price) + " (incl. " + (Number(book.vat) === 21 ? 21 : 9) + "% BTW)", style: "font-size:1.2rem; font-weight:900; color:#A3D1FA;" }),
                 el("div", { className: "toolbar-row" }, [
                   el("button", { className: "btn btn-primary btn-sm", type: "button", disabled: book.stock <= 0 ? "true" : null, text: "In winkelwagen", onClick: function () { addToCart(book.id); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Lightbox", onClick: function () { openLightbox("verhalen", { customSrc: getBookCover(book, "lightbox"), customTitle: book.title }); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Klantservice", onClick: function () { openLightbox("verhalen", { customSrc: getBookCover(book, "lightbox"), customTitle: book.title }); } }),
                   el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Bewerk goed (PIN 1330)", onClick: function () { state.selectedBookId = book.id; requirePin("productEditor"); } })
                 ])
               ])
@@ -2554,7 +2577,7 @@
               el("div", { text: story.code + " | " + story.period, style: "font-size:0.82rem; color:#A3D1FA; font-weight:800;" }),
               el("strong", { text: story.title, style: "font-family:var(--font-serif); font-size:1.1rem;" })
             ]),
-            el("button", { className: "vp1-tab-btn", type: "button", text: "Open Lightbox", onClick: function () { openLightbox("verhalen"); } })
+            el("button", { className: "vp1-tab-btn", type: "button", text: "Klantservice", onClick: function () { openLightbox("verhalen"); } })
           ])
         );
       }
@@ -3894,7 +3917,6 @@
               el("h3", { text: "Hoofdmenu & Bovenbalk Viewport 2 (Rechts)" }),
               el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
                 el("button", { className: "btn btn-sm " + (state.prefs.captionBar ? "btn-primary" : ""), type: "button", text: "Welkomstbalk: " + (state.prefs.captionBar ? "Aan" : "Uit"), onClick: function () { state.prefs.captionBar = !state.prefs.captionBar; onLayoutChanged(); render(); } }),
-                el("button", { className: "btn btn-sm " + (state.prefs.showHideTopbarBtn !== false ? "btn-primary" : ""), type: "button", text: "Knop 'Verberg balk': " + (state.prefs.showHideTopbarBtn !== false ? "Aan" : "Uit"), onClick: function () { state.prefs.showHideTopbarBtn = !(state.prefs.showHideTopbarBtn !== false); if (!state.prefs.showHideTopbarBtn) state.topbarHidden = false; onLayoutChanged(); render(); } }),
                 el("strong", { text: "Kiosk auto-reset (sec):" }), timeoutIn,
                 el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Timer opslaan", onClick: function () { state.prefs.kioskTimeoutSec = Math.max(30, parseInt(timeoutIn.value || "180", 10)); persistState(); syncKioskTimer(); showToast("Kiosk-timer opgeslagen."); } })
               ]),
@@ -3903,6 +3925,219 @@
               }))
             ])
           ]);
+        }
+
+        if (t === "klantservice_expert") {
+          const ksSub = state.klantserviceSubTab || "tickets";
+          const ksSubBar = el("div", { className: "subtabs-bar" }, [
+            ["tickets", "Klantvragen & Tickets (" + state.tickets.length + ")"],
+            ["studio",  "Live Oproepen & Klantservice-Studio"],
+            ["faq",     "Bestellingen & Kennisbank (FAQ)"]
+          ].map(function (st) {
+            return el("button", {
+              className: "btn btn-sm" + (ksSub === st[0] ? " btn-active" : ""),
+              type: "button",
+              text: st[1],
+              onClick: function () { state.klantserviceSubTab = st[0]; render(); }
+            });
+          }));
+
+          let ksBody = null;
+          if (ksSub === "tickets") {
+            const custIn = el("input", { type: "text", placeholder: "Naam klant of bezoeker" });
+            const subjIn = el("input", { type: "text", placeholder: "Onderwerp / vraag" });
+            const chanSel = el("select", {}, ["Telefoon / Bel-API", "Klantservice Studio", "E-mail", "Balie / Kiosk"].map(function (c) { return el("option", { value: c, text: c }); }));
+            const prioSel = el("select", {}, ["Laag", "Normaal", "Hoog"].map(function (p) { return el("option", { value: p, selected: p === "Normaal" ? "true" : null, text: p }); }));
+            const noteIn = el("textarea", { rows: "2", placeholder: "Omschrijving of behandelnotitie..." });
+
+            const openCount = state.tickets.filter(function (tk) { return tk.status !== "Opgelost"; }).length;
+            const filtered = state.tickets.filter(function (tk) { return state.ticketFilter === "alle" || tk.status === state.ticketFilter; });
+            const statuses = ["Nieuw", "In behandeling", "Opgelost"];
+
+            ksBody = el("div", {}, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Expert Klantservice — Tickets & Klantvragen" }),
+                el("div", { className: "kpi-grid" }, [
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.tickets.length) }), el("div", { className: "kpi-lbl", text: "Totaal tickets" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(openCount) }), el("div", { className: "kpi-lbl", text: "Openstaand" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.callLog.length) }), el("div", { className: "kpi-lbl", text: "Oproepen vandaag" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.orders.length) }), el("div", { className: "kpi-lbl", text: "Bestellingen" })])
+                ]),
+                el("div", { className: "grid-2" }, [
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Klantnaam:" }), custIn]),
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Onderwerp:" }), subjIn]),
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Kanaal:" }), chanSel]),
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Prioriteit:" }), prioSel])
+                ]),
+                el("label", { className: "form-lbl", text: "Notitie:" }), noteIn,
+                el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                  el("button", {
+                    className: "btn btn-primary btn-sm",
+                    type: "button",
+                    text: "Nieuw ticket aanmaken",
+                    onClick: function () {
+                      if (!custIn.value.trim() || !subjIn.value.trim()) { showToast("Vul een klantnaam en onderwerp in."); return; }
+                      state.tickets.unshift({
+                        id: "KS-" + Date.now().toString().slice(-4),
+                        date: new Date().toLocaleString("nl-NL"),
+                        customer: clean(custIn.value),
+                        channel: chanSel.value,
+                        subject: clean(subjIn.value),
+                        status: "Nieuw",
+                        priority: prioSel.value,
+                        notes: noteIn.value.trim()
+                      });
+                      persistState();
+                      showToast("Klantservice-ticket aangemaakt.");
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-accent btn-sm",
+                    type: "button",
+                    text: "Export Tickets CSV",
+                    onClick: function () {
+                      exportCsv("klantservice-tickets.csv", ["ID", "Datum", "Klant", "Kanaal", "Onderwerp", "Status", "Prioriteit", "Notitie"], state.tickets.map(function (tk) {
+                        return [tk.id, tk.date, tk.customer, tk.channel, tk.subject, tk.status, tk.priority, tk.notes];
+                      }));
+                    }
+                  })
+                ])
+              ]),
+              el("div", { className: "card" }, [
+                el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                  el("h3", { text: "Overzicht Tickets (" + filtered.length + ")", style: "margin:0;" }),
+                  el("div", { className: "toolbar-row" }, ["alle", "Nieuw", "In behandeling", "Opgelost"].map(function (fl) {
+                    return el("button", {
+                      className: "btn btn-sm" + (state.ticketFilter === fl ? " btn-active" : ""),
+                      type: "button",
+                      text: fl === "alle" ? "Alle" : fl,
+                      onClick: function () { state.ticketFilter = fl; render(); }
+                    });
+                  }))
+                ]),
+                filtered.length === 0
+                  ? el("p", { text: "Geen tickets in deze selectie." })
+                  : el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, filtered.map(function (tk) {
+                      const stSel = el("select", {
+                        style: "max-width:165px;",
+                        onChange: function (e) { tk.status = e.target.value; persistState(); showToast("Status bijgewerkt: " + tk.status); render(); }
+                      }, statuses.map(function (st) { return el("option", { value: st, selected: tk.status === st ? "true" : null, text: st }); }));
+                      return el("div", { className: "subcard" }, [
+                        el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                          el("strong", { text: tk.id + " — " + tk.subject + " (" + tk.customer + ")", style: "color:var(--brand);" }),
+                          el("div", { className: "toolbar-row" }, [
+                            el("span", { className: "pill", text: tk.channel }),
+                            el("span", { className: "pill " + (tk.status === "Opgelost" ? "pill-ok" : ""), text: tk.priority })
+                          ])
+                        ]),
+                        tk.notes ? el("p", { text: tk.notes, style: "margin:0; font-size:0.86rem;" }) : null,
+                        el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                          el("span", { text: tk.date, style: "font-size:0.78rem; color:var(--muted);" }),
+                          el("div", { className: "toolbar-row" }, [
+                            stSel,
+                            el("button", {
+                              className: "btn btn-danger btn-sm",
+                              type: "button",
+                              text: "Verwijder",
+                              onClick: function () { state.tickets = state.tickets.filter(function (x) { return x.id !== tk.id; }); persistState(); render(); }
+                            })
+                          ])
+                        ])
+                      ]);
+                    }))
+              ])
+            ]);
+          } else if (ksSub === "studio") {
+            const callerIn = el("input", { type: "text", placeholder: "Naam beller (bijv. Gemeentearchief Tholen)", value: state.incomingCall.caller });
+            const numIn = el("input", { type: "text", placeholder: "Telefoonnummer", value: state.incomingCall.number });
+            ksBody = el("div", { className: "grid-2" }, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Direct naar Klantservice-Studio" }),
+                el("p", { text: "Open een specifiek kanaal in de Klantservice-weergave voor direct klantcontact, video of media-ondersteuning.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+                el("div", { className: "toolbar-row" }, [
+                  ["call", "Inkomende Call & DTMF"],
+                  ["livestream", "Livestream Studio"],
+                  ["peertube", "PeerTube Video"],
+                  ["podcast", "Podcast & Radio"],
+                  ["notebooks", "Notebooks"],
+                  ["transcripties", "Transcripties"]
+                ].map(function (it) {
+                  return el("button", {
+                    className: "btn btn-primary btn-sm",
+                    type: "button",
+                    text: it[1],
+                    onClick: function () { state.cmsOpen = false; openLightbox(it[0]); }
+                  });
+                }))
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "Inkomende Oproep & Bel-API Testen" }),
+                el("label", { className: "form-lbl", text: "Naam beller:" }), callerIn,
+                el("label", { className: "form-lbl", text: "Nummer:" }), numIn,
+                el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                  el("button", {
+                    className: "btn btn-primary btn-sm",
+                    type: "button",
+                    text: "Start Inkomende Oproep",
+                    onClick: function () { state.cmsOpen = false; triggerIncomingCall(callerIn.value, numIn.value); }
+                  }),
+                  el("button", {
+                    className: "btn btn-accent btn-sm",
+                    type: "button",
+                    text: "Open Bel-API & DTMF Tab",
+                    onClick: function () { state.cmsTab = "webrtc_bel"; render(); }
+                  })
+                ])
+              ])
+            ]);
+          } else {
+            const fqIn = el("input", { type: "text", placeholder: "Veelgestelde vraag" });
+            const faIn = el("textarea", { rows: "2", placeholder: "Kort en duidelijk antwoord..." });
+            ksBody = el("div", { className: "grid-2" }, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Bestellingen & Pakbonnen (" + state.orders.length + ")" }),
+                state.orders.length === 0
+                  ? el("p", { text: "Geen bestellingen gevonden." })
+                  : el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.orders.map(function (o) {
+                      return el("div", { className: "subcard" }, [
+                        el("strong", { text: o.id + " — " + o.customer + " (" + euro((o.totals && o.totals.total) || 0) + ")" }),
+                        el("div", { className: "toolbar-row" }, [
+                          el("span", { className: "pill", text: o.status || "Betaald" }),
+                          el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Pakbon PDF", onClick: function () { downloadFile("pakbon-" + o.id + ".pdf", buildArchivePdfBlob(o.id, "Pakbon", state.profile.siteTitle, o.date, "Klant: " + o.customer), "application/pdf"); } })
+                        ])
+                      ]);
+                    }))
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "Klantservice Kennisbank (FAQ)" }),
+                el("label", { className: "form-lbl", text: "Vraag:" }), fqIn,
+                el("label", { className: "form-lbl", text: "Antwoord:" }), faIn,
+                el("button", {
+                  className: "btn btn-primary btn-sm",
+                  type: "button",
+                  style: "margin:8px 0 12px 0;",
+                  text: "Voeg toe aan FAQ",
+                  onClick: function () {
+                    if (!fqIn.value.trim() || !faIn.value.trim()) return;
+                    state.faq.unshift({ id: "faq-" + Date.now(), q: clean(fqIn.value), a: faIn.value.trim() });
+                    persistState(); showToast("FAQ-item opgeslagen."); render();
+                  }
+                }),
+                el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.faq.map(function (f) {
+                  return el("div", { className: "subcard" }, [
+                    el("strong", { text: f.q, style: "color:var(--brand);" }),
+                    el("p", { text: f.a, style: "margin:0; font-size:0.86rem;" }),
+                    el("div", { className: "toolbar-row" }, [
+                      el("button", { className: "btn btn-sm", type: "button", text: "Kopieer antwoord", onClick: function () { copyToClipboard(f.a); } }),
+                      el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: function () { state.faq = state.faq.filter(function (x) { return x.id !== f.id; }); persistState(); render(); } })
+                    ])
+                  ]);
+                }))
+              ])
+            ]);
+          }
+          return el("div", {}, [ksSubBar, ksBody]);
         }
 
         if (t === "architect") {
@@ -4391,7 +4626,7 @@
           ["transcripties", "Transcripties (" + state.storyFiles.length + ")"],
           ["peertube",      "PeerTube"],
           ["livestream",    "Livestream" + (state.tvLive.active ? " (LIVE)" : "")],
-          ["call",          "Inkomende Call" + (state.incomingCall.ringing ? " (GAET OVER!)" : (state.incomingCall.active ? " (ACTIEF)" : ""))]
+          ["call",          "Inkomende Call" + (state.incomingCall.ringing ? " (GAAT OVER!)" : (state.incomingCall.active ? " (ACTIEF)" : ""))]
         ];
 
         let stageContent = null;
@@ -4693,16 +4928,19 @@
           className: "pro-lightbox-overlay no-print",
           role: "dialog",
           "aria-modal": "true",
-          "aria-label": "Archief Tholen Professionele Media Lightbox",
+          "aria-label": "Archief Tholen Klantservice Studio",
           onClick: function (e) { if (e.target === e.currentTarget) closeLightbox(); }
         }, [
           el("div", { className: "pro-lightbox-shell" }, [
             el("div", { className: "pro-lightbox-head" }, [
               el("div", { className: "toolbar-row" }, [
-                el("strong", { text: "Media Lightbox — " + state.profile.siteTitle, style: "font-family:var(--font-serif); font-size:1.1rem;" }),
-                el("span", { className: "pill", text: "Viewport 1 Studio" })
+                el("strong", { text: "Klantservice — " + state.profile.siteTitle, style: "font-family:var(--font-serif); font-size:1.1rem;" }),
+                el("span", { className: "pill", text: "Klantservice Studio" })
               ]),
-              el("button", { className: "btn btn-sm", type: "button", text: "✕ Sluiten (Esc)", onClick: closeLightbox })
+              el("div", { className: "toolbar-row" }, [
+                el("button", { className: "vp1-tab-btn", type: "button", text: "Expert Klantservice (PIN)", onClick: function () { closeLightbox(); requirePin("klantservice_expert"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "✕ Sluiten (Esc)", onClick: closeLightbox })
+              ])
             ]),
             el("div", { className: "pro-lightbox-tabs" }, lbTabs.map(function (t) {
               const isCallAlert = t[0] === "call" && state.incomingCall.ringing;
@@ -4780,7 +5018,7 @@
             el("button", {
               className: "vp1-tab-btn" + (state.lightboxOpen ? " is-active" : ""),
               type: "button",
-              text: "Lightbox",
+              text: "Klantservice",
               onClick: function () { openLightbox(state.vp1Tab === "bestanden" ? "transcripties" : "verhalen"); }
             })
           ]),
@@ -4788,19 +5026,22 @@
         ]);
 
         const vp1MenuOverlay = el("nav", { className: "vp1-menu-overlay no-print" + (state.menuOpen ? " is-open" : ""), "aria-label": "Hoofdmenu" }, [
-          el("div", { className: "vp1-menu-head" }, [el("strong", { text: "Menu — " + state.profile.siteTitle }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.menuOpen = false; render(); } })]),
+          el("div", { className: "vp1-menu-head" }, [el("strong", { text: "Menu — " + state.profile.siteTitle }), el("button", { className: "btn btn-sm", type: "button", text: "Verberg menu", onClick: function () { state.menuOpen = false; render(); } })]),
           el("div", { className: "vp1-menu-body" }, [
             el("div", {}, [
-              el("span", { className: "menu-section-lbl", text: "Waar wilt u naartoe?" }),
+              el("span", { className: "menu-section-lbl", text: "Alle functies & knoppen" }),
               el("div", { className: "menu-nav-grid" }, state.menuItems.filter(function (m) { return m.active && m[curMode]; }).map(function (mi) {
                 return el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: mi.label, onClick: function () {
                   state.menuOpen = false;
                   if (mi.id === "home") { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; }
                   else if (mi.id === "zoekenLabels") { state.vp2SearchOpen = true; dispatchRtcSearch(); }
                   else if (mi.id === "zoekmachine") { state.searchOverlayOpen = true; dispatchRtcSearch(); }
+                  else if (mi.id === "klantservice") { openLightbox("verhalen"); return; }
+                  else if (mi.id === "klantservice_expert") { requirePin("klantservice_expert"); return; }
+                  else if (mi.id === "beheer") { requirePin("cms"); return; }
                   else if (mi.id === "solidpod") { state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; }
                   else if (mi.id === "transcriptie") { requirePin("transcriptie"); return; }
-                  else if (mi.id === "winkel") { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; }
+                  else if (mi.id === "winkel") { goToCart(); return; }
                   else if (mi.id === "taalstaat") { state.vp2Page = "taalstaat"; }
                   else if (mi.id === "notities") { state.vp2Page = "notities"; }
                   else if (mi.id === "fotoalbum") { state.vp2Page = "fotoalbum"; }
@@ -4808,7 +5049,9 @@
                   else if (mi.id === "afdrukken") { window.print(); return; }
                   render();
                 } });
-              }))
+              }).concat(state.cmsUnlocked ? [
+                el("button", { className: "btn btn-danger btn-sm", type: "button", style: "justify-content:flex-start;", text: "Vergrendel Beheer", onClick: lockBeheer })
+              ] : []))
             ]),
             el("div", {}, [
               el("span", { className: "menu-section-lbl", text: "Schermgrootte kiezen (al uw werk blijft bewaard)" }),
@@ -4876,16 +5119,13 @@
           ]),
           el("header", { className: "vp2-topbar no-print" }, [
             el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.menuOpen ? "Menu sluiten" : "Menu", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
-              isMenuBtnVisible("home") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: (getMenuItem("home") && getMenuItem("home").label) || "Verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; render(); } }) : null,
-              isMenuBtnVisible("zoekmachine") ? el("button", { className: "btn btn-sm" + (state.searchOverlayOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("zoekmachine") && getMenuItem("zoekmachine").label) || "Zoeken", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }) : null,
-              isMenuBtnVisible("winkel") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: "Winkelwagen (" + totals.count + ")", title: "Ga direct naar uw winkelwagen", onClick: goToCart }) : null
+              el("button", { className: "btn btn-primary btn-sm", type: "button", "aria-expanded": String(state.menuOpen), text: state.menuOpen ? "Verberg menu" : "Open menu", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: "Home", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.searchOverlayOpen ? " btn-active" : ""), type: "button", text: "Zoeken", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }),
+              el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: "Winkelwagen (" + totals.count + ")", title: "Ga direct naar uw winkelwagen", onClick: goToCart })
             ]),
             el("div", { className: "toolbar-row" }, [
-              isMenuBtnVisible("leeshulp") ? el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("leeshulp") && getMenuItem("leeshulp").label) || "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }) : null,
-              el("button", { className: "btn btn-sm", type: "button", text: "Verberg balken", title: "Klap alle balken weer in", onClick: function () { state.topbarHidden = true; render(); } }),
-              state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer", onClick: function () { requirePin("cms"); } })
+              el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } })
             ])
           ]),
           vp2SearchPanel,
@@ -4911,32 +5151,14 @@
 
         root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
 
-        /* ZWEVENDE KNOPPEN WANNEER BALKEN VERBORGEN ZIJN OF VP2 BEELDVULLEND IS */
-        if (state.topbarHidden || state.vp2Fullscreen || state.incomingCall.ringing) {
+        /* ZWEVENDE KNOPPEN ALLEEN BIJ BEELDVULLEND LEZEN OF INKOMENDE OPROEP */
+        if (state.vp2Fullscreen || state.incomingCall.ringing) {
           root.appendChild(el("div", { className: "floating-controls no-print" }, [
             state.incomingCall.ringing && !state.lightboxOpen ? el("button", {
               className: "btn btn-danger btn-sm",
               type: "button",
               text: "Inkomende oproep opnemen!",
               onClick: function () { openLightbox("call"); }
-            }) : null,
-            state.topbarHidden ? el("button", {
-              className: "btn btn-primary btn-sm",
-              type: "button",
-              text: "Balken openklappen",
-              onClick: function () { state.topbarHidden = false; render(); }
-            }) : null,
-            state.topbarHidden ? el("button", {
-              className: "btn btn-sm",
-              type: "button",
-              text: "Lightbox",
-              onClick: function () { openLightbox("verhalen"); }
-            }) : null,
-            state.topbarHidden && isMenuBtnVisible("winkel") ? el("button", {
-              className: "btn btn-sm",
-              type: "button",
-              text: "Winkelwagen (" + totals.count + ")",
-              onClick: goToCart
             }) : null,
             state.vp2Fullscreen ? el("button", {
               className: "btn btn-accent btn-sm",
@@ -4999,18 +5221,20 @@
           ]));
           setTimeout(function () { pinIn.focus(); }, 25);
         }
-        /* VOLLEDIG CMS BEHEER MODAL (9 TABBLADEN + RBAC) */
+
+        /* VOLLEDIG CMS BEHEER MODAL (10 TABBLADEN + RBAC) */
         if (state.cmsOpen && state.cmsUnlocked) {
           const allTabs = [
-            ["solid",      "1. Solid POD & Turtle"],
-            ["verhalen",   "2. Verhalen & Bestanden"],
-            ["archief",    "3. Archiefbeheer"],
-            ["winkel",     "4. Expert Winkelbeheer"],
-            ["huisstijl",  "5. Bewerk Huisstijl"],
-            ["interactie", "6. Bediening & Menu"],
-            ["architect",  "7. Information & Infra Architect (Expert)"],
-            ["ict",        "8. ICT-Beheer (Expert)"],
-            ["webrtc_bel", "9. WebRTC & Bel-API (DTMF)"]
+            ["solid",               "1. Solid POD & Turtle"],
+            ["verhalen",            "2. Verhalen & Bestanden"],
+            ["archief",             "3. Archiefbeheer"],
+            ["winkel",              "4. Expert Winkelbeheer"],
+            ["huisstijl",           "5. Bewerk Huisstijl"],
+            ["interactie",          "6. Bediening & Menu"],
+            ["architect",           "7. Information & Infra Architect (Expert)"],
+            ["ict",                 "8. ICT-Beheer (Expert)"],
+            ["webrtc_bel",          "9. WebRTC & Bel-API (DTMF)"],
+            ["klantservice_expert", "10. Expert Klantservice"]
           ];
           const allowed = ROLES[state.activeRole] ? ROLES[state.activeRole].perms : ["solid"];
           const visibleTabs = allTabs.filter(function (t) { return allowed.indexOf(t[0]) !== -1; });
