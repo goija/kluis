@@ -626,6 +626,88 @@
     [data-theme="dark"] .toast { color: #0E1318; }
     .toast.is-open { display: block; }
 
+    /* Pintjes Klonk Handshake Animatie (Twee Bierpullen) */
+    .clink-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 140;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .clink-overlay.is-active { opacity: 1; }
+    .clink-card {
+      background: rgba(6, 30, 54, 0.94);
+      color: #FFFFFF;
+      border: 3px solid #F5B82E;
+      border-radius: 18px;
+      padding: 20px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .clink-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 112px;
+      width: 210px;
+    }
+    .clink-mug {
+      width: 84px;
+      height: 96px;
+      transform-origin: bottom center;
+    }
+    .clink-mug-left { animation: mugClinkLeft 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .clink-mug-right { animation: mugClinkRight 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .clink-spark {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translateX(-50%) scale(0);
+      opacity: 0;
+      animation: clinkSpark 1.25s ease-out forwards;
+    }
+    .clink-label {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #FFE08A;
+    }
+    .clink-sub {
+      font-size: 0.82rem;
+      color: #D5E0EB;
+      font-weight: 700;
+    }
+    @keyframes mugClinkLeft {
+      0%   { transform: translateX(-38px) rotate(-18deg) scale(0.92); opacity: 0; }
+      35%  { transform: translateX(6px) rotate(16deg) scale(1.04); opacity: 1; }
+      50%  { transform: translateX(-4px) rotate(6deg) scale(1); opacity: 1; }
+      100% { transform: translateX(-6px) rotate(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes mugClinkRight {
+      0%   { transform: translateX(38px) rotate(18deg) scale(0.92); opacity: 0; }
+      35%  { transform: translateX(-6px) rotate(-16deg) scale(1.04); opacity: 1; }
+      50%  { transform: translateX(4px) rotate(-6deg) scale(1); opacity: 1; }
+      100% { transform: translateX(6px) rotate(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes clinkSpark {
+      0%, 30% { transform: translateX(-50%) scale(0); opacity: 0; }
+      40%     { transform: translateX(-50%) scale(1.25); opacity: 1; }
+      85%     { transform: translateX(-50%) scale(1.55); opacity: 0; }
+      100%    { transform: translateX(-50%) scale(1.6); opacity: 0; }
+    }
+
     @media (max-width: 920px) {
       .app-shell { flex-direction: column; }
       .vp1 { position: relative; width: 100%; height: 46vh; min-height: 300px; }
@@ -639,6 +721,7 @@
 <body>
   <div id="app"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="clink-overlay" class="clink-overlay" aria-live="polite" aria-hidden="true"></div>
 
   <script>
     (function () {
@@ -790,6 +873,118 @@
         t.classList.add("is-open");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3200);
+      }
+
+      /* Pintjes Klonk: Web Audio glasklank + twee SVG-bierpullen bij handshake */
+      let clinkTimer = null;
+      let clinkAudioCtx = null;
+
+      function playPintjesKlonkSound() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!clinkAudioCtx) clinkAudioCtx = new AC();
+          if (clinkAudioCtx.state === "suspended") clinkAudioCtx.resume();
+          const now = clinkAudioCtx.currentTime;
+
+          // Twee subtiele glastikken kort na elkaar voor een echte bierpul-klonk
+          [0, 0.055].forEach(function (offset, hitIdx) {
+            const baseFreqs = hitIdx === 0 ? [1180, 1775, 2640, 3420] : [1260, 1890, 2810];
+            baseFreqs.forEach(function (freq, idx) {
+              const osc = clinkAudioCtx.createOscillator();
+              const gain = clinkAudioCtx.createGain();
+              osc.type = idx % 2 === 0 ? "sine" : "triangle";
+              osc.frequency.setValueAtTime(freq, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(freq * 0.985, now + offset + 0.42);
+
+              const peak = (hitIdx === 0 ? 0.11 : 0.075) / (idx + 1);
+              gain.gain.setValueAtTime(0.0001, now + offset);
+              gain.gain.linearRampToValueAtTime(peak, now + offset + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.48 - idx * 0.06);
+
+              osc.connect(gain);
+              gain.connect(clinkAudioCtx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.5);
+            });
+          });
+        } catch (e) {}
+      }
+
+      function createBeerMugSvg(mirror) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 96 110");
+        svg.setAttribute("class", "clink-mug " + (mirror ? "clink-mug-right" : "clink-mug-left"));
+        svg.setAttribute("aria-hidden", "true");
+
+        const g = document.createElementNS(ns, "g");
+        if (mirror) g.setAttribute("transform", "translate(96,0) scale(-1,1)");
+
+        [
+          // Handvat
+          ["path", { d: "M16 42 H8 C4 42 4 78 8 78 H16", fill: "none", stroke: "#E6EEF7", "stroke-width": "6", "stroke-linecap": "round" }],
+          // Glaswerk
+          ["rect", { x: "18", y: "28", width: "54", height: "68", rx: "8", fill: "#F3A712", stroke: "#E6EEF7", "stroke-width": "4" }],
+          // Bier-glans en strepen
+          ["rect", { x: "26", y: "40", width: "8", height: "46", rx: "4", fill: "#FFD15C", opacity: "0.75" }],
+          ["rect", { x: "41", y: "40", width: "8", height: "46", rx: "4", fill: "#D98A00", opacity: "0.45" }],
+          ["rect", { x: "56", y: "40", width: "8", height: "46", rx: "4", fill: "#D98A00", opacity: "0.45" }],
+          // Schuimkraag
+          ["path", { d: "M16 32 C14 20 26 14 34 20 C40 11 56 12 60 21 C70 17 77 25 73 34 Z", fill: "#FFFFFF", stroke: "#E6EEF7", "stroke-width": "2" }],
+          ["circle", { cx: "28", cy: "36", r: "4", fill: "#FFFFFF" }],
+          ["circle", { cx: "62", cy: "38", r: "3.5", fill: "#FFFFFF" }],
+          ["circle", { cx: "48", cy: "35", r: "3", fill: "#FFFFFF" }]
+        ].forEach(function (it) {
+          const n = document.createElementNS(ns, it[0]);
+          Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); });
+          g.appendChild(n);
+        });
+
+        svg.appendChild(g);
+        return svg;
+      }
+
+      function createClinkSparkSvg() {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 60 60");
+        svg.setAttribute("class", "clink-spark");
+        svg.setAttribute("aria-hidden", "true");
+        [
+          ["line", { x1: "30", y1: "4",  x2: "30", y2: "18", stroke: "#FFE08A", "stroke-width": "4", "stroke-linecap": "round" }],
+          ["line", { x1: "10", y1: "14", x2: "20", y2: "24", stroke: "#FFFFFF", "stroke-width": "3.5", "stroke-linecap": "round" }],
+          ["line", { x1: "50", y1: "14", x2: "40", y2: "24", stroke: "#FFFFFF", "stroke-width": "3.5", "stroke-linecap": "round" }],
+          ["circle", { cx: "30", cy: "30", r: "5", fill: "#FFE08A" }]
+        ].forEach(function (it) {
+          const n = document.createElementNS(ns, it[0]);
+          Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); });
+          svg.appendChild(n);
+        });
+        return svg;
+      }
+
+      function triggerPintjesKlonk(subText) {
+        playPintjesKlonkSound();
+        const ov = document.getElementById("clink-overlay");
+        if (!ov) return;
+        clearNode(ov);
+        ov.appendChild(el("div", { className: "clink-card" }, [
+          el("div", { className: "clink-stage" }, [
+            createBeerMugSvg(false),
+            createClinkSparkSvg(),
+            createBeerMugSvg(true)
+          ]),
+          el("div", { className: "clink-label", text: "Klonk! Handshake geslaagd" }),
+          el("div", { className: "clink-sub", text: subText || "P2P verbinding actief" })
+        ]));
+        ov.setAttribute("aria-hidden", "false");
+        ov.classList.add("is-active");
+        clearTimeout(clinkTimer);
+        clinkTimer = setTimeout(function () {
+          ov.classList.remove("is-active");
+          ov.setAttribute("aria-hidden", "true");
+        }, 2100);
       }
 
       function createTholenLogoSvg() {
@@ -1172,7 +1367,8 @@
         dc.onopen = function () {
           rtcEngine.mode = modeLabel;
           rtcEngine.channelState = "open";
-          addRtcLog("RTCDataChannel 'goija-search-channel' open (" + modeLabel + ").");
+          addRtcLog("RTCDataChannel 'goija-search-channel' open (" + modeLabel + ") — Pintjes klonk!");
+          triggerPintjesKlonk(modeLabel);
           dispatchRtcSearch();
           render();
         };
@@ -2233,7 +2429,8 @@
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Verbind Node-RED (Offer)", onClick: function () { connectNodeRedWebRtc(true); } }),
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Luister op Node-RED", onClick: function () { connectNodeRedWebRtc(false); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Ping-test uitvoeren", onClick: sendRtcPingTest }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Lokale Loopback (fallback)", onClick: initWebRtcLoopback })
+              el("button", { className: "btn btn-sm", type: "button", text: "Lokale Loopback (fallback)", onClick: initWebRtcLoopback }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Test Pintjes Klonk", onClick: function () { triggerPintjesKlonk("Proost op een stabiele handshake!"); } })
             ])
           ]),
           el("div", { className: "grid-2" }, [
