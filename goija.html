@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archief Tholen — Solid POD, WebRTC DataChannel Zoekmachine &amp; Volledig CMS Beheer</title>
+  <title>Archief Tholen — Solid POD, WebRTC DataChannel Zoekmachine &amp; Volledig CMS</title>
   <style>
     /* ==========================================================================
-       1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN DUAL-VIEWPORT DESIGN SYSTEM
+       1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN DESIGN SYSTEM
        ========================================================================== */
     :root {
       --bg: #FFFFFF;
@@ -60,7 +60,14 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html { font-size: var(--font-size-base); scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: var(--line-height-base); overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: var(--line-height-base);
+      overflow-x: hidden;
+    }
     body.reading-spacious { --line-height-base: 2.05; letter-spacing: 0.03em; }
 
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
@@ -69,119 +76,347 @@
     a { color: var(--brand); font-weight: 700; }
 
     #reading-ruler {
-      display: none; position: fixed; left: 0; right: 0; height: 52px;
-      background: rgba(11, 61, 107, 0.15); border-top: 2px solid var(--brand); border-bottom: 2px solid var(--brand);
-      pointer-events: none; z-index: 950; transform: translateY(-50%);
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(11, 61, 107, 0.15);
+      border-top: 2px solid var(--brand);
+      border-bottom: 2px solid var(--brand);
+      pointer-events: none;
+      z-index: 950;
+      transform: translateY(-50%);
     }
     body.ruler-on #reading-ruler { display: block; }
 
     /* ==========================================================================
-       2. DUAL-VIEWPORT ARCHITECTUUR
+       2. DUAL-VIEWPORT ARCHITECTUUR (DESKTOP STANDAARD)
        ========================================================================== */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
     .vp1 {
-      position: fixed; top: 0; left: 0; width: var(--left-width); height: 100vh;
-      background: #061E36; overflow: hidden; z-index: 25;
-      display: flex; flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--left-width);
+      height: 100vh;
+      background: #061E36;
+      overflow: hidden;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
     }
     body.vp1-fullscreen .vp1 { width: 100vw !important; z-index: 50; }
-    body.vp1-fullscreen .splitter, body.vp1-fullscreen .vp2 { display: none !important; }
+    body.vp1-fullscreen .splitter,
+    body.vp1-fullscreen .vp2 { display: none !important; }
 
     .vp1-topbar {
-      background: rgba(7, 40, 71, 0.97); color: #FFFFFF; padding: 8px 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 2px solid rgba(163, 209, 250, 0.35); z-index: 40; flex-shrink: 0;
+      background: rgba(7, 40, 71, 0.97);
+      color: #FFFFFF;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid rgba(163, 209, 250, 0.35);
+      z-index: 40;
+      flex-shrink: 0;
     }
     .vp1-brand {
-      display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 900; font-size: 1.1rem;
-      color: #FFFFFF; background: transparent; border: none; padding: 4px 8px; border-radius: 8px; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #FFFFFF;
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
     }
     .vp1-brand:hover { background: rgba(255, 255, 255, 0.14); }
-    .vp1-brand svg, .vp1-brand img { height: var(--logo-height); width: auto; max-width: 170px; object-fit: contain; flex-shrink: 0; border-radius: 4px; }
+    .vp1-brand svg,
+    .vp1-brand img { height: var(--logo-height); width: auto; max-width: 170px; object-fit: contain; flex-shrink: 0; border-radius: 4px; }
 
     .vp1-tabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .vp1-tab-btn {
-      min-height: 36px; padding: 5px 11px; font-size: 0.8rem; font-weight: 700;
-      border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.38);
-      background: rgba(255, 255, 255, 0.1); color: #FFFFFF;
+      min-height: 36px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
     }
     .vp1-tab-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .vp1-tab-btn.is-active { background: #FFFFFF; color: #0B3D6B; border-color: #FFFFFF; }
 
-    .vp1-stage { position: relative; flex: 1; width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #061E36; }
-    .vp1-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform-origin: 50% 15%; display: block; cursor: zoom-in; transition: transform 0.12s ease-out; }
+    .vp1-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #061E36;
+    }
+    .vp1-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 12%;
+      transform-origin: 50% 15%;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.12s ease-out;
+    }
 
     .vp1-nav-btn {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 32;
-      min-height: 44px; padding: 8px 14px; border-radius: var(--radius); border: 2px solid rgba(255, 255, 255, 0.78);
-      background: rgba(7, 40, 71, 0.86); color: #FFFFFF; font-size: 0.85rem; font-weight: 800;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 32;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      background: rgba(7, 40, 71, 0.86);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
     }
     .vp1-nav-btn:hover { background: #14528A; }
     .vp1-nav-prev { left: 12px; }
     .vp1-nav-next { right: 12px; }
 
     .vp1-hero-caption {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
       background: linear-gradient(transparent, rgba(6, 30, 54, 0.94) 36%);
-      color: #FFFFFF; padding: 34px 18px 14px;
-      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px;
+      color: #FFFFFF;
+      padding: 34px 18px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
     }
     .zoom-badge {
-      position: absolute; top: 12px; right: 12px; z-index: 36;
-      background: rgba(7, 40, 71, 0.9); color: #FFFFFF; border: 1.5px solid #A3D1FA;
-      border-radius: 999px; padding: 3px 11px; font-size: 0.78rem; font-weight: 800; pointer-events: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 36;
+      background: rgba(7, 40, 71, 0.9);
+      color: #FFFFFF;
+      border: 1.5px solid #A3D1FA;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      pointer-events: none;
     }
     .tv-lower-third {
-      position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 38;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 18px;
+      z-index: 38;
       background: linear-gradient(90deg, rgba(11, 61, 107, 0.96) 0%, rgba(20, 82, 138, 0.92) 100%);
-      color: #FFFFFF; border-left: 8px solid #A31C1C; border-radius: 0 10px 10px 0;
-      padding: 12px 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      color: #FFFFFF;
+      border-left: 8px solid #A31C1C;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .vp1-scroll-panel { position: absolute; inset: 0; overflow-y: auto; background: var(--surface); color: var(--text); display: flex; flex-direction: column; }
-    .vp1-shop-hero { background: linear-gradient(135deg, #061E36 0%, #0B3D6B 60%, #14528A 100%); color: #FFFFFF; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
-    .vp1-book-cover { width: min(195px, 55%); max-height: 250px; object-fit: contain; background: #061E36; border: 3px solid #FFFFFF; border-radius: var(--radius); cursor: zoom-in; transition: transform 0.12s ease-out; }
+    .vp1-scroll-panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    .vp1-shop-hero {
+      background: linear-gradient(135deg, #061E36 0%, #0B3D6B 60%, #14528A 100%);
+      color: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .vp1-book-cover {
+      width: min(195px, 55%);
+      max-height: 250px;
+      object-fit: contain;
+      background: #061E36;
+      border: 3px solid #FFFFFF;
+      border-radius: var(--radius);
+      cursor: zoom-in;
+      transition: transform 0.12s ease-out;
+    }
     .vp1-body-pad { padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
-    .vp1-scan-bar { background: rgba(7, 40, 71, 0.96); color: #FFFFFF; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1.5px solid rgba(163, 209, 250, 0.35); }
-    .vp1-scan-viewport { position: relative; flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #061E36; padding: 14px; min-height: 360px; }
+    .vp1-scan-bar {
+      background: rgba(7, 40, 71, 0.96);
+      color: #FFFFFF;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1.5px solid rgba(163, 209, 250, 0.35);
+    }
+    .vp1-scan-viewport {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #061E36;
+      padding: 14px;
+      min-height: 360px;
+    }
     .vp1-scan-viewport img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 6px; transition: transform 0.12s ease-out; cursor: zoom-in; }
     .vp1-pdf-obj { width: 100%; height: 74vh; min-height: 380px; border: none; background: #FFFFFF; display: block; }
 
     /* MENU OVERLAY OVER VIEWPORT 1 */
     .vp1-menu-overlay {
-      position: fixed; top: 0; left: 0; width: var(--left-width); height: 100vh; z-index: 45;
-      background: var(--bg); color: var(--text); border-right: 4px solid var(--brand);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--left-width);
+      height: 100vh;
+      z-index: 45;
+      background: var(--bg);
+      color: var(--text);
+      border-right: 4px solid var(--brand);
       box-shadow: 12px 0 36px rgba(6, 30, 54, 0.45);
-      display: none; flex-direction: column; overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
     }
     .vp1-menu-overlay.is-open { display: flex; }
-    .vp1-menu-head { background: var(--brand); color: #FFFFFF; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 5; }
+    .vp1-menu-head {
+      background: var(--brand);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
     [data-theme="dark"] .vp1-menu-head { color: #0E1318; }
     .vp1-menu-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
     .menu-section-lbl { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand); margin-bottom: 6px; display: block; }
     .menu-nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .mode-group { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); }
 
-    .splitter { position: fixed; top: 0; left: var(--left-width); width: 10px; height: 100vh; background: var(--border); cursor: col-resize; touch-action: none; z-index: 35; transform: translateX(-50%); }
+    .splitter {
+      position: fixed;
+      top: 0;
+      left: var(--left-width);
+      width: 10px;
+      height: 100vh;
+      background: var(--border);
+      cursor: col-resize;
+      touch-action: none;
+      z-index: 35;
+      transform: translateX(-50%);
+    }
     .splitter:hover, .splitter:focus-visible { background: var(--accent); }
 
     /* ==========================================================================
        3. VIEWPORT 2 (CONTENT, ZOEKVAK, SOLID POD & BEHEER)
        ========================================================================== */
-    .vp2 { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-    .kiosk-bar { display: none; background: var(--brand); color: #FFFFFF; padding: 10px 18px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .vp2 {
+      margin-left: var(--left-width);
+      width: calc(100% - var(--left-width));
+      min-height: 100vh;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .kiosk-bar {
+      display: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    [data-theme="dark"] .kiosk-bar { color: #0E1318; }
     body.mode-kiosk .kiosk-bar { display: flex; }
-    .caption-bar { background: var(--surface-alt); border-bottom: 2px solid var(--brand); padding: 6px 16px; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .caption-bar {
+      background: var(--surface-alt);
+      border-bottom: 2px solid var(--brand);
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .caption-bar.hidden { display: none; }
 
-    .vp2-topbar { position: sticky; top: 0; z-index: 28; background: var(--surface); border-bottom: 2px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .vp2-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 28;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 
-    .vp2-search-panel { display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand); padding: 14px 18px; flex-direction: column; gap: 12px; }
+    .vp2-search-panel {
+      display: none;
+      background: var(--surface-alt);
+      border-bottom: 3px solid var(--brand);
+      padding: 14px 18px;
+      flex-direction: column;
+      gap: 12px;
+    }
     .vp2-search-panel.is-open { display: flex; }
     .label-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip-btn { min-height: 34px; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; border: 1.5px solid var(--brand); background: var(--bg); color: var(--brand); }
+    .chip-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1.5px solid var(--brand);
+      background: var(--bg);
+      color: var(--brand);
+    }
     .chip-btn:hover { background: var(--surface); }
     .chip-btn.is-active { background: var(--brand); color: #FFFFFF; }
     [data-theme="dark"] .chip-btn.is-active { color: #0E1318; }
@@ -190,10 +425,19 @@
     .aids-panel.is-open { display: block; }
 
     .btn, .btn-link {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: var(--btn-height); padding: 7px 13px; border-radius: var(--btn-radius);
-      border: var(--btn-border-width) solid var(--border-strong); background: var(--bg); color: var(--text);
-      font-weight: var(--btn-weight); text-transform: var(--btn-transform); text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: var(--btn-height);
+      padding: 7px 13px;
+      border-radius: var(--btn-radius);
+      border: var(--btn-border-width) solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: var(--btn-weight);
+      text-transform: var(--btn-transform);
+      text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover, .btn-link:hover { background: var(--surface-alt); border-color: var(--brand); }
@@ -226,10 +470,9 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; min-width: 0; }
     .editor-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
-    @media (max-width: 860px) { .grid-2, .editor-split { grid-template-columns: 1fr; } }
 
-    .editor-toolbar, .paleo-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
-    .editor-toolbar + textarea, .paleo-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
+    .editor-toolbar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
+    .editor-toolbar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
     .editor-preview { background: var(--bg); border: 2px solid var(--brand); border-radius: var(--radius); padding: 14px; min-height: 240px; max-height: 480px; overflow-y: auto; }
 
     input[type="text"], input[type="search"], input[type="password"], input[type="url"], input[type="number"], input[type="email"], select, textarea {
@@ -253,7 +496,18 @@
     .vu-meter { width: 100%; height: 16px; background: #121A21; border-radius: 999px; overflow: hidden; border: 2px solid var(--brand); }
     .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2E9E5B, #E6A100, #C92A2A); transition: width 0.08s linear; }
 
-    .vp2-footer { background: var(--surface); border-top: 3px solid var(--brand); padding: 14px 18px; text-align: center; font-size: 0.88rem; color: var(--muted); }
+    .vp2-footer {
+      background: var(--surface);
+      border-top: 3px solid var(--brand);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
 
     /* Modals & Overlays */
     .modal-overlay { position: fixed; inset: 0; background: rgba(10, 18, 26, 0.84); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
@@ -272,11 +526,35 @@
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.9rem; z-index: 120; box-shadow: var(--shadow); display: none; }
     .toast.is-open { display: block; }
 
+    /* ==========================================================================
+       4. WEERGAVEMODI (KIOSK, MOBIEL & RESPONSIVE BREAKPOINTS — 100% GELDIGE CSS)
+       ========================================================================== */
     .mobile-stage-btn { display: none; }
+
+    /* Kiosk-modus */
     body.mode-kiosk { font-size: 21px; }
-    body.mode-kiosk .btn, body.mode-kiosk .btn-link { min-height: 54px; font-size: 1.02rem; }
-    body.mode-mobile .app-shell, @media (max-width: 900px) { .app-shell { flex-direction: column; } }
+    body.mode-kiosk .btn,
+    body.mode-kiosk .btn-link { min-height: 54px; padding: 10px 18px; font-size: 1.02rem; }
+    body.mode-kiosk .vp1-tab-btn { min-height: 46px; font-size: 0.95rem; }
+
+    /* Mobiel-modus (handmatig gekozen via schakelaar) */
+    body.mode-mobile .app-shell { flex-direction: column; }
+    body.mode-mobile .vp1 { position: relative; width: 100%; height: 48vh; min-height: 320px; }
+    body.mode-mobile .vp1.is-hidden-mobile { display: none; }
+    body.mode-mobile .vp1-menu-overlay { width: 100vw; }
+    body.mode-mobile .splitter { display: none; }
+    body.mode-mobile .vp2 { margin-left: 0; width: 100%; }
+    body.mode-mobile .mobile-stage-btn { display: inline-flex; }
+    body.mode-mobile .grid-2,
+    body.mode-mobile .editor-split { grid-template-columns: 1fr; }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .editor-split { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
       .vp1 { position: relative; width: 100%; height: 48vh; min-height: 320px; }
       .vp1.is-hidden-mobile { display: none; }
       .vp1-menu-overlay { width: 100vw; }
@@ -284,6 +562,7 @@
       .vp2 { margin-left: 0; width: 100%; }
       .mobile-stage-btn { display: inline-flex; }
     }
+
     @media print {
       .vp1, .vp1-menu-overlay, .splitter, .vp2-topbar, .vp2-search-panel, .aids-panel, .kiosk-bar, .caption-bar, .vp2-footer, .modal-overlay, #reading-ruler, .no-print { display: none !important; }
       .vp2 { margin-left: 0 !important; width: 100% !important; }
@@ -303,9 +582,34 @@
          1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & EXPORTS (GEEN innerHTML / eval)
          ======================================================================== */
       const TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10);
-      const STORAGE_KEY = "archief_tholen_solid_cms_v2";
+      const STORAGE_KEY = "archief_tholen_solid_cms_v3";
       const SOLID_VAULT_KEY = "archief_tholen_solid_pod_vault_ttl";
-      const DB_NAME = "ArchiefTholenSolidCMS_v2";
+      const DB_NAME = "ArchiefTholenSolidCMS_v3";
+
+      const LICENSE_TEXT = [
+        "# Licentievoorwaarden — Particulier-Only (Versie 1.1)",
+        "",
+        "## Artikel 1 — Definities",
+        "1.1 Werk: De software, broncode, documentatie en vormgeving van Archief Tholen / Project Goija.",
+        "",
+        "## Artikel 2 — Voorwaardelijke Toestemming (Alleen Natuurlijke Personen)",
+        "2.1 De rechthebbende verleent een eenzijdige, herroepbare, niet-exclusieve toestemming om het Werk te gebruiken, te verveelvoudigen en te bewerken.",
+        "2.2 Deze toestemming geldt UITSLUITEND voor natuurlijke personen voor persoonlijk, niet-commercieel gebruik (privé, studie, hobby, geschenk).",
+        "2.3 Deze licentie constitueert geen overeenkomst en legt geen contractuele verbintenissen op; de voorwaarden begrenzen rechtstreeks de auteursrechtelijke toestemming.",
+        "",
+        "## Artikel 3 — Uitgesloten Partijen",
+        "3.1 Uitdrukkelijk uitgesloten zijn: ondernemingen (inclusief eenmanszaken en freelancers), rechtspersonen, overheden (art. 1:1 Awb) en publiek bekostigde instellingen.",
+        "3.2 Uitdrukkelijk uitgesloten zijn tevens juristen (advocaten, notarissen, deurwaarders, bedrijfsjuristen, paralegals en juridische kantoren), ook bij privégebruik.",
+        "",
+        "## Artikel 4 — Verval van Toestemming",
+        "4.1 Bij overschrijding van de begrenzingen vervalt de toestemming automatisch en zonder ingebrekestelling; voortgezet gebruik kwalificeert als auteursrechtinbreuk (art. 26 Auteurswet 1912).",
+        "",
+        "## Artikel 6 — Vibecoding-disclaimer (AS IS)",
+        "6.1 Het Werk is mede tot stand gekomen met geautomatiseerde hulpmiddelen en wordt geleverd in de staat waarin het verkeert (AS IS), zonder enige garantie.",
+        "",
+        "## Artikel 7 — Commerciële Route",
+        "7.1 Uitgesloten partijen kunnen via een afzonderlijke, betaalde licentie (dual licensing) alsnog toestemming verkrijgen."
+      ].join("\n");
 
       function el(tag, attrs, children) {
         const node = document.createElement(tag);
@@ -341,7 +645,11 @@
         if (!ae || !ae.getAttribute) return null;
         const fid = ae.getAttribute("data-focus-id");
         if (!fid) return null;
-        return { id: fid, start: typeof ae.selectionStart === "number" ? ae.selectionStart : null, end: typeof ae.selectionEnd === "number" ? ae.selectionEnd : null };
+        return {
+          id: fid,
+          start: typeof ae.selectionStart === "number" ? ae.selectionStart : null,
+          end: typeof ae.selectionEnd === "number" ? ae.selectionEnd : null
+        };
       }
       function restoreFocus(info) {
         if (!info || !info.id) return;
@@ -349,7 +657,9 @@
         if (!target) return;
         try {
           target.focus({ preventScroll: true });
-          if (info.start !== null && typeof target.setSelectionRange === "function") target.setSelectionRange(info.start, info.end !== null ? info.end : info.start);
+          if (info.start !== null && typeof target.setSelectionRange === "function") {
+            target.setSelectionRange(info.start, info.end !== null ? info.end : info.start);
+          }
         } catch (e) {}
       }
 
@@ -368,7 +678,8 @@
       function copyToClipboard(text) {
         const ta = el("textarea", { style: "position:fixed; left:-9999px;" }, text);
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); } catch (e) { showToast("Kopiëren niet gelukt."); }
+        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); }
+        catch (e) { showToast("Kopiëren niet gelukt."); }
         document.body.removeChild(ta);
       }
 
@@ -554,7 +865,7 @@
       }
 
       /* ========================================================================
-         3. INITIALE DATA (6 ROLLEN, 6 DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN, SCRAPER)
+         3. INITIALE DATA (6 ROLLEN, 6 DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN)
          ======================================================================== */
       const ROLES = {
         admin:        { name: "Beheerder (Admin)",       perms: ["solid", "verhalen", "archief", "winkel", "layout", "interactie", "it"] },
@@ -619,8 +930,23 @@
         { id: "plan-kring", name: "Historische Kring / Instelling", price: 125.00, period: "per jaar", active: true, perks: "Groepslicentie voor besturen, onderzoekers en kringen." }
       ];
 
-      const INITIAL_DISCOUNTS = [{ code: "KRING1609", percent: 10, active: true }, { code: "THOLEN2026", percent: 15, active: true }];
-      const INITIAL_ORDERS = [{ id: "AT-160901", date: "12-12-2026, 14:22", customer: "M. van der Meer (Steenbergen)", method: "W3C Payment Request API", status: "Betaald", trackTrace: "3STHOLEN001609", stockDeducted: true, restocked: false, items: [{ type: "book", id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", qty: 1, price: 24.95, vat: 9 }], totals: { count: 1, subtotal: 24.95, discount: 0, shipping: 4.95, total: 29.90, btw9: 2.06, btw21: 0.86 } }];
+      const INITIAL_DISCOUNTS = [
+        { code: "KRING1609", percent: 10, active: true },
+        { code: "THOLEN2026", percent: 15, active: true }
+      ];
+
+      const INITIAL_ORDERS = [
+        {
+          id: "AT-160901",
+          date: "12-12-2026, 14:22",
+          customer: "M. van der Meer (Steenbergen)",
+          method: "W3C Payment Request API",
+          status: "Betaald",
+          trackTrace: "3STHOLEN001609",
+          items: [{ type: "book", id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", qty: 1, price: 24.95, vat: 9 }],
+          totals: { count: 1, subtotal: 24.95, discount: 0, shipping: 4.95, total: 29.90, btw9: 2.06, btw21: 0.86 }
+        }
+      ];
 
       function loadSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } }
       const saved = loadSaved() || {};
@@ -634,27 +960,63 @@
         notes: Array.isArray(saved.notes) ? saved.notes : [{ id: "n-1", title: "Onderzoek Steenbergen 1609", text: "Controleer gemeenterekeningen Damstraat en verblijf Prins Philips Willem.", date: "13-12-2026" }],
         scraperLinks: Array.isArray(saved.scraperLinks) && saved.scraperLinks.length ? saved.scraperLinks : JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)),
         scraperUrl: "https://www.hanleune.nl/steenbergen",
-        scraperFilter: "", scraperHtmlPaste: "", scraperStatus: "Vooraf geladen bronnenindex voor Steenbergen en Bergen op Zoom gereed.",
-        taalstaat: Object.assign({ enabled: true, title: "NPO Radio 1 - De Taalstaat: Jean-Marc van Tol (12 dec 2026)", url: "https://www.nporadio1.nl/fragmenten/de-taalstaat/01a269ea-fc4c-72f6-8764-74abd253eb6b/2026-12-12-jean-marc-van-tol", streamUrl: "https://icecast.omroep.nl/radio1-bb-mp3", notes: "" }, saved.taalstaat || {}),
+        scraperFilter: "",
+        scraperHtmlPaste: "",
+        scraperStatus: "Vooraf geladen bronnenindex voor Steenbergen en Bergen op Zoom gereed.",
+        taalstaat: Object.assign({
+          enabled: true,
+          title: "NPO Radio 1 - De Taalstaat: Jean-Marc van Tol (12 dec 2026)",
+          url: "https://www.nporadio1.nl/fragmenten/de-taalstaat/01a269ea-fc4c-72f6-8764-74abd253eb6b/2026-12-12-jean-marc-van-tol",
+          streamUrl: "https://icecast.omroep.nl/radio1-bb-mp3",
+          notes: ""
+        }, saved.taalstaat || {}),
         profile: Object.assign({ siteTitle: "Archief Tholen", tagline: "Solid POD, WebRTC DataChannel & Volledig CMS" }, saved.profile || {}),
         design: Object.assign({}, DEFAULT_DESIGN, saved.design || {}),
         shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true }, saved.shopConfig || {}),
         menuItems: Array.isArray(saved.menuItems) && saved.menuItems.length ? saved.menuItems : JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS)),
-        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, kioskTimeoutSec: 180, menuStartOpen: false }, saved.prefs || {}),
+        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, kioskTimeoutSec: 180 }, saved.prefs || {}),
         solid: Object.assign({ podUrl: "http://localhost:3000/archief-tholen/state.ttl", webId: "https://tholen.solidcommunity.net/profile/card#me", lastSync: "Nog niet gesynchroniseerd", lastHash: "-", status: "Lokale Solid POD-kluis gereed" }, saved.solid || {}),
         cart: Array.isArray(saved.cart) ? saved.cart : [],
         checkout: Object.assign({ name: "", email: "", delivery: "bezorgen" }, saved.checkout || {}),
-        activeDiscountCode: "", appliedDiscount: null,
-        covers: {}, photos: [], storyFiles: [], activeDocId: null, scanZoom: 1, scanRotate: 0,
+        activeDiscountCode: "",
+        appliedDiscount: null,
+        covers: {},
+        photos: [],
+        storyFiles: [],
+        activeDocId: null,
         tvLive: { active: false, onVp1: false, lowerThirdVisible: true, lowerThirdTitle: "TV Tholen - Live vanuit het Gemeentearchief", lowerThirdSub: "Erfgoed en actuele uitzendingen" },
-        menuOpen: false, vp2SearchOpen: false, searchOverlayOpen: false,
-        searchQuery: "", searchLabel: "", searchCat: "alles", fuzzyDistance: 1, searchResults: [], searchLatencyMs: 0,
-        mobileStageHidden: false, vpFullscreen: false, vp1Tab: "omslag", vp2Page: "verhalen",
-        storyEditorOpen: false, currentStoryIdx: 0, heroZoom: 1, selectedBookId: INITIAL_BOOKS[0].id, aidsOpen: false,
+        menuOpen: false,
+        vp2SearchOpen: false,
+        searchOverlayOpen: false,
+        licenseModalOpen: false,
+        searchQuery: "",
+        searchLabel: "",
+        searchCat: "alles",
+        fuzzyDistance: 1,
+        searchResults: [],
+        searchLatencyMs: 0,
+        mobileStageHidden: false,
+        vpFullscreen: false,
+        vp1Tab: "omslag",
+        vp2Page: "verhalen",
+        storyEditorOpen: false,
+        currentStoryIdx: 0,
+        heroZoom: 1,
+        selectedBookId: INITIAL_BOOKS[0].id,
+        aidsOpen: false,
         rolePinHashes: (saved.rolePinHashes && typeof saved.rolePinHashes === "object") ? saved.rolePinHashes : {},
-        activeRole: "admin", pendingPinAction: null, pinModalOpen: false, cmsUnlocked: false, cmsOpen: false, cmsFullscreen: false, flushConfirmOpen: false,
-        cmsTab: "solid", shopSubTab: "overzicht", layoutSubTab: "tokens", cmsEditingStoryId: null, cmsEditingBookId: null,
-        pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*", pdfStatus: ""
+        activeRole: "admin",
+        pendingPinAction: null,
+        pinModalOpen: false,
+        cmsUnlocked: false,
+        cmsOpen: false,
+        cmsFullscreen: false,
+        flushConfirmOpen: false,
+        cmsTab: "solid",
+        shopSubTab: "overzicht",
+        cmsEditingStoryId: null,
+        pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*",
+        pdfStatus: ""
       };
 
       function persistState() {
@@ -669,12 +1031,81 @@
       }
 
       /* ========================================================================
-         4. SOLID POD SERIALISATIE (RDF/TURTLE .ttl & .acl)
+         4. KIOSK-TIMER & MODUS-SCHAKELAAR (100% CONTENT-BEHOUD)
+         ======================================================================== */
+      const kioskTimer = { id: null, rem: 180 };
+
+      function updateKioskBadge() {
+        const b = document.getElementById("kiosk-countdown");
+        if (!b) return;
+        const m = Math.floor(kioskTimer.rem / 60);
+        const sec = String(kioskTimer.rem % 60).padStart(2, "0");
+        b.textContent = "Auto-reset over " + m + ":" + sec;
+      }
+
+      function resetKioskSession(auto) {
+        // Reset alleen tijdelijke sessie/winkelwagen/filters — behoudt alle opgeslagen verhalen, notities, foto's en bestellingen
+        state.cart = [];
+        state.appliedDiscount = null;
+        state.activeDiscountCode = "";
+        state.searchQuery = "";
+        state.searchLabel = "";
+        state.vp2Page = "verhalen";
+        state.vp1Tab = "omslag";
+        state.currentStoryIdx = 0;
+        state.heroZoom = 1;
+        state.storyEditorOpen = false;
+        state.menuOpen = false;
+        state.vp2SearchOpen = false;
+        state.searchOverlayOpen = false;
+        persistState();
+        kioskTimer.rem = Math.max(30, Number(state.prefs.kioskTimeoutSec || 180));
+        showToast(auto ? "Kiosk-sessie automatisch gereset (content behouden)." : "Sessie geleegd voor volgende bezoeker.");
+        render();
+      }
+
+      function syncKioskTimer() {
+        if (kioskTimer.id) { clearInterval(kioskTimer.id); kioskTimer.id = null; }
+        if (state.prefs.viewMode !== "kiosk") return;
+        kioskTimer.rem = Math.max(30, Number(state.prefs.kioskTimeoutSec || 180));
+        kioskTimer.id = setInterval(function () {
+          if (state.prefs.viewMode !== "kiosk" || state.cmsOpen) return;
+          kioskTimer.rem -= 1;
+          updateKioskBadge();
+          if (kioskTimer.rem === 15) showToast("Kiosk reset over 15 seconden.");
+          if (kioskTimer.rem <= 0) resetKioskSession(true);
+        }, 1000);
+      }
+
+      ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (ev) {
+        window.addEventListener(ev, function () {
+          if (state.prefs.viewMode === "kiosk" && kioskTimer.id) {
+            kioskTimer.rem = Math.max(30, Number(state.prefs.kioskTimeoutSec || 180));
+            updateKioskBadge();
+          }
+        }, { passive: true });
+      });
+
+      function setViewMode(mode) {
+        state.prefs.viewMode = mode;
+        if (mode !== "mobile") state.mobileStageHidden = false;
+        onLayoutChanged();
+        syncKioskTimer();
+        showToast("Weergavemodus: " + mode.toUpperCase() + " (alle content behouden).");
+        render();
+      }
+
+      /* ========================================================================
+         5. SOLID POD SERIALISATIE (RDF/TURTLE .ttl & .acl)
          ======================================================================== */
       function escTtl(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); }
       function buildOrderTurtle(o) {
-        return ["@prefix schema: <https://schema.org/> .", "<urn:order:" + encodeURIComponent(o.id) + '> a schema:Order ; schema:orderNumber "' + escTtl(o.id) + '" ; schema:customer "' + escTtl(o.customer) + '" ; schema:orderStatus "' + escTtl(o.status || "Betaald") + '" ; schema:price "' + Number((o.totals && o.totals.total) || 0).toFixed(2) + '" ; schema:priceCurrency "EUR" .'].join("\n");
+        return [
+          "@prefix schema: <https://schema.org/> .",
+          "<urn:order:" + encodeURIComponent(o.id) + '> a schema:Order ; schema:orderNumber "' + escTtl(o.id) + '" ; schema:customer "' + escTtl(o.customer) + '" ; schema:orderStatus "' + escTtl(o.status || "Betaald") + '" ; schema:price "' + Number((o.totals && o.totals.total) || 0).toFixed(2) + '" ; schema:priceCurrency "EUR" .'
+        ].join("\n");
       }
+
       function buildSolidPodTurtle() {
         const d = state.design, p = state.prefs;
         const lines = [
@@ -686,6 +1117,7 @@
           "# === 1. APPLICATIE & LAYOUT-CONFIGURATIE (SOLID POD STATE) ===",
           "<#layoutConfig> a ui:DualViewportLayout ;",
           '  schema:name "' + escTtl(state.profile.siteTitle) + '"@nl ;',
+          '  ui:viewMode "' + escTtl(p.viewMode || "desktop") + '" ;',
           "  ui:leftWidthPercent " + Number(p.leftWidth || 48) + " ;",
           "  ui:darkTheme " + (p.dark ? "true" : "false") + " ;",
           '  ui:fontSizeBase "' + escTtl(p.fontSize || "18px") + '" ;',
@@ -697,7 +1129,8 @@
           '  ui:textColor "' + escTtl(d.text) + '" ;',
           '  ui:btnRadius "' + escTtl(d.btnRadius) + '" ;',
           '  dcterms:modified "' + new Date().toISOString() + '"^^xsd:dateTime .',
-          "", "# === 2. ARCHIEFDOSSIERS ==="
+          "",
+          "# === 2. ARCHIEFDOSSIERS ==="
         ];
         state.stories.forEach(function (s) {
           lines.push("<#story-" + encodeURIComponent(s.id) + '> a schema:Article ; dcterms:identifier "' + escTtl(s.code) + '" ; schema:headline "' + escTtl(s.title) + '"@nl ; schema:keywords "' + escTtl((s.labels || []).join(", ")) + '" .');
@@ -712,7 +1145,20 @@
       }
 
       function buildSolidPodAcl() {
-        return ["@prefix acl: <http://www.w3.org/ns/auth/acl#> .", "@prefix foaf: <http://xmlns.com/foaf/0.1/> .", "", "<#owner> a acl:Authorization ;", "  acl:agent <" + escTtl(state.solid.webId) + "> ;", "  acl:accessTo <state.ttl> ;", "  acl:mode acl:Read, acl:Write, acl:Control .", "", "<#publicRead> a acl:Authorization ;", "  acl:agentClass foaf:Agent ;", "  acl:accessTo <state.ttl> ;", "  acl:mode acl:Read ."].join("\n");
+        return [
+          "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          "",
+          "<#owner> a acl:Authorization ;",
+          "  acl:agent <" + escTtl(state.solid.webId) + "> ;",
+          "  acl:accessTo <state.ttl> ;",
+          "  acl:mode acl:Read, acl:Write, acl:Control .",
+          "",
+          "<#publicRead> a acl:Authorization ;",
+          "  acl:agentClass foaf:Agent ;",
+          "  acl:accessTo <state.ttl> ;",
+          "  acl:mode acl:Read ."
+        ].join("\n");
       }
 
       function parseLayoutFromTurtle(ttl) {
@@ -720,6 +1166,7 @@
         function readNum(pr) { const m = str.match(new RegExp("ui:" + pr + "\\s+(\\d+)")); return m ? parseInt(m[1], 10) : null; }
         function readBool(pr) { const m = str.match(new RegExp("ui:" + pr + "\\s+(true|false)")); return m ? m[1] === "true" : null; }
         function readStr(pr) { const m = str.match(new RegExp("ui:" + pr + '\\s+"([^"]+)"')); return m ? m[1] : null; }
+        const vm = readStr("viewMode"); if (vm === "desktop" || vm === "mobile" || vm === "kiosk") state.prefs.viewMode = vm;
         const lw = readNum("leftWidthPercent"); if (lw !== null && lw >= 25 && lw <= 72) state.prefs.leftWidth = lw;
         const dk = readBool("darkTheme"); if (dk !== null) state.prefs.dark = dk;
         const fs = readStr("fontSizeBase"); if (fs) state.prefs.fontSize = fs;
@@ -740,7 +1187,8 @@
       }
 
       async function putToRemoteSolidPod() {
-        const ttl = buildSolidPodTurtle(); await saveToLocalSolidVault(true);
+        const ttl = buildSolidPodTurtle();
+        await saveToLocalSolidVault(true);
         const url = String(state.solid.podUrl || "").trim();
         if (!/^https?:\/\//i.test(url)) { showToast("Voer een geldige Solid POD URL in."); return; }
         state.solid.status = "Bezig met PUT naar " + url + "..."; render();
@@ -761,14 +1209,14 @@
           const ttl = localStorage.getItem(SOLID_VAULT_KEY);
           if (!ttl) { showToast("Geen lokale Solid POD-kluis gevonden."); return; }
           parseLayoutFromTurtle(ttl); state.solid.status = "Layout hersteld uit lokale Solid POD-kluis.";
-          applyPrefs(); persistState(); showToast("Layout geladen uit lokale Solid POD-kluis."); render(); return;
+          applyPrefs(); persistState(); syncKioskTimer(); showToast("Layout geladen uit lokale Solid POD-kluis."); render(); return;
         }
         try {
           const res = await fetch(String(state.solid.podUrl || "").trim(), { method: "GET", headers: { "Accept": "text/turtle" } });
           if (!res.ok) throw new Error("HTTP " + res.status);
           parseLayoutFromTurtle(await res.text());
           state.solid.status = "GET geslaagd van Solid POD — layout toegepast.";
-          applyPrefs(); persistState(); showToast("Layout geladen vanaf Solid POD."); render();
+          applyPrefs(); persistState(); syncKioskTimer(); showToast("Layout geladen vanaf Solid POD."); render();
         } catch (err) {
           state.solid.status = "GET mislukt (" + err.message + ") — gebruik lokale Solid POD-kluis.";
           showToast("Remote GET mislukt."); render();
@@ -776,7 +1224,7 @@
       }
 
       /* ========================================================================
-         5. WEBRTC & RTCDATACHANNEL ZOEKMACHINE (SERVERLESS iceServers: [])
+         6. WEBRTC & RTCDATACHANNEL ZOEKMACHINE (SERVERLESS iceServers: [])
          ======================================================================== */
       const rtcEngine = { mode: "Initialiseren...", iceState: "new", channelState: "connecting", sentPackets: 0, recvPackets: 0, lastLatencyMs: 0, uiPeer: null, searchPeer: null, uiChannel: null, bc: null, index: [] };
 
@@ -911,7 +1359,7 @@
       }
 
       /* ========================================================================
-         6. RBAC, SCRAPER, TV LIVE, WINKEL & PREFS
+         7. RBAC, SCRAPER, TV LIVE, WINKEL & PREFS
          ======================================================================== */
       function roleHasPerm(perm) { const r = ROLES[state.activeRole]; return !!(r && Array.isArray(r.perms) && r.perms.indexOf(perm) !== -1); }
       function canEditStoriesOrFiles() { return state.cmsUnlocked && (roleHasPerm("verhalen") || roleHasPerm("archief")); }
@@ -954,7 +1402,7 @@
           const links = parseLinksFromHtml(await res.text(), u);
           if (links.length) { state.scraperLinks = links; state.scraperStatus = links.length + " linkjes opgehaald."; persistState(); }
           else state.scraperStatus = "Geen linkjes gevonden.";
-        } catch (err) { state.scraperStatus = "CORS-beperking — plak HTML-broncode hieronder en klik op Extraheer uit HTML."; }
+        } catch (err) { state.scraperStatus = "CORS-beperking — plak HTML-broncode hieronder en klik op Extraheer HTML."; }
         render();
       }
 
@@ -1028,20 +1476,33 @@
         if (ex) ex.qty = Math.min(b.stock, ex.qty + 1); else state.cart.push({ type: "book", id: b.id, qty: 1 });
         persistState(); showToast("Toegevoegd: " + b.title); render();
       }
+      function addPlanToCart(planId) {
+        const p = state.plans.find(function (x) { return x.id === planId && x.active; }); if (!p) return;
+        if (Number(p.price || 0) <= 0) { showToast("Gratis pakket geactiveerd."); return; }
+        state.cart = state.cart.filter(function (c) { return c.type !== "plan"; });
+        state.cart.push({ type: "plan", id: p.id, qty: 1 }); persistState(); showToast("Abonnement toegevoegd aan kassa."); render();
+      }
       function computeCartTotals() {
-        let sub9 = 0, sub21 = 0, count = 0;
+        let sub9 = 0, sub21 = 0, count = 0, hasPhys = false;
         state.cart.forEach(function (c) {
-          const b = state.books.find(function (x) { return x.id === c.id && x.active; });
-          if (b) { count += c.qty; if (b.vat === 21) sub21 += b.price * c.qty; else sub9 += b.price * c.qty; }
+          if (c.type === "plan") {
+            const p = state.plans.find(function (x) { return x.id === c.id && x.active; });
+            if (p) { count += 1; sub9 += Number(p.price || 0); }
+          } else {
+            const b = state.books.find(function (x) { return x.id === c.id && x.active; });
+            if (b) { count += c.qty; hasPhys = true; if (b.vat === 21) sub21 += b.price * c.qty; else sub9 += b.price * c.qty; }
+          }
         });
-        const subtotal = sub9 + sub21, discPct = (state.appliedDiscount && state.appliedDiscount.active) ? Number(state.appliedDiscount.percent || 0) : 0;
-        const discount = subtotal * (discPct / 100), afterDisc = Math.max(0, subtotal - discount);
-        const shipping = (count === 0 || state.checkout.delivery === "afhalen" || afterDisc >= Number(state.shopConfig.freeShippingThreshold || 40)) ? 0 : Number(state.shopConfig.shippingCost || 4.95);
+        const subtotal = sub9 + sub21;
+        const discPct = (state.appliedDiscount && state.appliedDiscount.active) ? Number(state.appliedDiscount.percent || 0) : 0;
+        const discount = subtotal * (discPct / 100);
+        const afterDisc = Math.max(0, subtotal - discount);
+        const shipping = (count === 0 || !hasPhys || state.checkout.delivery === "afhalen" || afterDisc >= Number(state.shopConfig.freeShippingThreshold || 40)) ? 0 : Number(state.shopConfig.shippingCost || 4.95);
         return { count: count, subtotal: subtotal, discount: discount, shipping: shipping, total: afterDisc + shipping, btw9: (sub9 * (1 - discPct / 100)) * (9 / 109), btw21: ((sub21 * (1 - discPct / 100)) + shipping) * (21 / 121) };
       }
 
       /* ========================================================================
-         7. VIEWPORT 1 STAGE RENDERER
+         8. VIEWPORT 1 STAGE RENDERER
          ======================================================================== */
       function mountVp1Stage(stage) {
         cleanupList(stageCleanups); clearNode(stage);
@@ -1074,7 +1535,7 @@
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Latency" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "%" }), el("div", { className: "kpi-lbl", text: "VP1-breedte" })])
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: (state.prefs.viewMode || "desktop").toUpperCase() }), el("div", { className: "kpi-lbl", text: "Modus in POD" })])
               ]),
               el("div", { className: "toolbar-row" }, [
                 el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herverbind Loopback", onClick: initWebRtcLoopback }),
@@ -1134,7 +1595,7 @@
       }
 
       /* ========================================================================
-         8. SOLID POD PANEL & VIEWPORT 2 PAGINA'S
+         9. SOLID POD PANEL & VIEWPORT 2 PAGINA'S
          ======================================================================== */
       function renderSolidPodPanel() {
         const ttl = buildSolidPodTurtle(), acl = buildSolidPodAcl();
@@ -1145,7 +1606,7 @@
             el("div", { className: "kpi-grid" }, [
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastSync }), el("div", { className: "kpi-lbl", text: "Laatste synchronisatie" })]),
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastHash }), el("div", { className: "kpi-lbl", text: "SHA-256 Integriteit" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "% / " + (state.prefs.dark ? "Donker" : "Licht") }), el("div", { className: "kpi-lbl", text: "Layout in POD" })])
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: (state.prefs.viewMode || "desktop").toUpperCase() + " / " + state.prefs.leftWidth + "%" }), el("div", { className: "kpi-lbl", text: "Layout in POD" })])
             ]),
             el("div", { className: "grid-2" }, [
               el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD Resource URL (PUT/GET):" }), el("input", { type: "url", "data-focus-id": "solid-url", value: state.solid.podUrl, onInput: function (e) { state.solid.podUrl = e.target.value; persistState(); } })]),
@@ -1216,6 +1677,7 @@
 
         if (state.vp2Page === "winkel") {
           const totals = computeCartTotals();
+          const discIn = el("input", { type: "text", placeholder: "Kortingscode (KRING1609 / THOLEN2026)", value: state.activeDiscountCode, style: "max-width:260px;" });
           return el("section", {}, [
             el("div", { className: "card" }, [
               el("h2", { text: "Boekwinkel (" + state.books.filter(function (b) { return b.active; }).length + " uitgaven)" }),
@@ -1230,17 +1692,45 @@
                 ]);
               }))
             ]),
+            el("div", { className: "card" }, [
+              el("h2", { text: "Abonnementen — Kringplatform" }),
+              el("div", { className: "grid-2" }, state.plans.filter(function (p) { return p.active; }).map(function (p) {
+                return el("div", { className: "subcard" }, [
+                  el("strong", { text: p.name + " (" + (Number(p.price) === 0 ? "Gratis" : euro(p.price)) + " " + p.period + ")", style: "color:var(--brand);" }),
+                  el("p", { text: p.perks, style: "font-size:0.85rem; margin:0;" }),
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "Kies abonnement", onClick: function () { addPlanToCart(p.id); } })
+                ]);
+              }))
+            ]),
             el("div", { className: "card", id: "sec-kassa" }, [
               el("h2", { text: "Kassamodule (" + totals.count + " artikelen)" }),
               state.cart.length === 0 ? el("p", { text: "Uw winkelwagen is leeg." }) : el("div", {}, [
                 el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-bottom:10px;" }, state.cart.map(function (c) {
-                  const b = state.books.find(function (x) { return x.id === c.id; }); if (!b) return null;
+                  const isPlan = c.type === "plan";
+                  const item = isPlan ? state.plans.find(function (x) { return x.id === c.id; }) : state.books.find(function (x) { return x.id === c.id; });
+                  if (!item) return null;
                   return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                    el("strong", { text: b.title + " (" + c.qty + "x " + euro(b.price) + ")" }),
+                    el("strong", { text: (isPlan ? "Abonnement: " + item.name : item.title) + " (" + c.qty + "x " + euro(item.price) + ")" }),
                     el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.cart = state.cart.filter(function (x) { return x !== c; }); persistState(); render(); } })
                   ])]);
                 })),
-                el("p", { style: "font-weight:900; color:var(--brand);", text: "Subtotaal: " + euro(totals.subtotal) + " | Verzending: " + euro(totals.shipping) + " | Totaal: " + euro(totals.total) }),
+                el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+                  discIn,
+                  el("button", { className: "btn btn-sm", type: "button", text: "Pas kortingscode toe", onClick: function () {
+                    const code = discIn.value.trim().toUpperCase(); state.activeDiscountCode = code;
+                    state.appliedDiscount = state.discounts.find(function (d) { return d.active && d.code.toUpperCase() === code; }) || null;
+                    showToast(state.appliedDiscount ? ("Korting toegepast: " + state.appliedDiscount.percent + "%") : "Ongeldige kortingscode.");
+                    render();
+                  } })
+                ]),
+                el("div", { className: "grid-2", style: "margin-bottom:10px;" }, [
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Naam:" }), el("input", { type: "text", "data-focus-id": "chk-name", value: state.checkout.name, onInput: function (e) { state.checkout.name = e.target.value; persistState(); } })]),
+                  el("div", {}, [el("label", { className: "form-lbl", text: "Levering:" }), el("select", { onChange: function (e) { state.checkout.delivery = e.target.value; persistState(); render(); } }, [
+                    el("option", { value: "bezorgen", selected: state.checkout.delivery === "bezorgen" ? "true" : null, text: "Bezorgen (" + euro(state.shopConfig.shippingCost) + " / gratis vanaf " + euro(state.shopConfig.freeShippingThreshold) + ")" }),
+                    el("option", { value: "afhalen", selected: state.checkout.delivery === "afhalen" ? "true" : null, text: "Afhalen in Tholen (Gratis)" })
+                  ])])
+                ]),
+                el("p", { style: "font-weight:900; color:var(--brand);", text: "Subtotaal: " + euro(totals.subtotal) + (totals.discount > 0 ? (" | Korting: -" + euro(totals.discount)) : "") + " | Verzending: " + euro(totals.shipping) + " | Totaal: " + euro(totals.total) + " (BTW 9%: " + euro(totals.btw9) + " | BTW 21%: " + euro(totals.btw21) + ")" }),
                 el("button", { className: "btn btn-primary", type: "button", text: "Bestelling bevestigen & opslaan in Solid POD", onClick: async function () {
                   const ord = { id: "AT-" + Date.now().toString().slice(-6), date: new Date().toLocaleString("nl-NL"), customer: clean(state.checkout.name) || "Bezoeker", status: "Betaald", totals: totals };
                   state.orders.unshift(ord); state.cart = []; await saveToLocalSolidVault(true); showToast("Bestelling " + ord.id + " bevestigd."); render();
@@ -1254,7 +1744,9 @@
           const tIn = el("input", { type: "text", placeholder: "Titel van uw notitie" }), bIn = el("textarea", { rows: "3", placeholder: "Typ hier uw aantekening..." });
           return el("section", {}, [
             el("div", { className: "card" }, [
-              el("h2", { text: "Notities (gesynchroniseerd met Solid POD)" }), tIn, bIn,
+              el("h2", { text: "Notities (gesynchroniseerd met Solid POD)" }),
+              el("label", { className: "form-lbl", text: "Titel:" }), tIn,
+              el("label", { className: "form-lbl", text: "Tekst:" }), bIn,
               el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Bewaar notitie", onClick: async function () { if (!tIn.value.trim() || !bIn.value.trim()) return; state.notes.unshift({ id: "n-" + Date.now(), title: clean(tIn.value), text: bIn.value.trim(), date: new Date().toLocaleDateString("nl-NL") }); await saveToLocalSolidVault(true); showToast("Notitie opgeslagen."); render(); } })
             ]),
             el("div", { className: "card" }, [
@@ -1272,7 +1764,7 @@
             el("input", { type: "file", accept: "image/*", multiple: "true", onChange: async function (e) {
               const fl = Array.from(e.target.files || []).filter(function (f) { return f.type.startsWith("image/"); });
               for (let i = 0; i < fl.length; i++) { const obj = { id: "ph-" + Date.now() + "-" + i, name: clean(fl[i].name), blob: fl[i] }; await dbPut("fotos", obj); state.photos.unshift(obj); }
-              if (fl.length) { showToast(fl.length + " foto('s) opgeslagen."); render(); }
+              if (fl.length) { showToast(fl.length + " foto('s) opgeslagen in IndexedDB."); render(); }
             } }),
             el("div", { className: "grid-3", style: "margin-top:12px;" }, state.photos.map(function (ph) {
               return el("div", { className: "photo-card" }, [
@@ -1287,11 +1779,23 @@
           const tIn = el("input", { type: "text", value: s.title, onInput: upd }), lIn = el("textarea", { rows: "2", onInput: upd }, s.lead), bIn = el("textarea", { rows: "10", onInput: upd }, s.body);
           const pT = el("h3", { style: "margin:0 0 8px 0; color:var(--brand);" }), pB = el("div", { className: "story-body" });
           function upd() { pT.textContent = clean(tIn.value); clearNode(pB); renderStoryBlocks(bIn.value).forEach(function (n) { pB.appendChild(n); }); }
+          function wrap(before, after, ph) { const st = bIn.selectionStart || 0, en = bIn.selectionEnd || 0, sel = bIn.value.slice(st, en) || ph; bIn.value = bIn.value.slice(0, st) + before + sel + after + bIn.value.slice(en); bIn.focus(); upd(); }
           upd();
           return el("section", { className: "card" }, [
             el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" }, [el("h2", { text: "Live Verhaaleditor (Split-Screen)", style: "margin:0;" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.storyEditorOpen = false; render(); } })]),
             el("div", { className: "editor-split" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), tIn, el("label", { className: "form-lbl", text: "Inleiding:" }), lIn, el("label", { className: "form-lbl", text: "Inhoud (Markdown):" }), bIn]),
+              el("div", {}, [
+                el("label", { className: "form-lbl", text: "Titel:" }), tIn,
+                el("label", { className: "form-lbl", text: "Inleiding:" }), lIn,
+                el("label", { className: "form-lbl", text: "Inhoud (Markdown):" }),
+                el("div", { className: "editor-toolbar" }, [
+                  el("button", { className: "btn btn-sm", type: "button", text: "Vet", onClick: function () { wrap("**", "**", "vet"); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Cursief", onClick: function () { wrap("*", "*", "cursief"); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Citaat", onClick: function () { wrap("\n\n> ", "\n\n", "Citaat"); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Kop 2", onClick: function () { wrap("\n\n## ", "\n\n", "Tussenkop"); } })
+                ]),
+                bIn
+              ]),
               el("div", {}, [el("label", { className: "form-lbl", text: "Live Voorvertoning:" }), el("div", { className: "editor-preview" }, [pT, pB])])
             ]),
             el("button", { className: "btn btn-primary", type: "button", style: "margin-top:12px;", text: "Opslaan & Sync Solid POD", onClick: async function () { s.title = clean(tIn.value) || s.title; s.lead = lIn.value.trim(); s.body = bIn.value; await saveToLocalSolidVault(true); state.storyEditorOpen = false; showToast("Verhaal opgeslagen."); render(); } })
@@ -1320,7 +1824,7 @@
       }
 
       /* ========================================================================
-         9. VOLLEDIG CMS BEHEER (7 TABBLADEN ACHTER PIN 1330 & RBAC)
+         10. VOLLEDIG CMS BEHEER (7 TABBLADEN ACHTER PIN 1330 & RBAC)
          ======================================================================== */
       function renderCmsTabContent() {
         const t = state.cmsTab || "solid";
@@ -1476,12 +1980,22 @@
         }
 
         if (t === "interactie") {
+          const timeoutIn = el("input", { type: "number", min: "30", max: "1800", step: "30", value: String(state.prefs.kioskTimeoutSec || 180), style: "max-width:130px;" });
           return el("div", { className: "card" }, [
-            el("h3", { text: "6. Userinteractie & Knoppenbeheer" }),
+            el("h3", { text: "6. Userinteractie, Knoppenbeheer (Desktop/Mobiel/Kiosk) & Kiosk-timer" }),
+            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+              el("strong", { text: "Kiosk auto-reset (sec):" }), timeoutIn,
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Timer opslaan", onClick: function () { state.prefs.kioskTimeoutSec = Math.max(30, parseInt(timeoutIn.value || "180", 10)); persistState(); syncKioskTimer(); showToast("Kiosk-timer opgeslagen."); } })
+            ]),
             el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.menuItems.map(function (mi) {
               return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
                 el("strong", { text: mi.label }),
-                el("button", { className: "btn btn-sm " + (mi.active ? "btn-primary" : ""), type: "button", text: mi.active ? "Actief" : "Verborgen", onClick: function () { mi.active = !mi.active; persistState(); render(); } })
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-sm " + (mi.active ? "btn-primary" : ""), type: "button", text: mi.active ? "Actief" : "Uit", onClick: function () { mi.active = !mi.active; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (mi.desktop ? "btn-active" : ""), type: "button", text: "Desktop", onClick: function () { mi.desktop = !mi.desktop; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (mi.mobile ? "btn-active" : ""), type: "button", text: "Mobiel", onClick: function () { mi.mobile = !mi.mobile; persistState(); render(); } }),
+                  el("button", { className: "btn btn-sm " + (mi.kiosk ? "btn-active" : ""), type: "button", text: "Kiosk", onClick: function () { mi.kiosk = !mi.kiosk; persistState(); render(); } })
+                ])
               ])]);
             }))
           ]);
@@ -1546,7 +2060,7 @@
       }
 
       /* ========================================================================
-         10. WEBRTC DATACHANNEL ZOEKMACHINE OVERLAY
+         11. WEBRTC DATACHANNEL ZOEKMACHINE OVERLAY
          ======================================================================== */
       function renderSearchOverlay() {
         const allLabels = collectStoryLabels();
@@ -1594,7 +2108,7 @@
       }
 
       /* ========================================================================
-         11. HOOFDRENDERER
+         12. HOOFDRENDERER (DESKTOP / MOBIEL / KIOSK)
          ======================================================================== */
       function render() {
         const focusSnap = captureFocus();
@@ -1602,6 +2116,7 @@
         applyPrefs();
         const root = document.getElementById("app"); clearNode(root);
         const totals = computeCartTotals();
+        const curMode = state.prefs.viewMode || "desktop";
 
         const vp1Stage = el("div", { className: "vp1-stage" });
         const vp1Tabs = [["omslag", "Omslag"], ["winkel", "Winkel Etalage"], ["webrtc", "WebRTC / Solid"]];
@@ -1621,24 +2136,32 @@
         const vp1MenuOverlay = el("nav", { className: "vp1-menu-overlay no-print" + (state.menuOpen ? " is-open" : "") }, [
           el("div", { className: "vp1-menu-head" }, [el("strong", { text: "Hoofdmenu — " + state.profile.siteTitle }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.menuOpen = false; render(); } })]),
           el("div", { className: "vp1-menu-body" }, [
-            el("span", { className: "menu-section-lbl", text: "Navigatie" }),
-            el("div", { className: "menu-nav-grid" }, state.menuItems.filter(function (m) { return m.active; }).map(function (mi) {
-              return el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: mi.label, onClick: function () {
-                state.menuOpen = false;
-                if (mi.id === "home") { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; }
-                else if (mi.id === "zoekenLabels") { state.vp2SearchOpen = true; dispatchRtcSearch(); }
-                else if (mi.id === "zoekmachine") { state.searchOverlayOpen = true; dispatchRtcSearch(); }
-                else if (mi.id === "solidpod") { state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; }
-                else if (mi.id === "transcriptie") { requirePin("transcriptie"); return; }
-                else if (mi.id === "winkel") { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; }
-                else if (mi.id === "taalstaat") { state.vp2Page = "taalstaat"; }
-                else if (mi.id === "notities") { state.vp2Page = "notities"; }
-                else if (mi.id === "fotoalbum") { state.vp2Page = "fotoalbum"; }
-                else if (mi.id === "leeshulp") { state.aidsOpen = !state.aidsOpen; }
-                else if (mi.id === "afdrukken") { window.print(); return; }
-                render();
-              } });
-            }))
+            el("div", {}, [
+              el("span", { className: "menu-section-lbl", text: "Navigatie (" + curMode.toUpperCase() + ")" }),
+              el("div", { className: "menu-nav-grid" }, state.menuItems.filter(function (m) { return m.active && m[curMode]; }).map(function (mi) {
+                return el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: mi.label, onClick: function () {
+                  state.menuOpen = false;
+                  if (mi.id === "home") { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; }
+                  else if (mi.id === "zoekenLabels") { state.vp2SearchOpen = true; dispatchRtcSearch(); }
+                  else if (mi.id === "zoekmachine") { state.searchOverlayOpen = true; dispatchRtcSearch(); }
+                  else if (mi.id === "solidpod") { state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; }
+                  else if (mi.id === "transcriptie") { requirePin("transcriptie"); return; }
+                  else if (mi.id === "winkel") { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; }
+                  else if (mi.id === "taalstaat") { state.vp2Page = "taalstaat"; }
+                  else if (mi.id === "notities") { state.vp2Page = "notities"; }
+                  else if (mi.id === "fotoalbum") { state.vp2Page = "fotoalbum"; }
+                  else if (mi.id === "leeshulp") { state.aidsOpen = !state.aidsOpen; }
+                  else if (mi.id === "afdrukken") { window.print(); return; }
+                  render();
+                } });
+              }))
+            ]),
+            el("div", {}, [
+              el("span", { className: "menu-section-lbl", text: "Weergavemodus (100% content-behoud)" }),
+              el("div", { className: "mode-group" }, [["desktop", "Desktop"], ["mobile", "Mobiel"], ["kiosk", "Kiosk"]].map(function (m) {
+                return el("button", { className: "btn btn-sm" + (curMode === m[0] ? " btn-active" : ""), type: "button", text: m[1], onClick: function () { setViewMode(m[0]); } });
+              }))
+            ])
           ])
         ]);
 
@@ -1649,12 +2172,29 @@
             function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(72, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); }
             function onU() { window.removeEventListener("pointermove", onM); window.removeEventListener("pointerup", onU); onLayoutChanged(); if (state.vp1Tab === "webrtc" || state.vp2Page === "solidpod") render(); }
             window.addEventListener("pointermove", onM); window.addEventListener("pointerup", onU);
+          },
+          onKeydown: function (e) {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              state.prefs.leftWidth = Math.max(25, Math.min(72, state.prefs.leftWidth + (e.key === "ArrowRight" ? 2 : -2)));
+              onLayoutChanged(); render();
+            }
           }
         });
 
         const vp2 = el("div", { className: "vp2" }, [
+          el("div", { className: "kiosk-bar no-print" }, [
+            el("div", { className: "toolbar-row" }, [
+              el("strong", { text: "Kiosk-modus actief" }),
+              el("span", { id: "kiosk-countdown", className: "pill", text: "Auto-reset" })
+            ]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "Volgende bezoeker", onClick: function () { resetKioskSession(false); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Verlaat Kiosk", onClick: function () { setViewMode("desktop"); } })
+            ])
+          ]),
           el("div", { className: "caption-bar no-print" + (state.prefs.captionBar ? "" : " hidden") }, [
-            el("span", { text: "Archief Tholen — WCAG 2.2 AAA | WebRTC: " + rtcEngine.channelState + " (" + state.searchLatencyMs + " ms) | Solid POD: " + state.prefs.leftWidth + "%" }),
+            el("span", { text: "Archief Tholen — WCAG 2.2 AAA | Modus: " + curMode.toUpperCase() + " | WebRTC: " + rtcEngine.channelState + " (" + state.searchLatencyMs + " ms)" }),
             el("button", { className: "btn btn-sm mobile-stage-btn", type: "button", text: state.mobileStageHidden ? "Toon Viewport 1" : "Verberg Viewport 1", onClick: function () { state.mobileStageHidden = !state.mobileStageHidden; render(); } })
           ]),
           el("header", { className: "vp2-topbar no-print" }, [
@@ -1666,6 +2206,9 @@
               el("button", { className: "btn btn-sm", type: "button", text: "Winkelwagen (" + totals.count + ")", onClick: function () { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; render(); } })
             ]),
             el("div", { className: "toolbar-row" }, [
+              el("div", { className: "mode-group", "aria-label": "Weergavemodus kiezen" }, [["desktop", "Desktop"], ["mobile", "Mobiel"], ["kiosk", "Kiosk"]].map(function (m) {
+                return el("button", { className: "btn btn-sm" + (curMode === m[0] ? " btn-active" : ""), type: "button", text: m[1], onClick: function () { setViewMode(m[0]); } });
+              })),
               el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }),
               state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer (1330)", onClick: function () { requirePin("cms"); } })
@@ -1681,11 +2224,35 @@
             ])
           ]),
           el("main", { className: "content-main" }, [renderVp2Content()]),
-          el("footer", { className: "vp2-footer no-print" }, [el("strong", { text: state.profile.siteTitle }), " — " + state.profile.tagline])
+          el("footer", { className: "vp2-footer no-print" }, [
+            el("div", {}, [el("strong", { text: state.profile.siteTitle }), " — " + state.profile.tagline + " | Particulier-Only Licentie v1.1"]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "Bekijk Licentie v1.1", onClick: function () { state.licenseModalOpen = true; render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Download LICENSE.md", onClick: function () { downloadFile("LICENSE.md", LICENSE_TEXT, "text/markdown"); } })
+            ])
+          ])
         ]);
 
         root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
         if (state.searchOverlayOpen) root.appendChild(renderSearchOverlay());
+
+        /* LICENTIE MODAL */
+        if (state.licenseModalOpen) {
+          root.appendChild(el("div", { className: "modal-overlay is-open", onClick: function (e) { if (e.target === e.currentTarget) { state.licenseModalOpen = false; render(); } } }, [
+            el("div", { className: "modal-box" }, [
+              el("div", { className: "modal-head" }, [
+                el("h2", { text: "Particulier-Only Licentie v1.1 (LICENSE.md)" }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.licenseModalOpen = false; render(); } })
+              ]),
+              el("div", { className: "modal-body" }, [
+                el("div", { className: "code-box", style: "max-height:60vh;", text: LICENSE_TEXT }),
+                el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download LICENSE.md", onClick: function () { downloadFile("LICENSE.md", LICENSE_TEXT, "text/markdown"); } })
+                ])
+              ])
+            ])
+          ]));
+        }
 
         /* PIN & ROL MODAL */
         if (state.pinModalOpen) {
@@ -1749,11 +2316,14 @@
         }
 
         mountVp1Stage(vp1Stage);
+        updateKioskBadge();
         restoreFocus(focusSnap);
       }
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") { state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; render(); }
+        if (e.key === "Escape") {
+          state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; state.licenseModalOpen = false; render();
+        }
       });
 
       window.onload = async function () {
@@ -1765,6 +2335,7 @@
         state.storyFiles = await dbGetAll("story_files");
         await saveToLocalSolidVault(true);
         await initWebRtcLoopback();
+        syncKioskTimer();
         render();
       };
     })();
