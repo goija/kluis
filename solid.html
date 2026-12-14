@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://kluis-nine.vercel.app blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://kluis-nine.vercel.app http://localhost:* https://localhost:* ws://localhost:* wss://localhost:*; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:;" />
-  <title>Archief Tholen — Professionele Solid POD, Oral History, Paleografie &amp; EAD Suite</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* ws://localhost:* wss://localhost:*; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:;" />
+  <title>Archief Tholen — Archief Onderzoeker, Collectie Zeeland / Atlantis Scraper &amp; Solid POD</title>
   <style>
     /* ==========================================================================
        1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN DESIGN SYSTEM
@@ -23,14 +23,14 @@
       --ok: #0E5A36;
       --border: #C4CDD5;
       --border-strong: #4A5A6A;
-      --focus: 3px solid #14528A;
+      --focus: 3px solid var(--accent);
       --radius: 10px;
       --left-width: 44%;
       --shadow: 0 8px 24px rgba(7, 40, 71, 0.12);
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
       --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-      --font-size-base: 18px;
+      --font-size-base: 17px;
       --line-height-base: 1.65;
     }
 
@@ -80,7 +80,7 @@
     a { color: var(--brand); font-weight: 700; }
 
     /* ==========================================================================
-       2. DUAL-VIEWPORT ARCHITECTUUR
+       2. DUAL-VIEWPORT ARCHITECTUUR (INTACT)
        ========================================================================== */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
@@ -95,8 +95,9 @@
       z-index: 25;
       display: flex;
       flex-direction: column;
+      border-right: 2px solid var(--border);
     }
-    body.vp1-fullscreen .vp1 { width: 100vw !important; z-index: 50; }
+    body.vp1-fullscreen .vp1 { width: 100vw !important; z-index: 50; border-right: none; }
     body.vp1-fullscreen .splitter,
     body.vp1-fullscreen .vp2 { display: none !important; }
 
@@ -112,7 +113,16 @@
       border-bottom: 2px solid rgba(163, 209, 250, 0.35);
       flex-shrink: 0;
     }
-    .vp1-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-weight: 900; font-size: 1.02rem; color: #FFFFFF; padding: 4px 6px; }
+    .vp1-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: #FFFFFF;
+      padding: 4px 6px;
+    }
     .vp1-brand svg { height: 34px; width: auto; flex-shrink: 0; }
     .vp1-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .vp1-tab-btn {
@@ -130,19 +140,50 @@
 
     .vp1-stage { position: relative; flex: 1; width: 100%; overflow: hidden; background: var(--surface); color: var(--text); }
     .vp1-scroll-panel { position: absolute; inset: 0; overflow-y: auto; padding: 16px 18px 28px; display: flex; flex-direction: column; gap: 12px; }
-    .vp1-banner { background: linear-gradient(135deg, #061E36 0%, #0B3D6B 65%, #14528A 100%); color: #FFFFFF; border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .vp1-banner {
+      background: linear-gradient(135deg, #061E36 0%, var(--brand) 65%, var(--accent) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .vp1-pdf-obj { width: 100%; height: 72vh; min-height: 420px; border: 2px solid var(--brand); border-radius: var(--radius); background: #FFFFFF; display: block; }
     .vp1-scan-box { width: 100%; min-height: 340px; max-height: 68vh; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 14px; background: #061E36; border-radius: var(--radius); }
     .vp1-scan-box img { max-width: 100%; max-height: 64vh; object-fit: contain; border-radius: 6px; transition: transform 0.14s ease-out; }
 
-    .splitter { position: fixed; top: 0; left: var(--left-width); width: 10px; height: 100vh; background: var(--border); cursor: col-resize; touch-action: none; z-index: 35; transform: translateX(-50%); }
+    .splitter {
+      position: fixed;
+      top: 0;
+      left: var(--left-width);
+      width: 10px;
+      height: 100vh;
+      background: var(--border);
+      cursor: col-resize;
+      touch-action: none;
+      z-index: 35;
+      transform: translateX(-50%);
+    }
     .splitter:hover, .splitter:focus-visible { background: var(--accent); }
 
     /* ==========================================================================
        3. VIEWPORT 2 & COMPONENTEN
        ========================================================================== */
     .vp2 { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-    .vp2-topbar { position: sticky; top: 0; z-index: 28; background: var(--surface); border-bottom: 2px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .vp2-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 28;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .aids-panel { display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand); padding: 12px 18px; }
     .aids-panel.is-open { display: block; }
     .content-main { flex: 1; padding: 18px clamp(14px, 2vw, 26px) 36px; width: 100%; min-width: 0; }
@@ -158,6 +199,7 @@
     }
     .btn:hover, .btn-link:hover { background: var(--surface-alt); border-color: var(--brand); }
     .btn-primary, .btn-active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+    .btn-primary:hover, .btn-active:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
     [data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-active { color: #0E1318; }
     .btn-accent { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
     [data-theme="dark"] .btn-accent { color: #0E1318; }
@@ -169,12 +211,36 @@
     .subcard { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .note-card { background: var(--bg); border: 1.5px solid var(--border); border-left: 5px solid var(--ok); border-radius: var(--radius); padding: 11px 14px; display: flex; flex-direction: column; gap: 5px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .issue-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .issue-thumb {
+      width: 64px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #061E36;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .issue-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .ocr-snippet { font-size: 0.84rem; color: var(--muted); margin: 0; line-height: 1.5; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi-card { background: var(--bg); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 10px 12px; }
     .kpi-val { font-size: 1.02rem; font-weight: 900; color: var(--brand); word-break: break-word; }
     .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; min-width: 0; }
+
     .form-lbl { display: block; font-weight: 700; font-size: 0.83rem; margin: 8px 0 4px 0; }
     input[type="text"], input[type="url"], input[type="search"], input[type="password"], select, textarea {
       width: 100%; max-width: 100%; min-height: 38px; padding: 7px 11px;
@@ -189,8 +255,18 @@
 
     .paleo-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
     .paleo-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
+    .xml-textarea { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; min-height: 240px; white-space: pre; overflow-x: auto; }
     .code-box { width: 100%; max-height: 280px; overflow: auto; padding: 12px; background: #0E1720; color: #E2EEF8; border: 2px solid var(--brand); border-radius: 8px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.77rem; line-height: 1.45; }
     .console-log { max-height: 190px; overflow-y: auto; background: #0B141E; color: #CFE6FA; border: 2px solid var(--brand); border-radius: 8px; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.77rem; display: flex; flex-direction: column; gap: 4px; }
+    .photo-card { background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .photo-card.is-selected { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+    .photo-card img { width: 100%; height: 140px; object-fit: cover; background: #061E36; cursor: pointer; }
+    .photo-card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .dtmf-grid { display: grid; grid-template-columns: repeat(3, minmax(64px, 90px)); gap: 8px; margin: 10px 0; }
+    .dtmf-key { min-height: 46px; font-size: 1.05rem; font-weight: 900; }
+    .dropzone { border: 3px dashed var(--brand); background: var(--bg); border-radius: var(--radius); padding: 20px 16px; text-align: center; margin-bottom: 14px; }
+    .dropzone.is-dragover { background: var(--surface-alt); border-color: var(--ok); }
+    .story-title { font-family: var(--font-serif); font-size: clamp(1.25rem, 2vw, 1.75rem); color: var(--brand); margin: 6px 0 0 0; line-height: 1.25; }
     .vp2-footer { background: var(--surface); border-top: 3px solid var(--brand); padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--muted); }
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.86rem; z-index: 120; box-shadow: var(--shadow); display: none; }
     [data-theme="dark"] .toast { color: #0E1318; }
@@ -214,11 +290,10 @@
       "use strict";
 
       /* ========================================================================
-         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & BLOB-CACHE (0% innerHTML)
+         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & WEAKMAP BLOB-CACHE (0% innerHTML)
          ======================================================================== */
-      const STORAGE_KEY = "archief_tholen_pro_solid_v8";
-      const SOLID_VAULT_KEY = "archief_tholen_solid_ttl_v8";
-      const GOIJA_URL = "https://kluis-nine.vercel.app/goija.html";
+      const STORAGE_KEY = "archief_tholen_cz_scraper_v1";
+      const SOLID_VAULT_KEY = "archief_tholen_cz_solid_ttl_v1";
       const blobCache = new WeakMap();
 
       function getMediaSrc(item) {
@@ -299,14 +374,6 @@
         showToast("CSV geëxporteerd: " + filename);
       }
 
-      function fmtSec(sec) {
-        const s = Math.max(0, Math.floor(sec || 0));
-        const h = String(Math.floor(s / 3600)).padStart(2, "0");
-        const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
-        const r = String(s % 60).padStart(2, "0");
-        return h + ":" + m + ":" + r;
-      }
-
       let toastTimer = null;
       function showToast(msg) {
         const t = document.getElementById("toast"); if (!t) return;
@@ -323,6 +390,13 @@
           ["path", { d: "M27 44 V34 A5 5 0 0 1 37 34 V44 Z", fill: "#0B3D6B" }]
         ].forEach(function (it) { const n = document.createElementNS(ns, it[0]); Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); }); svg.appendChild(n); });
         return svg;
+      }
+
+      function makePlaceholderThumb(label) {
+        const t = clean(label).slice(0, 14).replace(/[&<>"]/g, "");
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><rect width="120" height="150" fill="#0B3D6B"/><rect x="8" y="8" width="104" height="134" fill="none" stroke="#8CC4F8" stroke-width="2"/><text x="60" y="80" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="14" font-weight="bold">' + t + '</text></svg>'
+        );
       }
 
       function renderSimpleMd(text) {
@@ -343,41 +417,170 @@
       }
 
       /* ========================================================================
-         2. EAD / ARCHIEF XML PARSER & PREMIS / SOLID POD ENGINE
+         2. COLLECTIE ZEELAND / ATLANTIS SMART HTML PARSER (4 DATASETS)
          ======================================================================== */
+      function parseCollectieZeelandHtml(htmlStr, baseUrl) {
+        const base = isSafeUrl(baseUrl) ? baseUrl : "https://zoeken.collectiezeeland.nl/issue/";
+        const doc = new DOMParser().parseFromString(String(htmlStr || ""), "text/html");
+
+        /* A. Atlantis Kranten/Archief Rijen (tr.custom-table-row[data-id]) */
+        const atlantisIssues = [];
+        Array.from(doc.querySelectorAll("tr.custom-table-row[data-id]")).forEach(function (tr) {
+          const objId = clean(tr.getAttribute("data-id"));
+          const linkEl = tr.querySelector("a[href]");
+          const imgEl = tr.querySelector("img[src]");
+          let detailUrl = "", iconUrl = "";
+          if (linkEl) {
+            try { detailUrl = new URL(linkEl.getAttribute("href"), base).href; } catch (e) {}
+          }
+          if (imgEl) {
+            try { iconUrl = new URL(imgEl.getAttribute("src"), base).href; } catch (e) {}
+          }
+          const descTd = tr.querySelector('td[data-label="Beschrijving"]') || tr.querySelectorAll("td")[1];
+          const divs = descTd ? Array.from(descTd.querySelectorAll("div > div")) : [];
+          const metaLine = divs[0] ? clean(divs[0].textContent) : "";
+          const ocrText = divs[1] ? clean(divs[1].textContent) : (descTd ? clean(descTd.textContent) : "");
+          const parts = metaLine.split("|").map(clean);
+          atlantisIssues.push({
+            id: objId || ("CZ-" + Date.now()),
+            date: parts[0] || "-",
+            paper: parts[1] || "Collectie Zeeland",
+            page: parts[2] || "-",
+            ocr: ocrText.slice(0, 420),
+            detailUrl: isSafeUrl(detailUrl) ? detailUrl : base,
+            iconUrl: isSafeUrl(iconUrl) ? iconUrl : makePlaceholderThumb(parts[2] || "Scan")
+          });
+        });
+
+        /* B. Embedded Zeeuwse Ankers / Atlantis Workset JSON */
+        const worksetStories = [];
+        const wsMatch = String(htmlStr || "").match(/console\.log\(\s*(\{"result":\{[\s\S]*?"records":\[[\s\S]*?\][\s\S]*?\})\s*\)/);
+        if (wsMatch && wsMatch[1]) {
+          try {
+            const parsed = JSON.parse(wsMatch[1]);
+            const recs = (parsed && parsed.result && Array.isArray(parsed.result.records)) ? parsed.result.records : [];
+            recs.forEach(function (r) {
+              worksetStories.push({
+                id: clean(r.xmlbeschrijvingid || ""),
+                title: clean(r.cmdetailtitel || r.BESCHRIJVING || "Zeeuws Verhaal"),
+                url: isSafeUrl(r.cmpurl) ? r.cmpurl : (isSafeUrl(r.detaillink) ? r.detaillink : base),
+                detailUrl: isSafeUrl(r.detaillink) ? r.detaillink : base,
+                iconUrl: isSafeUrl(r.icoonlink) ? r.icoonlink : makePlaceholderThumb("Verhaal")
+              });
+            });
+          } catch (e) {}
+        }
+
+        /* C. Veilige Links (a[href]) */
+        const safeLinks = [];
+        const seenLinks = {};
+        Array.from(doc.querySelectorAll("a[href]")).forEach(function (a) {
+          const raw = (a.getAttribute("href") || "").trim();
+          if (!raw || raw.startsWith("#") || /^javascript:/i.test(raw) || raw.indexOf("/cdn-cgi/l/email-protection") !== -1) return;
+          try {
+            const resolved = new URL(raw, base).href;
+            if (isSafeUrl(resolved) && !seenLinks[resolved]) {
+              seenLinks[resolved] = true;
+              safeLinks.push({ title: clean(a.textContent) || clean(a.getAttribute("title")) || resolved, url: resolved });
+            }
+          } catch (e) {}
+        });
+
+        /* D. Afbeeldingen (img[src]) */
+        const images = [];
+        const seenImgs = {};
+        Array.from(doc.querySelectorAll("img[src]")).forEach(function (im) {
+          const raw = (im.getAttribute("src") || "").trim();
+          if (!raw) return;
+          try {
+            const resolved = new URL(raw, base).href;
+            if (isSafeUrl(resolved) && !seenImgs[resolved]) {
+              seenImgs[resolved] = true;
+              images.push({ alt: clean(im.getAttribute("alt")) || "Afbeelding", src: resolved });
+            }
+          } catch (e) {}
+        });
+
+        return { atlantisIssues: atlantisIssues, worksetStories: worksetStories, safeLinks: safeLinks, images: images };
+      }
+
+      /* EAD / Archief XML Parser */
       function parseArchivalXml(xmlStr) {
         const doc = new DOMParser().parseFromString(String(xmlStr || ""), "application/xml");
         const err = doc.querySelector("parsererror");
-        if (err) return { ok: false, msg: "XML-fout: " + clean(err.textContent).slice(0, 140), items: [] };
-        const repoNode = doc.querySelector("repository, corpname");
-        const defaultRepo = clean(repoNode ? repoNode.textContent : (doc.documentElement.getAttribute("bron") || "")) || "Gemeentearchief Tholen";
+        if (err) return { ok: false, msg: "XML-fout: " + clean(err.textContent).slice(0, 120), items: [] };
+        const defaultRepo = clean(doc.documentElement.getAttribute("bron") || "Gemeentearchief Tholen");
         const items = [];
-        Array.from(doc.querySelectorAll("c, c01, c02, c03, c04")).forEach(function (n, idx) {
+        Array.from(doc.querySelectorAll("c, c01, c02, c03")).forEach(function (n, idx) {
           const did = n.querySelector(":scope > did") || n;
           const uid = did.querySelector("unitid"), ut = did.querySelector("unittitle"), ud = did.querySelector("unitdate"), sc = n.querySelector("scopecontent");
           if (uid || ut) items.push({ number: clean(uid ? uid.textContent : ("EAD-" + (idx + 1))), repo: defaultRepo, period: clean(ud ? ud.textContent : "-"), title: clean(ut ? ut.textContent : "Stuk"), notes: clean(sc ? sc.textContent : "") });
         });
-        if (!items.length) {
-          Array.from(doc.querySelectorAll("document, record, item")).forEach(function (n, idx) {
-            const num = n.getAttribute("id") || ("DOC-" + (idx + 1));
-            const tit = n.querySelector("titel, title") ? n.querySelector("titel, title").textContent : "Archiefstuk";
-            const dat = n.querySelector("datum, date") ? n.querySelector("datum, date").textContent : "-";
-            const txt = n.querySelector("tekst, notitie") ? n.querySelector("tekst, notitie").textContent : "";
-            items.push({ number: clean(num), repo: defaultRepo, period: clean(dat), title: clean(tit), notes: clean(txt) });
-          });
-        }
         return { ok: true, msg: "Geldige XML (<" + doc.documentElement.tagName + ">) — " + items.length + " stuk(ken).", items: items };
       }
 
-      const DEFAULT_EAD = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<ead bron="Gemeentearchief Tholen">',
-        '  <archdesc><dsc>',
-        '    <c level="file"><did><unitid>NL-TlnGAT-002-f14r</unitid><unittitle>Register van Transporten ende Plechten</unittitle><unitdate>1609-04-12</unitdate></did><scopecontent>Overdracht van een huysinge bij de haven te Tholen.</scopecontent></c>',
-        '    <c level="file"><did><unitid>NL-TlnGAT-195-inv12</unitid><unittitle>Stukken rakende de bedijking van De Heen</unittitle><unitdate>1609-1611</unitdate></did><scopecontent>Waterstaat en dijkgraven rond Vossemeer.</scopecontent></c>',
-        '  </dsc></archdesc>',
-        '</ead>'
-      ].join("\n");
+      /* ========================================================================
+         3. VOORAF GELADEN SAMPLE DATA & STATE
+         ======================================================================== */
+      const SAMPLE_ATLANTIS_ISSUES = [
+        {
+          id: "330838206",
+          date: "15/11/2012",
+          paper: "Eendrachtbode / Mededeelingenblad voor het eiland Tholen",
+          page: "pagina 13",
+          ocr: "Donderdag 15 november 2012 EENDRACHTBODE, DE THOOLSE COURANT 13 — Johan Suikers: we moeten een goede reeks resultaten wegzetten. Noad'67 weet weer wat scoren is. Sylvester van Willigen (Vosmeer), competitiewedstrijd Sint-Annaland WHS-MZC '11.",
+          detailUrl: "https://zoeken.collectiezeeland.nl/ISSUE/EENDRACHTBODE%20/%20MEDEDEELINGENBLAD%20VOOR%20HET%20EILAND%20THOLEN/2012-11-15/EDITION/NULL/PAGE/13?id=330838206",
+          iconUrl: makePlaceholderThumb("Eendracht p.13")
+        },
+        {
+          id: "330838212",
+          date: "15/11/2012",
+          paper: "Eendrachtbode / Mededeelingenblad voor het eiland Tholen",
+          page: "pagina 16",
+          ocr: "16 EENDRACHTBODE, DE THOOLSE COURANT Donderdag 15 november 2012 — Biologische pluimveestal van familie Knuist te Stavenisse. Samen voor resultaat, Welgelegen 2d.",
+          detailUrl: "https://zoeken.collectiezeeland.nl/ISSUE/EENDRACHTBODE%20/%20MEDEDEELINGENBLAD%20VOOR%20HET%20EILAND%20THOLEN/2012-11-15/EDITION/NULL/PAGE/16?id=330838212",
+          iconUrl: makePlaceholderThumb("Eendracht p.16")
+        },
+        {
+          id: "330838218",
+          date: "15/11/2012",
+          paper: "Eendrachtbode / Mededeelingenblad voor het eiland Tholen",
+          page: "pagina 19",
+          ocr: "Donderdag 15 november 2012 EENDRACHTBODE, DE THOOLSE COURANT 19 — Landbouwmechanisatie Zandijk verhuist naar Welgelegen in Tholen. Veilingweg 1, 4697 RB St.-Annaland.",
+          detailUrl: "https://zoeken.collectiezeeland.nl/ISSUE/EENDRACHTBODE%20/%20MEDEDEELINGENBLAD%20VOOR%20HET%20EILAND%20THOLEN/2012-11-15/EDITION/NULL/PAGE/19?id=330838218",
+          iconUrl: makePlaceholderThumb("Eendracht p.19")
+        },
+        {
+          id: "330838226",
+          date: "15/11/2012",
+          paper: "Eendrachtbode / Mededeelingenblad voor het eiland Tholen",
+          page: "pagina 23",
+          ocr: "Donderdag 15 november 2012 EENDRACHTBODE, DE THOOLSE COURANT 23 — Ad Geluk uit Oud-Vossemeer praat liever over gewasbescherming. Loek Geluk helpt Ad Geluk bij het voorkomen van ziektes aan gewassen.",
+          detailUrl: "https://zoeken.collectiezeeland.nl/ISSUE/EENDRACHTBODE%20/%20MEDEDEELINGENBLAD%20VOOR%20HET%20EILAND%20THOLEN/2012-11-15/EDITION/NULL/PAGE/23?id=330838226",
+          iconUrl: makePlaceholderThumb("Eendracht p.23")
+        }
+      ];
+
+      const SAMPLE_WORKSET_STORIES = [
+        { id: "327446972", title: "De verdronken stad Reimerswaal", url: "https://zoeken.collectiezeeland.nl/verhalen/de-verdronken-stad-reimerswaal", detailUrl: "https://zoeken.collectiezeeland.nl/detail.php?id=327446972", iconUrl: makePlaceholderThumb("Reimerswaal") },
+        { id: "327448098", title: "Meekrap", url: "https://zoeken.collectiezeeland.nl/verhalen/meekrap", detailUrl: "https://zoeken.collectiezeeland.nl/detail.php?id=327448098", iconUrl: makePlaceholderThumb("Meekrap") },
+        { id: "327448200", title: "Nehalennia", url: "https://zoeken.collectiezeeland.nl/verhalen/nehalennia", detailUrl: "https://zoeken.collectiezeeland.nl/detail.php?id=327448200", iconUrl: makePlaceholderThumb("Nehalennia") },
+        { id: "327448184", title: "Reynaert de vos", url: "https://zoeken.collectiezeeland.nl/verhalen/reynaert-de-vos", detailUrl: "https://zoeken.collectiezeeland.nl/detail.php?id=327448184", iconUrl: makePlaceholderThumb("Reynaert") },
+        { id: "327447382", title: "Watersnoodramp 1953: een rampzalige nacht", url: "https://zoeken.collectiezeeland.nl/verhalen/watersnoodramp-1953-een-rampzalige-nacht", detailUrl: "https://zoeken.collectiezeeland.nl/detail.php?id=327447382", iconUrl: makePlaceholderThumb("1953") }
+      ];
+
+      const DEFAULT_EAD = '<?xml version="1.0" encoding="UTF-8"?>\n<ead bron="Gemeentearchief Tholen">\n  <archdesc><dsc>\n    <c level="file"><did><unitid>NL-TlnGAT-002-f14r</unitid><unittitle>Register van Transporten ende Plechten</unittitle><unitdate>1609-04-12</unitdate></did><scopecontent>Overdracht van een huysinge bij de haven te Tholen.</scopecontent></c>\n  </dsc></archdesc>\n</ead>';
+      const LATIN_DICT = { "anno": "in het jaar", "domini": "des Heren", "actum": "gedaan te", "coram": "ten overstaan van", "scabinis": "schepenen", "oppidum": "stad", "in": "in", "et": "en" };
+      const GREEK_DICT = { "ιστορια": "geschiedenis", "αρχειον": "archief", "πολις": "stad", "και": "en" };
+      const GREEK_TRANSLIT = { "α": "a", "β": "b", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "e", "θ": "th", "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p", "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "y", "φ": "ph", "χ": "ch", "ψ": "ps", "ω": "o" };
+
+      const EXTERNAL_PORTALS = [
+        { name: "Collectie Zeeland (Kranten)", type: "Kranten", buildUrl: function (q) { return "https://zoeken.collectiezeeland.nl/issue/?q=" + encodeURIComponent(q || "Tholen"); } },
+        { name: "Delpher (KB)", type: "Kranten", buildUrl: function (q) { return "https://www.delpher.nl/nl/kranten/results?query=" + encodeURIComponent(q || "Tholen"); } },
+        { name: "Krantenbank Zeeland", type: "Kranten", buildUrl: function (q) { return "https://krantenbankzeeland.nl/issue/?q=" + encodeURIComponent(q || "Tholen"); } },
+        { name: "Gemeentearchief Tholen", type: "Archief", buildUrl: function (q) { return "https://www.archieftholen.nl/?s=" + encodeURIComponent(q || "Tholen"); } },
+        { name: "Zeeuws Archief", type: "Archief", buildUrl: function (q) { return "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q=" + encodeURIComponent(q || "Tholen"); } }
+      ];
 
       const saved = (function () { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } })() || {};
 
@@ -385,61 +588,61 @@
         vp1Tab: "tool_stage",
         vp1Fullscreen: false,
         vp2Page: "onderzoeker", // "onderzoeker" | "solidpod" | "beheer"
-        researcherTab: "oral",  // "oral" | "paleo" | "boeken" | "notities" | "archiefnummers" | "webarchief"
-        beheerTab: "netwerk",
+        researcherTab: "scraper", // STANDAARD ACTIEF OP TOOL 8 (SCRAPER)
+        aidsOpen: false,
         adminUnlocked: false,
         adminPin: saved.adminPin || "1609",
         pinInput: "",
         pinError: "",
-        aidsOpen: false,
-        /* 1. Oral History (Sonix-workflow) */
-        mediaFile: null,
-        mediaSpeaker: "Archivaris",
-        mediaSegments: Array.isArray(saved.mediaSegments) ? saved.mediaSegments : [
-          { id: "seg-1", start: 0, end: 12, speaker: "Interviewer", text: "Welkom bij de oral history opname over de Oosterschelde weervisserij." },
-          { id: "seg-2", start: 12, end: 28, speaker: "Visser (Tholen)", text: "Bij afgaand tij zetten we de fuiken uit langs de platen bij Bergen op Zoom en Tholen." }
+        /* Tool 8: Collectie Zeeland / Atlantis Scraper */
+        scraperUrl: "https://zoeken.collectiezeeland.nl/issue/",
+        scraperHtml: "",
+        scraperFilterTab: "atlantis", // "atlantis" | "workset" | "links" | "images"
+        scraperSearch: "",
+        scraperStatus: "Voorbeeldrecords geladen (4 Eendrachtbode-pagina's & 5 Zeeuwse Ankers-verhalen). Plak eigen HTML om te vervangen.",
+        atlantisIssues: Array.isArray(saved.atlantisIssues) && saved.atlantisIssues.length ? saved.atlantisIssues : SAMPLE_ATLANTIS_ISSUES,
+        worksetStories: Array.isArray(saved.worksetStories) && saved.worksetStories.length ? saved.worksetStories : SAMPLE_WORKSET_STORIES,
+        scraperLinks: [
+          { title: "Collectie Zeeland — Kranten en tijdschriften", url: "https://zoeken.collectiezeeland.nl/issue/" },
+          { title: "Collectie Zeeland — Beeldbank", url: "https://zoeken.collectiezeeland.nl/zoeken/groep=Beeldbank/aantalpp=9/" }
         ],
-        mediaDraftText: "",
-        /* 2. Paleografie (Transkribus-workflow) */
+        scraperImages: [
+          { alt: "Eendrachtbode 15/11/2012 p.13", src: makePlaceholderThumb("Eendracht p.13") }
+        ],
+        /* Overige 11 tools */
         storyFiles: [],
         activeDocId: null,
         scanZoom: 1,
         scanRotate: 0,
         paleoDraft: "fol. 14r — Compareerde voor schepenen der stadt Tholen...",
-        /* 3. Boeken & Notities in VP1 */
         booksList: Array.isArray(saved.booksList) && saved.booksList.length ? saved.booksList : [
           { id: "boek-1609", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Kring Streekgeschiedenis", sku: "978-90-831609-1-4", desc: "Uitgave over het bezoek aan Steenbergen in 1609.", longDesc: "## Over deze uitgave\n\nVolledige transcripties van de gemeenterekeningen uit 1609." },
           { id: "boek-002", title: "Bronnengids Gemeentearchief Tholen (002)", author: "Archivaris Tholen", sku: "978-90-831330-6-9", desc: "Onderzoeksmap met historische kaarten.", longDesc: "## Onderzoeksmap\n\nUitleg over transporten, plechten en kaarten van Tholen." }
         ],
         readerBookId: "boek-1609",
+        mdDocs: Array.isArray(saved.mdDocs) && saved.mdDocs.length ? saved.mdDocs : [{ id: "md-1", name: "onderzoek-tholen.md", content: "# Onderzoek Tholen\n\nTyp hier uw notities." }],
+        activeMdId: "md-1",
         notes: Array.isArray(saved.notes) ? saved.notes : [
-          { id: "n-1", title: "Damstraat 1609", ref: "WBA-ST-1609", text: "Controleer gemeenterekeningen Steenbergen voor de schenking van 1.500 gulden.", date: "14-12-2026" }
+          { id: "n-1", title: "Eendrachtbode 15/11/2012", ref: "CZ-330838206", text: "Sport & streeknieuws Sint-Annaland en Vosmeer (pagina 13).", date: "14-12-2026" }
         ],
         noteDraftTitle: "", noteDraftRef: "", noteDraftText: "",
-        /* 4. Archiefnummers & EAD XML */
         archiveNumbers: Array.isArray(saved.archiveNumbers) ? saved.archiveNumbers : [
-          { id: "an-1", number: "NL-TlnGAT-002", repo: "Gemeentearchief Tholen", period: "1330-1935", title: "Stad en gemeente Tholen — Transporten en plechten", notes: "Folio 14r geraadpleegd." }
+          { id: "an-1", number: "NL-TlnGAT-002", repo: "Gemeentearchief Tholen", period: "1330-1935", title: "Stad en gemeente Tholen — Transporten en plechten", notes: "Folio 14r." }
         ],
-        xmlFiles: [{ id: "xml-1", name: "inventaris-tholen-ead.xml", content: DEFAULT_EAD }],
-        activeXmlId: "xml-1",
-        xmlShowRaw: false,
-        /* 5. Webarchief & Mining (Archives Unleashed-workflow) */
-        webArchiveHtml: "",
-        webLinks: [],
-        wordFreqs: [],
-        /* 6. Solid POD, PREMIS & WebRTC */
-        goijaUrl: GOIJA_URL,
-        solid: {
-          podUrl: "http://localhost:3000/archief-tholen/state.ttl",
-          webId: "https://tholen.solidcommunity.net/profile/card#me",
-          lastSync: "-",
-          lastHash: "-",
-          status: "Lokale Solid POD-kluis met PREMIS Fixity gereed"
-        },
+        xmlEditorText: DEFAULT_EAD,
+        xmlValidationOk: true,
+        xmlValidationMsg: "Geldige EAD XML.",
+        photos: [],
+        activePhotoId: null,
+        translateLang: "la",
+        translateInput: "Anno Domini 1609, actum coram scabinis in oppidum Tholen.",
+        searchQuery: "",
+        dtmfBuffer: "",
+        tvLive: { active: false },
+        solid: { podUrl: "http://localhost:3000/archief-tholen/state.ttl", webId: "https://tholen.solidcommunity.net/profile/card#me", lastSync: "-", lastHash: "-", status: "PREMIS Fixity gereed" },
         sparqlFilter: "",
-        webrtcLog: [],
         bugs: [],
-        tokens: Object.assign({ bg: "#FFFFFF", surface: "#F5F3EE", text: "#111921", brand: "#0B3D6B", accent: "#14528A", radius: 10, fontSize: 18, gridOverlay: false }, saved.tokens || {}),
+        tokens: Object.assign({ bg: "#FFFFFF", surface: "#F5F3EE", text: "#111921", brand: "#0B3D6B", accent: "#14528A", fontSize: 17, gridOverlay: false }, saved.tokens || {}),
         prefs: Object.assign({ leftWidth: 44, dark: false, spacious: false }, saved.prefs || {})
       };
 
@@ -447,8 +650,10 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             adminPin: state.adminPin,
-            mediaSegments: state.mediaSegments,
+            atlantisIssues: state.atlantisIssues.slice(0, 40),
+            worksetStories: state.worksetStories.slice(0, 40),
             booksList: state.booksList.filter(function (b) { return !b.blob; }),
+            mdDocs: state.mdDocs,
             notes: state.notes,
             archiveNumbers: state.archiveNumbers,
             tokens: state.tokens,
@@ -460,58 +665,36 @@
       window.addEventListener("error", function (e) { state.bugs.unshift({ time: new Date().toLocaleTimeString("nl-NL"), msg: clean(e.message) }); });
 
       /* ========================================================================
-         3. SOLID POD (RDF/TURTLE + PREMIS + ACL + SHACL) & WEBRTC
+         4. SOLID POD (RDF/TURTLE + PREMIS + ACL + SHACL) & WEBRTC DATACHANNEL
          ======================================================================== */
       function escTtl(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); }
-
       function buildSolidPodTurtle() {
-        const now = new Date().toISOString();
         const lines = [
           "@prefix schema: <https://schema.org/> .",
           "@prefix dcterms: <http://purl.org/dc/terms/> .",
           "@prefix premis: <http://www.loc.gov/premis/rdf/v3/> .",
-          "@prefix ui: <https://archieftholen.nl/ns/ui#> .",
-          "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
           "",
-          "<#preservationEvent> a premis:Event ;",
-          '  premis:eventType "fixity check & Solid POD snapshot" ;',
-          '  premis:eventDateTime "' + now + '"^^xsd:dateTime ;',
-          '  dcterms:source <' + escTtl(state.goijaUrl) + '> .',
+          '<#preservationEvent> a premis:Event ; premis:eventType "fixity check" ; premis:eventDateTime "' + new Date().toISOString() + '" .',
           ""
         ];
         state.archiveNumbers.forEach(function (a) {
-          lines.push("<#archief-" + encodeURIComponent(a.id) + '> a dcterms:BibliographicResource ; dcterms:identifier "' + escTtl(a.number) + '" ; schema:name "' + escTtl(a.title) + '"@nl ; dcterms:publisher "' + escTtl(a.repo) + '" .');
+          lines.push("<#an-" + encodeURIComponent(a.id) + '> a dcterms:BibliographicResource ; dcterms:identifier "' + escTtl(a.number) + '" ; schema:name "' + escTtl(a.title) + '"@nl .');
         });
         state.notes.forEach(function (n) {
-          lines.push("<#note-" + encodeURIComponent(n.id) + '> a schema:NoteDigitalDocument ; schema:name "' + escTtl(n.title) + '"@nl ; dcterms:references "' + escTtl(n.ref) + '" ; schema:text "' + escTtl(n.text) + '"@nl .');
+          lines.push("<#note-" + encodeURIComponent(n.id) + '> a schema:NoteDigitalDocument ; schema:name "' + escTtl(n.title) + '"@nl ; dcterms:references "' + escTtl(n.ref) + '" .');
         });
-        state.mediaSegments.forEach(function (seg) {
-          lines.push("<#oral-" + encodeURIComponent(seg.id) + '> a schema:Conversation ; schema:author "' + escTtl(seg.speaker) + '" ; schema:startTime "' + fmtSec(seg.start) + '" ; schema:text "' + escTtl(seg.text) + '"@nl .');
+        state.atlantisIssues.slice(0, 12).forEach(function (it) {
+          lines.push("<#cz-" + encodeURIComponent(it.id) + '> a schema:Newspaper ; dcterms:identifier "' + escTtl(it.id) + '" ; schema:name "' + escTtl(it.paper + " " + it.page) + '"@nl ; schema:datePublished "' + escTtl(it.date) + '" .');
         });
         return lines.join("\n");
       }
 
       function buildSolidAcl() {
-        return [
-          "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
-          "<#owner> a acl:Authorization ;",
-          "  acl:agent <" + escTtl(state.solid.webId) + "> ;",
-          "  acl:accessTo <state.ttl> ;",
-          "  acl:mode acl:Read, acl:Write, acl:Control ."
-        ].join("\n");
+        return "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:agent <" + escTtl(state.solid.webId) + "> ; acl:accessTo <state.ttl> ; acl:mode acl:Read, acl:Write, acl:Control .";
       }
 
       function buildShaclShape() {
-        return [
-          "@prefix sh: <http://www.w3.org/ns/shacl#> .",
-          "@prefix dcterms: <http://purl.org/dc/terms/> .",
-          "@prefix schema: <https://schema.org/> .",
-          "",
-          "<#ArchiveItemShape> a sh:NodeShape ;",
-          "  sh:targetClass dcterms:BibliographicResource ;",
-          "  sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ] ;",
-          "  sh:property [ sh:path schema:name ; sh:minCount 1 ] ."
-        ].join("\n");
+        return "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n<#ArchiveShape> a sh:NodeShape ; sh:targetClass dcterms:BibliographicResource ; sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ] .";
       }
 
       async function saveToSolidVault(silent) {
@@ -522,40 +705,67 @@
         state.solid.lastSync = new Date().toLocaleTimeString("nl-NL");
         state.solid.status = "PREMIS Fixity OK (SHA-256: " + state.solid.lastHash + ")";
         persistState();
-        if (!silent) showToast("Solid POD-kluis opgeslagen met SHA-256 Fixity.");
+        if (!silent) showToast("Solid POD-kluis opgeslagen (SHA-256).");
       }
 
-      /* WebRTC DataChannel (iceServers: []) */
-      const rtc = { state: "connecting", p1: null, p2: null, dc: null, packets: 0 };
+      const rtc = { state: "connecting", dc: null };
       async function initWebRtc() {
         if (!("RTCPeerConnection" in window)) return;
         try {
           const p1 = new RTCPeerConnection({ iceServers: [] }), p2 = new RTCPeerConnection({ iceServers: [] });
-          rtc.p1 = p1; rtc.p2 = p2;
           p1.onicecandidate = function (e) { if (e.candidate) p2.addIceCandidate(e.candidate).catch(function () {}); };
           p2.onicecandidate = function (e) { if (e.candidate) p1.addIceCandidate(e.candidate).catch(function () {}); };
-          const dc = p1.createDataChannel("solid-research-bus", { ordered: true });
+          const dc = p1.createDataChannel("solid-cz-sync", { ordered: true });
           rtc.dc = dc;
-          dc.onopen = function () { rtc.state = "open"; state.webrtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] DataChannel 'solid-research-bus' open (iceServers: [])."); };
-          dc.onmessage = function (ev) { rtc.packets++; state.webrtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] Sync ACK: " + ev.data); render(); };
-          p2.ondatachannel = function (ev) { ev.channel.onmessage = function () { ev.channel.send("PREMIS_OK"); }; };
+          dc.onopen = function () { rtc.state = "open"; };
+          p2.ondatachannel = function (ev) { ev.channel.onmessage = function () { ev.channel.send("ACK_OK"); }; };
           const off = await p1.createOffer(); await p1.setLocalDescription(off); await p2.setRemoteDescription(off);
           const ans = await p2.createAnswer(); await p2.setLocalDescription(ans); await p1.setRemoteDescription(ans);
         } catch (e) {}
       }
 
-      /* Export WebVTT / SRT voor Oral History */
-      function exportSubtitles(format) {
-        let out = format === "vtt" ? "WEBVTT\n\n" : "";
-        state.mediaSegments.forEach(function (seg, idx) {
-          const sep = format === "vtt" ? "." : ",";
-          const t1 = fmtSec(seg.start) + sep + "000";
-          const t2 = fmtSec(seg.end || (seg.start + 8)) + sep + "000";
-          if (format === "srt") out += (idx + 1) + "\n";
-          out += t1 + " --> " + t2 + "\n" + seg.speaker + ": " + seg.text + "\n\n";
-        });
-        downloadFile("oral-history-transcript." + format, out, "text/plain;charset=utf-8");
-        showToast("Ondertiteling geëxporteerd als ." + format.toUpperCase());
+      /* DTMF & Media */
+      let dtmfCtx = null;
+      const DTMF_FREQS = { "1": [697, 1209], "2": [697, 1336], "3": [697, 1477], "4": [770, 1209], "5": [770, 1336], "6": [770, 1477], "7": [852, 1209], "8": [852, 1336], "9": [852, 1477], "*": [941, 1209], "0": [941, 1336], "#": [941, 1477] };
+      function pressDtmf(k) {
+        state.dtmfBuffer += k;
+        const fr = DTMF_FREQS[k];
+        if (fr) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              if (!dtmfCtx) dtmfCtx = new AC();
+              if (dtmfCtx.state === "suspended") dtmfCtx.resume();
+              const now = dtmfCtx.currentTime, g = dtmfCtx.createGain();
+              g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16); g.connect(dtmfCtx.destination);
+              fr.forEach(function (f) { const o = dtmfCtx.createOscillator(); o.frequency.setValueAtTime(f, now); o.connect(g); o.start(now); o.stop(now + 0.17); });
+            }
+          } catch (e) {}
+        }
+        render();
+      }
+
+      const liveCtrl = { stream: null };
+      function stopLive() { if (liveCtrl.stream) { liveCtrl.stream.getTracks().forEach(function (t) { t.stop(); }); liveCtrl.stream = null; } state.tvLive.active = false; }
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        try { stopLive(); liveCtrl.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); state.tvLive.active = true; render(); } catch (e) { showToast("Camera geweigerd."); }
+      }
+
+      function saveAsArchiveNumber(num, repo, period, title, notes) {
+        if (!state.archiveNumbers.some(function (a) { return a.number === num; })) {
+          state.archiveNumbers.unshift({ id: "an-" + Date.now() + Math.random(), number: num, repo: repo, period: period, title: title, notes: notes || "" });
+          saveToSolidVault(true);
+          showToast("Bewaard als archiefnummer: " + num);
+          render();
+        } else { showToast("Archiefnummer " + num + " is al bewaard."); }
+      }
+
+      function saveAsVp1Note(title, ref, text) {
+        state.notes.unshift({ id: "n-" + Date.now(), title: clean(title), ref: clean(ref), text: clean(text), date: new Date().toLocaleDateString("nl-NL") });
+        saveToSolidVault(true);
+        showToast("Opgeslagen als notitie in Viewport 1.");
+        render();
       }
 
       function applyPrefs() {
@@ -565,7 +775,6 @@
           rs.setProperty("--bg", state.tokens.bg); rs.setProperty("--surface", state.tokens.surface);
           rs.setProperty("--text", state.tokens.text); rs.setProperty("--brand", state.tokens.brand); rs.setProperty("--accent", state.tokens.accent);
         } else { ["--bg", "--surface", "--text", "--brand", "--accent"].forEach(function (k) { rs.removeProperty(k); }); }
-        rs.setProperty("--radius", state.tokens.radius + "px");
         rs.setProperty("--font-size-base", state.tokens.fontSize + "px");
         rs.setProperty("--left-width", (state.prefs.leftWidth || 44) + "%");
         document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
@@ -574,7 +783,7 @@
       }
 
       /* ========================================================================
-         4. VIEWPORT 1 RENDERER (LEZEN, MEDIA, NOTITIES & SOLID PREVIEW)
+         5. VIEWPORT 1 STAGE RENDERER (GEKOPPELD AAN VIEWPORT 2)
          ======================================================================== */
       function mountVp1(stage) {
         clearNode(stage);
@@ -591,8 +800,8 @@
 
         if (state.vp2Page === "solidpod" || state.vp2Page === "beheer") {
           wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "W3C SOLID POD & PREMIS PRESERVERING" }),
-            el("h2", { text: "Live RDF/Turtle Dataset (state.ttl)", style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif);" }),
+            el("span", { className: "pill pill-ok", text: "LIVE SOLID POD & PREMIS FIXITY" }),
+            el("h2", { text: "RDF/Turtle Dataset (state.ttl)", style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif);" }),
             el("div", { text: state.solid.status, style: "font-size:0.8rem; color:#D5E0EB;" })
           ]));
           wrap.appendChild(el("div", { className: "code-box", style: "max-height:70vh;", text: buildSolidPodTurtle() }));
@@ -601,30 +810,70 @@
 
         const t = state.researcherTab;
 
-        if (t === "oral") {
+        /* TOOL 8 LIVE VIEW IN VP1: COLLECTIE ZEELAND / ATLANTIS + WORKSET */
+        if (t === "scraper") {
+          const q = state.scraperSearch.trim().toLowerCase();
+          const fTab = state.scraperFilterTab;
           wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "ORAL HISTORY SPELER & TRANSCRIPT (VP1)" }),
-            el("h2", { text: state.mediaFile ? state.mediaFile.name : "Upload audio of video in Viewport 2", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })
+            el("span", { className: "pill pill-ok", text: "COLLECTIE ZEELAND / ATLANTIS LIVE VIEW (VP1)" }),
+            el("h2", { text: fTab === "atlantis" ? ("Kranten / Atlantis (" + state.atlantisIssues.length + ")") : (fTab === "workset" ? ("Zeeuwse Ankers Verhalen (" + state.worksetStories.length + ")") : (fTab === "images" ? ("Afbeeldingen (" + state.scraperImages.length + ")") : ("Veilige Links (" + state.scraperLinks.length + ")"))), style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" }),
+            el("div", { text: state.scraperStatus, style: "font-size:0.78rem; color:#D5E0EB;" })
           ]));
-          if (state.mediaFile) {
-            const isVid = state.mediaFile.blob.type.startsWith("video/");
-            wrap.appendChild(el(isVid ? "video" : "audio", { id: "vp1-media-player", controls: "true", src: getMediaSrc(state.mediaFile), style: "width:100%; border-radius:8px; background:#000;" }));
+
+          if (fTab === "atlantis") {
+            const list = state.atlantisIssues.filter(function (it) { return !q || (it.paper + " " + it.date + " " + it.ocr + " " + it.id).toLowerCase().indexOf(q) !== -1; });
+            list.forEach(function (it) {
+              wrap.appendChild(el("div", { className: "issue-row" }, [
+                el("img", { className: "issue-thumb", src: it.iconUrl, alt: it.paper + " " + it.page }),
+                el("div", { className: "issue-body" }, [
+                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                    el("span", { className: "pill", text: it.date + " | " + it.page }),
+                    el("span", { text: "ID: " + it.id, style: "font-size:0.75rem; color:var(--muted); font-family:var(--font-mono);" })
+                  ]),
+                  el("strong", { text: it.paper, style: "color:var(--brand); font-size:0.9rem;" }),
+                  el("p", { className: "ocr-snippet", text: it.ocr }),
+                  el("div", { className: "toolbar-row" }, [
+                    el("a", { className: "btn-link btn-sm", href: it.detailUrl, target: "_blank", rel: "noopener noreferrer", text: "Open scan" }),
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar Archiefnummer", onClick: function () { saveAsArchiveNumber("CZ-" + it.id, "Collectie Zeeland", it.date, it.paper + " (" + it.page + ")", it.ocr); } }),
+                    el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Notitie (VP1)", onClick: function () { saveAsVp1Note(it.paper + " " + it.page, "CZ-" + it.id, it.ocr + "\n" + it.detailUrl); } })
+                  ])
+                ])
+              ]));
+            });
+          } else if (fTab === "workset") {
+            const list = state.worksetStories.filter(function (s) { return !q || s.title.toLowerCase().indexOf(q) !== -1; });
+            list.forEach(function (s) {
+              wrap.appendChild(el("div", { className: "issue-row" }, [
+                el("img", { className: "issue-thumb", src: s.iconUrl, alt: s.title }),
+                el("div", { className: "issue-body" }, [
+                  el("span", { className: "pill", text: "Zeeuwse Ankers • ID " + s.id }),
+                  el("strong", { text: s.title, style: "color:var(--brand);" }),
+                  el("div", { className: "toolbar-row" }, [
+                    el("a", { className: "btn-link btn-sm", href: s.url, target: "_blank", rel: "noopener noreferrer", text: "Lees verhaal" }),
+                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar Archiefnummer", onClick: function () { saveAsArchiveNumber("ZA-" + s.id, "Zeeuwse Ankers", "-", s.title, s.url); } }),
+                    el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Notitie (VP1)", onClick: function () { saveAsVp1Note(s.title, "ZA-" + s.id, s.url); } })
+                  ])
+                ])
+              ]));
+            });
+          } else if (fTab === "images") {
+            state.scraperImages.forEach(function (im) {
+              wrap.appendChild(el("div", { className: "issue-row" }, [
+                el("img", { className: "issue-thumb", src: im.src, alt: im.alt }),
+                el("div", { className: "issue-body" }, [
+                  el("strong", { text: im.alt, style: "color:var(--brand);" }),
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "Bewaar in Fotoalbum", onClick: function () { state.photos.unshift({ id: "ph-" + Date.now(), name: im.alt, dataUrl: im.src }); showToast("Opgeslagen in Fotoalbum."); render(); } })
+                ])
+              ]));
+            });
+          } else {
+            state.scraperLinks.filter(function (l) { return !q || (l.title + " " + l.url).toLowerCase().indexOf(q) !== -1; }).slice(0, 40).forEach(function (l) {
+              wrap.appendChild(el("div", { className: "subcard" }, [el("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: l.title })]));
+            });
           }
-          state.mediaSegments.forEach(function (seg) {
-            wrap.appendChild(el("div", { className: "subcard" }, [
-              el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                el("strong", { text: seg.speaker, style: "color:var(--brand);" }),
-                el("span", { className: "pill", text: fmtSec(seg.start) + " – " + fmtSec(seg.end) })
-              ]),
-              el("p", { text: seg.text, style: "margin:0; font-size:0.9rem;" })
-            ]));
-          });
-        } else if (t === "paleo") {
+        } else if (t === "pdf") {
           const doc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
-          wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "PALEOGRAFIE & SCAN VIEWER (VP1)" }),
-            el("div", { text: doc ? doc.name : "Upload PDF of archiefscan in Viewport 2", style: "font-weight:700;" })
-          ]));
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "PDF & SCAN LEZER" }), el("div", { text: doc ? doc.name : "Upload PDF of scan in VP2", style: "font-weight:700;" })]));
           if (doc) {
             const u = getMediaSrc(doc);
             if (doc.kind === "pdf") wrap.appendChild(el("object", { data: u, type: "application/pdf", className: "vp1-pdf-obj" }));
@@ -632,346 +881,319 @@
           }
         } else if (t === "boeken") {
           const b = state.booksList.find(function (x) { return x.id === state.readerBookId; }) || state.booksList[0];
-          wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "BOEKEN LEZER (VP1)" }),
-            el("h2", { text: b ? b.title : "Geen boek", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })
-          ]));
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "BOEKEN LEZER (VP1)" }), el("h2", { text: b ? b.title : "Boeken", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })]));
           if (b) {
             if (b.kind === "pdf" && b.blob) wrap.appendChild(el("object", { data: getMediaSrc(b), type: "application/pdf", className: "vp1-pdf-obj" }));
             else wrap.appendChild(el("article", { className: "card", style: "margin:0;" }, [el("p", { text: b.desc, style: "font-weight:700;" }), el("div", {}, renderSimpleMd(b.longDesc))]));
           }
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
             el("h3", { text: "Bewaarde Notities in VP1 (" + state.notes.length + ")" }),
-            el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.notes.map(function (n) {
-              return el("div", { className: "note-card" }, [
-                el("strong", { text: n.title + " [" + n.ref + "]", style: "color:var(--brand);" }),
-                el("p", { text: n.text, style: "margin:0; font-size:0.86rem;" })
-              ]);
-            }))
+            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.notes.map(function (n) { return el("div", { className: "note-card" }, [el("strong", { text: n.title + " [" + n.ref + "]" }), el("p", { text: n.text, style: "margin:0; font-size:0.84rem;" })]); }))
           ]));
-        } else if (t === "notities") {
-          wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "NOTITIES • VIEWPORT 1 (" + state.notes.length + ")" }),
-            el("h2", { text: "Onderzoeksnotities", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })
-          ]));
-          state.notes.forEach(function (n) {
-            wrap.appendChild(el("div", { className: "note-card" }, [
-              el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [el("strong", { text: n.title, style: "color:var(--brand);" }), el("span", { className: "pill", text: n.ref + " | " + n.date })]),
-              el("p", { text: n.text, style: "margin:0; white-space:pre-wrap;" })
-            ]));
-          });
+        } else if (t === "md") {
+          const m = state.mdDocs.find(function (x) { return x.id === state.activeMdId; }) || state.mdDocs[0];
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill pill-ok", text: "LIVE MARKDOWN PREVIEW" }), el("h2", { text: m ? m.name : "MD", style: "margin-top:8px;" }), el("div", {}, renderSimpleMd(m ? m.content : ""))]));
+          state.notes.forEach(function (n) { wrap.appendChild(el("div", { className: "note-card" }, [el("strong", { text: n.title + " [" + n.ref + "]" }), el("p", { text: n.text, style: "margin:0; font-size:0.84rem;" })])); });
         } else if (t === "archiefnummers") {
-          const ax = state.xmlFiles.find(function (x) { return x.id === state.activeXmlId; }) || state.xmlFiles[0];
-          const parsed = ax ? parseArchivalXml(ax.content) : { ok: false, msg: "Geen XML", items: [] };
-          wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill " + (parsed.ok ? "pill-ok" : "pill-danger"), text: "EAD / XML ARCHIEF-READER (VP1)" }),
-            el("h2", { text: ax ? ax.name : "XML Reader", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" }),
-            el("div", { text: parsed.msg, style: "font-size:0.8rem; color:#D5E0EB;" })
-          ]));
-          if (state.xmlShowRaw && ax) wrap.appendChild(el("div", { className: "code-box", text: ax.content }));
-          else parsed.items.forEach(function (it) {
-            wrap.appendChild(el("div", { className: "subcard" }, [
-              el("span", { className: "pill", text: it.number + " (" + it.period + ")" }),
-              el("strong", { text: it.title, style: "color:var(--brand);" }),
-              it.notes ? el("p", { text: it.notes, style: "margin:0; font-size:0.85rem;" }) : null
-            ]));
-          });
+          const parsed = parseArchivalXml(state.xmlEditorText);
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill " + (parsed.ok ? "pill-ok" : "pill-danger"), text: "EAD / XML ARCHIEF-READER" }), el("div", { text: parsed.msg, style: "font-size:0.8rem;" })]));
+          parsed.items.forEach(function (it) { wrap.appendChild(el("div", { className: "subcard" }, [el("span", { className: "pill", text: it.number + " (" + it.period + ")" }), el("strong", { text: it.title })])); });
+        } else if (t === "fotoalbum") {
+          const ph = state.photos.find(function (x) { return x.id === state.activePhotoId; }) || state.photos[0] || null;
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill pill-ok", text: "FOTO VIEWER (" + state.photos.length + ")" }), ph ? el("div", { className: "vp1-scan-box", style: "margin-top:8px;" }, [el("img", { src: getMediaSrc(ph), alt: ph.name })]) : el("p", { text: "Selecteer of upload een foto in VP2." })]));
+        } else if (t === "livestream" && state.tvLive.active && liveCtrl.stream) {
+          const v = el("video", { autoplay: "true", muted: "true", playsinline: "true", style: "width:100%; border-radius:10px; background:#000;" });
+          v.srcObject = liveCtrl.stream;
+          wrap.appendChild(v);
         } else {
-          wrap.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "WEBARCHIEF & TEKSTMINING (VP1)" }),
-            el("div", { text: state.webLinks.length + " links | " + state.wordFreqs.length + " top-termen", style: "font-weight:700;" })
-          ]));
-          state.wordFreqs.slice(0, 15).forEach(function (wf) {
-            wrap.appendChild(el("div", { className: "subcard" }, [el("strong", { text: wf[0] + " — " + wf[1] + "x" })]));
-          });
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill pill-ok", text: "GEKOPPELDE WERKRUIMTE: " + t.toUpperCase() }), el("p", { text: "Gebruik Viewport 2 om bestanden te laden of te bewerken.", style: "margin-top:8px;" })]));
         }
 
         stage.appendChild(wrap);
       }
 
       /* ========================================================================
-         5. VIEWPORT 2: SUPERPROFESSIONELE SOLID POD, ONDERZOEKTOOLS & BEHEER
+         6. VIEWPORT 2: ARCHIEF ONDERZOEKER (12 TOOLS) + SOLID POD + BEHEER (PIN)
          ======================================================================== */
-      function renderSolidPodPro() {
-        const ttl = buildSolidPodTurtle();
-        const lines = ttl.split("\n");
-        const q = state.sparqlFilter.trim().toLowerCase();
-        const matchedTriples = lines.filter(function (l) { return l && !l.startsWith("@prefix") && (!q || l.toLowerCase().indexOf(q) !== -1); });
-
-        return el("section", {}, [
-          el("div", { className: "card" }, [
-            el("span", { className: "pill pill-ok", text: "W3C SOLID POD + PREMIS PRESERVERING + WEBRTC DATACHANNEL" }),
-            el("h2", { text: "Professionele Solid POD & Digitale Preservering", style: "margin-top:8px;" }),
-            el("div", { className: "kpi-grid" }, [
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastHash }), el("div", { className: "kpi-lbl", text: "PREMIS SHA-256 Fixity" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtc.state.toUpperCase() }), el("div", { className: "kpi-lbl", text: "WebRTC DataChannel" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.archiveNumbers.length + state.notes.length + state.mediaSegments.length) }), el("div", { className: "kpi-lbl", text: "RDF Entiteiten" })])
+      function renderVp2() {
+        if (state.vp2Page === "solidpod") {
+          const ttl = buildSolidPodTurtle();
+          const q = state.sparqlFilter.trim().toLowerCase();
+          const matched = ttl.split("\n").filter(function (l) { return l && !l.startsWith("@prefix") && (!q || l.toLowerCase().indexOf(q) !== -1); });
+          return el("section", {}, [
+            el("div", { className: "card" }, [
+              el("span", { className: "pill pill-ok", text: "W3C SOLID POD + PREMIS + WEBRTC DATACHANNEL" }),
+              el("h2", { text: "Solid POD & Digitale Preservering", style: "margin-top:8px;" }),
+              el("div", { className: "kpi-grid" }, [
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastHash }), el("div", { className: "kpi-lbl", text: "SHA-256 Fixity" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtc.state.toUpperCase() }), el("div", { className: "kpi-lbl", text: "WebRTC DataChannel" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.archiveNumbers.length + state.notes.length) }), el("div", { className: "kpi-lbl", text: "RDF Entiteiten" })])
+              ]),
+              el("div", { className: "toolbar-row" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Fixity Check & Bewaar Kluis", onClick: function () { saveToSolidVault(false); render(); } }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download state.ttl", onClick: function () { downloadFile("archief-tholen-state.ttl", ttl, "text/turtle"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Download .acl", onClick: function () { downloadFile("state.ttl.acl", buildSolidAcl(), "text/turtle"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Download SHACL", onClick: function () { downloadFile("archief-shapes.shacl.ttl", buildShaclShape(), "text/turtle"); } })
+              ])
             ]),
-            el("div", { className: "grid-2" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD Resource URL (HTTP PUT/GET):" }), el("input", { type: "url", value: state.solid.podUrl, onInput: function (e) { state.solid.podUrl = e.target.value; } })]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Eigenaar WebID (.acl):" }), el("input", { type: "url", value: state.solid.webId, onInput: function (e) { state.solid.webId = e.target.value; } })])
-            ]),
-            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Fixity Check & Bewaar Kluis", onClick: function () { saveToSolidVault(false); render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Sync via WebRTC DataChannel", onClick: function () { if (rtc.dc && rtc.dc.readyState === "open") { rtc.dc.send("SOLID_SYNC:" + state.solid.lastHash); showToast("Solid POD snapshot gesynchroniseerd."); } else showToast("DataChannel niet open."); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Download state.ttl", onClick: function () { downloadFile("archief-tholen-state.ttl", ttl, "text/turtle"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Download .acl", onClick: function () { downloadFile("state.ttl.acl", buildSolidAcl(), "text/turtle"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Download SHACL", onClick: function () { downloadFile("archief-shapes.shacl.ttl", buildShaclShape(), "text/turtle"); } })
+            el("div", { className: "card" }, [
+              el("h3", { text: "Lokale Triple Query" }),
+              el("input", { type: "search", "data-focus-id": "sp-q", value: state.sparqlFilter, placeholder: "Filter triples...", onInput: function (e) { state.sparqlFilter = e.target.value; render(); } }),
+              el("div", { className: "code-box", style: "margin-top:8px;", text: matched.join("\n") || "Geen resultaten." })
             ])
-          ]),
-          el("div", { className: "card" }, [
-            el("h3", { text: "Lokale RDF / Triple Query (SPARQL-stijl filter)" }),
-            el("input", { type: "search", "data-focus-id": "sp-q", value: state.sparqlFilter, placeholder: "Filter triples op predicaat, archiefnummer of trefwoord (bijv. premis:, NL-TlnGAT)...", onInput: function (e) { state.sparqlFilter = e.target.value; render(); } }),
-            el("div", { className: "code-box", style: "margin-top:10px;", text: matchedTriples.join("\n") || "Geen overeenkomende triples." })
-          ])
-        ]);
-      }
-
-      function renderBeheer() {
-        if (!state.adminUnlocked) {
-          const pinIn = el("input", {
-            type: "password", "data-focus-id": "pin-in", value: state.pinInput, placeholder: "Voer PIN in (standaard: 1609)",
-            onInput: function (e) { state.pinInput = e.target.value; },
-            onKeydown: function (e) { if (e.key === "Enter") { if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; render(); } else { state.pinError = "Onjuiste PIN."; render(); } } }
-          });
-          return el("div", { className: "card", style: "max-width:440px;" }, [
-            el("span", { className: "pill pill-danger", text: "BEVEILIGD BEHEER" }),
-            el("h2", { text: "Netwerk & UX/UI Architect (PIN)", style: "margin-top:8px;" }),
-            pinIn,
-            state.pinError ? el("p", { text: state.pinError, style: "color:var(--danger); font-weight:700;" }) : null,
-            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Ontgrendel", onClick: function () { if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; render(); } else { state.pinError = "Onjuiste PIN."; render(); } } })
           ]);
         }
 
-        return el("div", { className: "card" }, [
-          el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
-            el("h2", { text: "Beheer — UX/UI Architect, OWASP & Bugtracker", style: "margin:0;" }),
-            el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Vergrendel", onClick: function () { state.adminUnlocked = false; render(); } })
-          ]),
-          el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-            el("button", { className: "btn btn-sm", type: "button", text: "Archief Blauw", onClick: function () { Object.assign(state.tokens, { brand: "#0B3D6B", accent: "#14528A" }); persistState(); render(); } }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Zeeland Meekrab Rood", onClick: function () { Object.assign(state.tokens, { brand: "#A31C1C", accent: "#7A1212" }); persistState(); render(); } }),
-            el("button", { className: "btn btn-sm" + (state.tokens.gridOverlay ? " btn-active" : ""), type: "button", text: "8px Grid", onClick: function () { state.tokens.gridOverlay = !state.tokens.gridOverlay; render(); } })
-          ]),
-          el("div", { className: "console-log" }, state.webrtcLog.length ? state.webrtcLog.map(function (l) { return el("div", { text: l }); }) : [el("div", { text: "0 bugs | OWASP CSP actief | 0 iframes." })])
-        ]);
-      }
+        if (state.vp2Page === "beheer") {
+          if (!state.adminUnlocked) {
+            const pinIn = el("input", {
+              type: "password", "data-focus-id": "pin-in", value: state.pinInput, placeholder: "Voer PIN in (standaard: 1609)",
+              onInput: function (e) { state.pinInput = e.target.value; },
+              onKeydown: function (e) { if (e.key === "Enter") { if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; render(); } else { state.pinError = "Onjuiste PIN."; render(); } } }
+            });
+            return el("div", { className: "card", style: "max-width:440px;" }, [
+              el("span", { className: "pill pill-danger", text: "BEVEILIGD BEHEER" }),
+              el("h2", { text: "UX/UI & Netwerk Architect (PIN)", style: "margin-top:8px;" }),
+              pinIn,
+              state.pinError ? el("p", { text: state.pinError, style: "color:var(--danger); font-weight:700;" }) : null,
+              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Ontgrendel", onClick: function () { if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; render(); } else { state.pinError = "Onjuiste PIN."; render(); } } })
+            ]);
+          }
+          return el("div", { className: "card" }, [
+            el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+              el("h2", { text: "Beheer — UX/UI Architect, WCAG AAA, OWASP & Bugtracker", style: "margin:0;" }),
+              el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Vergrendel", onClick: function () { state.adminUnlocked = false; render(); } })
+            ]),
+            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "Archief Blauw", onClick: function () { Object.assign(state.tokens, { brand: "#0B3D6B", accent: "#14528A" }); persistState(); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Zeeland Meekrab Rood", onClick: function () { Object.assign(state.tokens, { brand: "#A31C1C", accent: "#7A1212" }); persistState(); render(); } }),
+              el("button", { className: "btn btn-sm" + (state.tokens.gridOverlay ? " btn-active" : ""), type: "button", text: "8px Grid Overlay", onClick: function () { state.tokens.gridOverlay = !state.tokens.gridOverlay; render(); } })
+            ]),
+            el("div", { className: "console-log" }, [
+              el("div", { text: "OWASP: 0 iframes | 0 innerHTML | Strikte CSP actief" }),
+              el("div", { text: "WCAG 2.2 AAA: Basis font " + state.tokens.fontSize + "px | VP1 knoppen: 2" }),
+              el("div", { text: "Bugtracker: " + state.bugs.length + " fout(en) geregistreerd." })
+            ])
+          ]);
+        }
 
-      function renderVp2() {
-        if (state.vp2Page === "solidpod") return renderSolidPodPro();
-        if (state.vp2Page === "beheer") return renderBeheer();
-
-        const t = state.researcherTab;
+        const rTab = state.researcherTab;
         const tabs = [
-          ["oral", "1. Oral History (Audio/Video)"],
-          ["paleo", "2. Paleografie & PDF/Scans"],
-          ["boeken", "3. Boeken Lezer (" + state.booksList.length + ")"],
-          ["notities", "4. Notities in VP1 (" + state.notes.length + ")"],
-          ["archiefnummers", "5. Archiefnummers & EAD XML"],
-          ["webarchief", "6. Webarchief & Mining"]
+          ["pdf", "1. PDF & Transcripter"],
+          ["boeken", "2. Boeken & PDF Lezer (" + state.booksList.length + ")"],
+          ["md", "3. MD & Notebooks (" + state.mdDocs.length + ")"],
+          ["archiefnummers", "4. Archiefnummers & EAD XML (" + state.archiveNumbers.length + ")"],
+          ["fotoalbum", "5. Fotoalbums (" + state.photos.length + ")"],
+          ["vertalen", "6. Vertaaltools (Grieks / Latijn)"],
+          ["xml", "7. XML Bewerker"],
+          ["scraper", "8. Links, Images & Collectie Zeeland Scraper"],
+          ["archieven", "9. Archieven & Kranten"],
+          ["teleapi", "10. Tele-API (Bel-API & DTMF)"],
+          ["livestream", "11. Livestream Studio"],
+          ["upload", "12. Upload & Beheer"]
         ];
 
         let body = null;
 
-        /* 1. ORAL HISTORY (SONIX-WORKFLOW) */
-        if (t === "oral") {
-          const spIn = el("input", { type: "text", "data-focus-id": "oral-sp", value: state.mediaSpeaker, placeholder: "Sprekerlabel (bijv. Interviewer, Getuige)", onInput: function (e) { state.mediaSpeaker = e.target.value; } });
-          const txtIn = el("textarea", { rows: "3", "data-focus-id": "oral-txt", placeholder: "Transcribeer segment of gebruik dicteren...", onInput: function (e) { state.mediaDraftText = e.target.value; } }, state.mediaDraftText);
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-          body = el("div", { className: "card" }, [
-            el("h2", { text: "Oral History — Audio/Video Transcriptie, Sprekers & Ondertitels" }),
-            el("label", { className: "form-lbl", text: "Upload lokale audio- of video-opname (.mp3, .wav, .mp4, .webm):" }),
-            el("input", {
-              type: "file", accept: "audio/*,video/*",
-              onChange: function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; state.mediaFile = { name: clean(f.name), blob: f }; showToast("Opname geladen in Viewport 1."); render(); }
-            }),
-            el("div", { className: "grid-2", style: "margin-top:10px;" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "Sprekerlabel:" }), spIn]),
-              el("div", { style: "display:flex; align-items:flex-end; gap:6px;" }, [
-                el("button", { className: "btn btn-sm", type: "button", text: "Dicteren (Spraak→Tekst)", onClick: function () { if (!SR) { showToast("Niet ondersteund."); return; } const r = new SR(); r.lang = "nl-NL"; r.onresult = function (ev) { state.mediaDraftText += (state.mediaDraftText ? " " : "") + ev.results[0][0].transcript; render(); }; r.start(); } })
+        /* 8. EXPANDED COLLECTIE ZEELAND / ATLANTIS SCRAPER */
+        if (rTab === "scraper") {
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Links, Images & Collectie Zeeland / Atlantis Scraper (Resultaten in VP1)" }),
+              el("label", { className: "form-lbl", text: "Basis-URL (voor relatieve links & scans):" }),
+              el("input", { type: "url", "data-focus-id": "scr-url", value: state.scraperUrl, onInput: function (e) { state.scraperUrl = e.target.value; } }),
+              el("label", { className: "form-lbl", text: "Plak volledige HTML-broncode (Collectie Zeeland / Atlantis / Krantenbank):" }),
+              el("textarea", { rows: "5", "data-focus-id": "scr-html", placeholder: "Plak hier de HTML-broncode (Ctrl+U -> Ctrl+A -> Ctrl+C)...", onInput: function (e) { state.scraperHtml = e.target.value; } }, state.scraperHtml),
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", {
+                  className: "btn btn-primary btn-sm", type: "button", text: "Extraheer Collectie Zeeland, Links & Images",
+                  onClick: function () {
+                    if (!state.scraperHtml.trim()) { showToast("Plak eerst HTML-broncode in het tekstveld."); return; }
+                    const res = parseCollectieZeelandHtml(state.scraperHtml, state.scraperUrl);
+                    state.atlantisIssues = res.atlantisIssues;
+                    state.worksetStories = res.worksetStories;
+                    state.scraperLinks = res.safeLinks;
+                    state.scraperImages = res.images;
+                    state.scraperStatus = res.atlantisIssues.length + " Atlantis-kranten, " + res.worksetStories.length + " Zeeuwse Ankers-verhalen, " + res.safeLinks.length + " links en " + res.images.length + " afbeeldingen geëxtraheerd.";
+                    if (res.atlantisIssues.length) state.scraperFilterTab = "atlantis";
+                    else if (res.worksetStories.length) state.scraperFilterTab = "workset";
+                    else state.scraperFilterTab = "links";
+                    saveToSolidVault(true);
+                    showToast("HTML succesvol geanalyseerd!");
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-accent btn-sm", type: "button", text: "Importeer alle resultaten naar Archiefnummers",
+                  onClick: function () {
+                    let n = 0;
+                    state.atlantisIssues.forEach(function (it) {
+                      const code = "CZ-" + it.id;
+                      if (!state.archiveNumbers.some(function (a) { return a.number === code; })) {
+                        state.archiveNumbers.unshift({ id: "an-" + Date.now() + Math.random(), number: code, repo: "Collectie Zeeland", period: it.date, title: it.paper + " (" + it.page + ")", notes: it.ocr });
+                        n++;
+                      }
+                    });
+                    saveToSolidVault(true);
+                    showToast(n + " resultaten geïmporteerd naar Archiefnummers.");
+                    render();
+                  }
+                }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("collectie-zeeland-export.csv", ["ID", "Datum", "Krant", "Pagina", "URL", "OCR"], state.atlantisIssues.map(function (i) { return [i.id, i.date, i.paper, i.page, i.detailUrl, i.ocr]; })); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export JSON", onClick: function () { downloadFile("collectie-zeeland-export.json", JSON.stringify({ atlantisIssues: state.atlantisIssues, worksetStories: state.worksetStories, links: state.scraperLinks }, null, 2), "application/json"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export Solid POD (.ttl)", onClick: function () { downloadFile("collectie-zeeland.ttl", buildSolidPodTurtle(), "text/turtle"); } })
               ])
             ]),
-            el("div", { style: "margin-top:8px;" }, [txtIn]),
-            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-              el("button", {
-                className: "btn btn-primary btn-sm", type: "button", text: "+ Voeg segment met tijdstempel toe",
-                onClick: function () {
-                  if (!state.mediaDraftText.trim()) return;
-                  const player = document.getElementById("vp1-media-player");
-                  const cur = player ? Math.floor(player.currentTime || 0) : (state.mediaSegments.length * 15);
-                  state.mediaSegments.push({ id: "seg-" + Date.now(), start: cur, end: cur + 10, speaker: clean(state.mediaSpeaker) || "Spreker", text: state.mediaDraftText.trim() });
-                  state.mediaDraftText = "";
-                  saveToSolidVault(true);
-                  render();
-                }
-              }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export WebVTT (.vtt)", onClick: function () { exportSubtitles("vtt"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Export SRT (.srt)", onClick: function () { exportSubtitles("srt"); } })
+            el("div", { className: "card" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                el("div", { className: "toolbar-row" }, [
+                  ["atlantis", "Kranten/Atlantis (" + state.atlantisIssues.length + ")"],
+                  ["workset", "Zeeuwse Ankers (" + state.worksetStories.length + ")"],
+                  ["links", "Alle Links (" + state.scraperLinks.length + ")"],
+                  ["images", "Afbeeldingen (" + state.scraperImages.length + ")"]
+                ].map(function (ft) {
+                  return el("button", { className: "btn btn-sm" + (state.scraperFilterTab === ft[0] ? " btn-active" : ""), type: "button", text: ft[1], onClick: function () { state.scraperFilterTab = ft[0]; render(); } });
+                }))
+              ]),
+              el("input", { type: "search", "data-focus-id": "scr-flt", value: state.scraperSearch, placeholder: "Filter resultaten in Viewport 1 op plaatsnaam, krant of trefwoord...", onInput: function (e) { state.scraperSearch = e.target.value; render(); } })
             ])
           ]);
-        }
-
-        /* 2. PALEOGRAFIE (TRANSKRIBUS-WORKFLOW) */
-        else if (t === "paleo") {
-          const ta = el("textarea", { rows: "12", "data-focus-id": "paleo-ta", onInput: function (e) { state.paleoDraft = e.target.value; } }, state.paleoDraft);
+        } else if (rTab === "pdf") {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          const ta = el("textarea", { rows: "10", "data-focus-id": "paleo-ta", onInput: function (e) { state.paleoDraft = e.target.value; } }, state.paleoDraft);
           function ins(s) { const a = ta.selectionStart || 0; ta.value = ta.value.slice(0, a) + s + ta.value.slice(ta.selectionEnd || a); state.paleoDraft = ta.value; ta.focus(); }
           body = el("div", { className: "card" }, [
-            el("h2", { text: "Paleografie & PDF/Scan Werkbank" }),
-            el("input", {
-              type: "file", multiple: "true", accept: ".pdf,application/pdf,image/*",
-              onChange: function (e) {
-                Array.from(e.target.files || []).forEach(function (f, i) {
-                  const d = { id: "doc-" + Date.now() + "-" + i, name: clean(f.name), kind: f.type === "application/pdf" ? "pdf" : "foto", blob: f };
-                  state.storyFiles.unshift(d); state.activeDocId = d.id;
-                });
-                render();
-              }
-            }),
+            el("h2", { text: "1. PDF & Transcripter (Lezer in VP1)" }),
+            el("input", { type: "file", multiple: "true", accept: ".pdf,application/pdf,image/*", onChange: function (e) { Array.from(e.target.files || []).forEach(function (f, i) { const d = { id: "doc-" + Date.now() + "-" + i, name: clean(f.name), kind: f.type === "application/pdf" ? "pdf" : "foto", blob: f }; state.storyFiles.unshift(d); state.activeDocId = d.id; }); render(); } }),
             el("div", { className: "toolbar-row", style: "margin:8px 0;" }, [
               el("button", { className: "btn btn-sm", type: "button", text: "Zoom +", onClick: function () { state.scanZoom = Math.min(4, state.scanZoom + 0.25); render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Zoom -", onClick: function () { state.scanZoom = Math.max(0.5, state.scanZoom - 0.25); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Roteer 90°", onClick: function () { state.scanRotate = (state.scanRotate + 90) % 360; render(); } })
+              el("button", { className: "btn btn-sm", type: "button", text: "Roteer 90°", onClick: function () { state.scanRotate = (state.scanRotate + 90) % 360; render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Dicteren", onClick: function () { if (!SR) { showToast("Niet ondersteund."); return; } const r = new SR(); r.lang = "nl-NL"; r.onresult = function (ev) { ins(" " + ev.results[0][0].transcript); }; r.start(); } })
             ]),
-            el("div", { className: "paleo-bar" }, [["[onleesbaar]", "[onleesbaar]"], ["[doorgehaald]", "[doorgehaald: ]"], ["fol. ", "fol. "], ["[marge]", "[in marge: ]"]].map(function (p) {
-              return el("button", { className: "btn btn-sm", type: "button", text: p[0], onClick: function () { ins(p[1]); } });
-            })),
+            el("div", { className: "paleo-bar" }, [["[onleesbaar]", "[onleesbaar]"], ["[doorgehaald]", "[doorgehaald: ]"], ["fol. ", "fol. "], ["[marge]", "[in marge: ]"]].map(function (p) { return el("button", { className: "btn btn-sm", type: "button", text: p[0], onClick: function () { ins(p[1]); } }); })),
             ta,
-            el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download .md", onClick: function () { downloadFile("paleografie-transcriptie.md", state.paleoDraft, "text/markdown"); } })
-            ])
+            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Download .md", onClick: function () { downloadFile("transcriptie.md", state.paleoDraft, "text/markdown"); } })
           ]);
-        }
-
-        /* 3. BOEKEN LEZER */
-        else if (t === "boeken") {
+        } else if (rTab === "boeken") {
           body = el("div", { className: "card" }, [
-            el("h2", { text: "Boeken Inladen om te Lezen (VP1)" }),
-            el("input", {
-              type: "file", multiple: "true", accept: ".pdf,.md,.txt",
-              onChange: async function (e) {
-                for (const f of Array.from(e.target.files || [])) {
-                  const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
-                  const b = isPdf
-                    ? { id: "b-" + Date.now(), title: clean(f.name), kind: "pdf", blob: f, desc: "PDF Boek", longDesc: "" }
-                    : { id: "b-" + Date.now(), title: clean(f.name), kind: "text", desc: "Geüpload boek", longDesc: (await f.text()).slice(0, 60000) };
-                  state.booksList.unshift(b); state.readerBookId = b.id;
-                }
-                render();
-              }
-            }),
-            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, state.booksList.map(function (b) {
-              return el("button", { className: "btn btn-sm" + (b.id === state.readerBookId ? " btn-active" : ""), type: "button", text: b.title.slice(0, 32), onClick: function () { state.readerBookId = b.id; render(); } });
-            }))
+            el("h2", { text: "2. Boeken & PDF Lezer (VP1)" }),
+            el("input", { type: "file", multiple: "true", accept: ".pdf,.md,.txt", onChange: async function (e) { for (const f of Array.from(e.target.files || [])) { const isPdf = f.type === "application/pdf"; const b = isPdf ? { id: "b-" + Date.now(), title: clean(f.name), kind: "pdf", blob: f, desc: "PDF Boek", longDesc: "" } : { id: "b-" + Date.now(), title: clean(f.name), kind: "text", desc: "Boek", longDesc: (await f.text()).slice(0, 60000) }; state.booksList.unshift(b); state.readerBookId = b.id; } render(); } }),
+            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, state.booksList.map(function (b) { return el("button", { className: "btn btn-sm" + (b.id === state.readerBookId ? " btn-active" : ""), type: "button", text: b.title.slice(0, 32), onClick: function () { state.readerBookId = b.id; render(); } }); }))
           ]);
-        }
-
-        /* 4. NOTITIES IN VP1 & VERWIJDEREN */
-        else if (t === "notities") {
+        } else if (rTab === "md") {
+          const m = state.mdDocs.find(function (x) { return x.id === state.activeMdId; }) || state.mdDocs[0];
           body = el("div", {}, [
             el("div", { className: "card" }, [
-              el("h2", { text: "Notitie Opslaan in Viewport 1" }),
+              el("h2", { text: "3. MD Bewerker (Live Preview in VP1)" }),
+              el("textarea", { rows: "8", "data-focus-id": "md-ta", onInput: function (e) { if (m) m.content = e.target.value; render(); } }, m ? m.content : ""),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Download .md", onClick: function () { if (m) downloadFile(m.name, m.content, "text/markdown"); } })
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Notities in VP1 (" + state.notes.length + ")" }),
               el("div", { className: "grid-2" }, [
                 el("input", { type: "text", "data-focus-id": "nt-t", value: state.noteDraftTitle, placeholder: "Titel", onInput: function (e) { state.noteDraftTitle = e.target.value; } }),
-                el("input", { type: "text", "data-focus-id": "nt-r", value: state.noteDraftRef, placeholder: "Archiefnummer / Bron", onInput: function (e) { state.noteDraftRef = e.target.value; } })
+                el("input", { type: "text", "data-focus-id": "nt-r", value: state.noteDraftRef, placeholder: "Bron / Archiefnummer", onInput: function (e) { state.noteDraftRef = e.target.value; } })
               ]),
-              el("textarea", { rows: "3", "data-focus-id": "nt-b", style: "margin-top:8px;", placeholder: "Uw onderzoeksnotitie...", onInput: function (e) { state.noteDraftText = e.target.value; } }, state.noteDraftText),
-              el("button", {
-                className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Opslaan in VP1 & Solid POD",
-                onClick: function () {
-                  if (!state.noteDraftText.trim()) return;
-                  state.notes.unshift({ id: "n-" + Date.now(), title: clean(state.noteDraftTitle) || "Notitie", ref: clean(state.noteDraftRef) || "-", text: state.noteDraftText.trim(), date: new Date().toLocaleDateString("nl-NL") });
-                  state.noteDraftTitle = ""; state.noteDraftRef = ""; state.noteDraftText = "";
-                  saveToSolidVault(true); render();
-                }
-              })
-            ]),
-            el("div", { className: "card" }, [
-              el("h3", { text: "Verwijder Notities (" + state.notes.length + ")" }),
+              el("textarea", { rows: "2", "data-focus-id": "nt-b", style: "margin-top:6px;", placeholder: "Notitie...", onInput: function (e) { state.noteDraftText = e.target.value; } }, state.noteDraftText),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin:8px 0;", text: "Opslaan in VP1", onClick: function () { if (!state.noteDraftText.trim()) return; saveAsVp1Note(state.noteDraftTitle || "Notitie", state.noteDraftRef || "-", state.noteDraftText); state.noteDraftTitle = ""; state.noteDraftRef = ""; state.noteDraftText = ""; } }),
               el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.notes.map(function (n) {
-                return el("div", { className: "subcard" }, [
-                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                    el("strong", { text: n.title + " [" + n.ref + "]" }),
-                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); saveToSolidVault(true); render(); } })
-                  ])
-                ]);
+                return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [el("strong", { text: n.title + " [" + n.ref + "]" }), el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); saveToSolidVault(true); render(); } })])]);
               }))
             ])
           ]);
-        }
-
-        /* 5. ARCHIEFNUMMERS, EAD XML UPLOADER & CITATIES (JSTOR-WORKFLOW) */
-        else if (t === "archiefnummers") {
-          const ax = state.xmlFiles.find(function (x) { return x.id === state.activeXmlId; }) || state.xmlFiles[0];
-          const parsed = ax ? parseArchivalXml(ax.content) : { items: [] };
-          body = el("div", {}, [
-            el("div", { className: "card" }, [
-              el("h2", { text: "EAD / Archief XML Uploader & Reader (VP1)" }),
-              el("input", {
-                type: "file", accept: ".xml,text/xml,application/xml",
-                onChange: async function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; const x = { id: "xml-" + Date.now(), name: clean(f.name), content: await f.text() }; state.xmlFiles.unshift(x); state.activeXmlId = x.id; render(); }
-              }),
-              el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-                el("button", {
-                  className: "btn btn-primary btn-sm", type: "button", text: "Importeer " + parsed.items.length + " nummers uit XML",
-                  onClick: function () {
-                    parsed.items.forEach(function (it) { if (!state.archiveNumbers.some(function (a) { return a.number === it.number; })) state.archiveNumbers.unshift({ id: "an-" + Date.now() + Math.random(), number: it.number, repo: it.repo, period: it.period, title: it.title, notes: it.notes }); });
-                    saveToSolidVault(true); showToast("Archiefnummers geïmporteerd."); render();
-                  }
-                }),
-                el("button", { className: "btn btn-sm", type: "button", text: state.xmlShowRaw ? "Gestructureerd in VP1" : "Ruwe XML in VP1", onClick: function () { state.xmlShowRaw = !state.xmlShowRaw; render(); } }),
-                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("archiefnummers.csv", ["Nummer", "Archiefdienst", "Periode", "Titel"], state.archiveNumbers.map(function (a) { return [a.number, a.repo, a.period, a.title]; })); } })
-              ])
-            ]),
-            el("div", { className: "card" }, [
-              el("h3", { text: "Bewaarde Archiefnummers & Academische Citaties (" + state.archiveNumbers.length + ")" }),
-              el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.archiveNumbers.map(function (a) {
-                return el("div", { className: "subcard" }, [
-                  el("strong", { text: a.number + " — " + a.title, style: "color:var(--brand);" }),
-                  el("div", { className: "toolbar-row" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "Kopieer Voetnoot", onClick: function () { copyToClipboard(a.repo + ", inv.nr. " + a.number + " (" + a.period + "), " + a.title + "."); } }),
-                    el("button", { className: "btn btn-sm", type: "button", text: "Kopieer BibTeX", onClick: function () { copyToClipboard("@misc{" + a.number.replace(/[^a-zA-Z0-9]/g, "") + ", title={" + a.title + "}, institution={" + a.repo + "}, year={" + a.period + "}}"); } }),
-                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: function () { state.archiveNumbers = state.archiveNumbers.filter(function (x) { return x.id !== a.id; }); saveToSolidVault(true); render(); } })
-                  ])
-                ]);
-              }))
-            ])
-          ]);
-        }
-
-        /* 6. WEBARCHIEF & TEKSTMINING (ARCHIVES UNLEASHED-WORKFLOW) */
-        else {
-          const ta = el("textarea", { rows: "5", "data-focus-id": "wa-in", placeholder: "Plak HTML-broncode van een webarchiefpagina voor link-extractie en woordfrequentie-analyse...", onInput: function (e) { state.webArchiveHtml = e.target.value; } }, state.webArchiveHtml);
+        } else if (rTab === "archiefnummers") {
           body = el("div", { className: "card" }, [
-            el("h2", { text: "Webarchief & Tekstmining (Archives Unleashed-stijl)" }),
-            ta,
+            el("h2", { text: "4. Archiefnummers & EAD XML (" + state.archiveNumbers.length + ")" }),
+            el("input", { type: "file", accept: ".xml,text/xml", onChange: async function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; state.xmlEditorText = await f.text(); render(); } }),
+            el("div", { className: "toolbar-row", style: "margin:8px 0;" }, [
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("archiefnummers.csv", ["Nummer", "Archiefdienst", "Periode", "Titel"], state.archiveNumbers.map(function (a) { return [a.number, a.repo, a.period, a.title]; })); } })
+            ]),
+            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.archiveNumbers.map(function (a) {
+              return el("div", { className: "subcard" }, [
+                el("strong", { text: a.number + " — " + a.title, style: "color:var(--brand);" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-sm", type: "button", text: "Kopieer Voetnoot", onClick: function () { copyToClipboard(a.repo + ", " + a.number + " (" + a.period + "), " + a.title + "."); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Kopieer BibTeX", onClick: function () { copyToClipboard("@misc{" + a.number.replace(/[^a-zA-Z0-9]/g, "") + ", title={" + a.title + "}, institution={" + a.repo + "}, year={" + a.period + "}}"); } }),
+                  el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: function () { state.archiveNumbers = state.archiveNumbers.filter(function (x) { return x.id !== a.id; }); saveToSolidVault(true); render(); } })
+                ])
+              ]);
+            }))
+          ]);
+        } else if (rTab === "fotoalbum") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "5. Fotoalbums (" + state.photos.length + ")" }),
+            el("input", { type: "file", accept: "image/*", multiple: "true", onChange: function (e) { Array.from(e.target.files || []).forEach(function (f, i) { const p = { id: "ph-" + Date.now() + "-" + i, name: clean(f.name), blob: f }; state.photos.unshift(p); state.activePhotoId = p.id; }); render(); } }),
+            el("div", { className: "grid-3", style: "margin-top:12px;" }, state.photos.map(function (ph) {
+              return el("div", { className: "photo-card" + (ph.id === state.activePhotoId ? " is-selected" : "") }, [
+                el("img", { src: getMediaSrc(ph), alt: ph.name, onClick: function () { state.activePhotoId = ph.id; render(); } }),
+                el("div", { className: "photo-card-body" }, [el("strong", { text: ph.name, style: "font-size:0.8rem;" })])
+              ]);
+            }))
+          ]);
+        } else if (rTab === "vertalen") {
+          const dict = state.translateLang === "grc" ? GREEK_DICT : LATIN_DICT;
+          const summary = state.translateInput.split(/(\s+)/).map(function (tok) { const k = tok.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\u0370-\u03ff]/g, ""); return dict[k] ? (tok + " [" + dict[k] + "]") : tok; }).join("");
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "6. Vertaaltools (Latijn / Oud-Grieks)" }),
+            el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+              el("button", { className: "btn btn-sm" + (state.translateLang === "la" ? " btn-active" : ""), type: "button", text: "Latijn → NL", onClick: function () { state.translateLang = "la"; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.translateLang === "grc" ? " btn-active" : ""), type: "button", text: "Grieks → NL", onClick: function () { state.translateLang = "grc"; render(); } })
+            ]),
+            el("textarea", { rows: "4", "data-focus-id": "tr-in", onInput: function (e) { state.translateInput = e.target.value; render(); } }, state.translateInput),
+            el("div", { className: "subcard", style: "margin-top:8px;" }, [el("strong", { text: "Analyse:" }), el("p", { text: summary, style: "margin:0;" })])
+          ]);
+        } else if (rTab === "xml") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "7. XML Bewerker" }),
+            el("textarea", { className: "xml-textarea", "data-focus-id": "xml-ta", onInput: function (e) { state.xmlEditorText = e.target.value; } }, state.xmlEditorText),
             el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", {
-                className: "btn btn-primary btn-sm", type: "button", text: "Analyseer Webarchief (Links & Woordfrequentie)",
-                onClick: function () {
-                  const doc = new DOMParser().parseFromString(state.webArchiveHtml, "text/html");
-                  state.webLinks = Array.from(doc.querySelectorAll("a[href]")).map(function (a) { return { title: clean(a.textContent) || a.getAttribute("href"), url: a.getAttribute("href") }; }).filter(function (l) { return isSafeUrl(l.url); });
-                  const counts = {};
-                  clean(doc.body ? doc.body.textContent : state.webArchiveHtml).toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(function (w) { return w.length > 4; }).forEach(function (w) { counts[w] = (counts[w] || 0) + 1; });
-                  state.wordFreqs = Object.entries(counts).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 30);
-                  showToast(state.webLinks.length + " links en " + state.wordFreqs.length + " top-termen geanalyseerd.");
-                  render();
-                }
-              })
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Valideer XML", onClick: function () { const r = parseArchivalXml(state.xmlEditorText); state.xmlValidationOk = r.ok; state.xmlValidationMsg = r.msg; showToast(r.msg); render(); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download .xml", onClick: function () { downloadFile("archief.xml", state.xmlEditorText, "application/xml"); } })
             ])
+          ]);
+        } else if (rTab === "archieven") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "9. Archieven & Kranten" }),
+            el("input", { type: "search", "data-focus-id": "arch-q", value: state.searchQuery, placeholder: "Zoekterm...", onInput: function (e) { state.searchQuery = e.target.value; render(); } }),
+            el("div", { className: "grid-2", style: "margin-top:10px;" }, EXTERNAL_PORTALS.map(function (pt) { return el("a", { className: "btn-link btn-sm", href: pt.buildUrl(state.searchQuery), target: "_blank", rel: "noopener noreferrer", text: pt.name }); }))
+          ]);
+        } else if (rTab === "teleapi") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "10. Tele-API (Bel-API & DTMF)" }),
+            el("input", { type: "text", value: state.dtmfBuffer, placeholder: "Nummer...", onInput: function (e) { state.dtmfBuffer = e.target.value; } }),
+            el("div", { className: "dtmf-grid" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map(function (k) { return el("button", { className: "btn dtmf-key", type: "button", text: k, onClick: function () { pressDtmf(k); } }); })),
+            el("button", { className: "btn btn-sm", type: "button", text: "Wis", onClick: function () { state.dtmfBuffer = ""; render(); } })
+          ]);
+        } else if (rTab === "livestream") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "11. Livestream Studio (Beeld in VP1)" }),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Camera", onClick: startCamera }),
+              state.tvLive.active ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Stop", onClick: function () { stopLive(); render(); } }) : null
+            ])
+          ]);
+        } else {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "12. Upload & Beheer" }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Export JSON Back-up", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } })
           ]);
         }
 
         return el("section", {}, [
+          el("div", { className: "card", style: "padding:14px 18px;" }, [
+            el("span", { className: "pill pill-ok", text: "MENU 2 — ARCHIEF ONDERZOEKER (GEKOPPELD AAN VIEWPORT 1)" }),
+            el("h1", { className: "story-title", text: "Archief Onderzoeker — Werkruimte" })
+          ]),
           el("div", { className: "tabs-bar" }, tabs.map(function (tb) {
-            return el("button", { className: "btn btn-sm" + (t === tb[0] ? " btn-active" : ""), type: "button", text: tb[1], onClick: function () { state.researcherTab = tb[0]; state.vp1Tab = "tool_stage"; render(); } });
+            return el("button", { className: "btn btn-sm" + (rTab === tb[0] ? " btn-active" : ""), type: "button", text: tb[1], onClick: function () { state.researcherTab = tb[0]; state.vp1Tab = "tool_stage"; render(); } });
           })),
           body
         ]);
       }
 
       /* ========================================================================
-         6. HOOFDRENDERER (VP1: ALLEEN LOGO + VOLLEDIG + KLANTENSERVICE)
+         7. HOOFDRENDERER (VP1 TOPBAR: ALLEEN LOGO + VOLLEDIG + KLANTENSERVICE)
          ======================================================================== */
       function render() {
         const focusSnap = captureFocus();
@@ -982,7 +1204,7 @@
         const vp1Stage = el("div", { className: "vp1-stage" });
         const vp1 = el("aside", { className: "vp1" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", { className: "vp1-brand" }, [createTholenLogoSvg(), el("span", { text: "Archief Tholen • Solid Suite" })]),
+            el("div", { className: "vp1-brand" }, [createTholenLogoSvg(), el("span", { text: "Archief Tholen • Goija" })]),
             el("div", { className: "vp1-tabs" }, [
               el("button", { className: "vp1-tab-btn" + (state.vp1Fullscreen ? " is-active" : ""), type: "button", text: state.vp1Fullscreen ? "Splits" : "Volledig", onClick: function () { state.vp1Fullscreen = !state.vp1Fullscreen; render(); } }),
               el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "klantenservice" ? " is-active" : ""), type: "button", text: "Klantenservice", onClick: function () { state.vp1Tab = state.vp1Tab === "klantenservice" ? "tool_stage" : "klantenservice"; render(); } })
@@ -1012,7 +1234,7 @@
           ]),
           el("section", { className: "aids-panel" + (state.aidsOpen ? " is-open" : "") }, [
             el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-sm", type: "button", text: "Letters 18px", onClick: function () { state.tokens.fontSize = 18; persistState(); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Letters 17px", onClick: function () { state.tokens.fontSize = 17; persistState(); render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Letters 21px", onClick: function () { state.tokens.fontSize = 21; persistState(); render(); } }),
               el("button", { className: "btn btn-sm" + (state.prefs.dark ? " btn-active" : ""), type: "button", text: "Donker scherm", onClick: function () { state.prefs.dark = !state.prefs.dark; persistState(); render(); } }),
               el("button", { className: "btn btn-sm" + (state.prefs.spacious ? " btn-active" : ""), type: "button", text: "Ruime regels", onClick: function () { state.prefs.spacious = !state.prefs.spacious; persistState(); render(); } })
@@ -1020,8 +1242,8 @@
           ]),
           el("main", { className: "content-main" }, [renderVp2()]),
           el("footer", { className: "vp2-footer" }, [
-            el("strong", { text: "Archief Tholen — Oral History, Paleografie, EAD XML & Solid POD" }),
-            el("span", { text: "PREMIS SHA-256 Fixity | WebRTC DataChannel | WCAG 2.2 AAA" })
+            el("strong", { text: "Archief Tholen — Collectie Zeeland / Atlantis Scraper & Solid POD" }),
+            el("span", { text: "0% innerHTML | PREMIS SHA-256 | WCAG 2.2 AAA" })
           ])
         ]);
 
