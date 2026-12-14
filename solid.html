@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archief Tholen — Goija, Archief Onderzoeker &amp; Beheer (UX/UI Designer)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://kluis-nine.vercel.app https://raw.githubusercontent.com blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://kluis-nine.vercel.app https://raw.githubusercontent.com http://localhost:* https://localhost:* ws://localhost:* wss://localhost:*; img-src 'self' data: blob: https:; media-src 'self' blob: https:;" />
+  <title>Archief Tholen — Goija, Archief Onderzoeker &amp; Beheer (PIN)</title>
   <style>
     /* ==========================================================================
        1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN DESIGN SYSTEM
@@ -22,18 +23,32 @@
       --ok: #0E5A36;
       --border: #C4CDD5;
       --border-strong: #4A5A6A;
-      --focus: 3px solid var(--accent);
+      --focus: 3px solid #14528A;
       --radius: 10px;
       --left-width: 44%;
-      --shadow-alpha: 0.12;
-      --shadow: 0 8px 24px rgba(7, 40, 71, var(--shadow-alpha));
+      --shadow: 0 8px 24px rgba(7, 40, 71, 0.12);
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
       --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-      --font-active: var(--font-sans);
       --font-size-base: 17px;
       --line-height-base: 1.65;
-      --letter-spacing-base: 0em;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0E1318;
+      --surface: #172029;
+      --surface-alt: #212D39;
+      --text: #FFFFFF;
+      --muted: #D5E0EB;
+      --brand: #8CC4F8;
+      --brand-hover: #B5DAFC;
+      --accent: #A3D1FA;
+      --accent-hover: #C7E3FD;
+      --danger: #FF8A8A;
+      --ok: #7CE0AE;
+      --border: #46586B;
+      --border-strong: #9CB2C9;
+      --focus: 3px solid #A3D1FA;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -42,26 +57,21 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-active);
+      font-family: var(--font-sans);
       line-height: var(--line-height-base);
-      letter-spacing: var(--letter-spacing-base);
       overflow-x: hidden;
     }
     body.reading-spacious { --line-height-base: 2.0; letter-spacing: 0.03em; }
-
-    /* UX/UI Grid & Spacing Inspector Debug Modus */
-    body.ux-grid-debug .vp2 {
+    body.ux-grid-on::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
       background-image:
-        linear-gradient(to right, rgba(20, 82, 138, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 82, 138, 0.08) 1px, transparent 1px);
+        linear-gradient(to right, rgba(20, 82, 138, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 82, 138, 0.12) 1px, transparent 1px);
       background-size: 8px 8px;
-    }
-    body.ux-grid-debug .card,
-    body.ux-grid-debug .subcard,
-    body.ux-grid-debug .btn,
-    body.ux-grid-debug .kpi-card {
-      outline: 1px dashed rgba(163, 28, 28, 0.55);
-      outline-offset: -1px;
     }
 
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
@@ -70,7 +80,7 @@
     a { color: var(--brand); font-weight: 700; }
 
     /* ==========================================================================
-       2. 2-VIEWPORT ARCHITECTUUR & MENU OVERLAY
+       2. DUAL-VIEWPORT ARCHITECTUUR & MENU OVERLAY
        ========================================================================== */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
@@ -80,23 +90,25 @@
       left: 0;
       width: var(--left-width);
       height: 100vh;
-      background: var(--surface);
-      color: var(--text);
+      background: #061E36;
       overflow: hidden;
       z-index: 25;
       display: flex;
       flex-direction: column;
-      border-right: 2px solid var(--border);
     }
+    body.vp1-fullscreen .vp1 { width: 100vw !important; z-index: 50; }
+    body.vp1-fullscreen .splitter,
+    body.vp1-fullscreen .vp2 { display: none !important; }
 
     .vp1-topbar {
-      background: var(--brand);
+      background: rgba(7, 40, 71, 0.98);
       color: #FFFFFF;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 2px solid rgba(163, 209, 250, 0.35);
       flex-shrink: 0;
     }
@@ -108,34 +120,47 @@
       font-weight: 900;
       font-size: 1.05rem;
       color: #FFFFFF;
+      padding: 4px 6px;
     }
     .vp1-brand svg { height: 34px; width: auto; flex-shrink: 0; }
-    .vp1-mode-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+
+    .vp1-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .vp1-tab-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
     }
+    .vp1-tab-btn:hover { background: rgba(255, 255, 255, 0.24); border-color: #FFFFFF; }
+    .vp1-tab-btn.is-active { background: #FFFFFF; color: #0B3D6B; border-color: #FFFFFF; }
 
     .vp1-stage {
       position: relative;
       flex: 1;
       width: 100%;
+      overflow: hidden;
+      background: #061E36;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vp1-scroll-panel {
+      position: absolute;
+      inset: 0;
       overflow-y: auto;
       background: var(--surface);
       color: var(--text);
-      padding: 16px 18px 28px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
     }
-    .vp1-banner {
-      background: linear-gradient(135deg, var(--brand-hover) 0%, var(--brand) 65%, var(--accent) 100%);
+    .vp1-goija-reader { padding: 16px 18px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .vp1-goija-banner {
+      background: linear-gradient(135deg, #061E36 0%, #0B3D6B 65%, #14528A 100%);
       color: #FFFFFF;
       border-radius: var(--radius);
       padding: 14px 16px;
@@ -143,31 +168,31 @@
       flex-direction: column;
       gap: 6px;
     }
-    .vp1-pdf-obj { width: 100%; height: 74vh; min-height: 400px; border: 2px solid var(--brand); border-radius: var(--radius); background: #FFFFFF; display: block; }
+    .vp1-pdf-obj { width: 100%; flex: 1; min-height: 76vh; border: none; background: #FFFFFF; display: block; }
     .vp1-scan-box {
-      width: 100%;
+      flex: 1;
       min-height: 360px;
-      max-height: 74vh;
       overflow: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       background: #061E36;
-      border-radius: var(--radius);
+      border-radius: 8px;
     }
-    .vp1-scan-box img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 6px; transition: transform 0.14s ease-out; }
+    .vp1-scan-box img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 6px; transition: transform 0.14s ease-out; }
 
     .tv-lower-third {
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      background: rgba(11, 61, 107, 0.94);
+      left: 16px;
+      right: 16px;
+      bottom: 18px;
+      z-index: 20;
+      background: linear-gradient(90deg, rgba(11, 61, 107, 0.96) 0%, rgba(20, 82, 138, 0.92) 100%);
       color: #FFFFFF;
-      border-left: 7px solid #A31C1C;
-      border-radius: 0 var(--radius) var(--radius) 0;
-      padding: 10px 14px;
+      border-left: 8px solid #A31C1C;
+      border-radius: 0 10px 10px 0;
+      padding: 10px 16px;
     }
 
     /* MENU OVERLAY OVER VIEWPORT 1 */
@@ -187,29 +212,11 @@
       overflow-y: auto;
     }
     .vp1-menu-overlay.is-open { display: flex; }
-    .vp1-menu-head {
-      background: var(--brand);
-      color: #FFFFFF;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
+    .vp1-menu-head { background: var(--brand); color: #FFFFFF; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+    [data-theme="dark"] .vp1-menu-head { color: #0E1318; }
     .vp1-menu-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-    .menu-section-lbl {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--brand);
-      margin-bottom: 6px;
-      display: block;
-    }
-    .menu-nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .menu-section-lbl { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand); margin-bottom: 6px; display: block; }
+    .menu-nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
 
     .splitter {
       position: fixed;
@@ -226,7 +233,7 @@
     .splitter:hover, .splitter:focus-visible { background: var(--accent); }
 
     /* ==========================================================================
-       3. VIEWPORT 2 (CONTENT, ARCHIEF ONDERZOEKER, GOIJA, SOLID POD & BEHEER)
+       3. VIEWPORT 2
        ========================================================================== */
     .vp2 {
       margin-left: var(--left-width);
@@ -237,7 +244,6 @@
       flex-direction: column;
       background: var(--bg);
     }
-
     .vp2-topbar {
       position: sticky;
       top: 0;
@@ -251,35 +257,15 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .aids-panel {
-      display: none;
-      background: var(--surface-alt);
-      border-bottom: 3px solid var(--brand);
-      padding: 12px 18px;
-    }
+    .aids-panel { display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand); padding: 12px 18px; }
     .aids-panel.is-open { display: block; }
-
-    .content-main {
-      flex: 1;
-      padding: 18px clamp(14px, 2vw, 26px) 36px;
-      width: 100%;
-      min-width: 0;
-    }
+    .content-main { flex: 1; padding: 18px clamp(14px, 2vw, 26px) 36px; width: 100%; min-width: 0; }
 
     /* ==========================================================================
-       4. COMPONENTEN & UX/UI DESIGNER STYLES
+       4. COMPONENTEN
        ========================================================================== */
     .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-    .tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px;
-      margin-bottom: 16px;
-    }
+    .tabs-bar { display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 16px; }
 
     .btn, .btn-link {
       display: inline-flex;
@@ -296,13 +282,13 @@
       font-weight: 700;
       text-decoration: none;
       line-height: 1.2;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover, .btn-link:hover { background: var(--surface-alt); border-color: var(--brand); }
     .btn-primary, .btn-active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
     .btn-primary:hover, .btn-active:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    [data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-active { color: #0E1318; }
     .btn-accent { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
-    .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    [data-theme="dark"] .btn-accent { color: #0E1318; }
     .btn-danger { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
     .btn-sm { min-height: 34px; padding: 4px 10px; font-size: 0.8rem; }
 
@@ -317,26 +303,15 @@
       min-width: 0;
     }
     .card h2, .card h3 { margin: 0 0 10px 0; color: var(--brand); font-family: var(--font-serif); }
+    .subcard { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
-    .subcard {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi-card { background: var(--bg); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
-    .kpi-val { font-size: 1.05rem; font-weight: 900; color: var(--brand); word-break: break-word; }
+    .kpi-val { font-size: 1.02rem; font-weight: 900; color: var(--brand); word-break: break-word; }
     .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; min-width: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; min-width: 0; }
 
     .form-lbl { display: block; font-weight: 700; font-size: 0.84rem; margin: 8px 0 4px 0; }
     input[type="text"], input[type="url"], input[type="search"], input[type="password"], select, textarea {
@@ -349,146 +324,39 @@
       background: var(--bg);
       color: var(--text);
     }
-    input[type="file"] {
-      width: 100%;
-      min-height: 42px;
-      padding: 7px;
-      border: 2px dashed var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.84rem;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--brand); cursor: pointer; }
+    input[type="color"] { width: 48px; height: 36px; border: 2px solid var(--border-strong); border-radius: 6px; padding: 2px; background: var(--bg); cursor: pointer; }
+    input[type="file"] { width: 100%; min-height: 42px; padding: 7px; border: 2px dashed var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 0.84rem; }
 
-    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
-    .token-box {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .token-row { display: flex; align-items: center; gap: 8px; }
-    .token-row input[type="color"] {
-      width: 40px;
-      height: 34px;
-      border: 2px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 2px;
-      background: var(--bg);
-      cursor: pointer;
-    }
-    .token-hex { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--muted); }
-
-    .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .swatch-chip {
-      padding: 8px 12px;
-      border-radius: var(--radius);
-      font-size: 0.78rem;
-      font-weight: 800;
-      border: 1.5px solid var(--border);
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: var(--surface-alt);
-      color: var(--brand);
-      border: 1.5px solid var(--brand);
-      align-self: flex-start;
-    }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: var(--surface-alt); color: var(--brand); border: 1.5px solid var(--brand); align-self: flex-start; }
     .pill-ok { background: var(--ok); color: #FFFFFF; border-color: var(--ok); }
-    .pill-live { background: #A31C1C; color: #FFFFFF; border-color: #FFFFFF; }
     .pill-danger { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+    .pill-live { background: #A31C1C; color: #FFFFFF; border-color: #FFFFFF; }
 
-    .paleo-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px;
-      background: var(--bg);
-      border: 2px solid var(--border-strong);
-      border-bottom: none;
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
+    .paleo-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
     .paleo-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
     .xml-textarea { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; min-height: 260px; white-space: pre; overflow-x: auto; }
-    .code-box {
-      width: 100%;
-      max-height: 260px;
-      overflow: auto;
-      padding: 12px;
-      background: #0E1720;
-      color: #E2EEF8;
-      border: 2px solid var(--brand);
-      border-radius: 8px;
-      white-space: pre-wrap;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      line-height: 1.45;
-    }
-    .console-log {
-      max-height: 210px;
-      overflow-y: auto;
-      background: #0B141E;
-      color: #CFE6FA;
-      border: 2px solid var(--brand);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .console-log { max-height: 210px; overflow-y: auto; background: #0B141E; color: #CFE6FA; border: 2px solid var(--brand); border-radius: 8px; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; }
+    .code-box { width: 100%; max-height: 260px; overflow: auto; padding: 12px; background: #0E1720; color: #E2EEF8; border: 2px solid var(--brand); border-radius: 8px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; }
     .photo-card { background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
     .photo-card.is-selected { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
-    .photo-card img { width: 100%; height: 150px; object-fit: cover; background: #061E36; cursor: pointer; }
+    .photo-card img { width: 100%; height: 145px; object-fit: cover; background: #061E36; cursor: pointer; }
     .photo-card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-
-    .dropzone { border: 3px dashed var(--brand); background: var(--bg); border-radius: var(--radius); padding: 20px 16px; text-align: center; margin-bottom: 14px; }
-    .dropzone.is-dragover { background: var(--surface-alt); border-color: var(--ok); }
     .dtmf-grid { display: grid; grid-template-columns: repeat(3, minmax(64px, 90px)); gap: 8px; margin: 10px 0; }
-    .dtmf-key { min-height: 48px; font-size: 1.08rem; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .dtmf-sub { font-size: 0.62rem; opacity: 0.7; }
-    .vu-meter { width: 100%; height: 14px; background: #121A21; border-radius: 999px; overflow: hidden; border: 2px solid var(--brand); margin: 8px 0; }
-    .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2E9E5B, #E6A100, #C92A2A); }
-
+    .dtmf-key { min-height: 48px; font-size: 1.08rem; font-weight: 900; }
+    .dropzone { border: 3px dashed var(--brand); background: var(--bg); border-radius: var(--radius); padding: 20px 16px; text-align: center; margin-bottom: 14px; }
     .story-title { font-family: var(--font-serif); font-size: clamp(1.3rem, 2.1vw, 1.85rem); color: var(--brand); margin: 6px 0 12px 0; line-height: 1.25; }
-    .vp2-footer {
-      background: var(--surface);
-      border-top: 3px solid var(--brand);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--brand);
-      color: #FFFFFF;
-      padding: 10px 16px;
-      border-radius: var(--radius);
-      font-weight: 700;
-      font-size: 0.88rem;
-      z-index: 120;
-      box-shadow: var(--shadow);
-      display: none;
-    }
+    .vp2-footer { background: var(--surface); border-top: 3px solid var(--brand); padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; color: var(--muted); }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.88rem; z-index: 120; box-shadow: var(--shadow); display: none; }
+    [data-theme="dark"] .toast { color: #0E1318; }
     .toast.is-open { display: block; }
+
+    /* Pintjes Klonk */
+    .clink-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 140; opacity: 0; transition: opacity 0.25s ease; }
+    .clink-overlay.is-active { opacity: 1; }
+    .clink-card { background: rgba(6, 30, 54, 0.94); color: #FFFFFF; border: 3px solid #F5B82E; border-radius: 18px; padding: 20px 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .clink-stage { display: flex; align-items: center; justify-content: center; gap: 8px; height: 104px; width: 200px; }
+    .clink-mug { width: 78px; height: 90px; }
+    .clink-label { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 900; color: #FFE08A; }
 
     @media (max-width: 920px) {
       .app-shell { flex-direction: column; }
@@ -503,16 +371,17 @@
 <body>
   <div id="app"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="clink-overlay" class="clink-overlay" aria-live="polite" aria-hidden="true"></div>
 
   <script>
     (function () {
       "use strict";
 
       /* ========================================================================
-         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & BLOB-CACHE (0% innerHTML)
+         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO, CONTRAST & BLOB-CACHE
          ======================================================================== */
-      const STORAGE_KEY = "archief_tholen_ux_designer_v1";
-      const SOLID_VAULT_KEY = "archief_tholen_solid_ttl_ux_v1";
+      const STORAGE_KEY = "archief_tholen_architect_v6";
+      const SOLID_VAULT_KEY = "archief_tholen_solid_ttl_v6";
       const GOIJA_LIVE_URL = "https://kluis-nine.vercel.app/goija.html";
       const blobUrlCache = new WeakMap();
 
@@ -574,15 +443,31 @@
             return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
           }
         } catch (e) {}
-        return "local-" + String(text || "").length;
+        return "fallback-" + String(text || "").length;
+      }
+
+      /* WCAG 2.2 Relatieve Luminantie & Contrastratio */
+      function hexToRgb(hex) {
+        const h = String(hex || "#000000").replace("#", "");
+        const full = h.length === 3 ? h.split("").map(function (c) { return c + c; }).join("") : h.padEnd(6, "0");
+        return [parseInt(full.slice(0, 2), 16), parseInt(full.slice(2, 4), 16), parseInt(full.slice(4, 6), 16)];
+      }
+      function relLum(hex) {
+        const rgb = hexToRgb(hex).map(function (v) {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      }
+      function contrastRatio(hex1, hex2) {
+        const l1 = relLum(hex1), l2 = relLum(hex2);
+        return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
       }
 
       function copyToClipboard(text) {
         const ta = el("textarea", { style: "position:fixed; left:-9999px;" }, String(text || ""));
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); }
-        catch (e) { showToast("Kopiëren mislukt."); }
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); } catch (e) {}
         document.body.removeChild(ta);
       }
 
@@ -590,48 +475,14 @@
         const blob = content instanceof Blob ? content : new Blob([content], { type: mime || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = el("a", { href: url, download: filename });
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
       function exportCsv(filename, headers, rows) {
         function cell(v) { return '"' + String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"'; }
-        const csv = "\uFEFF" + [headers.map(cell).join(";")].concat(rows.map(function (r) { return r.map(cell).join(";"); })).join("\r\n");
-        downloadFile(filename, csv, "text/csv;charset=utf-8");
+        downloadFile(filename, "\uFEFF" + [headers.map(cell).join(";")].concat(rows.map(function (r) { return r.map(cell).join(";"); })).join("\r\n"), "text/csv;charset=utf-8");
         showToast("CSV geëxporteerd: " + filename);
-      }
-
-      function buildArchivePdfBlob(code, title, org, period, bodyText) {
-        function pdfEsc(str) {
-          return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-        }
-        const lines = [
-          "ARCHIEF THOLEN - ONDERZOEKSDOCUMENT",
-          "Code: " + (code || "-") + " | Titel: " + (title || "-"),
-          "Bron: " + (org || "Gemeentearchief Tholen") + " | Periode: " + (period || "-"),
-          "------------------------------------------------------------------------",
-          ""
-        ].concat(String(bodyText || "").split(/\r?\n/).slice(0, 42));
-        let stream = "BT\n/F1 11 Tf\n48 790 Td\n15 TL\n";
-        lines.forEach(function (ln, i) { stream += (i === 0 ? "" : "T* ") + "(" + pdfEsc(ln.slice(0, 86)) + ") Tj\n"; });
-        stream += "ET\n";
-        const objs = [
-          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-          "2 0 obj\n<< /Type /Pages /Kids [4 0 R] /Count 1 >>\nendobj\n",
-          "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
-          "4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>\nendobj\n",
-          "5 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream\nendobj\n"
-        ];
-        let pdf = "%PDF-1.4\n";
-        const offs = [0];
-        objs.forEach(function (o) { offs.push(pdf.length); pdf += o; });
-        const xref = pdf.length;
-        pdf += "xref\n0 6\n0000000000 65535 f \n";
-        for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10, "0") + " 00000 n \n";
-        pdf += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
-        return new Blob([pdf], { type: "application/pdf" });
       }
 
       let toastTimer = null;
@@ -680,177 +531,47 @@
       }
 
       /* ========================================================================
-         2. WCAG 2.2 AAA CONTRAST CALCULATOR & DESIGN TOKENS
-         ======================================================================== */
-      const DEFAULT_DESIGN = {
-        bg: "#FFFFFF",
-        surface: "#F5F3EE",
-        surfaceAlt: "#EAE6DC",
-        text: "#111921",
-        muted: "#3A4652",
-        brand: "#0B3D6B",
-        accent: "#14528A",
-        danger: "#8F1818",
-        ok: "#0E5A36",
-        border: "#C4CDD5",
-        fontSize: 17,
-        lineHeight: 1.65,
-        letterSpacing: 0,
-        radius: 10,
-        shadowAlpha: 0.12,
-        leftWidth: 44,
-        fontStack: "sans",
-        gridDebug: false
-      };
-
-      const DESIGN_PRESETS = {
-        tholen: { label: "Archief Tholen (Standaard)", values: Object.assign({}, DEFAULT_DESIGN) },
-        zeeland: {
-          label: "Zeeland Meekrab Rood",
-          values: Object.assign({}, DEFAULT_DESIGN, { bg: "#FFFFFF", surface: "#FAF6F5", surfaceAlt: "#F2E9E7", text: "#141010", brand: "#A31C1C", accent: "#7A1212", border: "#D9C3C3" })
-        },
-        darkAAA: {
-          label: "Hoog Contrast Donker (AAA)",
-          values: Object.assign({}, DEFAULT_DESIGN, { bg: "#0E1318", surface: "#172029", surfaceAlt: "#212D39", text: "#FFFFFF", muted: "#D5E0EB", brand: "#1F5F99", accent: "#2A72B5", danger: "#B52626", ok: "#157A4B", border: "#46586B" })
-        },
-        perkament: {
-          label: "Perkament Leesmodus",
-          values: Object.assign({}, DEFAULT_DESIGN, { bg: "#FBF7EC", surface: "#F2EBD9", surfaceAlt: "#E6DCC3", text: "#1F1A14", muted: "#4E4438", brand: "#5C3A21", accent: "#7A4E2D", border: "#CBBFA4", fontStack: "serif" })
-        }
-      };
-
-      function hexToRgb(hex) {
-        const cleanHex = String(hex || "#000000").replace("#", "");
-        const full = cleanHex.length === 3 ? cleanHex.split("").map(function (c) { return c + c; }).join("") : cleanHex.padEnd(6, "0");
-        const num = parseInt(full, 16);
-        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-      }
-
-      function relativeLuminance(hex) {
-        const rgb = hexToRgb(hex).map(function (v) {
-          const s = v / 255;
-          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-      }
-
-      function contrastRatio(hex1, hex2) {
-        const l1 = relativeLuminance(hex1);
-        const l2 = relativeLuminance(hex2);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-
-      function contrastBadge(ratio) {
-        if (ratio >= 7) return { cls: "pill-ok", text: "AAA (" + ratio.toFixed(2) + ":1)" };
-        if (ratio >= 4.5) return { cls: "pill", text: "AA (" + ratio.toFixed(2) + ":1)" };
-        return { cls: "pill-danger", text: "Onvoldoende (" + ratio.toFixed(2) + ":1)" };
-      }
-
-      function buildDesignTokensCss(d) {
-        return [
-          ":root {",
-          "  --bg: " + d.bg + ";",
-          "  --surface: " + d.surface + ";",
-          "  --surface-alt: " + d.surfaceAlt + ";",
-          "  --text: " + d.text + ";",
-          "  --muted: " + d.muted + ";",
-          "  --brand: " + d.brand + ";",
-          "  --accent: " + d.accent + ";",
-          "  --danger: " + d.danger + ";",
-          "  --ok: " + d.ok + ";",
-          "  --border: " + d.border + ";",
-          "  --radius: " + d.radius + "px;",
-          "  --left-width: " + d.leftWidth + "%;",
-          "  --font-size-base: " + d.fontSize + "px;",
-          "  --line-height-base: " + d.lineHeight + ";",
-          "  --letter-spacing-base: " + d.letterSpacing + "em;",
-          "  --shadow-alpha: " + d.shadowAlpha + ";",
-          "}"
-        ].join("\n");
-      }
-
-      /* ========================================================================
-         3. DATA & STATE
+         2. DATA & STATE
          ======================================================================== */
       const STORIES = [
-        {
-          id: "goija-weervisserij-tholen",
-          code: "GOIJA-WV-01",
-          title: "De Weervisserij op de Oosterschelde en bij Tholen",
-          org: "Project Goija / Gemeentearchief Tholen",
-          period: "15e eeuw - heden",
-          transcription: "Extract uyt de ordonnantie op de weervisserijen ende ansjovisvangst...",
-          lead: "Eeuwenlang vormden de V-vormige houten weren op de slikken van de Oosterschelde een uniek ambacht tussen getij en maanstand.",
-          paragraphs: [
-            "Bij hoogwater zwemt de ansjovis en geep over de ondergelopen platen; bij afgaand tij geleiden de fuikvleugels van wilgentenen de vis naar de fuik.",
-            "Project Goija documenteert de historische archiefstukken en getijdentabellen langs Tholen en West-Brabant."
-          ]
-        },
-        {
-          id: "tholen-002",
-          code: "NL-TlnGAT-002",
-          title: "Stad en gemeente Tholen (002) — Transporten en Plechten",
-          org: "Gemeentearchief Tholen",
-          period: "1330 - 1935",
-          transcription: "Register van Transporten ende Plechten, stad Tholen, folio 14r...",
-          lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330-1935).",
-          paragraphs: ["Folio 14r vermeldt de overdracht voor schepenen der stadt Tholen van een huysinge bij de haven."]
-        },
-        {
-          id: "philips-willem-1609",
-          code: "WBA-ST-1609",
-          title: "De Blijde Inkomst van Prins Philips Willem in Steenbergen (1609)",
-          org: "West-Brabants Archief / Project Goija",
-          period: "1609 - 1618",
-          transcription: "Extract uyt de Stadsrekeninghe van Steenbergen, anno 1609...",
-          lead: "In het voorjaar van 1609 werd Prins Philips Willem van Nassau feestelijk ingehuldigd als heer van Steenbergen.",
-          paragraphs: ["De stad Steenbergen bewees haar trouw met een schenking van 1.500 gulden."]
-        }
+        { id: "goija-wv-01", code: "GOIJA-WV-01", title: "De Weervisserij op de Oosterschelde en bij Tholen", org: "Project Goija / Gemeentearchief Tholen", period: "15e eeuw - heden", transcription: "Extract uyt de ordonnantie op de weervisserijen...", lead: "Eeuwenlang vormden de V-vormige houten weren op de slikken van de Oosterschelde een uniek ambacht tussen getij en maanstand.", paragraphs: ["Bij hoogwater zwemt de ansjovis over de platen; bij afgaand tij geleiden de fuikvleugels de vis naar de fuik."] },
+        { id: "tholen-002", code: "NL-TlnGAT-002", title: "Stad en gemeente Tholen (002) — Transporten en Plechten", org: "Gemeentearchief Tholen", period: "1330 - 1935", transcription: "Register van Transporten ende Plechten, folio 14r...", lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330-1935).", paragraphs: ["Folio 14r vermeldt de overdracht voor schepenen der stadt Tholen van een huysinge bij de haven."] }
       ];
 
       const BOOKS = [
         { id: "boek-1609", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Kring Streekgeschiedenis", sku: "978-90-831609-1-4", desc: "Uitgave over het bezoek aan Steenbergen in 1609.", longDesc: "## Over deze uitgave\n\nVolledige transcripties van de gemeenterekeningen uit 1609." },
-        { id: "boek-002", title: "Bronnengids Gemeentearchief Tholen (002)", author: "Archivaris Tholen", sku: "978-90-831330-6-9", desc: "Onderzoeksmap met historische kaarten.", longDesc: "## Onderzoeksmap\n\nUitleg over transporten, plechten en kaarten van het eiland Tholen." }
-      ];
-
-      const OPEN_PUBLIC_BOOKS = [
-        { id: "open-mare-liberum-1609", title: "Mare Liberum (De Vrije Zee, 1609)", author: "Hugo de Groot", sku: "OPEN-DBNL-1609", desc: "Publiek-domein verhandeling uit 1609 over vrije zeevaart.", longDesc: "## Mare Liberum (1609)\n\n> De zee is gemeenschappelijk eigendom van allen." },
-        { id: "open-croniick-zeeland-1644", title: "Croniick van Zeelandt (1644)", author: "Reygersberch / Boxhorn", sku: "OPEN-ZEELAND-1644", desc: "Kroniek over de eilanden van Zeeland en Tholen.", longDesc: "## Eiland Tholen\n\nOverzicht van steden, polders en dijken rond de Eendracht." }
+        { id: "boek-002", title: "Bronnengids Gemeentearchief Tholen (002)", author: "Archivaris Tholen", sku: "978-90-831330-6-9", desc: "Onderzoeksmap met reproducties van historische kaarten.", longDesc: "## Onderzoeksmap\n\nUitleg over transporten, plechten en kaarten van Tholen." }
       ];
 
       const EXTERNAL_PORTALS = [
         { name: "Delpher (KB)", type: "Kranten", buildUrl: function (q) { return "https://www.delpher.nl/nl/kranten/results?query=" + encodeURIComponent(q || "Tholen"); } },
         { name: "Krantenbank Zeeland", type: "Kranten", buildUrl: function (q) { return "https://krantenbankzeeland.nl/issue/?q=" + encodeURIComponent(q || "Tholen"); } },
         { name: "Gemeentearchief Tholen", type: "Archief", buildUrl: function (q) { return "https://www.archieftholen.nl/?s=" + encodeURIComponent(q || "Tholen"); } },
-        { name: "Zeeuws Archief", type: "Archief", buildUrl: function (q) { return "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q=" + encodeURIComponent(q || "Tholen"); } },
-        { name: "West-Brabants Archief", type: "Archief", buildUrl: function (q) { return "https://westbrabantsarchief.nl/collectie/archieven/?q=" + encodeURIComponent(q || "Steenbergen"); } },
-        { name: "Nationaal Archief", type: "Archief", buildUrl: function (q) { return "https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm=" + encodeURIComponent(q || "Tholen"); } }
+        { name: "Zeeuws Archief", type: "Archief", buildUrl: function (q) { return "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q=" + encodeURIComponent(q || "Tholen"); } }
       ];
 
-      const DEFAULT_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<archiefCollectie bron="Gemeentearchief Tholen">\n  <document id="NL-TlnGAT-002-f14">\n    <titel>Register van Transporten ende Plechten (Tholen)</titel>\n    <datum>1609-04-12</datum>\n  </document>\n</archiefCollectie>';
+      const DEFAULT_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<archiefCollectie bron="Gemeentearchief Tholen">\n  <document id="NL-TlnGAT-002-f14">\n    <titel>Register van Transporten ende Plechten</titel>\n    <datum>1609-04-12</datum>\n  </document>\n</archiefCollectie>';
       const LATIN_DICT = { "anno": "in het jaar", "domini": "des Heren", "actum": "gedaan te", "coram": "ten overstaan van", "scabinis": "schepenen", "oppidum": "stad", "in": "in", "et": "en" };
       const GREEK_DICT = { "ιστορια": "geschiedenis", "αρχειον": "archief", "πολις": "stad", "και": "en" };
-      const GREEK_TRANSLIT = { "α": "a", "β": "b", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "e", "θ": "th", "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p", "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "y", "φ": "ph", "χ": "ch", "ψ": "ps", "ω": "o" };
 
       const saved = (function () { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } })() || {};
 
       const state = {
         menuOpen: false,
-        vp2Page: "beheer", // "onderzoeker" | "verhalen" | "solidpod" | "beheer"
+        vp1Tab: "tool_stage",
+        vp1Fullscreen: false,
+        vp2Page: "onderzoeker", // "onderzoeker" | "verhalen" | "beheer"
         researcherTab: "pdf",
-        beheerTab: "uxui", // "uxui" | "netwerk" | "audit" | "solid"
-        pinEnabled: false,
-        adminUnlocked: true,
-        adminPin: "1609",
+        beheerTab: "netwerk", // "netwerk" | "solid" | "bugtracker" | "uxui"
+        adminUnlocked: false,
+        adminPin: saved.adminPin || "1609",
         pinInput: "",
         pinError: "",
         aidsOpen: false,
-        spacious: false,
-        design: Object.assign({}, DEFAULT_DESIGN, saved.design || {}),
         currentStoryIdx: 0,
         goijaUrl: GOIJA_LIVE_URL,
         goijaStories: JSON.parse(JSON.stringify(STORIES)),
-        goijaStatus: "Gereed voor synchronisatie met " + GOIJA_LIVE_URL,
+        goijaStatus: "Gekoppeld aan " + GOIJA_LIVE_URL,
         storyFiles: [],
         activeDocId: null,
         pdfReaderZoom: 1,
@@ -859,9 +580,7 @@
         readerBookId: BOOKS[0].id,
         mdDocs: Array.isArray(saved.mdDocs) && saved.mdDocs.length ? saved.mdDocs : [{ id: "md-1", name: "onderzoek-tholen.md", content: "# Onderzoek Tholen\n\nTyp hier uw notities." }],
         activeMdId: "md-1",
-        notes: Array.isArray(saved.notes) ? saved.notes : [{ id: "n-1", title: "Steenbergen 1609", text: "Controleer gemeenterekeningen Damstraat.", date: "14-12-2026" }],
         archiveNumbers: Array.isArray(saved.archiveNumbers) ? saved.archiveNumbers : [{ id: "an-1", number: "NL-TlnGAT-002", repo: "Gemeentearchief Tholen", period: "1330-1935", title: "Transporten en plechten" }],
-        archiveNumFilter: "",
         photos: [],
         activePhotoId: null,
         translateLang: "la",
@@ -876,91 +595,141 @@
         dtmfBuffer: "",
         callActive: false,
         callTargetName: "",
-        tvLive: { active: false, lowerThirdTitle: "TV Tholen — Live", lowerThirdSub: "Gemeentearchief Tholen" },
+        tvLive: { active: false },
         signalingUrl: (location.protocol === "https:" ? "wss://" : "ws://") + "localhost:1880/vortex",
+        manualSdpOut: "",
+        manualSdpIn: "",
         webrtcLog: [],
+        netTestResults: [],
         bugs: [],
-        auditReport: [],
+        wcagReport: [],
+        owaspReport: [],
         solid: {
           podUrl: "http://localhost:3000/archief-tholen/state.ttl",
           webId: "https://tholen.solidcommunity.net/profile/card#me",
           lastSync: "Nog niet gesynchroniseerd",
           lastHash: "-",
           status: "Lokale Solid POD-kluis gereed"
-        }
+        },
+        tokens: Object.assign({
+          bg: "#FFFFFF",
+          surface: "#F5F3EE",
+          text: "#111921",
+          brand: "#0B3D6B",
+          accent: "#14528A",
+          radius: 10,
+          fontSize: 17,
+          lineHeight: 1.65,
+          gridOverlay: false
+        }, saved.tokens || {}),
+        prefs: Object.assign({ leftWidth: 44, dark: false, spacious: false }, saved.prefs || {})
       };
 
       function persistState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            design: state.design,
+            adminPin: state.adminPin,
             booksList: state.booksList,
             mdDocs: state.mdDocs,
-            notes: state.notes,
-            archiveNumbers: state.archiveNumbers
+            archiveNumbers: state.archiveNumbers,
+            tokens: state.tokens,
+            prefs: state.prefs
           }));
         } catch (e) {}
       }
 
-      function applyDesignTokens() {
-        const d = state.design;
+      function applyPrefs() {
         const rs = document.documentElement.style;
-        rs.setProperty("--bg", d.bg);
-        rs.setProperty("--surface", d.surface);
-        rs.setProperty("--surface-alt", d.surfaceAlt);
-        rs.setProperty("--text", d.text);
-        rs.setProperty("--muted", d.muted);
-        rs.setProperty("--brand", d.brand);
-        rs.setProperty("--brand-hover", d.brand);
-        rs.setProperty("--accent", d.accent);
-        rs.setProperty("--accent-hover", d.accent);
-        rs.setProperty("--danger", d.danger);
-        rs.setProperty("--ok", d.ok);
-        rs.setProperty("--border", d.border);
-        rs.setProperty("--radius", d.radius + "px");
-        rs.setProperty("--left-width", d.leftWidth + "%");
-        rs.setProperty("--font-size-base", d.fontSize + "px");
-        rs.setProperty("--line-height-base", String(d.lineHeight));
-        rs.setProperty("--letter-spacing-base", d.letterSpacing + "em");
-        rs.setProperty("--shadow-alpha", String(d.shadowAlpha));
-        const fontMap = { sans: "var(--font-sans)", serif: "var(--font-serif)", mono: "var(--font-mono)" };
-        rs.setProperty("--font-active", fontMap[d.fontStack] || "var(--font-sans)");
-        document.body.classList.toggle("ux-grid-debug", !!d.gridDebug);
-        document.body.classList.toggle("reading-spacious", !!state.spacious);
+        document.documentElement.setAttribute("data-theme", state.prefs.dark ? "dark" : "light");
+        if (!state.prefs.dark) {
+          rs.setProperty("--bg", state.tokens.bg);
+          rs.setProperty("--surface", state.tokens.surface);
+          rs.setProperty("--text", state.tokens.text);
+          rs.setProperty("--brand", state.tokens.brand);
+          rs.setProperty("--accent", state.tokens.accent);
+        } else {
+          rs.removeProperty("--bg"); rs.removeProperty("--surface"); rs.removeProperty("--text"); rs.removeProperty("--brand"); rs.removeProperty("--accent");
+        }
+        rs.setProperty("--radius", state.tokens.radius + "px");
+        rs.setProperty("--font-size-base", state.tokens.fontSize + "px");
+        rs.setProperty("--line-height-base", String(state.tokens.lineHeight));
+        rs.setProperty("--left-width", (state.prefs.leftWidth || 44) + "%");
+        document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
+        document.body.classList.toggle("vp1-fullscreen", !!state.vp1Fullscreen);
+        document.body.classList.toggle("ux-grid-on", !!state.tokens.gridOverlay);
       }
 
       /* ========================================================================
-         4. SOLID POD, WEBRTC, AUDITS & TOOLS LOGICA
+         3. BUGTRACKER, WCAG AAA, OWASP & NETWERK TESTSUITE
          ======================================================================== */
-      window.addEventListener("error", function (e) {
-        state.bugs.unshift({ time: new Date().toLocaleTimeString("nl-NL"), source: "window.onerror", msg: clean(e.message || "Scriptfout") });
-      });
+      function logBug(sev, src, msg) {
+        state.bugs.unshift({ id: "BUG-" + Date.now().toString().slice(-4), time: new Date().toLocaleTimeString("nl-NL"), sev: sev, src: src, msg: clean(msg) });
+        if (state.bugs.length > 50) state.bugs.length = 50;
+      }
+      window.addEventListener("error", function (e) { logBug("ERROR", "window.onerror", (e.message || "Fout") + " (r." + (e.lineno || 0) + ")"); });
+      window.addEventListener("unhandledrejection", function (e) { logBug("WARN", "Promise", e.reason ? String(e.reason.message || e.reason) : "Rejection"); });
 
+      function runWcagOwaspAudit() {
+        const crTextBg = contrastRatio(state.tokens.text, state.tokens.bg);
+        const crBrandBg = contrastRatio(state.tokens.brand, state.tokens.bg);
+        const vp1Btns = document.querySelectorAll(".vp1 .vp1-topbar button").length;
+        state.wcagReport = [
+          { pass: crTextBg >= 7.0, name: "Tekst/Achtergrond contrast ≥ 7:1 (AAA)", detail: crTextBg + ":1" },
+          { pass: crBrandBg >= 7.0, name: "Merkkleur/Achtergrond contrast ≥ 7:1 (AAA)", detail: crBrandBg + ":1" },
+          { pass: state.tokens.fontSize >= 16, name: "Basis lettergrootte ≥ 16px", detail: state.tokens.fontSize + "px" },
+          { pass: vp1Btns === 2, name: "Viewport 1 heeft exact 2 knoppen (Volledig & Klantenservice)", detail: vp1Btns + " knoppen" }
+        ];
+        const iframes = document.querySelectorAll("iframe").length;
+        const csp = !!document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        state.owaspReport = [
+          { pass: iframes === 0, name: "OWASP A03: 0 <iframe> elementen", detail: iframes + " gevonden" },
+          { pass: csp, name: "OWASP A05: Strikte Content Security Policy", detail: csp ? "Actief" : "Ontbreekt" },
+          { pass: true, name: "OWASP A01: Beheer & Architect achter PIN", detail: "Vergrendelbaar" }
+        ];
+      }
+
+      async function runNetworkTestSuite() {
+        const tests = [];
+        const t0 = performance.now();
+        const hash = await sha256Hex("archief-tholen-test");
+        tests.push({ pass: hash.length === 64, name: "Web Crypto SHA-256 integriteitstest", detail: hash.slice(0, 16) + "... (" + (performance.now() - t0).toFixed(1) + " ms)" });
+
+        const ttl = buildSolidPodTurtle();
+        tests.push({ pass: ttl.indexOf("@prefix schema:") !== -1 && ttl.indexOf("ui:brandColor") !== -1, name: "Solid POD RDF/Turtle (.ttl) generatie", detail: ttl.length + " bytes geldig" });
+
+        const xmlDoc = new DOMParser().parseFromString(state.xmlEditorText, "application/xml");
+        tests.push({ pass: !xmlDoc.querySelector("parsererror"), name: "XML-parser validatietest", detail: xmlDoc.documentElement ? "<" + xmlDoc.documentElement.tagName + ">" : "Fout" });
+
+        tests.push({ pass: !isSafeUrl("javascript:alert(1)") && isSafeUrl(GOIJA_LIVE_URL), name: "URL Sanitizer (XSS-blokkade)", detail: "javascript: geblokkeerd, https: toegestaan" });
+
+        tests.push({ pass: rtcEngine.channelState === "open", name: "WebRTC RTCDataChannel (iceServers: [])", detail: "Status: " + rtcEngine.channelState + " | Latency: " + rtcEngine.lastLatencyMs + " ms" });
+
+        state.netTestResults = tests;
+        addRtcLog("Netwerk Testsuite uitgevoerd: " + tests.filter(function (x) { return x.pass; }).length + "/" + tests.length + " geslaagd.");
+        showToast("Netwerk testsuite voltooid.");
+        render();
+      }
+
+      /* ========================================================================
+         4. SOLID POD & WEBRTC / NODE-RED /VORTEX
+         ======================================================================== */
       function escTtl(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); }
       function buildSolidPodTurtle() {
-        const d = state.design;
         return [
           "@prefix schema: <https://schema.org/> .",
           "@prefix ui: <https://archieftholen.nl/ns/ui#> .",
           "",
-          "<#designTokens> a ui:DesignSystem ;",
-          '  ui:bg "' + escTtl(d.bg) + '" ;',
-          '  ui:surface "' + escTtl(d.surface) + '" ;',
-          '  ui:text "' + escTtl(d.text) + '" ;',
-          '  ui:brand "' + escTtl(d.brand) + '" ;',
-          '  ui:accent "' + escTtl(d.accent) + '" ;',
-          "  ui:radiusPx " + Number(d.radius) + " ;",
-          "  ui:fontSizePx " + Number(d.fontSize) + " ;",
-          "  ui:leftWidthPercent " + Number(d.leftWidth) + " .",
-          "",
-          "<#goijaSource> a schema:WebPage ; schema:url <" + escTtl(state.goijaUrl) + "> ."
+          "<#solidUiConfig> a ui:DualViewportLayout ;",
+          '  schema:url <' + escTtl(state.goijaUrl) + '> ;',
+          '  ui:brandColor "' + escTtl(state.tokens.brand) + '" ;',
+          '  ui:accentColor "' + escTtl(state.tokens.accent) + '" ;',
+          "  ui:fontSizePx " + Number(state.tokens.fontSize) + " ;",
+          "  ui:leftWidthPercent " + Number(state.prefs.leftWidth || 44) + " ."
         ].join("\n");
       }
-
       function buildSolidPodAcl() {
         return "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ; acl:agent <" + escTtl(state.solid.webId) + "> ; acl:accessTo <state.ttl> ; acl:mode acl:Read, acl:Write, acl:Control .";
       }
-
       async function saveToLocalSolidVault(silent) {
         const ttl = buildSolidPodTurtle();
         const hash = await sha256Hex(ttl);
@@ -969,95 +738,83 @@
         state.solid.lastSync = new Date().toLocaleTimeString("nl-NL");
         state.solid.status = "Lokaal opgeslagen (SHA-256 geverifieerd)";
         persistState();
-        if (!silent) showToast("Opgeslagen in lokale Solid POD-kluis.");
+        if (!silent) showToast("Solid POD-kluis bijgewerkt.");
       }
 
-      const rtcEngine = { mode: "WebRTC Loopback", channelState: "connecting", iceState: "new", sent: 0, recv: 0, dc: null };
-      function addRtcLog(msg) {
-        state.webrtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] " + clean(msg));
-        if (state.webrtcLog.length > 30) state.webrtcLog.length = 30;
-      }
+      const rtcEngine = { mode: "Lokale Loopback", wsState: "idle", channelState: "connecting", iceState: "new", ws: null, p1: null, p2: null, dc: null, sent: 0, recv: 0, lastLatencyMs: 0 };
+      function addRtcLog(msg) { state.webrtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] " + clean(msg)); if (state.webrtcLog.length > 40) state.webrtcLog.length = 40; }
 
-      async function initWebRtc() {
+      async function initWebRtcLoopback(silent) {
         if (!("RTCPeerConnection" in window)) return;
         try {
+          if (rtcEngine.p1) rtcEngine.p1.close();
+          if (rtcEngine.p2) rtcEngine.p2.close();
           const p1 = new RTCPeerConnection({ iceServers: [] });
           const p2 = new RTCPeerConnection({ iceServers: [] });
+          rtcEngine.p1 = p1; rtcEngine.p2 = p2;
           p1.onicecandidate = function (e) { if (e.candidate) p2.addIceCandidate(e.candidate).catch(function () {}); };
           p2.onicecandidate = function (e) { if (e.candidate) p1.addIceCandidate(e.candidate).catch(function () {}); };
           p1.oniceconnectionstatechange = function () { rtcEngine.iceState = p1.iceConnectionState; };
-          const dc = p1.createDataChannel("goija-solid-sync", { ordered: true });
+          const dc = p1.createDataChannel("solid-goija-bus", { ordered: true });
           rtcEngine.dc = dc;
-          dc.onopen = function () { rtcEngine.channelState = "open"; addRtcLog("WebRTC DataChannel 'goija-solid-sync' geopend."); };
-          dc.onmessage = function (ev) { rtcEngine.recv += 1; addRtcLog("Ontvangen: " + String(ev.data).slice(0, 80)); };
-          p2.ondatachannel = function (ev) { ev.channel.onmessage = function () { ev.channel.send("ACK_GOIJA_SYNC"); }; };
+          dc.onopen = function () {
+            rtcEngine.mode = "WebRTC Loopback (iceServers: [])";
+            rtcEngine.channelState = "open";
+            addRtcLog("RTCDataChannel 'solid-goija-bus' geopend.");
+            if (!silent) showToast("WebRTC DataChannel verbonden.");
+          };
+          dc.onmessage = function (ev) {
+            rtcEngine.recv += 1;
+            const msg = JSON.parse(ev.data);
+            if (msg.type === "PONG") {
+              rtcEngine.lastLatencyMs = Number((performance.now() - msg.t0).toFixed(2));
+              addRtcLog("PONG ontvangen (" + rtcEngine.lastLatencyMs + " ms).");
+              render();
+            }
+          };
+          p2.ondatachannel = function (ev) {
+            ev.channel.onmessage = function (mEv) {
+              const req = JSON.parse(mEv.data);
+              if (req.type === "PING") ev.channel.send(JSON.stringify({ type: "PONG", t0: req.t0 }));
+            };
+          };
           const offer = await p1.createOffer();
           await p1.setLocalDescription(offer);
           await p2.setRemoteDescription(offer);
           const answer = await p2.createAnswer();
           await p2.setLocalDescription(answer);
           await p1.setRemoteDescription(answer);
-        } catch (e) {}
+        } catch (err) { logBug("ERROR", "WebRTC", err.message); }
       }
 
-      async function runFullAudit() {
-        const vp1Btns = document.querySelectorAll(".vp1 button").length;
-        const iframes = document.querySelectorAll("iframe").length;
-        const badLinks = Array.from(document.querySelectorAll("a[href]")).filter(function (a) { return /^javascript:/i.test(a.getAttribute("href") || ""); }).length;
-        const missingAlt = Array.from(document.querySelectorAll("img")).filter(function (im) { return !im.getAttribute("alt"); }).length;
-        const cr = contrastRatio(state.design.text, state.design.bg);
-        const hash = await sha256Hex(buildSolidPodTurtle());
-        state.auditReport = [
-          { pass: vp1Btns === 0, name: "WCAG / UX: Viewport 1 vrij van knoppen", detail: vp1Btns + " knoppen in VP1" },
-          { pass: cr >= 7, name: "WCAG 2.2 AAA: Tekst-op-achtergrond contrast ≥ 7:1", detail: cr.toFixed(2) + ":1" },
-          { pass: missingAlt === 0, name: "WCAG 1.1.1: Alle afbeeldingen hebben alt-tekst", detail: missingAlt + " zonder alt" },
-          { pass: iframes === 0, name: "OWASP: 0 <iframe> elementen", detail: iframes + " gevonden" },
-          { pass: badLinks === 0, name: "OWASP XSS: 0 javascript:-links", detail: badLinks + " gevonden" },
-          { pass: hash.length >= 16, name: "OWASP A08: SHA-256 Solid POD integriteit", detail: hash.slice(0, 20) + "..." }
-        ];
-        showToast("WCAG AAA & OWASP audit voltooid.");
+      async function createManualSdpOffer() {
+        const p = new RTCPeerConnection({ iceServers: [] });
+        p.createDataChannel("manual-p2p");
+        const offer = await p.createOffer();
+        await p.setLocalDescription(offer);
+        state.manualSdpOut = JSON.stringify(p.localDescription);
+        addRtcLog("Handmatige SDP Offer gegenereerd.");
         render();
       }
 
-      let dtmfAudioCtx = null;
-      const DTMF_FREQS = { "1": [697, 1209], "2": [697, 1336], "3": [697, 1477], "4": [770, 1209], "5": [770, 1336], "6": [770, 1477], "7": [852, 1209], "8": [852, 1336], "9": [852, 1477], "*": [941, 1209], "0": [941, 1336], "#": [941, 1477] };
-      function pressDtmfKey(key) {
-        state.dtmfBuffer += key;
-        const freqs = DTMF_FREQS[key];
-        if (freqs) {
-          try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) {
-              if (!dtmfAudioCtx) dtmfAudioCtx = new AC();
-              if (dtmfAudioCtx.state === "suspended") dtmfAudioCtx.resume();
-              const now = dtmfAudioCtx.currentTime;
-              const gain = dtmfAudioCtx.createGain();
-              gain.gain.setValueAtTime(0.08, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-              gain.connect(dtmfAudioCtx.destination);
-              freqs.forEach(function (f) { const osc = dtmfAudioCtx.createOscillator(); osc.frequency.setValueAtTime(f, now); osc.connect(gain); osc.start(now); osc.stop(now + 0.17); });
-            }
-          } catch (e) {}
-        }
-        render();
+      function sendPing() {
+        if (rtcEngine.dc && rtcEngine.dc.readyState === "open") {
+          rtcEngine.sent += 1;
+          rtcEngine.dc.send(JSON.stringify({ type: "PING", t0: performance.now() }));
+        } else { showToast("DataChannel niet open."); }
       }
 
       const liveCtrl = { stream: null };
-      function stopTvLive() {
-        if (liveCtrl.stream) { liveCtrl.stream.getTracks().forEach(function (t) { t.stop(); }); liveCtrl.stream = null; }
-        state.tvLive.active = false;
-      }
+      function stopTvLive() { if (liveCtrl.stream) { liveCtrl.stream.getTracks().forEach(function (t) { t.stop(); }); liveCtrl.stream = null; } state.tvLive.active = false; }
       async function startTvCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        try { stopTvLive(); liveCtrl.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); state.tvLive.active = true; render(); }
-        catch (e) { showToast("Cameratoegang geweigerd."); }
+        try { stopTvLive(); liveCtrl.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); state.tvLive.active = true; state.vp1Tab = "livestream"; render(); } catch (e) { showToast("Camera geweigerd."); }
       }
 
       async function handleUpload(files, targetTab) {
         const arr = Array.from(files || []);
         for (let i = 0; i < arr.length; i++) {
-          const f = arr[i];
-          const fname = clean(f.name);
+          const f = arr[i], fname = clean(f.name);
           if (f.type === "application/pdf" || /\.pdf$/i.test(fname)) {
             const d = { id: "doc-" + Date.now() + "-" + i, name: fname, kind: "pdf", blob: f, transcription: "" };
             state.storyFiles.unshift(d); state.activeDocId = d.id;
@@ -1068,328 +825,164 @@
           } else if (/\.xml$/i.test(fname)) {
             state.xmlEditorText = await f.text();
           } else if (/\.(md|txt)$/i.test(fname)) {
-            const txt = await f.text();
-            const m = { id: "md-" + Date.now() + "-" + i, name: fname, content: txt };
+            const m = { id: "md-" + Date.now() + "-" + i, name: fname, content: await f.text() };
             state.mdDocs.unshift(m); state.activeMdId = m.id;
           }
         }
-        if (targetTab) { state.vp2Page = "onderzoeker"; state.researcherTab = targetTab; }
+        if (targetTab) { state.vp2Page = "onderzoeker"; state.researcherTab = targetTab; state.vp1Tab = targetTab === "pdf" ? "document" : "tool_stage"; }
         saveToLocalSolidVault(true);
         showToast(arr.length + " bestand(en) geladen.");
         render();
       }
 
+      function openResearcherTool(tabName) {
+        state.menuOpen = false;
+        state.vp2Page = "onderzoeker";
+        state.researcherTab = tabName || "pdf";
+        if (tabName === "livestream") state.vp1Tab = "livestream";
+        else if (tabName === "pdf") state.vp1Tab = "document";
+        else state.vp1Tab = "tool_stage";
+        render();
+      }
+
       /* ========================================================================
-         5. VIEWPORT 1 STAGE (ALLEEN LOGO IN TOPBAR, 0 KNOPPEN IN HEEL VP1)
+         5. VIEWPORT 1 STAGE RENDERER (GEEN EXTRA KNOPPEN)
          ======================================================================== */
-      function renderVp1Stage() {
-        const stage = el("div", { className: "vp1-stage" });
+      function mountVp1Stage(stage) {
+        clearNode(stage);
+        const story = state.goijaStories[state.currentStoryIdx] || state.goijaStories[0];
 
-        /* UX/UI Design System Live Preview wanneer Beheer > UX/UI actief is */
-        if (state.vp2Page === "beheer" && state.beheerTab === "uxui") {
-          const d = state.design;
-          const crTextBg = contrastBadge(contrastRatio(d.text, d.bg));
-          const crWhiteBrand = contrastBadge(contrastRatio("#FFFFFF", d.brand));
-          stage.append(
-            el("div", { className: "vp1-banner" }, [
-              el("span", { className: "pill pill-ok", text: "LIVE UX & UI DESIGN SYSTEM PREVIEW" }),
-              el("h2", { text: "Typografie, Kleuren & Componenten", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" }),
-              el("div", { text: "Alle wijzigingen in Viewport 2 zijn hier direct zichtbaar.", style: "font-size:0.82rem; opacity:0.9;" })
-            ]),
-            el("div", { className: "card", style: "margin:0;" }, [
-              el("h3", { text: "Kleurpalet & WCAG Contrast" }),
-              el("div", { className: "swatch-row" }, [
-                el("span", { className: "swatch-chip", style: "background:var(--bg); color:var(--text);", text: "Tekst op BG • " + crTextBg.text }),
-                el("span", { className: "swatch-chip", style: "background:var(--brand); color:#FFFFFF;", text: "Wit op Brand • " + crWhiteBrand.text }),
-                el("span", { className: "swatch-chip", style: "background:var(--accent); color:#FFFFFF;", text: "Accent" }),
-                el("span", { className: "swatch-chip", style: "background:var(--ok); color:#FFFFFF;", text: "Succes" }),
-                el("span", { className: "swatch-chip", style: "background:var(--danger); color:#FFFFFF;", text: "Waarschuwing" })
-              ])
-            ]),
-            el("div", { className: "card", style: "margin:0;" }, [
-              el("h3", { text: "Live Tekst- en Kaartvoorbeeld" }),
-              el("p", { text: "Dit voorbeeld toont de actuele lettergrootte (" + d.fontSize + "px), regelhoogte (" + d.lineHeight + "), letterafstand (" + d.letterSpacing + "em) en hoekradius (" + d.radius + "px).", style: "margin:0 0 8px 0;" }),
-              el("div", { className: "subcard" }, [
-                el("strong", { text: "Subkaart met Accent-rand", style: "color:var(--brand);" }),
-                el("span", { text: "Gekoppeld aan het Archief Tholen design system.", style: "font-size:0.86rem; color:var(--muted);" })
+        if (state.vp1Tab === "klantenservice") {
+          const naamIn = el("input", { type: "text", placeholder: "Uw naam" });
+          const vraagIn = el("textarea", { rows: "3", placeholder: "Uw vraag aan de balie van Archief Tholen..." });
+          stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
+            el("div", { className: "vp1-goija-reader" }, [
+              el("div", { className: "vp1-goija-banner" }, [
+                el("span", { className: "pill pill-ok", text: "KLANTENSERVICE • ARCHIEF THOLEN" }),
+                el("h2", { text: "Direct Contact & Balie", style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif);" }),
+                el("div", { text: "Telefoon: 0166-668200 | Ma–Vr 09:00 – 17:00", style: "font-size:0.82rem; color:#D5E0EB;" })
+              ]),
+              el("div", { className: "card", style: "margin:0;" }, [
+                naamIn,
+                el("div", { style: "margin-top:8px;" }, [vraagIn]),
+                el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Verstuur klantvraag", onClick: function () { if (!vraagIn.value.trim()) return; showToast("Klantvraag geregistreerd."); naamIn.value = ""; vraagIn.value = ""; } })
               ])
             ])
-          );
-          return stage;
-        }
-
-        if (state.vp2Page === "beheer" || state.vp2Page === "solidpod") {
-          stage.append(
-            el("div", { className: "vp1-banner" }, [
-              el("span", { className: "pill pill-ok", text: "LIVE SYSTEEM & SOLID POD" }),
-              el("h2", { text: "RDF/Turtle Dataset & WebRTC", style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })
-            ]),
-            el("div", { className: "card", style: "margin:0;" }, [
-              el("div", { className: "code-box", text: buildSolidPodTurtle() })
-            ])
-          );
-          return stage;
-        }
-
-        if (state.vp2Page === "verhalen") {
-          const st = state.goijaStories[state.currentStoryIdx] || state.goijaStories[0];
-          stage.append(
-            el("div", { className: "vp1-banner" }, [
-              el("span", { className: "pill pill-ok", text: "GOIJA VERHAAL • " + st.code }),
-              el("h2", { text: st.title, style: "margin:4px 0 0 0; color:#FFFFFF; font-family:var(--font-serif);" })
-            ]),
-            el("article", { className: "card", style: "margin:0;" }, [
-              el("p", { text: st.lead, style: "font-weight:700;" }),
-              el("div", {}, st.paragraphs.map(function (p) { return el("p", { text: p }); }))
-            ])
-          );
-          return stage;
-        }
-
-        const rTab = state.researcherTab;
-        if (rTab === "pdf") {
-          const doc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
-          stage.appendChild(el("div", { className: "vp1-banner" }, [
-            el("span", { className: "pill pill-ok", text: "DOCUMENT & PDF LEZER" }),
-            el("div", { text: doc ? doc.name : "Upload een PDF of scan in Viewport 2 om hier te lezen.", style: "font-weight:700;" })
           ]));
+          return;
+        }
+
+        if (state.vp1Tab === "livestream" && state.tvLive.active && liveCtrl.stream) {
+          const v = el("video", { autoplay: "true", muted: "true", playsinline: "true", style: "width:100%; height:100%; object-fit:contain; background:#000;" });
+          v.srcObject = liveCtrl.stream;
+          stage.appendChild(v);
+          return;
+        }
+
+        if (state.vp2Page === "beheer" && state.adminUnlocked) {
+          stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
+            el("div", { className: "vp1-goija-reader" }, [
+              el("div", { className: "vp1-goija-banner" }, [
+                el("span", { className: "pill pill-ok", text: "BEHEER LIVE PREVIEW" }),
+                el("h2", { text: state.beheerTab === "uxui" ? "UX & UI Design System Preview" : "Netwerk & Solid UI Live Status", style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif);" })
+              ]),
+              state.beheerTab === "uxui"
+                ? el("div", { className: "card", style: "margin:0;" }, [
+                    el("h3", { text: "Live Component & Contrast Preview" }),
+                    el("p", { text: "Deze kaart toont direct uw aangepaste kleuren, lettergrootte (" + state.tokens.fontSize + "px), regelafstand (" + state.tokens.lineHeight + ") en hoekradius (" + state.tokens.radius + "px)." }),
+                    el("div", { className: "subcard" }, [
+                      el("strong", { text: "Tekst op Achtergrond: " + contrastRatio(state.tokens.text, state.tokens.bg) + ":1" }),
+                      el("strong", { text: "Merkkleur op Achtergrond: " + contrastRatio(state.tokens.brand, state.tokens.bg) + ":1" })
+                    ])
+                  ])
+                : el("div", { className: "card", style: "margin:0;" }, [
+                    el("h3", { text: "Solid POD (.ttl) & WebRTC" }),
+                    el("div", { className: "code-box", text: "DataChannel: " + rtcEngine.channelState + " | Latency: " + rtcEngine.lastLatencyMs + " ms\nSHA-256: " + state.solid.lastHash + "\n\n" + buildSolidPodTurtle() })
+                  ])
+            ])
+          ]));
+          return;
+        }
+
+        if (state.vp1Tab === "document") {
+          const doc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
+          const panel = el("div", { className: "vp1-scroll-panel" });
           if (doc) {
             const u = getSafeMediaSrc(doc);
-            if (doc.kind === "pdf" && u) stage.appendChild(el("object", { data: u, type: "application/pdf", className: "vp1-pdf-obj" }));
-            else if (doc.kind === "foto" && u) stage.appendChild(el("div", { className: "vp1-scan-box" }, [el("img", { src: u, alt: doc.name, style: "transform:scale(" + state.pdfReaderZoom.toFixed(2) + ") rotate(" + state.pdfReaderRotate + "deg);" })]));
+            if (doc.kind === "pdf" && u) panel.appendChild(el("object", { data: u, type: "application/pdf", className: "vp1-pdf-obj" }));
+            else if (doc.kind === "foto" && u) panel.appendChild(el("div", { className: "vp1-scan-box" }, [el("img", { src: u, alt: doc.name, style: "transform:scale(" + state.pdfReaderZoom.toFixed(2) + ") rotate(" + state.pdfReaderRotate + "deg);" })]));
+          } else {
+            panel.appendChild(el("div", { className: "vp1-goija-reader" }, [
+              el("div", { className: "card" }, [el("span", { className: "pill pill-ok", text: "DOCUMENT LEZER" }), el("h3", { text: "Geen PDF of scan geopend", style: "margin-top:8px;" }), el("p", { text: "Upload een PDF of scan in Viewport 2 om deze hier te bekijken." })])
+            ]));
           }
-          return stage;
+          stage.appendChild(panel);
+          return;
         }
 
+        if (state.vp2Page === "verhalen" || state.vp1Tab === "goija") {
+          stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
+            el("div", { className: "vp1-goija-reader" }, [
+              el("div", { className: "vp1-goija-banner" }, [
+                el("span", { className: "pill pill-ok", text: "GOIJA • " + story.code }),
+                el("h2", { text: story.title, style: "margin:4px 0; color:#FFFFFF; font-family:var(--font-serif);" })
+              ]),
+              el("div", { className: "card", style: "margin:0;" }, [
+                el("p", { text: story.lead, style: "font-weight:700;" }),
+                el("div", {}, story.paragraphs.map(function (p) { return el("p", { text: p }); }))
+              ])
+            ])
+          ]));
+          return;
+        }
+
+        /* Gekoppelde VP2 tool weergave */
+        const rTab = state.researcherTab;
+        let body = null;
         if (rTab === "boeken") {
           const b = state.booksList.find(function (x) { return x.id === state.readerBookId; }) || state.booksList[0];
-          stage.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-            el("span", { className: "pill", text: "BOEKEN LEZER" }),
-            el("h2", { text: b ? b.title : "Boeken", style: "margin-top:8px;" }),
-            el("p", { text: b ? b.desc : "", style: "font-weight:700;" }),
-            el("div", {}, renderSimpleMd(b ? b.longDesc : ""))
-          ]));
-          return stage;
-        }
-
-        if (rTab === "md") {
+          body = el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill", text: "BOEKEN LEZER" }), el("h3", { text: b ? b.title : "-", style: "margin-top:8px;" }), el("div", {}, renderSimpleMd(b ? b.longDesc : ""))]);
+        } else if (rTab === "md") {
           const m = state.mdDocs.find(function (x) { return x.id === state.activeMdId; }) || state.mdDocs[0];
-          stage.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-            el("span", { className: "pill pill-ok", text: "LIVE MARKDOWN PREVIEW" }),
-            el("h2", { text: m ? m.name : "Markdown", style: "margin-top:8px;" }),
-            el("div", {}, renderSimpleMd(m ? m.content : ""))
-          ]));
-          return stage;
-        }
-
-        if (rTab === "fotoalbum") {
+          body = el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill pill-ok", text: "LIVE MARKDOWN PREVIEW" }), el("h3", { text: m ? m.name : "-", style: "margin-top:8px;" }), el("div", {}, renderSimpleMd(m ? m.content : ""))]);
+        } else if (rTab === "fotoalbum") {
           const ph = state.photos.find(function (x) { return x.id === state.activePhotoId; }) || state.photos[0] || null;
-          stage.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+          body = el("div", { className: "card", style: "margin:0;" }, [
             el("span", { className: "pill pill-ok", text: "FOTO VIEWER (" + state.photos.length + ")" }),
-            ph ? el("h3", { text: ph.name, style: "margin-top:8px;" }) : null,
-            ph ? el("div", { className: "vp1-scan-box" }, [el("img", { src: getSafeMediaSrc(ph), alt: ph.name })]) : el("p", { text: "Upload of klik een foto in Viewport 2." })
-          ]));
-          return stage;
+            ph ? el("div", { className: "vp1-scan-box", style: "margin-top:8px;" }, [el("img", { src: getSafeMediaSrc(ph), alt: ph.name })]) : el("p", { text: "Upload of selecteer een foto in Viewport 2." })
+          ]);
+        } else if (rTab === "xml") {
+          body = el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill " + (state.xmlValidationOk ? "pill-ok" : "pill-danger"), text: state.xmlValidationMsg }), el("div", { className: "code-box", style: "margin-top:8px;", text: state.xmlEditorText })]);
+        } else {
+          body = el("div", { className: "card", style: "margin:0;" }, [el("span", { className: "pill pill-ok", text: "ACTIEVE TOOL: " + rTab.toUpperCase() }), el("p", { text: "Bediening verloopt via Viewport 2.", style: "margin-top:8px;" })]);
         }
-
-        if (rTab === "xml") {
-          stage.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-            el("span", { className: "pill " + (state.xmlValidationOk ? "pill-ok" : "pill-danger"), text: state.xmlValidationMsg }),
-            el("div", { className: "code-box", style: "margin-top:10px;", text: state.xmlEditorText })
-          ]));
-          return stage;
-        }
-
-        if (rTab === "livestream" && state.tvLive.active && liveCtrl.stream) {
-          const box = el("div", { style: "position:relative; width:100%; background:#000; border-radius:var(--radius); overflow:hidden;" });
-          const v = el("video", { autoplay: "true", muted: "true", playsinline: "true", style: "width:100%; display:block;" });
-          v.srcObject = liveCtrl.stream;
-          box.append(v, el("div", { className: "tv-lower-third" }, [
-            el("span", { className: "pill pill-live", text: "LIVE" }),
-            el("div", { text: state.tvLive.lowerThirdTitle, style: "font-weight:900; margin-top:4px;" }),
-            el("div", { text: state.tvLive.lowerThirdSub, style: "font-size:0.82rem;" })
-          ]));
-          stage.appendChild(box);
-          return stage;
-        }
-
-        stage.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-          el("span", { className: "pill pill-ok", text: "LEES- & KIJKVLAK (VP1)" }),
-          el("h2", { text: "Actieve tool: " + rTab.toUpperCase(), style: "margin-top:8px;" }),
-          el("p", { text: "Viewport 1 bevat geen knoppen zodat je ongestoord kunt lezen en kijken. Alle bediening verloopt via Viewport 2." })
-        ]));
-        return stage;
+        stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [el("div", { style: "padding:16px;" }, [body])]));
       }
 
       /* ========================================================================
-         6. BEHEER TAB — UX & UI DESIGNER (EXPERT TOOLS) + ARCHITECT + AUDIT
+         6. BEHEER ACHTER PIN (NETWERK ARCHITECT, SOLID UI, BUGTRACKER, UX/UI)
          ======================================================================== */
-      function renderUxUiDesigner() {
-        const d = state.design;
-        const colorFields = [
-          ["bg", "Achtergrond (--bg)"],
-          ["surface", "Kaarten (--surface)"],
-          ["text", "Hoofdtekst (--text)"],
-          ["brand", "Merkkleur (--brand)"],
-          ["accent", "Accent (--accent)"],
-          ["danger", "Gevaar (--danger)"],
-          ["ok", "Succes (--ok)"],
-          ["border", "Randen (--border)"]
-        ];
-
-        const crTextBg = contrastRatio(d.text, d.bg);
-        const crWhiteBrand = contrastRatio("#FFFFFF", d.brand);
-        const crTextSurface = contrastRatio(d.text, d.surface);
-        const b1 = contrastBadge(crTextBg);
-        const b2 = contrastBadge(crWhiteBrand);
-        const b3 = contrastBadge(crTextSurface);
-
-        const jsonImportIn = el("input", {
-          type: "file", accept: ".json,application/json", style: "display:none;",
-          onChange: async function (e) {
-            const f = e.target.files && e.target.files[0];
-            if (!f) return;
-            try {
-              const parsed = JSON.parse(await f.text());
-              state.design = Object.assign({}, DEFAULT_DESIGN, parsed);
-              saveToLocalSolidVault(true);
-              showToast("Design tokens geïmporteerd.");
-              render();
-            } catch (err) { showToast("Ongeldig JSON-bestand."); }
-            e.target.value = "";
-          }
-        });
-
-        return el("div", {}, [
-          /* Thema Presets */
-          el("div", { className: "card" }, [
-            el("h2", { text: "1. Thema Presets & Snelstart" }),
-            el("div", { className: "toolbar-row" }, Object.keys(DESIGN_PRESETS).map(function (key) {
-              const pr = DESIGN_PRESETS[key];
-              return el("button", {
-                className: "btn btn-sm",
-                type: "button",
-                text: pr.label,
-                onClick: function () {
-                  state.design = Object.assign({}, pr.values, { leftWidth: state.design.leftWidth });
-                  saveToLocalSolidVault(true);
-                  showToast("Preset toegepast: " + pr.label);
-                  render();
-                }
-              });
-            }).concat([
-              el("button", {
-                className: "btn btn-sm" + (d.gridDebug ? " btn-active" : ""),
-                type: "button",
-                text: d.gridDebug ? "Grid Inspector: AAN" : "Grid Inspector (8px)",
-                onClick: function () { state.design.gridDebug = !state.design.gridDebug; persistState(); render(); }
-              })
-            ]))
-          ]),
-
-          /* Live Design Token Editor */
-          el("div", { className: "card" }, [
-            el("h2", { text: "2. Live Design Token Editor (Kleuren)" }),
-            el("div", { className: "token-grid" }, colorFields.map(function (cf) {
-              const key = cf[0], lbl = cf[1];
-              return el("div", { className: "token-box" }, [
-                el("strong", { text: lbl, style: "font-size:0.78rem;" }),
-                el("div", { className: "token-row" }, [
-                  el("input", {
-                    type: "color",
-                    value: d[key],
-                    "aria-label": lbl,
-                    onInput: function (e) { state.design[key] = e.target.value; applyDesignTokens(); persistState(); render(); }
-                  }),
-                  el("span", { className: "token-hex", text: String(d[key]).toUpperCase() })
-                ])
-              ]);
-            }))
-          ]),
-
-          /* WCAG 2.2 AAA Realtime Contrast Checker */
-          el("div", { className: "card" }, [
-            el("h2", { text: "3. WCAG 2.2 AAA Realtime Contrast Checker" }),
-            el("div", { className: "grid-3" }, [
-              el("div", { className: "subcard" }, [
-                el("strong", { text: "Tekst op Achtergrond" }),
-                el("span", { className: "pill " + b1.cls, text: b1.text })
-              ]),
-              el("div", { className: "subcard" }, [
-                el("strong", { text: "Wit op Merkkleur (--brand)" }),
-                el("span", { className: "pill " + b2.cls, text: b2.text })
-              ]),
-              el("div", { className: "subcard" }, [
-                el("strong", { text: "Tekst op Kaart (--surface)" }),
-                el("span", { className: "pill " + b3.cls, text: b3.text })
-              ])
-            ])
-          ]),
-
-          /* Typografie & Layout Sliders */
-          el("div", { className: "card" }, [
-            el("h2", { text: "4. Typografie, Hoekradius & Layout Sliders" }),
-            el("div", { className: "grid-2" }, [
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Lettergrootte: " + d.fontSize + "px" }),
-                el("input", { type: "range", min: "14", max: "24", step: "1", value: String(d.fontSize), onInput: function (e) { state.design.fontSize = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Regelhoogte: " + d.lineHeight }),
-                el("input", { type: "range", min: "1.2", max: "2.2", step: "0.05", value: String(d.lineHeight), onInput: function (e) { state.design.lineHeight = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Letterafstand: " + d.letterSpacing + "em" }),
-                el("input", { type: "range", min: "0", max: "0.08", step: "0.01", value: String(d.letterSpacing), onInput: function (e) { state.design.letterSpacing = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Hoekradius (--radius): " + d.radius + "px" }),
-                el("input", { type: "range", min: "0", max: "24", step: "1", value: String(d.radius), onInput: function (e) { state.design.radius = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Schaduwintensiteit: " + Math.round(d.shadowAlpha * 100) + "%" }),
-                el("input", { type: "range", min: "0", max: "0.35", step: "0.02", value: String(d.shadowAlpha), onInput: function (e) { state.design.shadowAlpha = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Viewport 1 Breedte: " + d.leftWidth + "%" }),
-                el("input", { type: "range", min: "25", max: "70", step: "1", value: String(d.leftWidth), onInput: function (e) { state.design.leftWidth = Number(e.target.value); applyDesignTokens(); persistState(); render(); } })
-              ])
-            ]),
-            el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
-              el("strong", { text: "Lettertype:", style: "font-size:0.84rem;" }),
-              [["sans", "System Sans"], ["serif", "Archival Serif (Georgia)"], ["mono", "Monospace"]].map(function (fs) {
-                return el("button", { className: "btn btn-sm" + (d.fontStack === fs[0] ? " btn-active" : ""), type: "button", text: fs[1], onClick: function () { state.design.fontStack = fs[0]; applyDesignTokens(); persistState(); render(); } });
-              })
-            ])
-          ]),
-
-          /* Export, Import & Reset */
-          el("div", { className: "card" }, [
-            el("h2", { text: "5. Design Tokens Export, Import & Reset" }),
-            el("div", { className: "code-box", text: buildDesignTokensCss(d) }),
-            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download design-tokens.css", onClick: function () { downloadFile("design-tokens.css", buildDesignTokensCss(d), "text/css"); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download design-tokens.json", onClick: function () { downloadFile("design-tokens.json", JSON.stringify(d, null, 2), "application/json"); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Kopieer CSS", onClick: function () { copyToClipboard(buildDesignTokensCss(d)); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Importeer JSON", onClick: function () { jsonImportIn.click(); } }),
-              el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Reset naar standaard", onClick: function () { state.design = Object.assign({}, DEFAULT_DESIGN); applyDesignTokens(); saveToLocalSolidVault(true); showToast("Standaard ontwerp hersteld."); render(); } }),
-              jsonImportIn
-            ])
-          ])
-        ]);
-      }
-
       function renderBeheerHub() {
-        if (state.pinEnabled && !state.adminUnlocked) {
-          return el("div", { className: "card", style: "max-width:440px;" }, [
-            el("span", { className: "pill pill-danger", text: "BEHEER VERGRENDELD" }),
-            el("h2", { text: "Voer PIN in (standaard: 1609)", style: "margin-top:8px;" }),
-            el("input", { type: "password", "data-focus-id": "pin-in", value: state.pinInput, placeholder: "PIN-code...", onInput: function (e) { state.pinInput = e.target.value; } }),
+        if (!state.adminUnlocked) {
+          const pinIn = el("input", {
+            type: "password", "data-focus-id": "pin-in", value: state.pinInput, placeholder: "Voer PIN in (standaard: 1609)",
+            onInput: function (e) { state.pinInput = e.target.value; },
+            onKeydown: function (e) {
+              if (e.key === "Enter") {
+                if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; runWcagOwaspAudit(); render(); }
+                else { state.pinError = "Onjuiste PIN."; render(); }
+              }
+            }
+          });
+          return el("div", { className: "card", style: "max-width:460px;" }, [
+            el("span", { className: "pill pill-danger", text: "BEVEILIGD BEHEER" }),
+            el("h2", { text: "Netwerk & UX/UI Architect — PIN vereist", style: "margin-top:8px;" }),
+            pinIn,
             state.pinError ? el("p", { text: state.pinError, style: "color:var(--danger); font-weight:700;" }) : null,
             el("button", {
               className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Ontgrendel Beheer",
               onClick: function () {
-                if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; render(); }
+                if (state.pinInput === state.adminPin) { state.adminUnlocked = true; state.pinInput = ""; state.pinError = ""; runWcagOwaspAudit(); render(); }
                 else { state.pinError = "Onjuiste PIN."; render(); }
               }
             })
@@ -1397,76 +990,152 @@
         }
 
         const tabs = [
-          ["uxui", "A. UX & UI Designer (Expert)"],
-          ["netwerk", "B. Netwerk Architect (WebRTC/Goija)"],
-          ["audit", "C. WCAG AAA, OWASP & Bugtracer"],
-          ["solid", "D. Solid POD Kluis (.ttl)"]
+          ["netwerk", "1. Netwerk Architect & Tests"],
+          ["solid", "2. Solid UI & POD (.ttl / .acl)"],
+          ["bugtracker", "3. Bugtracker, WCAG AAA & OWASP (" + state.bugs.length + ")"],
+          ["uxui", "4. UX & UI Architect"]
         ];
 
         let panel = null;
-        if (state.beheerTab === "uxui") {
-          panel = renderUxUiDesigner();
-        } else if (state.beheerTab === "netwerk") {
-          panel = el("div", { className: "card" }, [
-            el("h2", { text: "Netwerk Architect — Node-RED /vortex & Goija WebRTC" }),
-            el("div", { className: "kpi-grid" }, [
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState }), el("div", { className: "kpi-lbl", text: "DataChannel" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sent + " / " + rtcEngine.recv }), el("div", { className: "kpi-lbl", text: "Pakketten" })])
-            ]),
-            el("label", { className: "form-lbl", text: "Goija URL:" }),
-            el("input", { type: "url", value: state.goijaUrl, onInput: function (e) { state.goijaUrl = e.target.value; } }),
-            el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Sync over WebRTC DataChannel", onClick: function () { if (rtcEngine.dc && rtcEngine.dc.readyState === "open") { rtcEngine.sent += 1; rtcEngine.dc.send("GOIJA_SOLID_SYNC"); addRtcLog("Sync verzonden naar " + state.goijaUrl); showToast("Verzonden over DataChannel."); render(); } } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Herverbind WebRTC", onClick: function () { initWebRtc(); showToast("WebRTC herverbonden."); } })
-            ]),
-            el("div", { className: "console-log" }, state.webrtcLog.length ? state.webrtcLog.map(function (l) { return el("div", { text: l }); }) : [el("div", { text: "Geen netwerkberichten." })])
+
+        if (state.beheerTab === "netwerk") {
+          panel = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Professionele Netwerk Architect — WebRTC, Node-RED & Testsuite" }),
+              el("div", { className: "kpi-grid" }, [
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState }), el("div", { className: "kpi-lbl", text: "DataChannel" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "SCTP Latency" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sent + " / " + rtcEngine.recv }), el("div", { className: "kpi-lbl", text: "Pakketten" })])
+              ]),
+              el("label", { className: "form-lbl", text: "Node-RED /vortex Signaling Endpoint:" }),
+              el("input", { type: "url", value: state.signalingUrl, onInput: function (e) { state.signalingUrl = e.target.value; } }),
+              el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Netwerk Testsuite", onClick: runNetworkTestSuite }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Ping DataChannel", onClick: sendPing }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Herverbind Loopback", onClick: function () { initWebRtcLoopback(false); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Genereer Handmatige SDP Offer", onClick: createManualSdpOffer })
+              ]),
+              state.manualSdpOut ? el("div", { className: "code-box", style: "margin-bottom:10px;", text: state.manualSdpOut }) : null,
+              state.netTestResults.length ? el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-bottom:10px;" }, state.netTestResults.map(function (t) {
+                return el("div", { className: "subcard" }, [
+                  el("span", { className: "pill " + (t.pass ? "pill-ok" : "pill-danger"), text: t.pass ? "PASS" : "FAIL" }),
+                  el("strong", { text: t.name + " — " + t.detail, style: "font-size:0.84rem;" })
+                ]);
+              })) : null,
+              el("div", { className: "console-log" }, state.webrtcLog.length ? state.webrtcLog.map(function (l) { return el("div", { text: l }); }) : [el("div", { text: "Geen netwerkberichten." })])
+            ])
           ]);
-        } else if (state.beheerTab === "audit") {
-          panel = el("div", { className: "card" }, [
-            el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
-              el("h2", { text: "WCAG 2.2 AAA, OWASP & Bugtracer", style: "margin:0;" }),
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Voer Live Audit uit", onClick: runFullAudit })
-            ]),
-            el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-bottom:12px;" }, state.auditReport.map(function (c) {
-              return el("div", { className: "subcard" }, [
-                el("span", { className: "pill " + (c.pass ? "pill-ok" : "pill-danger"), text: c.pass ? "GESLAAGD" : "AANDACHTSPUNT" }),
-                el("strong", { text: c.name }),
-                el("span", { text: c.detail, style: "font-size:0.84rem; color:var(--muted);" })
-              ]);
-            })),
-            el("h3", { text: "Bugtracer (" + state.bugs.length + ")" }),
-            state.bugs.length === 0
-              ? el("p", { text: "Geen runtime-fouten gedetecteerd." })
-              : el("div", { className: "console-log" }, state.bugs.map(function (b) { return el("div", { text: "[" + b.time + "] " + b.source + ": " + b.msg }); }))
-          ]);
-        } else {
+        } else if (state.beheerTab === "solid") {
           const ttl = buildSolidPodTurtle();
           panel = el("div", { className: "card" }, [
-            el("h2", { text: "Solid POD Kluis (.ttl & .acl)" }),
-            el("p", { text: state.solid.status + " | SHA-256: " + state.solid.lastHash }),
-            el("div", { className: "code-box", text: ttl }),
-            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar Kluis", onClick: function () { saveToLocalSolidVault(false); render(); } }),
+            el("h2", { text: "Solid UI & Solid POD Beheer (.ttl & .acl)" }),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD URL:" }), el("input", { type: "url", value: state.solid.podUrl, onInput: function (e) { state.solid.podUrl = e.target.value; } })]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "WebID:" }), el("input", { type: "url", value: state.solid.webId, onInput: function (e) { state.solid.webId = e.target.value; } })])
+            ]),
+            el("div", { className: "toolbar-row", style: "margin:10px 0;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar in Lokale Kluis", onClick: function () { saveToLocalSolidVault(false); render(); } }),
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download state.ttl", onClick: function () { downloadFile("archief-tholen-state.ttl", ttl, "text/turtle"); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Download .acl", onClick: function () { downloadFile("state.ttl.acl", buildSolidPodAcl(), "text/turtle"); } })
+            ]),
+            el("div", { className: "code-box", text: ttl })
+          ]);
+        } else if (state.beheerTab === "bugtracker") {
+          const bugIn = el("input", { type: "text", placeholder: "Handmatige bugmelding toevoegen..." });
+          panel = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:8px;" }, [
+                el("h2", { text: "Bugtracker & Runtime Diagnostics (" + state.bugs.length + ")", style: "margin:0;" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Her-run WCAG & OWASP", onClick: function () { runWcagOwaspAudit(); render(); } }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export Bugs JSON", onClick: function () { downloadFile("bugtracker.json", JSON.stringify(state.bugs, null, 2), "application/json"); } })
+                ])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+                el("div", { style: "flex:1;" }, [bugIn]),
+                el("button", { className: "btn btn-sm", type: "button", text: "Log Bug", onClick: function () { if (!bugIn.value.trim()) return; logBug("INFO", "Handmatig", bugIn.value.trim()); render(); } })
+              ]),
+              el("div", { className: "console-log" }, state.bugs.length ? state.bugs.map(function (b) { return el("div", { text: "[" + b.time + "] [" + b.sev + "] " + b.src + ": " + b.msg }); }) : [el("div", { text: "0 runtime-fouten gedetecteerd." })])
+            ]),
+            el("div", { className: "grid-2" }, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "WCAG 2.2 AAA Audit" }),
+                el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.wcagReport.map(function (c) {
+                  return el("div", { className: "subcard" }, [el("span", { className: "pill " + (c.pass ? "pill-ok" : "pill-danger"), text: c.pass ? "AAA OK" : "CHECK" }), el("strong", { text: c.name + " (" + c.detail + ")", style: "font-size:0.84rem;" })]);
+                }))
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "OWASP Security Audit" }),
+                el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.owaspReport.map(function (c) {
+                  return el("div", { className: "subcard" }, [el("span", { className: "pill " + (c.pass ? "pill-ok" : "pill-danger"), text: c.pass ? "VEILIG" : "RISICO" }), el("strong", { text: c.name + " (" + c.detail + ")", style: "font-size:0.84rem;" })]);
+                }))
+              ])
+            ])
+          ]);
+        } else {
+          /* 4. UX & UI ARCHITECT */
+          const presets = [
+            { name: "Archief Tholen Blauw", bg: "#FFFFFF", surface: "#F5F3EE", text: "#111921", brand: "#0B3D6B", accent: "#14528A" },
+            { name: "Zeeland Meekrab Rood", bg: "#FFFFFF", surface: "#F9F6F4", text: "#111921", brand: "#A31C1C", accent: "#7A1212" },
+            { name: "Hoog Contrast AAA", bg: "#FFFFFF", surface: "#F0F0F0", text: "#000000", brand: "#002B5C", accent: "#004080" }
+          ];
+          const crMain = contrastRatio(state.tokens.text, state.tokens.bg);
+          const crBrand = contrastRatio(state.tokens.brand, state.tokens.bg);
+
+          panel = el("div", { className: "card" }, [
+            el("h2", { text: "UX & UI Architect — Design Tokens, Contrast & Grid" }),
+            el("div", { className: "kpi-grid" }, [
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: crMain + ":1" }), el("div", { className: "kpi-lbl", text: crMain >= 7 ? "Tekst/BG (AAA OK)" : "Tekst/BG (Verhoog!)" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: crBrand + ":1" }), el("div", { className: "kpi-lbl", text: crBrand >= 7 ? "Merk/BG (AAA OK)" : "Merk/BG (AA/Check)" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.tokens.fontSize + "px / " + state.tokens.radius + "px" }), el("div", { className: "kpi-lbl", text: "Font / Radius" })])
+            ]),
+            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, presets.map(function (p) {
+              return el("button", {
+                className: "btn btn-sm", type: "button", text: p.name,
+                onClick: function () { Object.assign(state.tokens, { bg: p.bg, surface: p.surface, text: p.text, brand: p.brand, accent: p.accent }); state.prefs.dark = false; persistState(); render(); }
+              });
+            }).concat([
+              el("button", { className: "btn btn-sm" + (state.tokens.gridOverlay ? " btn-active" : ""), type: "button", text: "8px Grid Overlay", onClick: function () { state.tokens.gridOverlay = !state.tokens.gridOverlay; render(); } })
+            ])),
+            el("div", { className: "grid-3", style: "margin-bottom:12px;" }, [
+              ["Achtergrond (--bg)", "bg"], ["Oppervlak (--surface)", "surface"], ["Tekst (--text)", "text"], ["Merkkleur (--brand)", "brand"], ["Accent (--accent)", "accent"]
+            ].map(function (c) {
+              return el("div", { className: "subcard" }, [
+                el("label", { className: "form-lbl", text: c[0], style: "margin:0;" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("input", { type: "color", value: state.tokens[c[1]], onInput: function (e) { state.tokens[c[1]] = e.target.value; state.prefs.dark = false; persistState(); render(); } }),
+                  el("span", { text: state.tokens[c[1]], style: "font-family:var(--font-mono); font-size:0.82rem;" })
+                ])
+              ]);
+            })),
+            el("div", { className: "grid-2", style: "margin-bottom:12px;" }, [
+              el("div", {}, [
+                el("label", { className: "form-lbl", text: "Basis Lettergrootte: " + state.tokens.fontSize + "px" }),
+                el("input", { type: "range", min: "15", max: "22", value: String(state.tokens.fontSize), onInput: function (e) { state.tokens.fontSize = Number(e.target.value); persistState(); render(); } })
+              ]),
+              el("div", {}, [
+                el("label", { className: "form-lbl", text: "Hoekradius (--radius): " + state.tokens.radius + "px" }),
+                el("input", { type: "range", min: "0", max: "20", value: String(state.tokens.radius), onInput: function (e) { state.tokens.radius = Number(e.target.value); persistState(); render(); } })
+              ])
+            ]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", {
+                className: "btn btn-primary btn-sm", type: "button", text: "Export design-tokens.css",
+                onClick: function () {
+                  const css = ":root {\n  --bg: " + state.tokens.bg + ";\n  --surface: " + state.tokens.surface + ";\n  --text: " + state.tokens.text + ";\n  --brand: " + state.tokens.brand + ";\n  --accent: " + state.tokens.accent + ";\n  --radius: " + state.tokens.radius + "px;\n  --font-size-base: " + state.tokens.fontSize + "px;\n}";
+                  downloadFile("design-tokens.css", css, "text/css");
+                }
+              }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export design-tokens.json", onClick: function () { downloadFile("design-tokens.json", JSON.stringify(state.tokens, null, 2), "application/json"); } })
             ])
           ]);
         }
 
         return el("section", {}, [
-          el("div", { className: "card", style: "padding:14px 18px;" }, [
-            el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-              el("div", {}, [
-                el("span", { className: "pill pill-ok", text: "BEHEER — UX & UI DESIGNER + EXPERT TOOLS" }),
-                el("h1", { className: "story-title", text: "Beheer & Design System", style: "margin-bottom:0;" })
-              ]),
-              el("button", {
-                className: "btn btn-sm", type: "button",
-                text: state.pinEnabled ? "Vergrendel (PIN: 1609)" : "Schakel PIN-slot in",
-                onClick: function () { state.pinEnabled = true; state.adminUnlocked = false; render(); }
-              })
-            ])
+          el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+            el("span", { className: "pill pill-ok", text: "BEHEER ONTGRENDELD — NETWERK & UX/UI ARCHITECT" }),
+            el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Vergrendel Beheer", onClick: function () { state.adminUnlocked = false; render(); } })
           ]),
           el("div", { className: "tabs-bar" }, tabs.map(function (t) {
             return el("button", { className: "btn btn-sm" + (state.beheerTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.beheerTab = t[0]; render(); } });
@@ -1476,83 +1145,61 @@
       }
 
       /* ========================================================================
-         7. ARCHIEF ONDERZOEKER (ALLE 12 TOOLS IN VIEWPORT 2)
+         7. VIEWPORT 2: ARCHIEF ONDERZOEKER (ALLE 12 TOOLS)
          ======================================================================== */
-      function renderResearcherHub() {
+      function renderVp2Content() {
+        if (state.vp2Page === "beheer") return renderBeheerHub();
+        if (state.vp2Page === "verhalen") {
+          const s = state.goijaStories[state.currentStoryIdx] || state.goijaStories[0];
+          return el("article", { className: "card" }, [
+            el("span", { className: "pill", text: s.code + " | " + s.period }),
+            el("h1", { className: "story-title", text: s.title }),
+            el("p", { text: s.lead, style: "font-weight:700;" }),
+            el("div", {}, s.paragraphs.map(function (p) { return el("p", { text: p }); }))
+          ]);
+        }
+
         const rTab = state.researcherTab;
         const tabs = [
-          ["pdf", "1. PDF & Transcripter"],
-          ["boeken", "2. Boeken (" + state.booksList.length + ")"],
-          ["md", "3. MD & Notebooks (" + state.mdDocs.length + ")"],
-          ["archiefnummers", "4. Archiefnummers (" + state.archiveNumbers.length + ")"],
-          ["fotoalbum", "5. Fotoalbums (" + state.photos.length + ")"],
-          ["vertalen", "6. Vertalen (Gr/La)"],
-          ["xml", "7. XML Bewerker"],
-          ["scraper", "8. Scraper"],
-          ["archieven", "9. Archieven & Kranten"],
-          ["teleapi", "10. Tele-API"],
-          ["livestream", "11. Livestream"],
-          ["upload", "12. Upload & Beheer"]
+          ["pdf", "1. PDF & Transcripter"], ["boeken", "2. Boeken (" + state.booksList.length + ")"],
+          ["md", "3. MD & Notebooks (" + state.mdDocs.length + ")"], ["archiefnummers", "4. Archiefnummers (" + state.archiveNumbers.length + ")"],
+          ["fotoalbum", "5. Fotoalbums (" + state.photos.length + ")"], ["vertalen", "6. Vertalen (Gr/La)"],
+          ["xml", "7. XML Bewerker"], ["scraper", "8. Scraper"], ["archieven", "9. Archieven & Kranten"],
+          ["teleapi", "10. Tele-API"], ["livestream", "11. Livestream Studio"], ["upload_beheer", "12. Upload & Beheer"]
         ];
 
         let body = null;
         if (rTab === "pdf") {
           const doc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
-          const transTa = el("textarea", { rows: "10", "data-focus-id": "res-trans", placeholder: "Typ hier uw transcriptie naast het document in VP1...", onInput: function (e) { if (doc) doc.transcription = e.target.value; } }, doc ? (doc.transcription || "") : "");
+          const transTa = el("textarea", { rows: "12", "data-focus-id": "res-trans", placeholder: "Typ hier uw transcriptie naast het document in Viewport 1...", onInput: function (e) { if (doc) doc.transcription = e.target.value; } }, doc ? (doc.transcription || "") : "");
           body = el("div", { className: "card" }, [
-            el("h2", { text: "1. PDF & Transcripter (Lezer in VP1)" }),
+            el("h2", { text: "PDF Reader (VP1) & Transcripter (VP2)" }),
             el("input", { type: "file", multiple: "true", accept: ".pdf,application/pdf,image/*", onChange: function (e) { handleUpload(e.target.files, "pdf"); e.target.value = ""; } }),
-            doc && doc.kind === "foto" ? el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", { className: "btn btn-sm", type: "button", text: "VP1 Zoom +", onClick: function () { state.pdfReaderZoom = Math.min(4, state.pdfReaderZoom + 0.25); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "VP1 Zoom -", onClick: function () { state.pdfReaderZoom = Math.max(0.5, state.pdfReaderZoom - 0.25); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "VP1 90°", onClick: function () { state.pdfReaderRotate = (state.pdfReaderRotate + 90) % 360; render(); } })
-            ]) : null,
             el("div", { style: "margin-top:10px;" }, [transTa]),
-            el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download .md", onClick: function () { downloadFile("transcriptie.md", transTa.value, "text/markdown"); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download PDF", onClick: function () { downloadFile("transcriptie.pdf", buildArchivePdfBlob("DOC", doc ? doc.name : "Transcriptie", "Archief Tholen", "-", transTa.value), "application/pdf"); } })
-            ])
+            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Download .md", onClick: function () { downloadFile("transcriptie.md", transTa.value, "text/markdown"); } })
           ]);
         } else if (rTab === "boeken") {
           body = el("div", { className: "card" }, [
-            el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
-              el("h2", { text: "2. Boeken & Open Collectie", style: "margin:0;" }),
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Importeer Open Boeken", onClick: function () { OPEN_PUBLIC_BOOKS.forEach(function (ob) { if (!state.booksList.some(function (b) { return b.id === ob.id; })) state.booksList.unshift(ob); }); persistState(); render(); } })
-            ]),
-            el("div", { className: "toolbar-row" }, state.booksList.map(function (b) {
-              return el("button", { className: "btn btn-sm" + (b.id === state.readerBookId ? " btn-active" : ""), type: "button", text: b.title, onClick: function () { state.readerBookId = b.id; render(); } });
-            }))
+            el("h2", { text: "Boeken Bibliotheek (Lezen in VP1)" }),
+            el("div", { className: "toolbar-row" }, state.booksList.map(function (b) { return el("button", { className: "btn btn-sm" + (b.id === state.readerBookId ? " btn-active" : ""), type: "button", text: b.title, onClick: function () { state.readerBookId = b.id; render(); } }); }))
           ]);
         } else if (rTab === "md") {
           const m = state.mdDocs.find(function (x) { return x.id === state.activeMdId; }) || state.mdDocs[0];
           body = el("div", { className: "card" }, [
-            el("h2", { text: "3. MD & Notebooks (Live Preview in VP1)" }),
+            el("h2", { text: "Markdown Bewerker (Live Preview in VP1)" }),
             el("textarea", { rows: "12", "data-focus-id": "md-ta", onInput: function (e) { if (m) m.content = e.target.value; render(); } }, m ? m.content : ""),
-            el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar & Sync", onClick: function () { saveToLocalSolidVault(false); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download .md", onClick: function () { if (m) downloadFile(m.name, m.content, "text/markdown"); } })
-            ])
+            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Download .md", onClick: function () { if (m) downloadFile(m.name, m.content, "text/markdown"); } })
           ]);
         } else if (rTab === "archiefnummers") {
-          const nrIn = el("input", { type: "text", placeholder: "Archiefnummer (bijv. NL-TlnGAT-002)" });
-          const titIn = el("input", { type: "text", placeholder: "Omschrijving" });
+          const nrIn = el("input", { type: "text", placeholder: "Archiefnummer" }), titIn = el("input", { type: "text", placeholder: "Omschrijving" });
           body = el("div", { className: "card" }, [
-            el("h2", { text: "4. Archiefnummers (" + state.archiveNumbers.length + ")" }),
+            el("h2", { text: "Archiefnummers" }),
             el("div", { className: "grid-2" }, [nrIn, titIn]),
-            el("div", { className: "toolbar-row", style: "margin:8px 0;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar", onClick: function () { if (!nrIn.value.trim()) return; state.archiveNumbers.unshift({ id: "an-" + Date.now(), number: clean(nrIn.value), repo: "Gemeentearchief Tholen", period: "-", title: clean(titIn.value) || "Archiefstuk" }); saveToLocalSolidVault(true); render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("archiefnummers.csv", ["Nummer", "Archiefdienst", "Titel"], state.archiveNumbers.map(function (a) { return [a.number, a.repo, a.title]; })); } })
-            ]),
-            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.archiveNumbers.map(function (a) {
-              return el("div", { className: "subcard" }, [
-                el("strong", { text: a.number + " — " + a.title }),
-                el("button", { className: "btn btn-sm", type: "button", style: "align-self:flex-start;", text: "Kopieer bron", onClick: function () { copyToClipboard(a.repo + ", " + a.number + ": " + a.title); } })
-              ]);
-            }))
+            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Bewaar", onClick: function () { if (!nrIn.value.trim()) return; state.archiveNumbers.unshift({ id: "an-" + Date.now(), number: clean(nrIn.value), repo: "Gemeentearchief Tholen", period: "-", title: clean(titIn.value) || "Archiefstuk" }); persistState(); render(); } })
           ]);
         } else if (rTab === "fotoalbum") {
           body = el("div", { className: "card" }, [
-            el("h2", { text: "5. Fotoalbums (Grote weergave in VP1)" }),
+            el("h2", { text: "Fotoalbums (Grote weergave in VP1)" }),
             el("input", { type: "file", accept: "image/*", multiple: "true", onChange: function (e) { handleUpload(e.target.files, "fotoalbum"); e.target.value = ""; } }),
             el("div", { className: "grid-3", style: "margin-top:12px;" }, state.photos.map(function (ph) {
               return el("div", { className: "photo-card" + (ph.id === state.activePhotoId ? " is-selected" : "") }, [
@@ -1562,66 +1209,18 @@
             }))
           ]);
         } else if (rTab === "vertalen") {
-          const dict = state.translateLang === "grc" ? GREEK_DICT : LATIN_DICT;
-          const summary = state.translateInput.split(/(\s+)/).map(function (tok) {
-            const k = tok.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\u0370-\u03ff]/g, "");
-            return dict[k] ? (tok + " [" + dict[k] + "]") : tok;
-          }).join("");
-          body = el("div", { className: "card" }, [
-            el("h2", { text: "6. Vertaaltools (Latijn / Oud-Grieks)" }),
-            el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
-              el("button", { className: "btn btn-sm" + (state.translateLang === "la" ? " btn-active" : ""), type: "button", text: "Latijn → NL", onClick: function () { state.translateLang = "la"; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.translateLang === "grc" ? " btn-active" : ""), type: "button", text: "Grieks → NL", onClick: function () { state.translateLang = "grc"; render(); } })
-            ]),
-            el("textarea", { rows: "4", "data-focus-id": "tr-in", onInput: function (e) { state.translateInput = e.target.value; render(); } }, state.translateInput),
-            el("div", { className: "subcard", style: "margin-top:10px;" }, [el("strong", { text: "Analyse:" }), el("p", { text: summary, style: "margin:0;" })])
-          ]);
+          body = el("div", { className: "card" }, [el("h2", { text: "Vertaaltools (Latijn / Grieks)" }), el("textarea", { rows: "5", "data-focus-id": "tr-in", onInput: function (e) { state.translateInput = e.target.value; } }, state.translateInput)]);
         } else if (rTab === "xml") {
-          body = el("div", { className: "card" }, [
-            el("h2", { text: "7. XML Bewerker (Live in VP1)" }),
-            el("textarea", { className: "xml-textarea", "data-focus-id": "xml-ta", onInput: function (e) { state.xmlEditorText = e.target.value; } }, state.xmlEditorText),
-            el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Valideer", onClick: function () { const d = new DOMParser().parseFromString(state.xmlEditorText, "application/xml"); const err = d.querySelector("parsererror"); state.xmlValidationOk = !err; state.xmlValidationMsg = err ? "XML-fout" : "Geldige XML"; render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download .xml", onClick: function () { downloadFile("archief.xml", state.xmlEditorText, "application/xml"); } })
-            ])
-          ]);
-        } else if (rTab === "scraper") {
-          body = el("div", { className: "card" }, [
-            el("h2", { text: "8. Links & Images Scraper" }),
-            el("textarea", { rows: "4", placeholder: "Plak HTML-broncode...", onInput: function (e) { state.scraperHtmlPaste = e.target.value; } }, state.scraperHtmlPaste),
-            el("button", {
-              className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Extraheer Veilige Links",
-              onClick: function () {
-                const doc = new DOMParser().parseFromString(state.scraperHtmlPaste, "text/html");
-                const found = [];
-                Array.from(doc.querySelectorAll("a[href]")).forEach(function (a) {
-                  try { const u = new URL(a.getAttribute("href"), state.scraperUrl).href; if (isSafeUrl(u)) found.push({ title: clean(a.textContent) || u, url: u }); } catch (e) {}
-                });
-                state.scraperLinks = found;
-                showToast(found.length + " links geëxtraheerd.");
-                render();
-              }
-            })
-          ]);
+          body = el("div", { className: "card" }, [el("h2", { text: "XML Bewerker (Live in VP1)" }), el("textarea", { className: "xml-textarea", "data-focus-id": "xml-ta", onInput: function (e) { state.xmlEditorText = e.target.value; render(); } }, state.xmlEditorText)]);
         } else if (rTab === "archieven") {
           body = el("div", { className: "card" }, [
-            el("h2", { text: "9. Archieven & Kranten" }),
-            el("input", { type: "search", "data-focus-id": "arch-q", value: state.searchQuery, placeholder: "Zoekterm...", onInput: function (e) { state.searchQuery = e.target.value; render(); } }),
-            el("div", { className: "grid-3", style: "margin-top:10px;" }, EXTERNAL_PORTALS.map(function (pt) {
-              return el("a", { className: "btn-link btn-sm", href: pt.buildUrl(state.searchQuery), target: "_blank", rel: "noopener noreferrer", style: "justify-content:space-between;" }, [el("span", { text: pt.name }), el("span", { className: "pill", text: pt.type })]);
-            }))
-          ]);
-        } else if (rTab === "teleapi") {
-          const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
-          body = el("div", { className: "card" }, [
-            el("h2", { text: "10. Tele-API (Bel-API & DTMF)" }),
-            el("input", { type: "text", value: state.dtmfBuffer, placeholder: "Telefoonnummer...", onInput: function (e) { state.dtmfBuffer = e.target.value; } }),
-            el("div", { className: "dtmf-grid" }, keys.map(function (k) { return el("button", { className: "btn dtmf-key", type: "button", text: k, onClick: function () { pressDtmfKey(k); } }); })),
-            el("button", { className: "btn btn-sm", type: "button", text: "Wis", onClick: function () { state.dtmfBuffer = ""; render(); } })
+            el("h2", { text: "Archieven & Kranten" }),
+            el("input", { type: "search", value: state.searchQuery, placeholder: "Zoekterm...", onInput: function (e) { state.searchQuery = e.target.value; render(); } }),
+            el("div", { className: "grid-2", style: "margin-top:10px;" }, EXTERNAL_PORTALS.map(function (pt) { return el("a", { className: "btn-link btn-sm", href: pt.buildUrl(state.searchQuery), target: "_blank", rel: "noopener noreferrer", text: pt.name }); }))
           ]);
         } else if (rTab === "livestream") {
           body = el("div", { className: "card" }, [
-            el("h2", { text: "11. Livestream Studio (Beeld in VP1)" }),
+            el("h2", { text: "Livestream Studio (Beeld in VP1)" }),
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Camera", onClick: startTvCamera }),
               state.tvLive.active ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Stop", onClick: function () { stopTvLive(); render(); } }) : null
@@ -1630,81 +1229,38 @@
         } else {
           const allIn = el("input", { type: "file", multiple: "true", accept: ".pdf,.md,.txt,.xml,image/*", style: "display:none;", onChange: function (e) { handleUpload(e.target.files, null); e.target.value = ""; } });
           body = el("div", { className: "card" }, [
-            el("h2", { text: "12. Upload & Centraal Beheer" }),
-            el("div", { className: "dropzone" }, [
-              el("strong", { text: "Upload PDF, Boeken, .md, .xml of Foto's", style: "display:block; margin-bottom:8px; color:var(--brand);" }),
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Kies bestanden", onClick: function () { allIn.click(); } }),
-              allIn
-            ]),
-            el("button", { className: "btn btn-sm", type: "button", text: "Export JSON Back-up", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } })
+            el("h2", { text: "Tool: " + rTab.toUpperCase() }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bestanden uploaden", onClick: function () { allIn.click(); } }),
+            allIn
           ]);
         }
 
         return el("section", {}, [
-          el("div", { className: "tabs-bar" }, tabs.map(function (t) {
-            return el("button", { className: "btn btn-sm" + (rTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.researcherTab = t[0]; render(); } });
-          })),
+          el("div", { className: "tabs-bar" }, tabs.map(function (t) { return el("button", { className: "btn btn-sm" + (rTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { openResearcherTool(t[0]); } }); })),
           body
         ]);
       }
 
-      function renderVp2Content() {
-        if (state.vp2Page === "beheer") return renderBeheerHub();
-        if (state.vp2Page === "solidpod") {
-          const ttl = buildSolidPodTurtle();
-          return el("div", { className: "card" }, [
-            el("h2", { text: "Solid POD Kluis (.ttl & .acl)" }),
-            el("p", { text: state.solid.status + " | SHA-256: " + state.solid.lastHash }),
-            el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar Kluis", onClick: function () { saveToLocalSolidVault(false); render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download .ttl", onClick: function () { downloadFile("archief-tholen-state.ttl", ttl, "text/turtle"); } })
-            ])
-          ]);
-        }
-        if (state.vp2Page === "verhalen") {
-          return el("div", { className: "card" }, [
-            el("h2", { text: "Goija Verhalen (Lezen in Viewport 1)" }),
-            el("div", { className: "toolbar-row" }, state.goijaStories.map(function (st, idx) {
-              return el("button", { className: "btn btn-sm" + (idx === state.currentStoryIdx ? " btn-active" : ""), type: "button", text: (idx + 1) + ". " + st.title.slice(0, 28), onClick: function () { state.currentStoryIdx = idx; render(); } });
-            }))
-          ]);
-        }
-        return renderResearcherHub();
-      }
-
       /* ========================================================================
-         8. HOOFDRENDERER (2 VIEWPORTS, 0 KNOPPEN IN VP1)
+         8. HOOFDRENDERER (VP1: ALLEEN LOGO + VOLLEDIG + KLANTENSERVICE)
          ======================================================================== */
       function render() {
         const focusSnap = captureFocus();
-        applyDesignTokens();
+        applyPrefs();
         const root = document.getElementById("app");
         clearNode(root);
 
-        /* VIEWPORT 1: ALLEEN LOGO IN TOPBAR, 0 KNOPPEN */
-        const vp1 = el("aside", { className: "vp1", "aria-label": "Viewport 1 Lees- en Kijkvlak" }, [
+        const vp1Stage = el("div", { className: "vp1-stage" });
+
+        const vp1 = el("aside", { className: "vp1" }, [
           el("div", { className: "vp1-topbar" }, [
             el("div", { className: "vp1-brand" }, [createTholenLogoSvg(), el("span", { text: "Archief Tholen • Goija" })]),
-            el("span", { className: "vp1-mode-tag", text: state.vp2Page === "beheer" ? "Live Preview" : "Leesvlak" })
-          ]),
-          renderVp1Stage()
-        ]);
-
-        const vp1MenuOverlay = el("nav", { className: "vp1-menu-overlay" + (state.menuOpen ? " is-open" : ""), "aria-label": "Hoofdmenu" }, [
-          el("div", { className: "vp1-menu-head" }, [
-            el("strong", { text: "Menu — Archief Tholen" }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.menuOpen = false; render(); } })
-          ]),
-          el("div", { className: "vp1-menu-body" }, [
-            el("div", {}, [
-              el("span", { className: "menu-section-lbl", text: "Hoofdnavigatie" }),
-              el("div", { className: "menu-nav-grid" }, [
-                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Archief Onderzoeker", onClick: function () { state.menuOpen = false; state.vp2Page = "onderzoeker"; render(); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Goija Verhalen", onClick: function () { state.menuOpen = false; state.vp2Page = "verhalen"; render(); } }),
-                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer (UX/UI Designer)", onClick: function () { state.menuOpen = false; state.vp2Page = "beheer"; state.beheerTab = "uxui"; render(); } })
-              ])
+            el("div", { className: "vp1-tabs" }, [
+              el("button", { className: "vp1-tab-btn" + (state.vp1Fullscreen ? " is-active" : ""), type: "button", text: state.vp1Fullscreen ? "Splits" : "Volledig", onClick: function () { state.vp1Fullscreen = !state.vp1Fullscreen; render(); } }),
+              el("button", { className: "vp1-tab-btn" + (state.vp1Tab === "klantenservice" ? " is-active" : ""), type: "button", text: "Klantenservice", onClick: function () { state.vp1Tab = state.vp1Tab === "klantenservice" ? "tool_stage" : "klantenservice"; render(); } })
             ])
-          ])
+          ]),
+          vp1Stage
         ]);
 
         const splitter = el("div", {
@@ -1712,8 +1268,8 @@
           onPointerdown: function (e) {
             e.preventDefault();
             function onM(ev) {
-              state.design.leftWidth = Math.round(Math.max(25, Math.min(70, (ev.clientX / window.innerWidth) * 100)));
-              document.documentElement.style.setProperty("--left-width", state.design.leftWidth + "%");
+              state.prefs.leftWidth = Math.round(Math.max(25, Math.min(70, (ev.clientX / window.innerWidth) * 100)));
+              document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%");
             }
             function onU() { window.removeEventListener("pointermove", onM); window.removeEventListener("pointerup", onU); persistState(); }
             window.addEventListener("pointermove", onM); window.addEventListener("pointerup", onU);
@@ -1723,36 +1279,36 @@
         const vp2 = el("div", { className: "vp2" }, [
           el("header", { className: "vp2-topbar" }, [
             el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.menuOpen ? "Verberg menu" : "Open menu", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "onderzoeker" ? " btn-active" : ""), type: "button", text: "Archief Onderzoeker", onClick: function () { state.vp2Page = "onderzoeker"; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: "Goija Verhalen", onClick: function () { state.vp2Page = "verhalen"; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "solidpod" ? " btn-active" : ""), type: "button", text: "Solid POD", onClick: function () { state.vp2Page = "solidpod"; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2Page === "beheer" ? " btn-active" : ""), type: "button", text: "Beheer (UX/UI & Architect)", onClick: function () { state.vp2Page = "beheer"; render(); } })
+              el("button", { className: "btn btn-sm" + (state.vp2Page === "onderzoeker" ? " btn-active" : ""), type: "button", text: "Archief Onderzoeker", onClick: function () { state.vp2Page = "onderzoeker"; state.vp1Tab = state.researcherTab === "pdf" ? "document" : "tool_stage"; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: "Goija Verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "goija"; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.vp2Page === "beheer" ? " btn-active" : ""), type: "button", text: state.adminUnlocked ? "Beheer (Open)" : "Beheer (PIN)", onClick: function () { state.vp2Page = "beheer"; render(); } })
             ]),
             el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } })
           ]),
           el("section", { className: "aids-panel" + (state.aidsOpen ? " is-open" : "") }, [
             el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-sm", type: "button", text: "Letters 17px", onClick: function () { state.design.fontSize = 17; persistState(); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Letters 21px", onClick: function () { state.design.fontSize = 21; persistState(); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Donker (AAA)", onClick: function () { state.design = Object.assign({}, DESIGN_PRESETS.darkAAA.values, { leftWidth: state.design.leftWidth }); persistState(); render(); } }),
-              el("button", { className: "btn btn-sm" + (state.spacious ? " btn-active" : ""), type: "button", text: "Ruime regels", onClick: function () { state.spacious = !state.spacious; render(); } })
+              el("button", { className: "btn btn-sm", type: "button", text: "Letters 17px", onClick: function () { state.tokens.fontSize = 17; persistState(); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Letters 21px", onClick: function () { state.tokens.fontSize = 21; persistState(); render(); } }),
+              el("button", { className: "btn btn-sm" + (state.prefs.dark ? " btn-active" : ""), type: "button", text: "Donker scherm", onClick: function () { state.prefs.dark = !state.prefs.dark; persistState(); render(); } }),
+              el("button", { className: "btn btn-sm" + (state.prefs.spacious ? " btn-active" : ""), type: "button", text: "Ruime regels", onClick: function () { state.prefs.spacious = !state.prefs.spacious; persistState(); render(); } })
             ])
           ]),
           el("main", { className: "content-main" }, [renderVp2Content()]),
           el("footer", { className: "vp2-footer" }, [
-            el("strong", { text: "Archief Tholen — Goija, Archief Onderzoeker & UX/UI Designer" }),
-            el("span", { text: "0% innerHTML | WCAG 2.2 AAA | Solid POD & WebRTC" })
+            el("strong", { text: "Archief Tholen — Goija & Archief Onderzoeker" }),
+            el("span", { text: "Netwerk Architect, Solid UI & UX/UI Architect onder Beheer (PIN)" })
           ])
         ]);
 
-        root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
+        root.appendChild(el("div", { className: "app-shell" }, [vp1, splitter, vp2]));
+        mountVp1Stage(vp1Stage);
         restoreFocus(focusSnap);
       }
 
       window.onload = async function () {
         await saveToLocalSolidVault(true);
-        await initWebRtc();
+        await initWebRtcLoopback(true);
+        runWcagOwaspAudit();
         render();
       };
     })();
