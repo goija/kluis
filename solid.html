@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archief Tholen — Dual-Viewport, WebRTC DataChannel Zoekmachine &amp; Solid POD</title>
+  <title>Archief Tholen — Solid POD, WebRTC DataChannel Zoekmachine &amp; Volledig CMS Beheer</title>
   <style>
     /* ==========================================================================
        1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN DUAL-VIEWPORT DESIGN SYSTEM
@@ -76,7 +76,7 @@
     body.ruler-on #reading-ruler { display: block; }
 
     /* ==========================================================================
-       2. DUAL-VIEWPORT ARCHITECTUUR (VP1 LINKS + SPLITTER + VP2 RECHTS)
+       2. DUAL-VIEWPORT ARCHITECTUUR
        ========================================================================== */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
 
@@ -98,7 +98,7 @@
       color: #FFFFFF; background: transparent; border: none; padding: 4px 8px; border-radius: 8px; cursor: pointer;
     }
     .vp1-brand:hover { background: rgba(255, 255, 255, 0.14); }
-    .vp1-brand svg { width: var(--logo-height); height: var(--logo-height); flex-shrink: 0; }
+    .vp1-brand svg, .vp1-brand img { height: var(--logo-height); width: auto; max-width: 170px; object-fit: contain; flex-shrink: 0; border-radius: 4px; }
 
     .vp1-tabs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .vp1-tab-btn {
@@ -110,10 +110,7 @@
     .vp1-tab-btn.is-active { background: #FFFFFF; color: #0B3D6B; border-color: #FFFFFF; }
 
     .vp1-stage { position: relative; flex: 1; width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #061E36; }
-    .vp1-hero-img {
-      width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform-origin: 50% 15%;
-      display: block; cursor: zoom-in; transition: transform 0.12s ease-out;
-    }
+    .vp1-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform-origin: 50% 15%; display: block; cursor: zoom-in; transition: transform 0.12s ease-out; }
 
     .vp1-nav-btn {
       position: absolute; top: 50%; transform: translateY(-50%); z-index: 32;
@@ -135,11 +132,21 @@
       background: rgba(7, 40, 71, 0.9); color: #FFFFFF; border: 1.5px solid #A3D1FA;
       border-radius: 999px; padding: 3px 11px; font-size: 0.78rem; font-weight: 800; pointer-events: none;
     }
+    .tv-lower-third {
+      position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 38;
+      background: linear-gradient(90deg, rgba(11, 61, 107, 0.96) 0%, rgba(20, 82, 138, 0.92) 100%);
+      color: #FFFFFF; border-left: 8px solid #A31C1C; border-radius: 0 10px 10px 0;
+      padding: 12px 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
 
     .vp1-scroll-panel { position: absolute; inset: 0; overflow-y: auto; background: var(--surface); color: var(--text); display: flex; flex-direction: column; }
     .vp1-shop-hero { background: linear-gradient(135deg, #061E36 0%, #0B3D6B 60%, #14528A 100%); color: #FFFFFF; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
     .vp1-book-cover { width: min(195px, 55%); max-height: 250px; object-fit: contain; background: #061E36; border: 3px solid #FFFFFF; border-radius: var(--radius); cursor: zoom-in; transition: transform 0.12s ease-out; }
     .vp1-body-pad { padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .vp1-scan-bar { background: rgba(7, 40, 71, 0.96); color: #FFFFFF; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1.5px solid rgba(163, 209, 250, 0.35); }
+    .vp1-scan-viewport { position: relative; flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; background: #061E36; padding: 14px; min-height: 360px; }
+    .vp1-scan-viewport img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 6px; transition: transform 0.12s ease-out; cursor: zoom-in; }
+    .vp1-pdf-obj { width: 100%; height: 74vh; min-height: 380px; border: none; background: #FFFFFF; display: block; }
 
     /* MENU OVERLAY OVER VIEWPORT 1 */
     .vp1-menu-overlay {
@@ -149,46 +156,32 @@
       display: none; flex-direction: column; overflow-y: auto;
     }
     .vp1-menu-overlay.is-open { display: flex; }
-    .vp1-menu-head {
-      background: var(--brand); color: #FFFFFF; padding: 14px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      position: sticky; top: 0; z-index: 5;
-    }
+    .vp1-menu-head { background: var(--brand); color: #FFFFFF; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 5; }
     [data-theme="dark"] .vp1-menu-head { color: #0E1318; }
     .vp1-menu-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
     .menu-section-lbl { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand); margin-bottom: 6px; display: block; }
     .menu-nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .mode-group { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); }
 
-    .splitter {
-      position: fixed; top: 0; left: var(--left-width); width: 10px; height: 100vh;
-      background: var(--border); cursor: col-resize; touch-action: none; z-index: 35; transform: translateX(-50%);
-    }
+    .splitter { position: fixed; top: 0; left: var(--left-width); width: 10px; height: 100vh; background: var(--border); cursor: col-resize; touch-action: none; z-index: 35; transform: translateX(-50%); }
     .splitter:hover, .splitter:focus-visible { background: var(--accent); }
 
     /* ==========================================================================
-       3. VIEWPORT 2 (RECHTS — CONTENT, ZOEKVAK, SOLID POD & BEHEER)
+       3. VIEWPORT 2 (CONTENT, ZOEKVAK, SOLID POD & BEHEER)
        ========================================================================== */
     .vp2 { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-
+    .kiosk-bar { display: none; background: var(--brand); color: #FFFFFF; padding: 10px 18px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    body.mode-kiosk .kiosk-bar { display: flex; }
     .caption-bar { background: var(--surface-alt); border-bottom: 2px solid var(--brand); padding: 6px 16px; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .caption-bar.hidden { display: none; }
 
-    .vp2-topbar {
-      position: sticky; top: 0; z-index: 28; background: var(--surface); border-bottom: 2px solid var(--border);
-      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
+    .vp2-topbar { position: sticky; top: 0; z-index: 28; background: var(--surface); border-bottom: 2px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 
-    .vp2-search-panel {
-      display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand);
-      padding: 14px 18px; flex-direction: column; gap: 12px;
-    }
+    .vp2-search-panel { display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand); padding: 14px 18px; flex-direction: column; gap: 12px; }
     .vp2-search-panel.is-open { display: flex; }
     .label-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip-btn {
-      min-height: 34px; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
-      border: 1.5px solid var(--brand); background: var(--bg); color: var(--brand);
-    }
+    .chip-btn { min-height: 34px; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; border: 1.5px solid var(--brand); background: var(--bg); color: var(--brand); }
     .chip-btn:hover { background: var(--surface); }
     .chip-btn.is-active { background: var(--brand); color: #FFFFFF; }
     [data-theme="dark"] .chip-btn.is-active { color: #0E1318; }
@@ -232,7 +225,12 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; min-width: 0; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .editor-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
+    @media (max-width: 860px) { .grid-2, .editor-split { grid-template-columns: 1fr; } }
+
+    .editor-toolbar, .paleo-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; background: var(--bg); border: 2px solid var(--border-strong); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; }
+    .editor-toolbar + textarea, .paleo-bar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
+    .editor-preview { background: var(--bg); border: 2px solid var(--brand); border-radius: var(--radius); padding: 14px; min-height: 240px; max-height: 480px; overflow-y: auto; }
 
     input[type="text"], input[type="search"], input[type="password"], input[type="url"], input[type="number"], input[type="email"], select, textarea {
       width: 100%; max-width: 100%; min-height: 42px; padding: 7px 11px; border: 2px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--text);
@@ -240,11 +238,7 @@
     input[type="color"] { width: 52px; height: 42px; padding: 2px; border: 2px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
     input[type="file"] { width: 100%; min-height: 42px; padding: 7px; border: 2px dashed var(--border-strong); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 0.84rem; }
     .form-lbl { display: block; font-weight: 700; font-size: 0.85rem; margin: 8px 0 4px 0; }
-    .code-box {
-      width: 100%; max-height: 290px; overflow: auto; padding: 12px;
-      background: #0E1720; color: #E2EEF8; border: 2px solid var(--brand); border-radius: 8px;
-      white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45;
-    }
+    .code-box { width: 100%; max-height: 290px; overflow: auto; padding: 12px; background: #0E1720; color: #E2EEF8; border: 2px solid var(--brand); border-radius: 8px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; }
 
     .book-card, .photo-card { background: var(--bg); border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
     .book-card.is-selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(20, 82, 138, 0.25); }
@@ -252,28 +246,37 @@
     .book-card-body, .photo-card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
     .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: var(--surface-alt); color: var(--brand); border: 1.5px solid var(--brand); }
+    .pill-live { background: #A31C1C; color: #FFFFFF; border-color: #FFFFFF; }
     .pill-ok { background: var(--ok); color: #FFFFFF; border-color: var(--ok); }
     .pill-danger { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+
+    .vu-meter { width: 100%; height: 16px; background: #121A21; border-radius: 999px; overflow: hidden; border: 2px solid var(--brand); }
+    .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2E9E5B, #E6A100, #C92A2A); transition: width 0.08s linear; }
 
     .vp2-footer { background: var(--surface); border-top: 3px solid var(--brand); padding: 14px 18px; text-align: center; font-size: 0.88rem; color: var(--muted); }
 
     /* Modals & Overlays */
     .modal-overlay { position: fixed; inset: 0; background: rgba(10, 18, 26, 0.84); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.is-open { display: flex; }
-    .modal-box { background: var(--bg); color: var(--text); border: 3px solid var(--brand); border-radius: var(--radius); width: 100%; max-width: 1180px; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; }
+    .modal-overlay.is-fs { padding: 0; }
+    .modal-box { background: var(--bg); color: var(--text); border: 3px solid var(--brand); border-radius: var(--radius); width: 100%; max-width: 1240px; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; }
     .modal-box.is-narrow { max-width: 440px; }
+    .modal-box.is-fullscreen { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; border-radius: 0; border: none; }
     .modal-head { background: var(--brand); color: #FFFFFF; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 5; }
     [data-theme="dark"] .modal-head { color: #0E1318; }
     .modal-head h2 { margin: 0; font-size: 1.12rem; }
     .modal-body { padding: 20px; flex: 1; }
     .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 16px; }
+    .subtabs-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
 
     .toast { position: fixed; bottom: 18px; right: 18px; background: var(--brand); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 700; font-size: 0.9rem; z-index: 120; box-shadow: var(--shadow); display: none; }
     .toast.is-open { display: block; }
 
     .mobile-stage-btn { display: none; }
+    body.mode-kiosk { font-size: 21px; }
+    body.mode-kiosk .btn, body.mode-kiosk .btn-link { min-height: 54px; font-size: 1.02rem; }
+    body.mode-mobile .app-shell, @media (max-width: 900px) { .app-shell { flex-direction: column; } }
     @media (max-width: 900px) {
-      .app-shell { flex-direction: column; }
       .vp1 { position: relative; width: 100%; height: 48vh; min-height: 320px; }
       .vp1.is-hidden-mobile { display: none; }
       .vp1-menu-overlay { width: 100vw; }
@@ -282,7 +285,7 @@
       .mobile-stage-btn { display: inline-flex; }
     }
     @media print {
-      .vp1, .vp1-menu-overlay, .splitter, .vp2-topbar, .vp2-search-panel, .aids-panel, .caption-bar, .vp2-footer, .modal-overlay, #reading-ruler, .no-print { display: none !important; }
+      .vp1, .vp1-menu-overlay, .splitter, .vp2-topbar, .vp2-search-panel, .aids-panel, .kiosk-bar, .caption-bar, .vp2-footer, .modal-overlay, #reading-ruler, .no-print { display: none !important; }
       .vp2 { margin-left: 0 !important; width: 100% !important; }
     }
   </style>
@@ -297,11 +300,12 @@
       "use strict";
 
       /* ========================================================================
-         1. VEILIGE DOM-HULPFUNCTIES & CRYPTO (GEEN innerHTML / GEEN eval)
+         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & EXPORTS (GEEN innerHTML / eval)
          ======================================================================== */
       const TAB_ID = "tab-" + Math.random().toString(36).slice(2, 10);
-      const STORAGE_KEY = "archief_tholen_webrtc_solid_v1";
+      const STORAGE_KEY = "archief_tholen_solid_cms_v2";
       const SOLID_VAULT_KEY = "archief_tholen_solid_pod_vault_ttl";
+      const DB_NAME = "ArchiefTholenSolidCMS_v2";
 
       function el(tag, attrs, children) {
         const node = document.createElement(tag);
@@ -327,18 +331,17 @@
       function clearNode(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
       function clean(s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
       function euro(n) { return "EUR " + Number(n || 0).toFixed(2).replace(".", ","); }
-      function isSafeUrl(u) { return /^(https?:\/\/|data:image\/|blob:)/i.test(String(u || "").trim()); }
+      function isSafeUrl(u) { return /^(https?:\/\/|data:image\/|data:application\/pdf|blob:)/i.test(String(u || "").trim()); }
+
+      const appCleanups = [], stageCleanups = [];
+      function cleanupList(list) { while (list.length) { try { list.pop()(); } catch (e) {} } }
 
       function captureFocus() {
         const ae = document.activeElement;
         if (!ae || !ae.getAttribute) return null;
         const fid = ae.getAttribute("data-focus-id");
         if (!fid) return null;
-        return {
-          id: fid,
-          start: typeof ae.selectionStart === "number" ? ae.selectionStart : null,
-          end: typeof ae.selectionEnd === "number" ? ae.selectionEnd : null
-        };
+        return { id: fid, start: typeof ae.selectionStart === "number" ? ae.selectionStart : null, end: typeof ae.selectionEnd === "number" ? ae.selectionEnd : null };
       }
       function restoreFocus(info) {
         if (!info || !info.id) return;
@@ -346,9 +349,7 @@
         if (!target) return;
         try {
           target.focus({ preventScroll: true });
-          if (info.start !== null && typeof target.setSelectionRange === "function") {
-            target.setSelectionRange(info.start, info.end !== null ? info.end : info.start);
-          }
+          if (info.start !== null && typeof target.setSelectionRange === "function") target.setSelectionRange(info.start, info.end !== null ? info.end : info.start);
         } catch (e) {}
       }
 
@@ -367,32 +368,119 @@
       function copyToClipboard(text) {
         const ta = el("textarea", { style: "position:fixed; left:-9999px;" }, text);
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); }
-        catch (e) { showToast("Kopiëren niet gelukt."); }
+        try { document.execCommand("copy"); showToast("Gekopieerd naar klembord."); } catch (e) { showToast("Kopiëren niet gelukt."); }
         document.body.removeChild(ta);
       }
 
       function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+        const blob = content instanceof Blob ? content : new Blob([content], { type: mime || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = el("a", { href: url, download: filename });
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
+      function exportCsv(filename, headers, rows) {
+        function cell(v) { return '"' + String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"'; }
+        downloadFile(filename, "\uFEFF" + [headers.map(cell).join(";")].concat(rows.map(function (r) { return r.map(cell).join(";"); })).join("\r\n"), "text/csv;charset=utf-8");
+        showToast("CSV geëxporteerd: " + filename);
+      }
+
+      function hexToRgb(hex) {
+        const m = String(hex || "").trim().match(/^#?([0-9a-f]{6})$/i);
+        if (!m) return { r: 0, g: 0, b: 0 };
+        const n = parseInt(m[1], 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function relLum(hex) {
+        const c = hexToRgb(hex);
+        const a = [c.r, c.g, c.b].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+      }
+      function contrastRatio(h1, h2) {
+        const l1 = relLum(h1), l2 = relLum(h2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
       let toastTimer = null;
       function showToast(msg) {
-        const t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.add("is-open");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3200);
+        const t = document.getElementById("toast"); if (!t) return;
+        t.textContent = msg; t.classList.add("is-open");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3200);
       }
 
       /* ========================================================================
-         2. TEKSTPARSER & VECTOR SVG (ARCHIEF THOLEN SCHILD + OMSLAGEN)
+         2. INDEXEDDB MEDIA & VECTOR SVG / PDF 1.4
          ======================================================================== */
+      let mediaDb = null;
+      function openMediaDb() {
+        return new Promise(function (resolve) {
+          if (!("indexedDB" in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              ["covers", "fotos", "story_files"].forEach(function (st) { if (!db.objectStoreNames.contains(st)) db.createObjectStore(st, { keyPath: "id" }); });
+            };
+            req.onsuccess = function (e) { mediaDb = e.target.result; resolve(mediaDb); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+      function dbGetAll(store) {
+        return new Promise(function (resolve) {
+          if (!mediaDb) return resolve([]);
+          try { const r = mediaDb.transaction(store, "readonly").objectStore(store).getAll(); r.onsuccess = function () { resolve(r.result || []); }; r.onerror = function () { resolve([]); }; }
+          catch (e) { resolve([]); }
+        });
+      }
+      function dbPut(store, obj) {
+        return new Promise(function (resolve) {
+          if (!mediaDb) return resolve(false);
+          try { const tx = mediaDb.transaction(store, "readwrite"); tx.objectStore(store).put(obj); tx.oncomplete = function () { resolve(true); }; tx.onerror = function () { resolve(false); }; }
+          catch (e) { resolve(false); }
+        });
+      }
+      function dbDelete(store, id) {
+        return new Promise(function (resolve) {
+          if (!mediaDb) return resolve(false);
+          try { const tx = mediaDb.transaction(store, "readwrite"); tx.objectStore(store).delete(id); tx.oncomplete = function () { resolve(true); }; tx.onerror = function () { resolve(false); }; }
+          catch (e) { resolve(false); }
+        });
+      }
+      function getSafeMediaSrc(item, scope) {
+        if (!item) return "";
+        if (item.blob instanceof Blob) {
+          const u = URL.createObjectURL(item.blob);
+          (scope === "stage" ? stageCleanups : appCleanups).push(function () { URL.revokeObjectURL(u); });
+          return u;
+        }
+        if (item.dataUrl && isSafeUrl(item.dataUrl)) return item.dataUrl;
+        return "";
+      }
+
+      function buildArchivePdfBlob(code, title, org, period, bodyText) {
+        function pdfEsc(str) { return String(str || "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+        const lines = ["ARCHIEF THOLEN - OFFICIEEL DOCUMENT", "Code: " + (code || "-"), "Titel: " + (title || "-"), "Instelling: " + (org || "Gemeentearchief Tholen") + " | Periode: " + (period || "-"), "------------------------------------------------------------------------", ""].concat(String(bodyText || "").split(/\r?\n/).slice(0, 42));
+        let stream = "BT\n/F1 11 Tf\n48 790 Td\n15 TL\n";
+        lines.forEach(function (ln, i) { stream += (i === 0 ? "" : "T* ") + "(" + pdfEsc(ln.slice(0, 86)) + ") Tj\n"; });
+        stream += "ET\n";
+        const objs = [
+          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+          "2 0 obj\n<< /Type /Pages /Kids [4 0 R] /Count 1 >>\nendobj\n",
+          "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+          "4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+          "5 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream\nendobj\n"
+        ];
+        let pdf = "%PDF-1.4\n", offs = [0];
+        objs.forEach(function (o) { offs.push(pdf.length); pdf += o; });
+        const xref = pdf.length;
+        pdf += "xref\n0 6\n0000000000 65535 f \n";
+        for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+        pdf += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+        return new Blob([pdf], { type: "application/pdf" });
+      }
+
       function renderFormattedInline(text) {
         const nodes = [], str = String(text || "");
         const tokenRe = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g;
@@ -434,9 +522,7 @@
       }
 
       function makeArchivalSvg(title, sub, year) {
-        const t = clean(title).slice(0, 34).replace(/[&<>"]/g, "");
-        const s = clean(sub).slice(0, 40).replace(/[&<>"]/g, "");
-        const y = clean(year).slice(0, 20).replace(/[&<>"]/g, "");
+        const t = clean(title).slice(0, 34).replace(/[&<>"]/g, ""), s = clean(sub).slice(0, 40).replace(/[&<>"]/g, ""), y = clean(year).slice(0, 20).replace(/[&<>"]/g, "");
         const svg =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">' +
           '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#061E36"/><stop offset="55%" stop-color="#0B3D6B"/><stop offset="100%" stop-color="#14528A"/></linearGradient></defs>' +
@@ -457,43 +543,64 @@
           ["path", { d: "M6 6 H58 V36 C58 51 44 60 32 64 C20 60 6 51 6 36 Z", fill: "#0B3D6B", stroke: "#A3D1FA", "stroke-width": "3.5" }],
           ["rect", { x: "21", y: "22", width: "22", height: "22", rx: "2", fill: "#FFFFFF" }],
           ["path", { d: "M27 44 V34 A5 5 0 0 1 37 34 V44 Z", fill: "#0B3D6B" }]
-        ].forEach(function (it) {
-          const n = document.createElementNS(ns, it[0]);
-          Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); });
-          svg.appendChild(n);
-        });
+        ].forEach(function (it) { const n = document.createElementNS(ns, it[0]); Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); }); svg.appendChild(n); });
         return svg;
       }
 
+      function createSiteLogoNode() {
+        const c = state.covers["site:logo"];
+        if (c) { const u = getSafeMediaSrc(c, "app"); if (u) return el("img", { src: u, alt: state.profile.siteTitle }); }
+        return createTholenLogoSvg();
+      }
+
       /* ========================================================================
-         3. INITIALE DATA (6 DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN, DESIGN TOKENS)
+         3. INITIALE DATA (6 ROLLEN, 6 DOSSIERS, 6 BOEKEN, 4 ABONNEMENTEN, SCRAPER)
          ======================================================================== */
+      const ROLES = {
+        admin:        { name: "Beheerder (Admin)",       perms: ["solid", "verhalen", "archief", "winkel", "layout", "interactie", "it"] },
+        archivaris:   { name: "Archivaris",              perms: ["solid", "verhalen", "archief"] },
+        winkel:       { name: "Winkelbeheerder",         perms: ["winkel"] },
+        ui_designer:  { name: "UI/UX Designer (Expert)", perms: ["solid", "layout", "interactie"] },
+        it:           { name: "IT-Beheerder & TV",       perms: ["solid", "it", "layout", "interactie"] },
+        vrijwilliger: { name: "Vrijwilliger",            perms: ["verhalen"] }
+      };
+
       const DEFAULT_DESIGN = {
         brand: "#0B3D6B", accent: "#14528A", bg: "#FFFFFF", surface: "#F5F3EE", text: "#111921",
         radius: "10px", btnRadius: "10px", btnBorderWidth: "2px", btnHeight: "42px",
-        btnTransform: "none", btnWeight: "700", contentMaxWidth: "100%",
-        cardTopBorder: "4px", logoHeight: 52
+        btnTransform: "none", btnWeight: "700", contentMaxWidth: "100%", cardTopBorder: "4px", logoHeight: 52
       };
 
       const DEFAULT_MENU_ITEMS = [
-        { id: "home",         label: "Home",             active: true },
-        { id: "zoekenLabels", label: "Zoeken en Labels", active: true },
-        { id: "zoekmachine",  label: "Zoekmachine P2P",  active: true },
-        { id: "solidpod",     label: "Solid POD Kluis",  active: true },
-        { id: "winkel",       label: "Winkel en Kassa",  active: true },
-        { id: "notities",     label: "Notities",         active: true },
-        { id: "fotoalbum",    label: "Fotoalbum",        active: true },
-        { id: "leeshulp",     label: "Leeshulp",         active: true },
-        { id: "afdrukken",    label: "Afdrukken",        active: true }
+        { id: "home",         label: "Home",                     active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "zoekenLabels", label: "Zoeken en Labels",         active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "zoekmachine",  label: "Zoekmachine P2P",          active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "solidpod",     label: "Solid POD Kluis",          active: true, desktop: true, mobile: true, kiosk: false },
+        { id: "transcriptie", label: "Bestanden en Transcriptie",active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "winkel",       label: "Winkel en Kassa",          active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "taalstaat",    label: "De Taalstaat",             active: true, desktop: true, mobile: true, kiosk: false },
+        { id: "notities",     label: "Notities",                 active: true, desktop: true, mobile: true, kiosk: false },
+        { id: "fotoalbum",    label: "Fotoalbum",                active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "leeshulp",     label: "Leeshulp",                 active: true, desktop: true, mobile: true, kiosk: true },
+        { id: "afdrukken",    label: "Afdrukken",                active: true, desktop: true, mobile: false, kiosk: false }
+      ];
+
+      const PRELOADED_SCRAPER_LINKS = [
+        { title: "Steenbergen - Inleiding en Stadsgeschiedenis", url: "https://www.hanleune.nl/steenbergen", source: "hanleune.nl/steenbergen" },
+        { title: "Commandeurs van Steenbergen (1602-1795)", url: "https://www.hanleune.nl/steenbergen#commandeurs", source: "hanleune.nl/steenbergen" },
+        { title: "Inhuldiging van prins Philips Willem te Steenbergen (1609)", url: "https://www.hanleune.nl/steenbergen#philips-willem-1609", source: "hanleune.nl/steenbergen" },
+        { title: "Bergen op Zoom - Overzicht historische artikelen", url: "https://www.hanleune.nl/bergen-op-zoom", source: "hanleune.nl/bergen-op-zoom" },
+        { title: "De Linie Bergen op Zoom - Steenbergen", url: "https://www.hanleune.nl/bergen-op-zoom#linie", source: "hanleune.nl/bergen-op-zoom" },
+        { title: "Markiezen van Bergen op Zoom", url: "https://www.hanleune.nl/bergen-op-zoom#markiezen", source: "hanleune.nl/bergen-op-zoom" }
       ];
 
       const INITIAL_STORIES = [
-        { id: "philips-willem-steenbergen-1609", title: "De Blijde Inkomst van een verloren zoon: Prins Philips Willem in Steenbergen", code: "WBA-ST-1609", org: "West-Brabants Archief / Gemeentearchief Tholen", period: "1609 - 1618", region: "Steenbergen en Brabant/Zeeland", labels: ["1609", "Steenbergen", "Oranje-Nassau"], lead: "In het voorjaar van 1609 maakte Steenbergen zich op voor een historisch bezoek: Prins Philips Willem van Nassau werd er feestelijk ingehuldigd als heer van de stad.", body: "Hoewel **Philips Willem** de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen ontvoerd naar Spanje. Pas in 1596 kwam hij *na achtentwintig jaar ballingschap* vrij.\n\n> \"De stad Steenbergen bewees haar trouw met een schenking van 1.500 gulden.\"\n\n## Loyaliteit en ontvangst in 1609\n\n- Verblijf aan de __Damstraat__ (nu Kaaistraat 42)\n- Zie ook [West-Brabants Archief](https://westbrabantsarchief.nl/)." },
-        { id: "verdrag-antwerpen-1609", title: "Verdrag van Antwerpen (1609) en Toneelspel op de Dam", code: "RP-P-OB-68.269", org: "Rijksmuseum / Universiteit Leiden", period: "9 april - 5 mei 1609", region: "Antwerpen en Amsterdam", labels: ["1609", "Bestand", "Toneel"], lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend.", body: "Rederijkerskamer De Eglentier voerde op 5 mei 1609 tien vertoningen op met verzen van **P.C. Hooft**." },
-        { id: "tholen-bout-vrijberghe-turcq-1702", title: "Thoolse families: Bout, Van Vrijberghe, Turcq en de opstand van 1702", code: "NL-TlnGAT-FAM", org: "Gemeentearchief Tholen", period: "1662 - 1748", region: "Tholen en Middelburg", labels: ["Tholen", "1702", "Families"], lead: "In Tholen verbonden de regentenfamilies Van Vrijberghe en Turcq zich via huwelijken, terwijl de familie Bout zich in 1702 roerde.", body: "In 1674-1676 voerde herbergier Bastiaen Dircksz Bout een conflict met burgemeester Johan L. van Vrijberghe.\n\n## De opstand van 1702\n\nIn de nacht van 20 op 21 juni 1702 volgde de Slag in de Dalemsestraat." },
-        { id: "la-tour-auvergne-brederode", title: "Huis La Tour d'Auvergne en Huis Brederode (1445-1728)", code: "NL-HaNA-3.20.07", org: "Nationaal Archief", period: "1445 - 1728", region: "Bergen op Zoom, Vianen en Kloetinge", labels: ["Adel", "Brederode", "Bergen op Zoom"], lead: "Het huis La Tour d'Auvergne kruist de Nederlandse adel als markiezen van Bergen op Zoom.", body: "In 1700 kreeg de herbedijkte polder bij Halsteren de naam **Auvergnepolder**." },
-        { id: "matelieff-zeeland-tholen-1609", title: "Cornelis Matelieff de Jonge en Zeeland/Tholen in 1609", code: "NL-TlnGAT-195", org: "Gemeentearchief Tholen / Nationaal Archief", period: "1605 - 1611", region: "Zuidoost-Azië, Tholen en Vossemeer", labels: ["VOC", "1609", "Tholen"], lead: "In mei 1605 vertrok Cornelis Matelieff de Jonge met elf VOC-schepen naar Azië.", body: "In 1609 bewaart het archief van Oud- en Nieuw-Vossemeer (**NL-TlnGAT-195**) de stukken over de bedijking van De Heen." },
-        { id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002", org: "Gemeentearchief Tholen", period: "1330 - 1935", region: "Stad en eiland Tholen", labels: ["Tholen", "Rechtspraak"], lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330-1935), met transporten en plechten.", body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen." }
+        { id: "philips-willem-steenbergen-1609", title: "De Blijde Inkomst van een verloren zoon: Prins Philips Willem in Steenbergen", code: "WBA-ST-1609", org: "West-Brabants Archief / Gemeentearchief Tholen", period: "1609 - 1618", region: "Steenbergen en Brabant/Zeeland", labels: ["1609", "Steenbergen", "Oranje-Nassau"], transcription: "Extract uyt de Stadsrekeninghe van Steenbergen, anno 1609...", lead: "In het voorjaar van 1609 maakte Steenbergen zich op voor een historisch bezoek: Prins Philips Willem van Nassau werd er feestelijk ingehuldigd als heer van de stad.", body: "Hoewel **Philips Willem** de titel al sinds 1584 droeg, was hij in 1568 als dertienjarige jongen ontvoerd naar Spanje. Pas in 1596 kwam hij *na achtentwintig jaar ballingschap* vrij.\n\n> \"De stad Steenbergen bewees haar trouw met een schenking van 1.500 gulden.\"\n\n## Loyaliteit en ontvangst in 1609\n\n- Verblijf aan de __Damstraat__ (nu Kaaistraat 42)\n- Zie ook [West-Brabants Archief](https://westbrabantsarchief.nl/)." },
+        { id: "verdrag-antwerpen-1609", title: "Verdrag van Antwerpen (1609) en Toneelspel op de Dam", code: "RP-P-OB-68.269", org: "Rijksmuseum / Universiteit Leiden", period: "9 april - 5 mei 1609", region: "Antwerpen en Amsterdam", labels: ["1609", "Bestand", "Toneel"], transcription: "", lead: "Op 9 april 1609 werd in Antwerpen het Twaalfjarig Bestand ondertekend.", body: "Rederijkerskamer De Eglentier voerde op 5 mei 1609 tien vertoningen op met verzen van **P.C. Hooft**." },
+        { id: "tholen-bout-vrijberghe-turcq-1702", title: "Thoolse families: Bout, Van Vrijberghe, Turcq en de opstand van 1702", code: "NL-TlnGAT-FAM", org: "Gemeentearchief Tholen", period: "1662 - 1748", region: "Tholen en Middelburg", labels: ["Tholen", "1702", "Families"], transcription: "Vierschaerboek Tholen, 21 juni 1702...", lead: "In Tholen verbonden de regentenfamilies Van Vrijberghe en Turcq zich via huwelijken, terwijl de familie Bout zich in 1702 roerde.", body: "In 1674-1676 voerde herbergier Bastiaen Dircksz Bout een conflict met burgemeester Johan L. van Vrijberghe.\n\n## De opstand van 1702\n\nIn de nacht van 20 op 21 juni 1702 volgde de Slag in de Dalemsestraat." },
+        { id: "la-tour-auvergne-brederode", title: "Huis La Tour d'Auvergne en Huis Brederode (1445-1728)", code: "NL-HaNA-3.20.07", org: "Nationaal Archief", period: "1445 - 1728", region: "Bergen op Zoom, Vianen en Kloetinge", labels: ["Adel", "Brederode", "Bergen op Zoom"], transcription: "", lead: "Het huis La Tour d'Auvergne kruist de Nederlandse adel als markiezen van Bergen op Zoom.", body: "In 1700 kreeg de herbedijkte polder bij Halsteren de naam **Auvergnepolder**." },
+        { id: "matelieff-zeeland-tholen-1609", title: "Cornelis Matelieff de Jonge en Zeeland/Tholen in 1609", code: "NL-TlnGAT-195", org: "Gemeentearchief Tholen / Nationaal Archief", period: "1605 - 1611", region: "Zuidoost-Azië, Tholen en Vossemeer", labels: ["VOC", "1609", "Tholen"], transcription: "", lead: "In mei 1605 vertrok Cornelis Matelieff de Jonge met elf VOC-schepen naar Azië.", body: "In 1609 bewaart het archief van Oud- en Nieuw-Vossemeer (**NL-TlnGAT-195**) de stukken over de bedijking van De Heen." },
+        { id: "tholen-002", title: "Stad en gemeente Tholen (002)", code: "NL-TlnGAT-002", org: "Gemeentearchief Tholen", period: "1330 - 1935", region: "Stad en eiland Tholen", labels: ["Tholen", "Rechtspraak"], transcription: "Register van Transporten ende Plechten, stad Tholen, folio 14r...", lead: "Het oudste en belangrijkste archief van de stad en gemeente Tholen (1330-1935), met transporten en plechten.", body: "Dit kernarchief vormt de ruggengraat voor historisch en genealogisch onderzoek op het eiland Tholen." }
       ];
 
       const INITIAL_BOOKS = [
@@ -505,178 +612,120 @@
         { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) met Kaartenset", author: "Archivaris Tholen", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW)." }
       ];
 
+      const INITIAL_PLANS = [
+        { id: "plan-gratis", name: "Gratis Meelezer", price: 0, period: "altijd gratis", active: true, perks: "Toegang tot hoofdartikelen en radio." },
+        { id: "plan-maand", name: "Kringlid Maand", price: 4.50, period: "per maand", active: true, perks: "Alle historische dossiers, archiefbronnen en podcast." },
+        { id: "plan-jaar", name: "Kringlid Jaar", price: 42.00, period: "per jaar", active: true, perks: "Inclusief het boek 'De Blijde Inkomst (1609)' cadeau." },
+        { id: "plan-kring", name: "Historische Kring / Instelling", price: 125.00, period: "per jaar", active: true, perks: "Groepslicentie voor besturen, onderzoekers en kringen." }
+      ];
+
+      const INITIAL_DISCOUNTS = [{ code: "KRING1609", percent: 10, active: true }, { code: "THOLEN2026", percent: 15, active: true }];
+      const INITIAL_ORDERS = [{ id: "AT-160901", date: "12-12-2026, 14:22", customer: "M. van der Meer (Steenbergen)", method: "W3C Payment Request API", status: "Betaald", trackTrace: "3STHOLEN001609", stockDeducted: true, restocked: false, items: [{ type: "book", id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", qty: 1, price: 24.95, vat: 9 }], totals: { count: 1, subtotal: 24.95, discount: 0, shipping: 4.95, total: 29.90, btw9: 2.06, btw21: 0.86 } }];
+
       function loadSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } }
       const saved = loadSaved() || {};
 
       const state = {
         stories: Array.isArray(saved.stories) && saved.stories.length ? saved.stories : JSON.parse(JSON.stringify(INITIAL_STORIES)),
         books: Array.isArray(saved.books) && saved.books.length ? saved.books : JSON.parse(JSON.stringify(INITIAL_BOOKS)),
-        orders: Array.isArray(saved.orders) ? saved.orders : [],
+        plans: Array.isArray(saved.plans) && saved.plans.length ? saved.plans : JSON.parse(JSON.stringify(INITIAL_PLANS)),
+        discounts: Array.isArray(saved.discounts) && saved.discounts.length ? saved.discounts : JSON.parse(JSON.stringify(INITIAL_DISCOUNTS)),
+        orders: Array.isArray(saved.orders) && saved.orders.length ? saved.orders : JSON.parse(JSON.stringify(INITIAL_ORDERS)),
         notes: Array.isArray(saved.notes) ? saved.notes : [{ id: "n-1", title: "Onderzoek Steenbergen 1609", text: "Controleer gemeenterekeningen Damstraat en verblijf Prins Philips Willem.", date: "13-12-2026" }],
-        photos: Array.isArray(saved.photos) ? saved.photos : [],
-        profile: Object.assign({ siteTitle: "Archief Tholen", tagline: "Dual-Viewport, WebRTC DataChannel & Solid POD" }, saved.profile || {}),
+        scraperLinks: Array.isArray(saved.scraperLinks) && saved.scraperLinks.length ? saved.scraperLinks : JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)),
+        scraperUrl: "https://www.hanleune.nl/steenbergen",
+        scraperFilter: "", scraperHtmlPaste: "", scraperStatus: "Vooraf geladen bronnenindex voor Steenbergen en Bergen op Zoom gereed.",
+        taalstaat: Object.assign({ enabled: true, title: "NPO Radio 1 - De Taalstaat: Jean-Marc van Tol (12 dec 2026)", url: "https://www.nporadio1.nl/fragmenten/de-taalstaat/01a269ea-fc4c-72f6-8764-74abd253eb6b/2026-12-12-jean-marc-van-tol", streamUrl: "https://icecast.omroep.nl/radio1-bb-mp3", notes: "" }, saved.taalstaat || {}),
+        profile: Object.assign({ siteTitle: "Archief Tholen", tagline: "Solid POD, WebRTC DataChannel & Volledig CMS" }, saved.profile || {}),
         design: Object.assign({}, DEFAULT_DESIGN, saved.design || {}),
+        shopConfig: Object.assign({ iban: "NL42INGB0001609702", shippingCost: 4.95, freeShippingThreshold: 40.00, w3cPaymentEnabled: true }, saved.shopConfig || {}),
         menuItems: Array.isArray(saved.menuItems) && saved.menuItems.length ? saved.menuItems : JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS)),
-        prefs: Object.assign({ leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true }, saved.prefs || {}),
-        solid: Object.assign({
-          podUrl: "http://localhost:3000/archief-tholen/state.ttl",
-          webId: "https://tholen.solidcommunity.net/profile/card#me",
-          lastSync: "Nog niet gesynchroniseerd",
-          lastHash: "-",
-          status: "Lokale Solid POD-kluis gereed"
-        }, saved.solid || {}),
+        prefs: Object.assign({ viewMode: "desktop", leftWidth: 48, dark: false, fontSize: "18px", spacious: false, ruler: false, captionBar: true, kioskTimeoutSec: 180, menuStartOpen: false }, saved.prefs || {}),
+        solid: Object.assign({ podUrl: "http://localhost:3000/archief-tholen/state.ttl", webId: "https://tholen.solidcommunity.net/profile/card#me", lastSync: "Nog niet gesynchroniseerd", lastHash: "-", status: "Lokale Solid POD-kluis gereed" }, saved.solid || {}),
         cart: Array.isArray(saved.cart) ? saved.cart : [],
-        checkout: { name: "", email: "", delivery: "bezorgen" },
-        menuOpen: false,
-        vp2SearchOpen: false,
-        searchOverlayOpen: false,
-        searchQuery: "",
-        searchLabel: "",
-        searchCat: "alles",
-        fuzzyDistance: 1,
-        searchResults: [],
-        searchLatencyMs: 0,
-        mobileStageHidden: false,
-        vpFullscreen: false,
-        vp1Tab: "omslag",
-        vp2Page: "verhalen",
-        currentStoryIdx: 0,
-        heroZoom: 1,
-        selectedBookId: INITIAL_BOOKS[0].id,
-        aidsOpen: false,
-        pinModalOpen: false,
-        cmsUnlocked: false,
-        cmsOpen: false,
-        cmsTab: "solid",
-        pinHash: saved.pinHash || ""
+        checkout: Object.assign({ name: "", email: "", delivery: "bezorgen" }, saved.checkout || {}),
+        activeDiscountCode: "", appliedDiscount: null,
+        covers: {}, photos: [], storyFiles: [], activeDocId: null, scanZoom: 1, scanRotate: 0,
+        tvLive: { active: false, onVp1: false, lowerThirdVisible: true, lowerThirdTitle: "TV Tholen - Live vanuit het Gemeentearchief", lowerThirdSub: "Erfgoed en actuele uitzendingen" },
+        menuOpen: false, vp2SearchOpen: false, searchOverlayOpen: false,
+        searchQuery: "", searchLabel: "", searchCat: "alles", fuzzyDistance: 1, searchResults: [], searchLatencyMs: 0,
+        mobileStageHidden: false, vpFullscreen: false, vp1Tab: "omslag", vp2Page: "verhalen",
+        storyEditorOpen: false, currentStoryIdx: 0, heroZoom: 1, selectedBookId: INITIAL_BOOKS[0].id, aidsOpen: false,
+        rolePinHashes: (saved.rolePinHashes && typeof saved.rolePinHashes === "object") ? saved.rolePinHashes : {},
+        activeRole: "admin", pendingPinAction: null, pinModalOpen: false, cmsUnlocked: false, cmsOpen: false, cmsFullscreen: false, flushConfirmOpen: false,
+        cmsTab: "solid", shopSubTab: "overzicht", layoutSubTab: "tokens", cmsEditingStoryId: null, cmsEditingBookId: null,
+        pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*", pdfStatus: ""
       };
 
-      /* ========================================================================
-         4. SOLID POD SERIALISATIE (RDF/TURTLE .ttl & .acl) + LAYOUT-PERSISTENTIE
-         ======================================================================== */
-      function escTtl(s) {
-        return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
+            orders: state.orders, notes: state.notes, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
+            profile: state.profile, design: state.design, shopConfig: state.shopConfig, menuItems: state.menuItems,
+            prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout, rolePinHashes: state.rolePinHashes
+          }));
+        } catch (e) {}
       }
 
+      /* ========================================================================
+         4. SOLID POD SERIALISATIE (RDF/TURTLE .ttl & .acl)
+         ======================================================================== */
+      function escTtl(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n"); }
+      function buildOrderTurtle(o) {
+        return ["@prefix schema: <https://schema.org/> .", "<urn:order:" + encodeURIComponent(o.id) + '> a schema:Order ; schema:orderNumber "' + escTtl(o.id) + '" ; schema:customer "' + escTtl(o.customer) + '" ; schema:orderStatus "' + escTtl(o.status || "Betaald") + '" ; schema:price "' + Number((o.totals && o.totals.total) || 0).toFixed(2) + '" ; schema:priceCurrency "EUR" .'].join("\n");
+      }
       function buildSolidPodTurtle() {
-        const d = state.design;
-        const p = state.prefs;
+        const d = state.design, p = state.prefs;
         const lines = [
           "@prefix schema: <https://schema.org/> .",
           "@prefix dcterms: <http://purl.org/dc/terms/> .",
           "@prefix ui: <https://archieftholen.nl/ns/ui#> .",
-          "@prefix goija: <https://goija.nl/ns/core#> .",
           "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
           "",
           "# === 1. APPLICATIE & LAYOUT-CONFIGURATIE (SOLID POD STATE) ===",
           "<#layoutConfig> a ui:DualViewportLayout ;",
           '  schema:name "' + escTtl(state.profile.siteTitle) + '"@nl ;',
-          '  ui:leftWidthPercent ' + Number(p.leftWidth || 48) + " ;",
-          '  ui:darkTheme ' + (p.dark ? "true" : "false") + " ;",
+          "  ui:leftWidthPercent " + Number(p.leftWidth || 48) + " ;",
+          "  ui:darkTheme " + (p.dark ? "true" : "false") + " ;",
           '  ui:fontSizeBase "' + escTtl(p.fontSize || "18px") + '" ;',
-          '  ui:readingSpacious ' + (p.spacious ? "true" : "false") + " ;",
-          '  ui:readingRuler ' + (p.ruler ? "true" : "false") + " ;",
+          "  ui:readingSpacious " + (p.spacious ? "true" : "false") + " ;",
+          "  ui:readingRuler " + (p.ruler ? "true" : "false") + " ;",
           '  ui:brandColor "' + escTtl(d.brand) + '" ;',
           '  ui:accentColor "' + escTtl(d.accent) + '" ;',
           '  ui:bgColor "' + escTtl(d.bg) + '" ;',
-          '  ui:surfaceColor "' + escTtl(d.surface) + '" ;',
           '  ui:textColor "' + escTtl(d.text) + '" ;',
           '  ui:btnRadius "' + escTtl(d.btnRadius) + '" ;',
-          '  ui:activeMenuItems "' + escTtl(state.menuItems.filter(function (m) { return m.active; }).map(function (m) { return m.id; }).join(",")) + '" ;',
           '  dcterms:modified "' + new Date().toISOString() + '"^^xsd:dateTime .',
-          "",
-          "# === 2. ARCHIEFDOSSIERS ==="
+          "", "# === 2. ARCHIEFDOSSIERS ==="
         ];
-
         state.stories.forEach(function (s) {
-          lines.push(
-            "<#story-" + encodeURIComponent(s.id) + "> a schema:Article ;",
-            '  dcterms:identifier "' + escTtl(s.code) + '" ;',
-            '  schema:headline "' + escTtl(s.title) + '"@nl ;',
-            '  dcterms:temporal "' + escTtl(s.period) + '" ;',
-            '  schema:keywords "' + escTtl((s.labels || []).join(", ")) + '" .'
-          );
+          lines.push("<#story-" + encodeURIComponent(s.id) + '> a schema:Article ; dcterms:identifier "' + escTtl(s.code) + '" ; schema:headline "' + escTtl(s.title) + '"@nl ; schema:keywords "' + escTtl((s.labels || []).join(", ")) + '" .');
         });
-
         lines.push("", "# === 3. NOTITIES ===");
         state.notes.forEach(function (n) {
-          lines.push(
-            "<#note-" + encodeURIComponent(n.id) + "> a schema:NoteDigitalDocument ;",
-            '  schema:name "' + escTtl(n.title) + '"@nl ;',
-            '  schema:text "' + escTtl(n.text) + '"@nl ;',
-            '  dcterms:date "' + escTtl(n.date) + '" .'
-          );
+          lines.push("<#note-" + encodeURIComponent(n.id) + '> a schema:NoteDigitalDocument ; schema:name "' + escTtl(n.title) + '"@nl ; schema:text "' + escTtl(n.text) + '"@nl .');
         });
-
         lines.push("", "# === 4. BESTELLINGEN ===");
-        state.orders.forEach(function (o) {
-          lines.push(
-            "<#order-" + encodeURIComponent(o.id) + "> a schema:Order ;",
-            '  schema:orderNumber "' + escTtl(o.id) + '" ;',
-            '  schema:customer "' + escTtl(o.customer) + '" ;',
-            '  schema:price "' + Number(o.total || 0).toFixed(2) + '" ;',
-            '  schema:priceCurrency "EUR" .'
-          );
-        });
-
+        state.orders.forEach(function (o) { lines.push(buildOrderTurtle(o)); });
         return lines.join("\n");
       }
 
       function buildSolidPodAcl() {
-        return [
-          "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
-          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
-          "",
-          "<#owner>",
-          "  a acl:Authorization ;",
-          "  acl:agent <" + escTtl(state.solid.webId) + "> ;",
-          "  acl:accessTo <state.ttl> ;",
-          "  acl:mode acl:Read, acl:Write, acl:Control .",
-          "",
-          "<#publicRead>",
-          "  a acl:Authorization ;",
-          "  acl:agentClass foaf:Agent ;",
-          "  acl:accessTo <state.ttl> ;",
-          "  acl:mode acl:Read ."
-        ].join("\n");
+        return ["@prefix acl: <http://www.w3.org/ns/auth/acl#> .", "@prefix foaf: <http://xmlns.com/foaf/0.1/> .", "", "<#owner> a acl:Authorization ;", "  acl:agent <" + escTtl(state.solid.webId) + "> ;", "  acl:accessTo <state.ttl> ;", "  acl:mode acl:Read, acl:Write, acl:Control .", "", "<#publicRead> a acl:Authorization ;", "  acl:agentClass foaf:Agent ;", "  acl:accessTo <state.ttl> ;", "  acl:mode acl:Read ."].join("\n");
       }
 
       function parseLayoutFromTurtle(ttl) {
         const str = String(ttl || "");
-        function readNum(pred) {
-          const m = str.match(new RegExp("ui:" + pred + "\\s+(\\d+)"));
-          return m ? parseInt(m[1], 10) : null;
-        }
-        function readBool(pred) {
-          const m = str.match(new RegExp("ui:" + pred + "\\s+(true|false)"));
-          return m ? m[1] === "true" : null;
-        }
-        function readStr(pred) {
-          const m = str.match(new RegExp("ui:" + pred + '\\s+"([^"]+)"'));
-          return m ? m[1] : null;
-        }
-        const lw = readNum("leftWidthPercent");
-        if (lw !== null && lw >= 25 && lw <= 72) state.prefs.leftWidth = lw;
-        const dk = readBool("darkTheme");
-        if (dk !== null) state.prefs.dark = dk;
-        const fs = readStr("fontSizeBase");
-        if (fs) state.prefs.fontSize = fs;
-        const sp = readBool("readingSpacious");
-        if (sp !== null) state.prefs.spacious = sp;
-        const rl = readBool("readingRuler");
-        if (rl !== null) state.prefs.ruler = rl;
-        const br = readStr("brandColor");
-        if (br && /^#[0-9a-f]{6}$/i.test(br)) state.design.brand = br;
-        const ac = readStr("accentColor");
-        if (ac && /^#[0-9a-f]{6}$/i.test(ac)) state.design.accent = ac;
-        const bg = readStr("bgColor");
-        if (bg && /^#[0-9a-f]{6}$/i.test(bg)) state.design.bg = bg;
-        const sf = readStr("surfaceColor");
-        if (sf && /^#[0-9a-f]{6}$/i.test(sf)) state.design.surface = sf;
-        const tx = readStr("textColor");
-        if (tx && /^#[0-9a-f]{6}$/i.test(tx)) state.design.text = tx;
-        const rad = readStr("btnRadius");
-        if (rad) state.design.btnRadius = rad;
+        function readNum(pr) { const m = str.match(new RegExp("ui:" + pr + "\\s+(\\d+)")); return m ? parseInt(m[1], 10) : null; }
+        function readBool(pr) { const m = str.match(new RegExp("ui:" + pr + "\\s+(true|false)")); return m ? m[1] === "true" : null; }
+        function readStr(pr) { const m = str.match(new RegExp("ui:" + pr + '\\s+"([^"]+)"')); return m ? m[1] : null; }
+        const lw = readNum("leftWidthPercent"); if (lw !== null && lw >= 25 && lw <= 72) state.prefs.leftWidth = lw;
+        const dk = readBool("darkTheme"); if (dk !== null) state.prefs.dark = dk;
+        const fs = readStr("fontSizeBase"); if (fs) state.prefs.fontSize = fs;
+        const br = readStr("brandColor"); if (br && /^#[0-9a-f]{6}$/i.test(br)) state.design.brand = br;
+        const ac = readStr("accentColor"); if (ac && /^#[0-9a-f]{6}$/i.test(ac)) state.design.accent = ac;
+        const rad = readStr("btnRadius"); if (rad) state.design.btnRadius = rad;
       }
 
       async function saveToLocalSolidVault(silent) {
@@ -691,21 +740,12 @@
       }
 
       async function putToRemoteSolidPod() {
-        const ttl = buildSolidPodTurtle();
-        await saveToLocalSolidVault(true);
+        const ttl = buildSolidPodTurtle(); await saveToLocalSolidVault(true);
         const url = String(state.solid.podUrl || "").trim();
-        if (!/^https?:\/\//i.test(url)) {
-          showToast("Voer een geldige Solid POD URL in (http:// of https://).");
-          return;
-        }
-        state.solid.status = "Bezig met PUT naar " + url + "...";
-        render();
+        if (!/^https?:\/\//i.test(url)) { showToast("Voer een geldige Solid POD URL in."); return; }
+        state.solid.status = "Bezig met PUT naar " + url + "..."; render();
         try {
-          const res = await fetch(url, {
-            method: "PUT",
-            headers: { "Content-Type": "text/turtle; charset=utf-8" },
-            body: ttl
-          });
+          const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "text/turtle; charset=utf-8" }, body: ttl });
           if (!res.ok) throw new Error("HTTP " + res.status);
           state.solid.status = "PUT geslaagd naar Solid POD (" + res.status + ") om " + new Date().toLocaleTimeString("nl-NL");
           showToast("Solid POD bijgewerkt via HTTP PUT.");
@@ -713,265 +753,126 @@
           state.solid.status = "Remote Pod onbereikbaar/CORS (" + err.message + ") — lokale Solid POD-kluis wel bijgewerkt.";
           showToast("Offline fallback: opgeslagen in lokale Solid POD-kluis.");
         }
-        persistState();
-        render();
+        persistState(); render();
       }
 
       async function getFromSolidPod(useLocalVault) {
         if (useLocalVault) {
           const ttl = localStorage.getItem(SOLID_VAULT_KEY);
           if (!ttl) { showToast("Geen lokale Solid POD-kluis gevonden."); return; }
-          parseLayoutFromTurtle(ttl);
-          state.solid.status = "Layout hersteld uit lokale Solid POD-kluis.";
-          applyPrefs(); persistState(); showToast("Layout geladen uit lokale Solid POD-kluis."); render();
-          return;
+          parseLayoutFromTurtle(ttl); state.solid.status = "Layout hersteld uit lokale Solid POD-kluis.";
+          applyPrefs(); persistState(); showToast("Layout geladen uit lokale Solid POD-kluis."); render(); return;
         }
-        const url = String(state.solid.podUrl || "").trim();
         try {
-          const res = await fetch(url, { method: "GET", headers: { "Accept": "text/turtle" } });
+          const res = await fetch(String(state.solid.podUrl || "").trim(), { method: "GET", headers: { "Accept": "text/turtle" } });
           if (!res.ok) throw new Error("HTTP " + res.status);
-          const ttl = await res.text();
-          parseLayoutFromTurtle(ttl);
-          state.solid.status = "GET geslaagd van Solid POD (" + res.status + ") — layout toegepast.";
+          parseLayoutFromTurtle(await res.text());
+          state.solid.status = "GET geslaagd van Solid POD — layout toegepast.";
           applyPrefs(); persistState(); showToast("Layout geladen vanaf Solid POD."); render();
         } catch (err) {
           state.solid.status = "GET mislukt (" + err.message + ") — gebruik lokale Solid POD-kluis.";
-          showToast("Remote GET mislukt; probeer lokale kluis."); render();
+          showToast("Remote GET mislukt."); render();
         }
-      }
-
-      function persistState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            stories: state.stories, books: state.books, orders: state.orders, notes: state.notes,
-            photos: state.photos, profile: state.profile, design: state.design,
-            menuItems: state.menuItems, prefs: state.prefs, solid: state.solid,
-            cart: state.cart, pinHash: state.pinHash
-          }));
-        } catch (e) {}
       }
 
       /* ========================================================================
          5. WEBRTC & RTCDATACHANNEL ZOEKMACHINE (SERVERLESS iceServers: [])
-            - Automatische lokale loopback (uiPeer <-> searchPeer)
-            - Multi-tab P2P via BroadcastChannel
-            - Positionele index + Damerau-Levenshtein + "zinnen" + NEAR/N & ~N
          ======================================================================== */
-      const rtcEngine = {
-        mode: "Initialiseren...",
-        iceState: "new",
-        channelState: "connecting",
-        sentPackets: 0,
-        recvPackets: 0,
-        lastLatencyMs: 0,
-        uiPeer: null,
-        searchPeer: null,
-        uiChannel: null,
-        searchChannel: null,
-        bc: null,
-        index: {}
-      };
+      const rtcEngine = { mode: "Initialiseren...", iceState: "new", channelState: "connecting", sentPackets: 0, recvPackets: 0, lastLatencyMs: 0, uiPeer: null, searchPeer: null, uiChannel: null, bc: null, index: [] };
 
       function tokenize(text) {
-        return String(text || "")
-          .toLowerCase()
-          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9\-]+/g, " ")
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
+        return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\-]+/g, " ").trim().split(/\s+/).filter(Boolean);
       }
-
       function damerauLevenshtein(a, b) {
-        const al = a.length, bl = b.length;
-        if (Math.abs(al - bl) > 2) return 3;
+        const al = a.length, bl = b.length; if (Math.abs(al - bl) > 2) return 3;
         const d = [];
-        for (let i = 0; i <= al; i++) { d[i] = [i]; }
-        for (let j = 0; j <= bl; j++) { d[0][j] = j; }
+        for (let i = 0; i <= al; i++) d[i] = [i];
+        for (let j = 0; j <= bl; j++) d[0][j] = j;
         for (let i = 1; i <= al; i++) {
           for (let j = 1; j <= bl; j++) {
             const cost = a[i - 1] === b[j - 1] ? 0 : 1;
             let val = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-              val = Math.min(val, d[i - 2][j - 2] + 1);
-            }
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) val = Math.min(val, d[i - 2][j - 2] + 1);
             d[i][j] = val;
           }
         }
         return d[al][bl];
       }
-
       function buildPositionalCorpus() {
         const docs = [];
         state.stories.forEach(function (s, idx) {
-          const full = [s.title, s.code, s.org, s.region, (s.labels || []).join(" "), s.lead, s.body].join(" ");
-          docs.push({ docId: "story:" + s.id, type: "Verhaal", idx: idx, title: s.title, sub: s.code + " | " + (s.labels || []).join(", "), desc: s.lead, labels: s.labels || [], tokens: tokenize(full) });
+          docs.push({ docId: "story:" + s.id, type: "Verhaal", idx: idx, title: s.title, sub: s.code + " | " + (s.labels || []).join(", "), desc: s.lead, labels: s.labels || [], tokens: tokenize([s.title, s.code, s.org, s.region, (s.labels || []).join(" "), s.lead, s.body].join(" ")) });
         });
         state.books.filter(function (b) { return b.active; }).forEach(function (b) {
-          const full = [b.title, b.author, b.category, b.desc].join(" ");
-          docs.push({ docId: "book:" + b.id, type: "Boekwinkel", bookId: b.id, title: b.title, sub: b.author + " | " + euro(b.price), desc: b.desc, labels: [], tokens: tokenize(full) });
+          docs.push({ docId: "book:" + b.id, type: "Boekwinkel", bookId: b.id, title: b.title, sub: b.author + " | " + euro(b.price), desc: b.desc, labels: [], tokens: tokenize([b.title, b.author, b.category, b.desc].join(" ")) });
         });
         state.notes.forEach(function (n) {
-          const full = [n.title, n.text, n.date].join(" ");
-          docs.push({ docId: "note:" + n.id, type: "Notitie", title: n.title, sub: n.date, desc: n.text.slice(0, 140), labels: [], tokens: tokenize(full) });
+          docs.push({ docId: "note:" + n.id, type: "Notitie", title: n.title, sub: n.date, desc: n.text.slice(0, 140), labels: [], tokens: tokenize([n.title, n.text, n.date].join(" ")) });
         });
-
         docs.forEach(function (doc) {
-          const posMap = {};
-          doc.tokens.forEach(function (tok, pos) {
-            if (!posMap[tok]) posMap[tok] = [];
-            posMap[tok].push(pos);
-          });
-          doc.posMap = posMap;
+          const pm = {};
+          doc.tokens.forEach(function (tok, pos) { if (!pm[tok]) pm[tok] = []; pm[tok].push(pos); });
+          doc.posMap = pm;
         });
         rtcEngine.index = docs;
       }
-
       function findTokenPositions(doc, term, maxDist) {
-        const t = tokenize(term)[0];
-        if (!t) return [];
+        const t = tokenize(term)[0]; if (!t) return [];
         if (doc.posMap[t]) return doc.posMap[t];
         const hits = [];
-        const keys = Object.keys(doc.posMap);
-        for (let i = 0; i < keys.length; i++) {
-          const k = keys[i];
-          if (k.indexOf(t) !== -1 || (maxDist > 0 && damerauLevenshtein(t, k) <= maxDist)) {
-            doc.posMap[k].forEach(function (p) { hits.push(p); });
-          }
-        }
+        Object.keys(doc.posMap).forEach(function (k) {
+          if (k.indexOf(t) !== -1 || (maxDist > 0 && damerauLevenshtein(t, k) <= maxDist)) doc.posMap[k].forEach(function (p) { hits.push(p); });
+        });
         return hits.sort(function (a, b) { return a - b; });
       }
-
       function executeSearchOnPeer(payload) {
         buildPositionalCorpus();
-        const rawQ = String(payload.term || "").trim();
-        const maxDist = Number(payload.fuzzyDistance != null ? payload.fuzzyDistance : 1);
-        const label = payload.label || "";
-        const cat = payload.category || "alles";
-        const results = [];
-
-        const phraseMatch = rawQ.match(/^"([^"]+)"$/);
-        const nearMatch = rawQ.match(/^(\S+)\s+(?:NEAR\/(\d+)|~(\d+))\s+(\S+)$/i);
-
+        const rawQ = String(payload.term || "").trim(), maxDist = Number(payload.fuzzyDistance != null ? payload.fuzzyDistance : 1), label = payload.label || "", cat = payload.category || "alles", results = [];
+        const phraseMatch = rawQ.match(/^"([^"]+)"$/), nearMatch = rawQ.match(/^(\S+)\s+(?:NEAR\/(\d+)|~(\d+))\s+(\S+)$/i);
         rtcEngine.index.forEach(function (doc) {
-          if (cat === "verhalen" && doc.type !== "Verhaal") return;
-          if (cat === "winkel" && doc.type !== "Boekwinkel") return;
-          if (cat === "notities" && doc.type !== "Notitie") return;
+          if ((cat === "verhalen" && doc.type !== "Verhaal") || (cat === "winkel" && doc.type !== "Boekwinkel") || (cat === "notities" && doc.type !== "Notitie")) return;
           if (label && doc.labels.indexOf(label) === -1) return;
-
-          if (!rawQ) {
-            results.push({ docId: doc.docId, type: doc.type, idx: doc.idx, bookId: doc.bookId, title: doc.title, sub: doc.sub, desc: doc.desc, positions: [] });
-            return;
-          }
-
-          let matchedPositions = [];
+          if (!rawQ) { results.push({ docId: doc.docId, type: doc.type, idx: doc.idx, bookId: doc.bookId, title: doc.title, sub: doc.sub, desc: doc.desc, positions: [] }); return; }
+          let mp = [];
           if (phraseMatch) {
-            const words = tokenize(phraseMatch[1]);
-            if (words.length) {
-              const firstPos = doc.posMap[words[0]] || [];
-              firstPos.forEach(function (p) {
-                let ok = true;
-                for (let i = 1; i < words.length; i++) {
-                  if (doc.tokens[p + i] !== words[i]) { ok = false; break; }
-                }
-                if (ok) matchedPositions.push(p);
-              });
-            }
+            const w = tokenize(phraseMatch[1]);
+            if (w.length) (doc.posMap[w[0]] || []).forEach(function (p) { let ok = true; for (let i = 1; i < w.length; i++) if (doc.tokens[p + i] !== w[i]) { ok = false; break; } if (ok) mp.push(p); });
           } else if (nearMatch) {
-            const w1 = nearMatch[1], dist = parseInt(nearMatch[2] || nearMatch[3], 10) || 5, w2 = nearMatch[4];
-            const p1 = findTokenPositions(doc, w1, maxDist);
-            const p2 = findTokenPositions(doc, w2, maxDist);
-            p1.forEach(function (a) {
-              p2.forEach(function (b) {
-                if (Math.abs(a - b) <= dist) matchedPositions.push(Math.min(a, b));
-              });
-            });
+            const dist = parseInt(nearMatch[2] || nearMatch[3], 10) || 5;
+            findTokenPositions(doc, nearMatch[1], maxDist).forEach(function (a) { findTokenPositions(doc, nearMatch[4], maxDist).forEach(function (b) { if (Math.abs(a - b) <= dist) mp.push(Math.min(a, b)); }); });
           } else {
-            const terms = tokenize(rawQ);
-            let allMatch = true;
-            terms.forEach(function (tm) {
-              const pos = findTokenPositions(doc, tm, maxDist);
-              if (!pos.length) allMatch = false;
-              else matchedPositions = matchedPositions.concat(pos.slice(0, 3));
-            });
-            if (!allMatch) matchedPositions = [];
+            let allOk = true;
+            tokenize(rawQ).forEach(function (tm) { const pos = findTokenPositions(doc, tm, maxDist); if (!pos.length) allOk = false; else mp = mp.concat(pos.slice(0, 3)); });
+            if (!allOk) mp = [];
           }
-
-          if (matchedPositions.length > 0) {
-            results.push({
-              docId: doc.docId, type: doc.type, idx: doc.idx, bookId: doc.bookId,
-              title: doc.title, sub: doc.sub, desc: doc.desc,
-              positions: matchedPositions.slice(0, 5)
-            });
-          }
+          if (mp.length) results.push({ docId: doc.docId, type: doc.type, idx: doc.idx, bookId: doc.bookId, title: doc.title, sub: doc.sub, desc: doc.desc, positions: mp.slice(0, 5) });
         });
-
         return results;
       }
 
       async function initWebRtcLoopback() {
-        if (!("RTCPeerConnection" in window)) {
-          rtcEngine.mode = "WebRTC niet ondersteund (lokale fallback)";
-          rtcEngine.channelState = "fallback";
-          return;
-        }
+        if (!("RTCPeerConnection" in window)) { rtcEngine.mode = "WebRTC niet ondersteund"; rtcEngine.channelState = "fallback"; return; }
         try {
           if (rtcEngine.uiPeer) rtcEngine.uiPeer.close();
           if (rtcEngine.searchPeer) rtcEngine.searchPeer.close();
-
-          const config = { iceServers: [] };
-          const uiPeer = new RTCPeerConnection(config);
-          const searchPeer = new RTCPeerConnection(config);
-          rtcEngine.uiPeer = uiPeer;
-          rtcEngine.searchPeer = searchPeer;
-
+          const uiPeer = new RTCPeerConnection({ iceServers: [] }), searchPeer = new RTCPeerConnection({ iceServers: [] });
+          rtcEngine.uiPeer = uiPeer; rtcEngine.searchPeer = searchPeer;
           uiPeer.onicecandidate = function (e) { if (e.candidate) searchPeer.addIceCandidate(e.candidate).catch(function () {}); };
           searchPeer.onicecandidate = function (e) { if (e.candidate) uiPeer.addIceCandidate(e.candidate).catch(function () {}); };
           uiPeer.oniceconnectionstatechange = function () { rtcEngine.iceState = uiPeer.iceConnectionState; render(); };
-
           const dc = uiPeer.createDataChannel("goija-search-channel", { ordered: true });
           rtcEngine.uiChannel = dc;
-
-          dc.onopen = function () {
-            rtcEngine.mode = "Loopback P2P (iceServers: [])";
-            rtcEngine.channelState = "open";
-            dispatchRtcSearch();
-            render();
-          };
-
+          dc.onopen = function () { rtcEngine.mode = "Loopback P2P (iceServers: [])"; rtcEngine.channelState = "open"; dispatchRtcSearch(); render(); };
           dc.onmessage = function (ev) {
-            rtcEngine.recvPackets += 1;
-            const msg = JSON.parse(ev.data);
-            if (msg.type === "RESULTS") {
-              rtcEngine.lastLatencyMs = Math.max(0.1, Number((performance.now() - msg.t0).toFixed(2)));
-              state.searchLatencyMs = rtcEngine.lastLatencyMs;
-              state.searchResults = msg.results || [];
-              render();
-            }
+            rtcEngine.recvPackets += 1; const msg = JSON.parse(ev.data);
+            if (msg.type === "RESULTS") { rtcEngine.lastLatencyMs = Math.max(0.1, Number((performance.now() - msg.t0).toFixed(2))); state.searchLatencyMs = rtcEngine.lastLatencyMs; state.searchResults = msg.results || []; render(); }
           };
-
           searchPeer.ondatachannel = function (ev) {
-            rtcEngine.searchChannel = ev.channel;
-            ev.channel.onmessage = function (msgEv) {
-              const req = JSON.parse(msgEv.data);
-              if (req.type === "QUERY") {
-                const res = executeSearchOnPeer(req);
-                ev.channel.send(JSON.stringify({ type: "RESULTS", t0: req.t0, results: res }));
-              }
-            };
+            ev.channel.onmessage = function (mEv) { const req = JSON.parse(mEv.data); if (req.type === "QUERY") ev.channel.send(JSON.stringify({ type: "RESULTS", t0: req.t0, results: executeSearchOnPeer(req) })); };
           };
-
-          const offer = await uiPeer.createOffer();
-          await uiPeer.setLocalDescription(offer);
-          await searchPeer.setRemoteDescription(offer);
-          const answer = await searchPeer.createAnswer();
-          await searchPeer.setLocalDescription(answer);
-          await uiPeer.setRemoteDescription(answer);
-        } catch (err) {
-          rtcEngine.mode = "Loopback fout (" + err.message + ")";
-          rtcEngine.channelState = "closed";
-          render();
-        }
+          const offer = await uiPeer.createOffer(); await uiPeer.setLocalDescription(offer); await searchPeer.setRemoteDescription(offer);
+          const answer = await searchPeer.createAnswer(); await searchPeer.setLocalDescription(answer); await uiPeer.setRemoteDescription(answer);
+        } catch (err) { rtcEngine.mode = "Loopback fout"; rtcEngine.channelState = "closed"; render(); }
       }
 
       if ("BroadcastChannel" in window) {
@@ -981,142 +882,184 @@
             const d = ev.data; if (!d || d.from === TAB_ID) return;
             if (d.type === "p2p-offer") {
               const peer = new RTCPeerConnection({ iceServers: [] });
-              peer.ondatachannel = function (e) {
-                e.channel.onmessage = function (mEv) {
-                  const req = JSON.parse(mEv.data);
-                  if (req.type === "QUERY") {
-                    e.channel.send(JSON.stringify({ type: "RESULTS", t0: req.t0, results: executeSearchOnPeer(req) }));
-                  }
-                };
-              };
-              await peer.setRemoteDescription(d.sdp);
-              const ans = await peer.createAnswer();
-              await peer.setLocalDescription(ans);
+              peer.ondatachannel = function (e) { e.channel.onmessage = function (mEv) { const req = JSON.parse(mEv.data); if (req.type === "QUERY") e.channel.send(JSON.stringify({ type: "RESULTS", t0: req.t0, results: executeSearchOnPeer(req) })); }; };
+              await peer.setRemoteDescription(d.sdp); await peer.setLocalDescription(await peer.createAnswer());
               rtcEngine.bc.postMessage({ type: "p2p-answer", from: TAB_ID, to: d.from, sdp: peer.localDescription });
               showToast("Multi-tab WebRTC Search Peer gekoppeld.");
             } else if (d.type === "p2p-answer" && d.to === TAB_ID && rtcEngine.uiPeer) {
-              await rtcEngine.uiPeer.setRemoteDescription(d.sdp);
-              rtcEngine.mode = "Multi-Tab P2P (iceServers: [])";
-              render();
+              await rtcEngine.uiPeer.setRemoteDescription(d.sdp); rtcEngine.mode = "Multi-Tab P2P (iceServers: [])"; render();
             }
           };
         } catch (e) {}
       }
 
       async function startMultiTabWebRtc() {
-        if (!rtcEngine.bc || !("RTCPeerConnection" in window)) {
-          showToast("BroadcastChannel/WebRTC niet ondersteund.");
-          return;
-        }
-        const peer = new RTCPeerConnection({ iceServers: [] });
-        rtcEngine.uiPeer = peer;
-        const dc = peer.createDataChannel("goija-search-channel", { ordered: true });
-        rtcEngine.uiChannel = dc;
+        if (!rtcEngine.bc || !("RTCPeerConnection" in window)) { showToast("WebRTC niet ondersteund."); return; }
+        const peer = new RTCPeerConnection({ iceServers: [] }); rtcEngine.uiPeer = peer;
+        const dc = peer.createDataChannel("goija-search-channel", { ordered: true }); rtcEngine.uiChannel = dc;
         dc.onopen = function () { rtcEngine.mode = "Multi-Tab P2P (iceServers: [])"; rtcEngine.channelState = "open"; showToast("Multi-tab RTCDataChannel open!"); render(); };
-        dc.onmessage = function (ev) {
-          rtcEngine.recvPackets += 1;
-          const msg = JSON.parse(ev.data);
-          if (msg.type === "RESULTS") {
-            rtcEngine.lastLatencyMs = Math.max(0.1, Number((performance.now() - msg.t0).toFixed(2)));
-            state.searchLatencyMs = rtcEngine.lastLatencyMs;
-            state.searchResults = msg.results || [];
-            render();
-          }
-        };
-        const offer = await peer.createOffer();
-        await peer.setLocalDescription(offer);
+        dc.onmessage = function (ev) { rtcEngine.recvPackets += 1; const msg = JSON.parse(ev.data); if (msg.type === "RESULTS") { rtcEngine.lastLatencyMs = Math.max(0.1, Number((performance.now() - msg.t0).toFixed(2))); state.searchLatencyMs = rtcEngine.lastLatencyMs; state.searchResults = msg.results || []; render(); } };
+        await peer.setLocalDescription(await peer.createOffer());
         rtcEngine.bc.postMessage({ type: "p2p-offer", from: TAB_ID, sdp: peer.localDescription });
-        showToast("P2P Offer uitgezonden naar andere tabbladen (iceServers: []).");
+        showToast("P2P Offer uitgezonden naar andere tabbladen.");
       }
 
       function dispatchRtcSearch() {
-        const payload = {
-          type: "QUERY",
-          term: state.searchQuery,
-          fuzzyDistance: state.fuzzyDistance,
-          label: state.searchLabel,
-          category: state.searchCat,
-          t0: performance.now()
-        };
-        if (rtcEngine.uiChannel && rtcEngine.uiChannel.readyState === "open") {
-          rtcEngine.sentPackets += 1;
-          rtcEngine.uiChannel.send(JSON.stringify(payload));
-        } else {
-          state.searchResults = executeSearchOnPeer(payload);
-          state.searchLatencyMs = 0.2;
-        }
+        const payload = { type: "QUERY", term: state.searchQuery, fuzzyDistance: state.fuzzyDistance, label: state.searchLabel, category: state.searchCat, t0: performance.now() };
+        if (rtcEngine.uiChannel && rtcEngine.uiChannel.readyState === "open") { rtcEngine.sentPackets += 1; rtcEngine.uiChannel.send(JSON.stringify(payload)); }
+        else { state.searchResults = executeSearchOnPeer(payload); state.searchLatencyMs = 0.2; }
       }
 
       /* ========================================================================
-         6. PREFS, ZOOM, WINKEL & LABELS
+         6. RBAC, SCRAPER, TV LIVE, WINKEL & PREFS
          ======================================================================== */
+      function roleHasPerm(perm) { const r = ROLES[state.activeRole]; return !!(r && Array.isArray(r.perms) && r.perms.indexOf(perm) !== -1); }
+      function canEditStoriesOrFiles() { return state.cmsUnlocked && (roleHasPerm("verhalen") || roleHasPerm("archief")); }
+      function executePinAction(action) {
+        if (action === "editor") { if (!canEditStoriesOrFiles()) { showToast("Geen rechten voor verhaaleditor."); state.cmsOpen = true; render(); return; } state.vp2Page = "verhalen"; state.storyEditorOpen = true; render(); }
+        else if (action === "transcriptie") { if (!canEditStoriesOrFiles()) { showToast("Geen rechten voor Bestanden en Transcriptie."); state.cmsOpen = true; render(); return; } state.vp1Tab = "bestanden"; state.vp2Page = "transcriptie"; state.menuOpen = false; render(); }
+        else { state.cmsOpen = true; render(); }
+      }
+      function requirePin(action) { if (state.cmsUnlocked) executePinAction(action); else { state.pendingPinAction = action || "cms"; state.pinModalOpen = true; render(); } }
+      function lockBeheer() { state.cmsUnlocked = false; state.cmsOpen = false; state.storyEditorOpen = false; state.flushConfirmOpen = false; if (state.vp2Page === "transcriptie") state.vp2Page = "verhalen"; if (state.vp1Tab === "bestanden") state.vp1Tab = "omslag"; showToast("Beheer vergrendeld."); render(); }
+
+      async function importOldDocuments(fileList, targetStoryId) {
+        const files = Array.from(fileList || []); if (!files.length) return;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i], isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name), isImg = f.type.startsWith("image/");
+          const kind = isPdf ? "pdf" : (isImg ? "foto" : "document");
+          let txt = "";
+          try { if (kind === "document") txt = (await f.text()).slice(0, 60000); } catch (e) {}
+          const obj = { id: "doc-" + Date.now() + "-" + i, storyId: targetStoryId || getCurrentStory().id, name: clean(f.name), kind: kind, date: new Date().toLocaleDateString("nl-NL"), blob: f, transcription: txt };
+          await dbPut("story_files", obj); state.storyFiles.unshift(obj); state.activeDocId = obj.id;
+        }
+        state.vp1Tab = "bestanden"; state.vp2Page = "transcriptie"; showToast(files.length + " document(en) ingelezen."); render();
+      }
+
+      function parseLinksFromHtml(htmlText, baseUrl) {
+        const doc = new DOMParser().parseFromString(String(htmlText || ""), "text/html"), seen = {}, found = [];
+        Array.from(doc.querySelectorAll("a[href]")).forEach(function (a) {
+          const raw = a.getAttribute("href") || ""; if (!raw || raw.startsWith("javascript:") || raw.startsWith("mailto:")) return;
+          let full = raw; try { full = new URL(raw, baseUrl || "https://www.hanleune.nl/").href; } catch (e) { return; }
+          if (!isSafeUrl(full) || seen[full]) return; seen[full] = true;
+          found.push({ title: clean(a.textContent) || full, url: full, source: clean(baseUrl || "Geplakte HTML") });
+        });
+        return found;
+      }
+      async function runLinkScraper(targetUrl) {
+        const u = String(targetUrl || "").trim(); if (!isSafeUrl(u)) { showToast("Ongeldige URL."); return; }
+        state.scraperStatus = "Ophalen van " + u + "..."; render();
+        try {
+          const res = await fetch(u, { mode: "cors" }); if (!res.ok) throw new Error("HTTP " + res.status);
+          const links = parseLinksFromHtml(await res.text(), u);
+          if (links.length) { state.scraperLinks = links; state.scraperStatus = links.length + " linkjes opgehaald."; persistState(); }
+          else state.scraperStatus = "Geen linkjes gevonden.";
+        } catch (err) { state.scraperStatus = "CORS-beperking — plak HTML-broncode hieronder en klik op Extraheer uit HTML."; }
+        render();
+      }
+
+      const liveCtrl = { stream: null, audioCtx: null, analyser: null, vuRaf: 0 };
+      function stopTvLive() {
+        cancelAnimationFrame(liveCtrl.vuRaf);
+        if (liveCtrl.audioCtx) { try { liveCtrl.audioCtx.close(); } catch (e) {} liveCtrl.audioCtx = null; }
+        if (liveCtrl.stream) { liveCtrl.stream.getTracks().forEach(function (t) { t.stop(); }); liveCtrl.stream = null; }
+        state.tvLive.active = false; state.tvLive.onVp1 = false; if (state.vp1Tab === "tvlive") state.vp1Tab = "omslag";
+      }
+      function attachVu(stream) {
+        try {
+          if (!stream.getAudioTracks().length) return;
+          liveCtrl.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = liveCtrl.audioCtx.createMediaStreamSource(stream);
+          liveCtrl.analyser = liveCtrl.audioCtx.createAnalyser(); liveCtrl.analyser.fftSize = 256; src.connect(liveCtrl.analyser);
+          const arr = new Uint8Array(liveCtrl.analyser.frequencyBinCount);
+          (function tick() {
+            if (!liveCtrl.analyser) return;
+            liveCtrl.analyser.getByteTimeDomainData(arr);
+            let m = 0; for (let i = 0; i < arr.length; i++) m = Math.max(m, Math.abs(arr[i] - 128));
+            document.querySelectorAll(".vu-fill").forEach(function (f) { f.style.width = Math.min(100, Math.round((m / 128) * 180)) + "%"; });
+            liveCtrl.vuRaf = requestAnimationFrame(tick);
+          })();
+        } catch (e) {}
+      }
+      async function startTvCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast("Camera niet ondersteund."); return; }
+        try { stopTvLive(); liveCtrl.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); state.tvLive.active = true; attachVu(liveCtrl.stream); render(); } catch (e) { showToast("Camera geweigerd."); }
+      }
+      async function startTvScreen() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { showToast("Schermdeling niet ondersteund."); return; }
+        try { stopTvLive(); liveCtrl.stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); state.tvLive.active = true; attachVu(liveCtrl.stream); render(); } catch (e) { showToast("Schermdeling geannuleerd."); }
+      }
+
       function applyPrefs() {
-        const rs = document.documentElement.style;
-        const d = state.design;
+        const rs = document.documentElement.style, d = state.design || DEFAULT_DESIGN;
         document.documentElement.setAttribute("data-theme", state.prefs.dark ? "dark" : "light");
         rs.setProperty("--font-size-base", state.prefs.fontSize || "18px");
         rs.setProperty("--left-width", (state.prefs.leftWidth || 48) + "%");
         rs.setProperty("--btn-radius", d.btnRadius || "10px");
-        rs.setProperty("--logo-height", (d.logoHeight || 52) + "px");
+        rs.setProperty("--btn-border-width", d.btnBorderWidth || "2px");
+        rs.setProperty("--btn-transform", d.btnTransform || "none");
+        rs.setProperty("--btn-weight", d.btnWeight || "700");
+        rs.setProperty("--content-max-width", d.contentMaxWidth || "100%");
+        rs.setProperty("--logo-height", Math.max(32, Math.min(96, parseInt(d.logoHeight, 10) || 52)) + "px");
         if (!state.prefs.dark) {
-          rs.setProperty("--brand", d.brand || "#0B3D6B");
-          rs.setProperty("--accent", d.accent || "#14528A");
-          rs.setProperty("--bg", d.bg || "#FFFFFF");
-          rs.setProperty("--surface", d.surface || "#F5F3EE");
-          rs.setProperty("--text", d.text || "#111921");
-        } else {
-          ["--brand", "--accent", "--bg", "--surface", "--text"].forEach(function (k) { rs.removeProperty(k); });
-        }
+          rs.setProperty("--brand", d.brand || "#0B3D6B"); rs.setProperty("--accent", d.accent || "#14528A");
+          rs.setProperty("--bg", d.bg || "#FFFFFF"); rs.setProperty("--surface", d.surface || "#F5F3EE"); rs.setProperty("--text", d.text || "#111921");
+        } else { ["--brand", "--accent", "--bg", "--surface", "--text"].forEach(function (k) { rs.removeProperty(k); }); }
         document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
         document.body.classList.toggle("ruler-on", !!state.prefs.ruler);
         document.body.classList.toggle("vp1-fullscreen", !!state.vpFullscreen);
+        document.body.classList.remove("mode-desktop", "mode-kiosk", "mode-mobile");
+        document.body.classList.add("mode-" + (state.prefs.viewMode || "desktop"));
       }
-
-      function onLayoutChanged() {
-        applyPrefs();
-        persistState();
-        saveToLocalSolidVault(true);
-      }
-
-      window.addEventListener("mousemove", function (e) {
-        if (state.prefs.ruler) {
-          const r = document.getElementById("reading-ruler");
-          if (r) r.style.top = e.clientY + "px";
-        }
-      });
+      function onLayoutChanged() { applyPrefs(); persistState(); saveToLocalSolidVault(true); }
+      window.addEventListener("mousemove", function (e) { if (state.prefs.ruler) { const r = document.getElementById("reading-ruler"); if (r) r.style.top = e.clientY + "px"; } });
 
       function collectStoryLabels() {
-        const map = {};
-        state.stories.forEach(function (s) {
-          (s.labels || []).forEach(function (lb) { map[lb] = (map[lb] || 0) + 1; });
-        });
+        const map = {}; state.stories.forEach(function (s) { (s.labels || []).forEach(function (lb) { map[lb] = (map[lb] || 0) + 1; }); });
         return Object.keys(map).sort().map(function (k) { return { name: k, count: map[k] }; });
       }
-
       function getCurrentStory() { return state.stories[state.currentStoryIdx] || state.stories[0]; }
+      function getStoryCover(s, scope) { const c = state.covers["story:" + s.id]; if (c) { const u = getSafeMediaSrc(c, scope); if (u) return u; } return makeArchivalSvg(s.title, s.org, s.period); }
+      function getBookCover(b, scope) { const c = state.covers["book:" + b.id]; if (c) { const u = getSafeMediaSrc(c, scope); if (u) return u; } return makeArchivalSvg(b.title, b.author, euro(b.price)); }
+
       function addToCart(bookId) {
-        const b = state.books.find(function (x) { return x.id === bookId; });
-        if (!b || b.stock <= 0) return;
-        const ex = state.cart.find(function (c) { return c.id === bookId; });
-        if (ex) ex.qty = Math.min(b.stock, ex.qty + 1); else state.cart.push({ id: b.id, qty: 1 });
+        const b = state.books.find(function (x) { return x.id === bookId && x.active; }); if (!b || b.stock <= 0) { showToast("Uitverkocht."); return; }
+        const ex = state.cart.find(function (c) { return c.id === bookId && c.type !== "plan"; });
+        if (ex) ex.qty = Math.min(b.stock, ex.qty + 1); else state.cart.push({ type: "book", id: b.id, qty: 1 });
         persistState(); showToast("Toegevoegd: " + b.title); render();
       }
       function computeCartTotals() {
-        let sub = 0, count = 0;
+        let sub9 = 0, sub21 = 0, count = 0;
         state.cart.forEach(function (c) {
-          const b = state.books.find(function (x) { return x.id === c.id; });
-          if (b) { sub += b.price * c.qty; count += c.qty; }
+          const b = state.books.find(function (x) { return x.id === c.id && x.active; });
+          if (b) { count += c.qty; if (b.vat === 21) sub21 += b.price * c.qty; else sub9 += b.price * c.qty; }
         });
-        const shipping = (count === 0 || state.checkout.delivery === "afhalen" || sub >= 40) ? 0 : 4.95;
-        return { count: count, subtotal: sub, shipping: shipping, total: sub + shipping };
+        const subtotal = sub9 + sub21, discPct = (state.appliedDiscount && state.appliedDiscount.active) ? Number(state.appliedDiscount.percent || 0) : 0;
+        const discount = subtotal * (discPct / 100), afterDisc = Math.max(0, subtotal - discount);
+        const shipping = (count === 0 || state.checkout.delivery === "afhalen" || afterDisc >= Number(state.shopConfig.freeShippingThreshold || 40)) ? 0 : Number(state.shopConfig.shippingCost || 4.95);
+        return { count: count, subtotal: subtotal, discount: discount, shipping: shipping, total: afterDisc + shipping, btw9: (sub9 * (1 - discPct / 100)) * (9 / 109), btw21: ((sub21 * (1 - discPct / 100)) + shipping) * (21 / 121) };
       }
 
       /* ========================================================================
-         7. VIEWPORT 1 RENDERER (OMSLAG, WINKEL ETALAGE, WEBRTC / SOLID STATUS)
+         7. VIEWPORT 1 STAGE RENDERER
          ======================================================================== */
       function mountVp1Stage(stage) {
-        clearNode(stage);
+        cleanupList(stageCleanups); clearNode(stage);
         const story = getCurrentStory();
+
+        if (state.vp1Tab === "tvlive" && state.tvLive.active && state.tvLive.onVp1 && liveCtrl.stream) {
+          const panel = el("div", { style: "position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#000;" });
+          const v = el("video", { autoplay: "true", muted: "true", playsinline: "true", style: "width:100%; height:100%; object-fit:contain;" });
+          v.srcObject = liveCtrl.stream; panel.appendChild(v);
+          if (state.tvLive.lowerThirdVisible) {
+            panel.appendChild(el("div", { className: "tv-lower-third" }, [
+              el("div", { style: "display:flex; gap:8px; align-items:center; font-size:0.78rem; font-weight:900; color:#A3D1FA;" }, [el("span", { className: "pill pill-live", text: "LIVE" }), el("span", { text: "TV THOLEN" })]),
+              el("div", { text: state.tvLive.lowerThirdTitle, style: "font-family:var(--font-serif); font-size:1.2rem; font-weight:900;" }),
+              el("div", { text: state.tvLive.lowerThirdSub, style: "font-size:0.88rem; color:#EAE6DC;" })
+            ]));
+          }
+          stage.appendChild(panel); return;
+        }
 
         if (state.vp1Tab === "webrtc") {
           const ttl = buildSolidPodTurtle();
@@ -1128,30 +1071,41 @@
             ]),
             el("div", { className: "vp1-body-pad" }, [
               el("div", { className: "kpi-grid" }, [
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE-status (iceServers: [])" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "DataChannel Latency" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten (Verz / Ontv)" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "%" }), el("div", { className: "kpi-lbl", text: "Opgeslagen VP1-breedte" })])
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Latency" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "%" }), el("div", { className: "kpi-lbl", text: "VP1-breedte" })])
               ]),
               el("div", { className: "toolbar-row" }, [
                 el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herverbind Loopback", onClick: initWebRtcLoopback }),
                 el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Koppel Multi-Tab P2P", onClick: startMultiTabWebRtc }),
                 el("button", { className: "btn btn-sm", type: "button", text: "Open Solid POD Kluis", onClick: function () { state.vp2Page = "solidpod"; render(); } })
               ]),
-              el("div", { className: "card", style: "margin:0;" }, [
-                el("h3", { text: "Live Solid POD RDF/Turtle (.ttl) — Layout & Data" }),
-                el("div", { className: "code-box", text: ttl })
-              ])
+              el("div", { className: "card", style: "margin:0;" }, [el("h3", { text: "Live Solid POD RDF/Turtle (.ttl)" }), el("div", { className: "code-box", text: ttl })])
             ])
           ]));
           return;
+        }
+
+        if (state.vp1Tab === "bestanden" && canEditStoriesOrFiles()) {
+          const activeDoc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
+          const panel = el("div", { className: "vp1-scroll-panel" }, [
+            el("div", { className: "vp1-scan-bar" }, [el("strong", { text: activeDoc ? activeDoc.name : "Oude Documenten" })])
+          ]);
+          if (activeDoc) {
+            const u = getSafeMediaSrc(activeDoc, "stage");
+            if (activeDoc.kind === "foto" && u) panel.appendChild(el("div", { className: "vp1-scan-viewport" }, [el("img", { src: u, alt: activeDoc.name })]));
+            else if (activeDoc.kind === "pdf" && u) panel.appendChild(el("object", { data: u, type: "application/pdf", className: "vp1-pdf-obj" }));
+            else panel.appendChild(el("div", { className: "vp1-body-pad" }, [el("div", { className: "code-box", text: activeDoc.transcription || "Geen tekstinhoud." })]));
+          } else panel.appendChild(el("div", { className: "vp1-body-pad" }, [el("p", { text: "Upload een scan, PDF of TXT in Viewport 2." })]));
+          stage.appendChild(panel); return;
         }
 
         if (state.vp1Tab === "winkel") {
           const book = state.books.find(function (b) { return b.id === state.selectedBookId; }) || state.books[0];
           stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
             el("div", { className: "vp1-shop-hero" }, [
-              el("img", { className: "vp1-book-cover", src: makeArchivalSvg(book.title, book.author, euro(book.price)), alt: book.title }),
+              el("img", { className: "vp1-book-cover", src: getBookCover(book, "stage"), alt: book.title }),
               el("div", { style: "flex:1; min-width:190px; display:flex; flex-direction:column; gap:8px;" }, [
                 el("span", { className: "pill", text: book.category + " | Voorraad: " + book.stock }),
                 el("h2", { text: book.title, style: "margin:0; color:#FFFFFF; font-family:var(--font-serif); font-size:1.25rem;" }),
@@ -1159,86 +1113,62 @@
                 el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "In winkelwagen", onClick: function () { addToCart(book.id); } })
               ])
             ]),
-            el("div", { className: "vp1-body-pad" }, [
-              el("div", { className: "card", style: "margin:0;" }, [el("p", { text: book.desc, style: "margin:0;" })])
-            ])
+            el("div", { className: "vp1-body-pad" }, [el("div", { className: "card", style: "margin:0;" }, [el("p", { text: book.desc, style: "margin:0;" })])])
           ]));
           return;
         }
 
-        const heroImg = el("img", {
-          className: "vp1-hero-img",
-          src: makeArchivalSvg(story.title, story.org, story.period),
-          alt: story.title,
-          style: "transform: scale(" + state.heroZoom.toFixed(2) + ");"
-        });
+        const heroImg = el("img", { className: "vp1-hero-img", src: getStoryCover(story, "stage"), alt: story.title, style: "transform: scale(" + state.heroZoom.toFixed(2) + ");" });
         const zb = el("div", { className: "zoom-badge", text: Math.round(state.heroZoom * 100) + "%", style: Math.abs(state.heroZoom - 1) > 0.02 ? "display:block;" : "display:none;" });
         stage.onwheel = function (e) {
           if (state.vp1Tab !== "omslag") return;
-          e.preventDefault();
-          state.heroZoom = Math.max(0.6, Math.min(3.5, Number((state.heroZoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2))));
-          heroImg.style.transform = "scale(" + state.heroZoom.toFixed(2) + ")";
-          zb.textContent = Math.round(state.heroZoom * 100) + "%";
-          zb.style.display = Math.abs(state.heroZoom - 1) > 0.02 ? "block" : "none";
+          e.preventDefault(); state.heroZoom = Math.max(0.6, Math.min(3.5, Number((state.heroZoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2))));
+          heroImg.style.transform = "scale(" + state.heroZoom.toFixed(2) + ")"; zb.textContent = Math.round(state.heroZoom * 100) + "%"; zb.style.display = Math.abs(state.heroZoom - 1) > 0.02 ? "block" : "none";
         };
-        stage.ondblclick = function () { state.heroZoom = 1; heroImg.style.transform = "scale(1)"; zb.style.display = "none"; };
-
         stage.append(
           heroImg, zb,
           el("button", { className: "vp1-nav-btn vp1-nav-prev", type: "button", text: "Vorige", onClick: function () { state.heroZoom = 1; state.currentStoryIdx = (state.currentStoryIdx - 1 + state.stories.length) % state.stories.length; render(); } }),
           el("button", { className: "vp1-nav-btn vp1-nav-next", type: "button", text: "Volgende", onClick: function () { state.heroZoom = 1; state.currentStoryIdx = (state.currentStoryIdx + 1) % state.stories.length; render(); } }),
-          el("div", { className: "vp1-hero-caption" }, [
-            el("div", {}, [
-              el("div", { text: story.code + " | " + story.period, style: "font-size:0.82rem; color:#A3D1FA; font-weight:800;" }),
-              el("strong", { text: story.title, style: "font-family:var(--font-serif); font-size:1.1rem;" })
-            ])
-          ])
+          el("div", { className: "vp1-hero-caption" }, [el("div", {}, [el("div", { text: story.code + " | " + story.period, style: "font-size:0.82rem; color:#A3D1FA; font-weight:800;" }), el("strong", { text: story.title, style: "font-family:var(--font-serif); font-size:1.1rem;" })])])
         );
       }
 
       /* ========================================================================
-         8. VIEWPORT 2 PAGINA'S (VERHALEN, SOLID POD, WINKEL, NOTITIES, FOTOALBUM)
+         8. SOLID POD PANEL & VIEWPORT 2 PAGINA'S
          ======================================================================== */
       function renderSolidPodPanel() {
-        const ttl = buildSolidPodTurtle();
-        const acl = buildSolidPodAcl();
-        const urlIn = el("input", { type: "url", "data-focus-id": "solid-url", value: state.solid.podUrl, onInput: function (e) { state.solid.podUrl = e.target.value; persistState(); } });
-        const webIdIn = el("input", { type: "url", "data-focus-id": "solid-webid", value: state.solid.webId, onInput: function (e) { state.solid.webId = e.target.value; persistState(); } });
-
+        const ttl = buildSolidPodTurtle(), acl = buildSolidPodAcl();
         return el("section", {}, [
           el("div", { className: "card" }, [
             el("span", { className: "pill pill-ok", text: "W3C SOLID POD & LAYOUT-PERSISTENTIE" }),
             el("h2", { text: "Solid POD Manager (.ttl & .acl)", style: "margin-top:8px;" }),
-            el("p", { text: "Alle dossiers, notities, bestellingen én uw volledige Dual-Viewport layout (splitter-breedte, thema, lettergrootte en WCAG-kleuren) worden direct geserialiseerd naar RDF/Turtle.", style: "font-size:0.9rem; margin-top:0;" }),
             el("div", { className: "kpi-grid" }, [
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastSync }), el("div", { className: "kpi-lbl", text: "Laatste synchronisatie" })]),
               el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.solid.lastHash }), el("div", { className: "kpi-lbl", text: "SHA-256 Integriteit" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "% / " + (state.prefs.dark ? "Donker" : "Licht") }), el("div", { className: "kpi-lbl", text: "Huidige Layout in POD" })])
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.prefs.leftWidth + "% / " + (state.prefs.dark ? "Donker" : "Licht") }), el("div", { className: "kpi-lbl", text: "Layout in POD" })])
             ]),
             el("div", { className: "grid-2" }, [
-              el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD Resource URL (PUT/GET):" }), urlIn]),
-              el("div", {}, [el("label", { className: "form-lbl", text: "Eigenaar WebID (voor .acl):" }), webIdIn])
+              el("div", {}, [el("label", { className: "form-lbl", text: "Solid POD Resource URL (PUT/GET):" }), el("input", { type: "url", "data-focus-id": "solid-url", value: state.solid.podUrl, onInput: function (e) { state.solid.podUrl = e.target.value; persistState(); } })]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Eigenaar WebID (voor .acl):" }), el("input", { type: "url", "data-focus-id": "solid-webid", value: state.solid.webId, onInput: function (e) { state.solid.webId = e.target.value; persistState(); } })])
             ]),
             el("p", { text: "Status: " + state.solid.status, style: "font-weight:700; color:var(--brand); font-size:0.86rem;" }),
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Opslaan naar Solid POD (HTTP PUT)", onClick: putToRemoteSolidPod }),
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Laden vanaf Solid POD (HTTP GET)", onClick: function () { getFromSolidPod(false); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Bewaar in Lokale Kluis", onClick: function () { saveToLocalSolidVault(false); render(); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Herstel Layout uit Lokale Kluis", onClick: function () { getFromSolidPod(true); } })
+              el("button", { className: "btn btn-sm", type: "button", text: "Herstel Layout uit Kluis", onClick: function () { getFromSolidPod(true); } })
             ])
           ]),
           el("div", { className: "grid-2" }, [
             el("div", { className: "card" }, [
-              el("h3", { text: "RDF/Turtle Dataset (state.ttl)" }),
-              el("div", { className: "code-box", text: ttl }),
+              el("h3", { text: "RDF/Turtle Dataset (state.ttl)" }), el("div", { className: "code-box", text: ttl }),
               el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
                 el("button", { className: "btn btn-sm", type: "button", text: "Kopieer .ttl", onClick: function () { copyToClipboard(ttl); } }),
                 el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download state.ttl", onClick: function () { downloadFile("archief-tholen-state.ttl", ttl, "text/turtle"); } })
               ])
             ]),
             el("div", { className: "card" }, [
-              el("h3", { text: "Web Access Control (state.ttl.acl)" }),
-              el("div", { className: "code-box", text: acl }),
+              el("h3", { text: "Web Access Control (state.ttl.acl)" }), el("div", { className: "code-box", text: acl }),
               el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
                 el("button", { className: "btn btn-sm", type: "button", text: "Kopieer .acl", onClick: function () { copyToClipboard(acl); } }),
                 el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download .acl", onClick: function () { downloadFile("state.ttl.acl", acl, "text/turtle"); } })
@@ -1252,14 +1182,46 @@
         const s = getCurrentStory();
         if (state.vp2Page === "solidpod") return renderSolidPodPanel();
 
+        if (state.vp2Page === "taalstaat" && state.taalstaat.enabled) {
+          const notesTa = el("textarea", { rows: "4", placeholder: "Luister-notities..." }, state.taalstaat.notes || "");
+          return el("section", { className: "card" }, [
+            el("span", { className: "pill", text: "NPO RADIO 1 - DE TAALSTAAT" }),
+            el("h2", { text: state.taalstaat.title, style: "margin-top:8px;" }),
+            el("audio", { controls: "true", src: state.taalstaat.streamUrl, style: "width:100%; margin:10px 0;" }),
+            notesTa,
+            el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:8px;", text: "Opslaan", onClick: function () { state.taalstaat.notes = notesTa.value; persistState(); showToast("Opgeslagen."); } })
+          ]);
+        }
+
+        if (state.vp2Page === "transcriptie" && canEditStoriesOrFiles()) {
+          const activeDoc = state.storyFiles.find(function (f) { return f.id === state.activeDocId; }) || state.storyFiles[0] || null;
+          const transTa = el("textarea", { rows: "10", placeholder: "Typ hier de transcriptie..." }, activeDoc ? (activeDoc.transcription || "") : (s.transcription || ""));
+          return el("section", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Bestanden en Transcriptie-Werkbank" }),
+              el("input", { type: "file", multiple: "true", accept: "image/*,.pdf,.txt,.xml,.ttl", onChange: function (e) { importOldDocuments(e.target.files, s.id); e.target.value = ""; } }),
+              state.storyFiles.length ? el("div", { className: "toolbar-row", style: "margin-top:10px;" }, state.storyFiles.map(function (df) {
+                return el("button", { className: "btn btn-sm" + (activeDoc && df.id === activeDoc.id ? " btn-active" : ""), type: "button", text: df.name.slice(0, 26), onClick: function () { state.activeDocId = df.id; state.vp1Tab = "bestanden"; render(); } });
+              })) : null
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: activeDoc ? ("Transcriptie: " + activeDoc.name) : ("Dossier: " + s.code) }), transTa,
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewaar transcriptie", onClick: async function () { if (activeDoc) { activeDoc.transcription = transTa.value; await dbPut("story_files", activeDoc); } else s.transcription = transTa.value; persistState(); showToast("Opgeslagen."); } }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download PDF", onClick: function () { downloadFile((activeDoc ? activeDoc.name : s.code) + ".pdf", buildArchivePdfBlob(s.code, "Transcriptie", s.org, s.period, transTa.value), "application/pdf"); } })
+              ])
+            ])
+          ]);
+        }
+
         if (state.vp2Page === "winkel") {
           const totals = computeCartTotals();
           return el("section", {}, [
             el("div", { className: "card" }, [
-              el("h2", { text: "Boekwinkel (" + state.books.length + " uitgaven)" }),
-              el("div", { className: "grid-3" }, state.books.map(function (b) {
+              el("h2", { text: "Boekwinkel (" + state.books.filter(function (b) { return b.active; }).length + " uitgaven)" }),
+              el("div", { className: "grid-3" }, state.books.filter(function (b) { return b.active; }).map(function (b) {
                 return el("article", { className: "book-card" + (state.selectedBookId === b.id ? " is-selected" : "") }, [
-                  el("img", { src: makeArchivalSvg(b.title, b.author, euro(b.price)), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.vp1Tab = "winkel"; render(); } }),
+                  el("img", { src: getBookCover(b, "app"), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.vp1Tab = "winkel"; render(); } }),
                   el("div", { className: "book-card-body" }, [
                     el("strong", { text: b.title, style: "color:var(--brand); font-size:0.9rem;" }),
                     el("div", { text: euro(b.price) + " | Voorraad: " + b.stock, style: "font-weight:800; font-size:0.84rem;" }),
@@ -1272,28 +1234,16 @@
               el("h2", { text: "Kassamodule (" + totals.count + " artikelen)" }),
               state.cart.length === 0 ? el("p", { text: "Uw winkelwagen is leeg." }) : el("div", {}, [
                 el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-bottom:10px;" }, state.cart.map(function (c) {
-                  const b = state.books.find(function (x) { return x.id === c.id; });
-                  if (!b) return null;
-                  return el("div", { className: "subcard" }, [
-                    el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                      el("strong", { text: b.title + " (" + c.qty + "x " + euro(b.price) + ")" }),
-                      el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.cart = state.cart.filter(function (x) { return x !== c; }); persistState(); render(); } })
-                    ])
-                  ]);
+                  const b = state.books.find(function (x) { return x.id === c.id; }); if (!b) return null;
+                  return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                    el("strong", { text: b.title + " (" + c.qty + "x " + euro(b.price) + ")" }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.cart = state.cart.filter(function (x) { return x !== c; }); persistState(); render(); } })
+                  ])]);
                 })),
-                el("div", { className: "grid-2", style: "margin-bottom:10px;" }, [
-                  el("div", {}, [el("label", { className: "form-lbl", text: "Naam:" }), el("input", { type: "text", value: state.checkout.name, onInput: function (e) { state.checkout.name = e.target.value; } })]),
-                  el("div", {}, [el("label", { className: "form-lbl", text: "Levering:" }), el("select", { onChange: function (e) { state.checkout.delivery = e.target.value; render(); } }, [
-                    el("option", { value: "bezorgen", selected: state.checkout.delivery === "bezorgen" ? "true" : null, text: "Bezorgen (EUR 4,95 / gratis vanaf EUR 40)" }),
-                    el("option", { value: "afhalen", selected: state.checkout.delivery === "afhalen" ? "true" : null, text: "Afhalen in Tholen (Gratis)" })
-                  ])])
-                ]),
                 el("p", { style: "font-weight:900; color:var(--brand);", text: "Subtotaal: " + euro(totals.subtotal) + " | Verzending: " + euro(totals.shipping) + " | Totaal: " + euro(totals.total) }),
                 el("button", { className: "btn btn-primary", type: "button", text: "Bestelling bevestigen & opslaan in Solid POD", onClick: async function () {
-                  const ord = { id: "AT-" + Date.now().toString().slice(-6), customer: clean(state.checkout.name) || "Bezoeker", total: totals.total, date: new Date().toLocaleString("nl-NL") };
-                  state.orders.unshift(ord); state.cart = [];
-                  await saveToLocalSolidVault(true);
-                  showToast("Bestelling " + ord.id + " bevestigd en in Solid POD opgeslagen."); render();
+                  const ord = { id: "AT-" + Date.now().toString().slice(-6), date: new Date().toLocaleString("nl-NL"), customer: clean(state.checkout.name) || "Bezoeker", status: "Betaald", totals: totals };
+                  state.orders.unshift(ord); state.cart = []; await saveToLocalSolidVault(true); showToast("Bestelling " + ord.id + " bevestigd."); render();
                 } })
               ])
             ])
@@ -1301,28 +1251,16 @@
         }
 
         if (state.vp2Page === "notities") {
-          const tIn = el("input", { type: "text", placeholder: "Titel van uw notitie" });
-          const bIn = el("textarea", { rows: "3", placeholder: "Typ hier uw aantekening..." });
+          const tIn = el("input", { type: "text", placeholder: "Titel van uw notitie" }), bIn = el("textarea", { rows: "3", placeholder: "Typ hier uw aantekening..." });
           return el("section", {}, [
             el("div", { className: "card" }, [
-              el("h2", { text: "Notities (gesynchroniseerd met Solid POD)" }),
-              el("label", { className: "form-lbl", text: "Titel:" }), tIn,
-              el("label", { className: "form-lbl", text: "Tekst:" }), bIn,
-              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Bewaar notitie", onClick: async function () {
-                if (!tIn.value.trim() || !bIn.value.trim()) return;
-                state.notes.unshift({ id: "n-" + Date.now(), title: clean(tIn.value), text: bIn.value.trim(), date: new Date().toLocaleDateString("nl-NL") });
-                await saveToLocalSolidVault(true);
-                showToast("Notitie opgeslagen."); render();
-              } })
+              el("h2", { text: "Notities (gesynchroniseerd met Solid POD)" }), tIn, bIn,
+              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Bewaar notitie", onClick: async function () { if (!tIn.value.trim() || !bIn.value.trim()) return; state.notes.unshift({ id: "n-" + Date.now(), title: clean(tIn.value), text: bIn.value.trim(), date: new Date().toLocaleDateString("nl-NL") }); await saveToLocalSolidVault(true); showToast("Notitie opgeslagen."); render(); } })
             ]),
             el("div", { className: "card" }, [
               el("h3", { text: "Bewaarde notities (" + state.notes.length + ")" }),
               el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.notes.map(function (n) {
-                return el("div", { className: "subcard" }, [
-                  el("strong", { text: n.title + " (" + n.date + ")", style: "color:var(--brand);" }),
-                  el("p", { text: n.text, style: "margin:0; white-space:pre-wrap;" }),
-                  el("button", { className: "btn btn-sm", type: "button", style: "align-self:flex-start;", text: "Verwijder", onClick: async function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); await saveToLocalSolidVault(true); render(); } })
-                ]);
+                return el("div", { className: "subcard" }, [el("strong", { text: n.title + " (" + n.date + ")", style: "color:var(--brand);" }), el("p", { text: n.text, style: "margin:0; white-space:pre-wrap;" }), el("button", { className: "btn btn-sm", type: "button", style: "align-self:flex-start;", text: "Verwijder", onClick: async function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); await saveToLocalSolidVault(true); render(); } })]);
               }))
             ])
           ]);
@@ -1331,39 +1269,47 @@
         if (state.vp2Page === "fotoalbum") {
           return el("section", { className: "card" }, [
             el("h2", { text: "Fotoalbum (" + state.photos.length + ")" }),
-            el("input", { type: "file", accept: "image/*", multiple: "true", onChange: function (e) {
-              Array.from(e.target.files || []).forEach(function (f) {
-                const reader = new FileReader();
-                reader.onload = function () {
-                  state.photos.unshift({ id: "ph-" + Date.now(), name: clean(f.name), dataUrl: reader.result });
-                  persistState(); render();
-                };
-                reader.readAsDataURL(f);
-              });
+            el("input", { type: "file", accept: "image/*", multiple: "true", onChange: async function (e) {
+              const fl = Array.from(e.target.files || []).filter(function (f) { return f.type.startsWith("image/"); });
+              for (let i = 0; i < fl.length; i++) { const obj = { id: "ph-" + Date.now() + "-" + i, name: clean(fl[i].name), blob: fl[i] }; await dbPut("fotos", obj); state.photos.unshift(obj); }
+              if (fl.length) { showToast(fl.length + " foto('s) opgeslagen."); render(); }
             } }),
             el("div", { className: "grid-3", style: "margin-top:12px;" }, state.photos.map(function (ph) {
               return el("div", { className: "photo-card" }, [
-                el("img", { src: ph.dataUrl, alt: ph.name }),
-                el("div", { className: "photo-card-body" }, [
-                  el("strong", { text: ph.name, style: "font-size:0.86rem;" }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: function () { state.photos = state.photos.filter(function (x) { return x.id !== ph.id; }); persistState(); render(); } })
-                ])
+                el("img", { src: getSafeMediaSrc(ph, "app"), alt: ph.name }),
+                el("div", { className: "photo-card-body" }, [el("strong", { text: ph.name, style: "font-size:0.86rem;" }), el("button", { className: "btn btn-sm", type: "button", text: "Verwijder", onClick: async function () { await dbDelete("fotos", ph.id); state.photos = state.photos.filter(function (x) { return x.id !== ph.id; }); render(); } })])
               ]);
             }))
           ]);
         }
 
+        if (state.storyEditorOpen && canEditStoriesOrFiles()) {
+          const tIn = el("input", { type: "text", value: s.title, onInput: upd }), lIn = el("textarea", { rows: "2", onInput: upd }, s.lead), bIn = el("textarea", { rows: "10", onInput: upd }, s.body);
+          const pT = el("h3", { style: "margin:0 0 8px 0; color:var(--brand);" }), pB = el("div", { className: "story-body" });
+          function upd() { pT.textContent = clean(tIn.value); clearNode(pB); renderStoryBlocks(bIn.value).forEach(function (n) { pB.appendChild(n); }); }
+          upd();
+          return el("section", { className: "card" }, [
+            el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;" }, [el("h2", { text: "Live Verhaaleditor (Split-Screen)", style: "margin:0;" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.storyEditorOpen = false; render(); } })]),
+            el("div", { className: "editor-split" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), tIn, el("label", { className: "form-lbl", text: "Inleiding:" }), lIn, el("label", { className: "form-lbl", text: "Inhoud (Markdown):" }), bIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Live Voorvertoning:" }), el("div", { className: "editor-preview" }, [pT, pB])])
+            ]),
+            el("button", { className: "btn btn-primary", type: "button", style: "margin-top:12px;", text: "Opslaan & Sync Solid POD", onClick: async function () { s.title = clean(tIn.value) || s.title; s.lead = lIn.value.trim(); s.body = bIn.value; await saveToLocalSolidVault(true); state.storyEditorOpen = false; showToast("Verhaal opgeslagen."); render(); } })
+          ]);
+        }
+
         return el("article", {}, [
-          el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-            el("span", { className: "pill", text: s.code + " | " + s.period })
-          ].concat((s.labels || []).map(function (lb) {
-            return el("button", { className: "chip-btn", type: "button", text: lb, onClick: function () { state.searchLabel = lb; state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } });
-          }))),
-          el("h1", { className: "story-title", text: s.title }),
-          el("div", { className: "meta-box" }, [
-            el("div", {}, [el("strong", { text: "Archief: " }), s.org]),
-            el("div", {}, [el("strong", { text: "Gebied: " }), s.region])
+          el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+            el("div", { className: "toolbar-row" }, [el("span", { className: "pill", text: s.code + " | " + s.period })].concat((s.labels || []).map(function (lb) {
+              return el("button", { className: "chip-btn", type: "button", text: lb, onClick: function () { state.searchLabel = lb; state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } });
+            }))),
+            canEditStoriesOrFiles() ? el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bewerk verhaal", onClick: function () { requirePin("editor"); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Bestanden & Transcriptie", onClick: function () { requirePin("transcriptie"); } })
+            ]) : null
           ]),
+          el("h1", { className: "story-title", text: s.title }),
+          el("div", { className: "meta-box" }, [el("div", {}, [el("strong", { text: "Archief: " }), s.org]), el("div", {}, [el("strong", { text: "Gebied: " }), s.region])]),
           el("p", { className: "story-lead" }, renderFormattedInline(s.lead)),
           el("div", { className: "story-body" }, renderStoryBlocks(s.body)),
           el("div", { className: "toolbar-row no-print", style: "justify-content:space-between; margin-top:20px;" }, [
@@ -1374,7 +1320,233 @@
       }
 
       /* ========================================================================
-         9. WEBRTC DATACHANNEL ZOEKMACHINE OVERLAY
+         9. VOLLEDIG CMS BEHEER (7 TABBLADEN ACHTER PIN 1330 & RBAC)
+         ======================================================================== */
+      function renderCmsTabContent() {
+        const t = state.cmsTab || "solid";
+
+        if (t === "solid") return renderSolidPodPanel();
+
+        if (t === "verhalen") {
+          const s = state.stories.find(function (x) { return x.id === state.cmsEditingStoryId; }) || getCurrentStory();
+          state.cmsEditingStoryId = s.id;
+          const tIn = el("input", { type: "text", value: s.title || "" }), cIn = el("input", { type: "text", value: s.code || "" });
+          const oIn = el("input", { type: "text", value: s.org || "" }), pIn = el("input", { type: "text", value: s.period || "" });
+          const rIn = el("input", { type: "text", value: s.region || "" }), lbIn = el("input", { type: "text", value: (s.labels || []).join(", ") });
+          const lIn = el("textarea", { rows: "2" }, s.lead || ""), bIn = el("textarea", { rows: "5" }, s.body || "");
+          const covIn = el("input", { type: "file", accept: "image/*", onChange: async function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; const obj = { id: "story:" + s.id, name: clean(f.name), blob: f }; await dbPut("covers", obj); state.covers[obj.id] = obj; showToast("Omslag opgeslagen."); render(); } });
+          const filesIn = el("input", { type: "file", multiple: "true", accept: "image/*,.pdf,.txt,.xml,.ttl", onChange: function (e) { importOldDocuments(e.target.files, s.id); e.target.value = ""; } });
+
+          return el("div", { className: "card" }, [
+            el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+              el("h3", { text: "2. CMS Verhalen & Bestanden", style: "margin:0;" }),
+              el("div", { className: "toolbar-row" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Nieuw verhaal", onClick: async function () { const ns = { id: "verhaal-" + Date.now(), title: "Nieuw Historisch Dossier", code: "NL-TlnGAT-" + String(state.stories.length + 1).padStart(3, "0"), org: "Gemeentearchief Tholen", period: "17e eeuw", region: "Tholen", labels: ["Tholen"], transcription: "", lead: "Korte inleiding.", body: "## Achtergrond\n\nTekst." }; state.stories.unshift(ns); state.cmsEditingStoryId = ns.id; state.currentStoryIdx = 0; await saveToLocalSolidVault(true); showToast("Nieuw verhaal aangemaakt."); render(); } }),
+                el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder verhaal", onClick: async function () { if (state.stories.length <= 1) return; state.stories = state.stories.filter(function (x) { return x.id !== s.id; }); state.currentStoryIdx = 0; state.cmsEditingStoryId = state.stories[0].id; await saveToLocalSolidVault(true); render(); } })
+              ])
+            ]),
+            el("select", { style: "margin-bottom:10px;", onChange: function (e) { state.cmsEditingStoryId = e.target.value; render(); } }, state.stories.map(function (x) { return el("option", { value: x.id, selected: x.id === s.id ? "true" : null, text: x.title }); })),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), tIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Archiefcode:" }), cIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Instelling:" }), oIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Periode:" }), pIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Gebied:" }), rIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Labels (komma-gescheiden):" }), lbIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Omslag (IndexedDB):" }), covIn]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Documenten/scans inlezen:" }), filesIn])
+            ]),
+            el("label", { className: "form-lbl", text: "Inleiding:" }), lIn,
+            el("label", { className: "form-lbl", text: "Inhoud (Markdown):" }), bIn,
+            el("div", { className: "toolbar-row", style: "margin-top:12px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Opslaan & Sync Solid POD", onClick: async function () { s.title = clean(tIn.value) || s.title; s.code = clean(cIn.value); s.org = clean(oIn.value); s.period = clean(pIn.value); s.region = clean(rIn.value); s.labels = lbIn.value.split(",").map(clean).filter(Boolean); s.lead = lIn.value.trim(); s.body = bIn.value; await saveToLocalSolidVault(true); showToast("Opgeslagen."); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Open Live Editor", onClick: function () { state.currentStoryIdx = Math.max(0, state.stories.findIndex(function (x) { return x.id === s.id; })); state.cmsOpen = false; state.vp2Page = "verhalen"; state.storyEditorOpen = true; render(); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Open Transcriptie-Werkbank", onClick: function () { state.cmsOpen = false; state.vp1Tab = "bestanden"; state.vp2Page = "transcriptie"; render(); } })
+            ])
+          ]);
+        }
+
+        if (t === "archief") {
+          const patIn = el("input", { type: "text", "data-focus-id": "pdf-pattern", value: state.pdfPattern, onInput: function (e) { state.pdfPattern = e.target.value; } });
+          const jsonRestoreIn = el("input", { type: "file", accept: "application/json,.json", style: "display:none;", onChange: async function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!p || !Array.isArray(p.stories)) return; localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); window.location.reload(); } catch (err) { showToast("Ongeldige JSON."); } } });
+          return el("div", { className: "card" }, [
+            el("h3", { text: "3. Archiefbeheer — PDF Regex, Solid Turtle & JSON Back-up" }),
+            el("label", { className: "form-lbl", text: "Regex-patroon:" }), patIn,
+            el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Test Python-server (127.0.0.1:8000)", onClick: async function () { try { const r = await fetch("http://127.0.0.1:8000/status"); const d = await r.json(); state.pdfStatus = "Python OK: " + (d.aantal_pdfs || 0) + " PDF's."; render(); } catch (e) { state.pdfStatus = "Python-server niet actief."; render(); } } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Export Solid Turtle (.ttl)", onClick: function () { downloadFile("archief-tholen.ttl", buildSolidPodTurtle(), "text/turtle"); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Export JSON Back-up", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Import JSON Herstel", onClick: function () { jsonRestoreIn.click(); } }), jsonRestoreIn
+            ]),
+            state.pdfStatus ? el("p", { text: state.pdfStatus, style: "margin-top:8px; font-weight:700;" }) : null
+          ]);
+        }
+
+        if (t === "winkel") {
+          const sub = state.shopSubTab || "overzicht";
+          const subBar = el("div", { className: "subtabs-bar" }, [
+            ["overzicht", "Overzicht & KPI's"], ["boeken", "Boeken (" + state.books.length + ")"], ["abonnementen", "Abonnementen (" + state.plans.length + ")"], ["bestellingen", "Bestellingen (" + state.orders.length + ")"], ["kortingen", "Kortingscodes & Kassa"]
+          ].map(function (st) { return el("button", { className: "btn btn-sm" + (sub === st[0] ? " btn-active" : ""), type: "button", text: st[1], onClick: function () { state.shopSubTab = st[0]; render(); } }); }));
+
+          let bodyNode = null;
+          if (sub === "overzicht") {
+            const vo = state.orders.filter(function (o) { return o.status !== "Geannuleerd"; });
+            const rev = vo.reduce(function (a, o) { return a + Number((o.totals && o.totals.total) || 0); }, 0);
+            const btw9 = vo.reduce(function (a, o) { return a + Number((o.totals && o.totals.btw9) || 0); }, 0);
+            const btw21 = vo.reduce(function (a, o) { return a + Number((o.totals && o.totals.btw21) || 0); }, 0);
+            bodyNode = el("div", { className: "card" }, [
+              el("h3", { text: "4. Expert Winkelbeheer — Omzet, BTW & Exports" }),
+              el("div", { className: "kpi-grid" }, [
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: euro(rev) }), el("div", { className: "kpi-lbl", text: "Omzet" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.orders.length) }), el("div", { className: "kpi-lbl", text: "Bestellingen" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: euro(btw9) }), el("div", { className: "kpi-lbl", text: "BTW 9%" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: euro(btw21) }), el("div", { className: "kpi-lbl", text: "BTW 21%" })])
+              ]),
+              el("div", { className: "toolbar-row" }, [
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export Bestellingen CSV", onClick: function () { exportCsv("bestellingen.csv", ["ID", "Datum", "Klant", "Status", "Totaal"], state.orders.map(function (o) { return [o.id, o.date, o.customer, o.status, (o.totals && o.totals.total) || 0]; })); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export Bestellingen Turtle", onClick: function () { downloadFile("bestellingen.ttl", state.orders.map(buildOrderTurtle).join("\n\n"), "text/turtle"); } })
+              ])
+            ]);
+          } else if (sub === "boeken") {
+            bodyNode = el("div", { className: "card" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                el("h3", { text: "Boekenassortiment", style: "margin:0;" }),
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Nieuw boek", onClick: function () { state.books.unshift({ id: "boek-" + Date.now(), title: "Nieuwe Uitgave", author: "Archief Tholen", category: "Tholen", price: 19.95, vat: 9, stock: 10, active: true, desc: "Omschrijving." }); persistState(); render(); } })
+              ]),
+              el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.books.map(function (b) {
+                return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                  el("strong", { text: b.title + " (" + euro(b.price) + " | Voorraad: " + b.stock + ")" }),
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "-1", onClick: function () { b.stock = Math.max(0, b.stock - 1); persistState(); render(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "+1", onClick: function () { b.stock += 1; persistState(); render(); } }),
+                    el("button", { className: "btn btn-sm " + (b.active ? "btn-primary" : ""), type: "button", text: b.active ? "Actief" : "Verborgen", onClick: function () { b.active = !b.active; persistState(); render(); } })
+                  ])
+                ])]);
+              }))
+            ]);
+          } else if (sub === "abonnementen") {
+            bodyNode = el("div", { className: "card" }, [
+              el("h3", { text: "Abonnementen" }),
+              el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.plans.map(function (p) {
+                return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                  el("strong", { text: p.name + " (" + euro(p.price) + " " + p.period + ")" }),
+                  el("button", { className: "btn btn-sm " + (p.active ? "btn-primary" : ""), type: "button", text: p.active ? "Actief" : "Inactief", onClick: function () { p.active = !p.active; persistState(); render(); } })
+                ])]);
+              }))
+            ]);
+          } else if (sub === "bestellingen") {
+            bodyNode = el("div", { className: "card" }, [
+              el("h3", { text: "Bestellingen" }),
+              el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.orders.map(function (o) {
+                return el("div", { className: "subcard" }, [
+                  el("strong", { text: o.id + " — " + o.customer + " (" + euro((o.totals && o.totals.total) || 0) + ") [" + (o.status || "Betaald") + "]" }),
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Download Turtle", onClick: function () { downloadFile(o.id + ".ttl", buildOrderTurtle(o), "text/turtle"); } }),
+                    el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download Pakbon PDF", onClick: function () { downloadFile("pakbon-" + o.id + ".pdf", buildArchivePdfBlob(o.id, "Pakbon", state.profile.siteTitle, o.date, "Klant: " + o.customer), "application/pdf"); } })
+                  ])
+                ]);
+              }))
+            ]);
+          } else {
+            const ibIn = el("input", { type: "text", value: state.shopConfig.iban });
+            bodyNode = el("div", { className: "card" }, [
+              el("h3", { text: "Kortingscodes & Kassa-instellingen" }),
+              el("label", { className: "form-lbl", text: "SEPA IBAN:" }), ibIn,
+              el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:10px;", text: "Opslaan", onClick: function () { state.shopConfig.iban = clean(ibIn.value); persistState(); showToast("Opgeslagen."); } })
+            ]);
+          }
+          return el("div", {}, [subBar, bodyNode]);
+        }
+
+        if (t === "layout") {
+          const d = state.design, cr = contrastRatio(d.brand, d.bg);
+          return el("div", { className: "card" }, [
+            el("h3", { text: "5. Layout, Vormgeving & WCAG 2.2 Contrastchecker (Sync met Solid POD)" }),
+            el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [["Archief Blauw", "#0B3D6B", "#14528A"], ["Meekraprood", "#8F1818", "#A31C1C"], ["Poldergroen", "#124E34", "#1C6B48"]].map(function (pr) {
+              return el("button", { className: "btn btn-sm", type: "button", text: pr[0], onClick: function () { d.brand = pr[1]; d.accent = pr[2]; onLayoutChanged(); render(); } });
+            })),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [el("label", { className: "form-lbl", text: "VP1 Breedte: " + state.prefs.leftWidth + "%" }), el("input", { type: "range", min: "25", max: "70", value: String(state.prefs.leftWidth), onInput: function (e) { state.prefs.leftWidth = parseInt(e.target.value, 10); onLayoutChanged(); render(); } })]),
+              el("div", {}, [el("label", { className: "form-lbl", text: "Knop-afronding:" }), el("select", { onChange: function (e) { d.btnRadius = e.target.value; onLayoutChanged(); render(); } }, [["10px", "Klassiek (10px)"], ["999px", "Pill (999px)"], ["2px", "Scherp (2px)"]].map(function (o) { return el("option", { value: o[0], selected: d.btnRadius === o[0] ? "true" : null, text: o[1] }); }))]),
+              el("div", { className: "toolbar-row" }, [el("input", { type: "color", value: d.brand, onInput: function (e) { d.brand = e.target.value; onLayoutChanged(); render(); } }), el("strong", { text: "Merkkleur (" + d.brand + ")" })]),
+              el("div", { className: "toolbar-row" }, [el("strong", { text: "WCAG Contrast:" }), el("span", { className: "pill " + (cr >= 7 ? "pill-ok" : "pill-danger"), text: cr.toFixed(2) + ":1 (" + (cr >= 7 ? "AAA" : "AA") + ")" })])
+            ]),
+            el("button", { className: "btn btn-danger btn-sm", type: "button", style: "margin-top:12px;", text: "Reset WCAG AAA Standaard", onClick: function () { state.design = Object.assign({}, DEFAULT_DESIGN); state.prefs.leftWidth = 48; state.prefs.dark = false; onLayoutChanged(); render(); } })
+          ]);
+        }
+
+        if (t === "interactie") {
+          return el("div", { className: "card" }, [
+            el("h3", { text: "6. Userinteractie & Knoppenbeheer" }),
+            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.menuItems.map(function (mi) {
+              return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                el("strong", { text: mi.label }),
+                el("button", { className: "btn btn-sm " + (mi.active ? "btn-primary" : ""), type: "button", text: mi.active ? "Actief" : "Verborgen", onClick: function () { mi.active = !mi.active; persistState(); render(); } })
+              ])]);
+            }))
+          ]);
+        }
+
+        /* 7. IT-BEHEER, WEBRTC MONITOR, TV THOLEN & LINKJES-SCRAPER */
+        const scUrlIn = el("input", { type: "url", "data-focus-id": "scraper-url", value: state.scraperUrl, onInput: function (e) { state.scraperUrl = e.target.value; } });
+        const scHtmlIn = el("textarea", { rows: "2", placeholder: "CORS-fallback: plak HTML-broncode..." }, state.scraperHtmlPaste);
+        const pinRoleSel = el("select", { style: "max-width:190px;" }, Object.keys(ROLES).map(function (rk) { return el("option", { value: rk, text: ROLES[rk].name }); }));
+        const newPinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Nieuwe PIN", style: "max-width:140px;" });
+
+        return el("div", {}, [
+          el("div", { className: "card" }, [
+            el("h3", { text: "7. WebRTC DataChannel Monitor (Serverless P2P)" }),
+            el("div", { className: "kpi-grid" }, [
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.mode }), el("div", { className: "kpi-lbl", text: "Modus" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Latency" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten" })])
+            ]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herstart Loopback", onClick: initWebRtcLoopback }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Start Multi-Tab P2P Offer", onClick: startMultiTabWebRtc })
+            ])
+          ]),
+          el("div", { className: "grid-2" }, [
+            el("div", { className: "card" }, [
+              el("h3", { text: "Linkjes-Scraper (Steenbergen & Bergen op Zoom)" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                el("div", { style: "flex:1;" }, [scUrlIn]),
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Scrape URL", onClick: function () { runLinkScraper(scUrlIn.value); } })
+              ]),
+              el("p", { text: state.scraperStatus, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }),
+              scHtmlIn,
+              el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Extraheer HTML", onClick: function () { const f = parseLinksFromHtml(scHtmlIn.value, state.scraperUrl); if (f.length) { state.scraperLinks = f; persistState(); render(); } } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("linkjes.csv", ["Titel", "URL"], state.scraperLinks.map(function (l) { return [l.title, l.url]; })); } })
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "TV Tholen Live, Rollen-PIN & PC Spoelen" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Camera", onClick: startTvCamera }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Scherm delen", onClick: startTvScreen }),
+                state.tvLive.active ? el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Zet LIVE op VP1", onClick: function () { state.tvLive.onVp1 = true; state.vp1Tab = "tvlive"; state.cmsOpen = false; render(); } }) : null,
+                state.tvLive.active ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Stop TV", onClick: function () { stopTvLive(); render(); } }) : null
+              ]),
+              el("div", { className: "vu-meter", style: "margin-bottom:10px;" }, [el("div", { className: "vu-fill" })]),
+              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+                pinRoleSel, newPinIn,
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "PIN opslaan", onClick: async function () { const v = newPinIn.value.trim(); if (!/^\d{4,8}$/.test(v)) return; state.rolePinHashes[pinRoleSel.value] = await sha256Hex(v); persistState(); newPinIn.value = ""; showToast("PIN gewijzigd."); } })
+              ]),
+              !state.flushConfirmOpen
+                ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "PC Spoelen (Wis opslag)", onClick: function () { state.flushConfirmOpen = true; render(); } })
+                : el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Bevestig wissen", onClick: function () { localStorage.clear(); sessionStorage.clear(); try { if (mediaDb) mediaDb.close(); indexedDB.deleteDatabase(DB_NAME); } catch (e) {} window.location.reload(); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Annuleer", onClick: function () { state.flushConfirmOpen = false; render(); } })
+                  ])
+            ])
+          ])
+        ]);
+      }
+
+      /* ========================================================================
+         10. WEBRTC DATACHANNEL ZOEKMACHINE OVERLAY
          ======================================================================== */
       function renderSearchOverlay() {
         const allLabels = collectStoryLabels();
@@ -1386,30 +1558,18 @@
             ]),
             el("div", { className: "modal-body" }, [
               el("div", { className: "kpi-grid" }, [
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState.toUpperCase() }), el("div", { className: "kpi-lbl", text: "RTCDataChannel (iceServers: [])" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.searchLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Zoek-latency over P2P" })]),
-                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten (Verz / Ontv)" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState.toUpperCase() }), el("div", { className: "kpi-lbl", text: "RTCDataChannel" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: state.searchLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Latency P2P" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: "Damerau d<=" + state.fuzzyDistance }), el("div", { className: "kpi-lbl", text: "Fuzzy + NEAR/N + \"zinnen\"" })])
               ]),
               el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
-                el("input", {
-                  type: "search", "data-focus-id": "overlay-search",
-                  placeholder: 'Zoek bijv. "Philips Willem", Tholen NEAR/5 1702, of met typefout (Steenbergne)...',
-                  value: state.searchQuery, style: "flex:1; min-width:220px;",
-                  onInput: function (e) { state.searchQuery = e.target.value; dispatchRtcSearch(); }
-                }),
+                el("input", { type: "search", "data-focus-id": "overlay-search", placeholder: 'Zoek bijv. "Philips Willem", Tholen NEAR/5 1702, of met typefout...', value: state.searchQuery, style: "flex:1; min-width:220px;", onInput: function (e) { state.searchQuery = e.target.value; dispatchRtcSearch(); } }),
                 el("select", { style: "max-width:165px;", onChange: function (e) { state.fuzzyDistance = parseInt(e.target.value, 10); dispatchRtcSearch(); } }, [
                   el("option", { value: "0", selected: state.fuzzyDistance === 0 ? "true" : null, text: "Exact (Fuzzy 0)" }),
                   el("option", { value: "1", selected: state.fuzzyDistance === 1 ? "true" : null, text: "Fuzzy afstand 1" }),
                   el("option", { value: "2", selected: state.fuzzyDistance === 2 ? "true" : null, text: "Fuzzy afstand 2" })
-                ]),
-                el("button", { className: "btn btn-sm", type: "button", text: "Herverbind P2P", onClick: initWebRtcLoopback })
+                ])
               ]),
-              el("div", { className: "tabs-bar" }, [
-                ["alles", "Alles"], ["verhalen", "Verhalen"], ["winkel", "Boekwinkel"], ["notities", "Notities"]
-              ].map(function (c) {
-                return el("button", { className: "btn btn-sm" + (state.searchCat === c[0] ? " btn-active" : ""), type: "button", text: c[1], onClick: function () { state.searchCat = c[0]; dispatchRtcSearch(); } });
-              })),
               el("div", { className: "label-chips", style: "margin-bottom:12px;" }, [
                 el("button", { className: "chip-btn" + (!state.searchLabel ? " is-active" : ""), type: "button", text: "Alle labels", onClick: function () { state.searchLabel = ""; dispatchRtcSearch(); } })
               ].concat(allLabels.map(function (lb) {
@@ -1417,16 +1577,13 @@
               }))),
               state.searchResults.length === 0 ? el("p", { text: "Geen treffers ontvangen over RTCDataChannel." }) : el("div", { className: "grid-2" }, state.searchResults.map(function (r) {
                 return el("div", { className: "subcard" }, [
-                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                    el("span", { className: "pill", text: r.type }),
-                    el("span", { text: r.positions && r.positions.length ? ("Posities: " + r.positions.join(", ")) : r.sub, style: "font-size:0.76rem; color:var(--muted);" })
-                  ]),
+                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [el("span", { className: "pill", text: r.type }), el("span", { text: r.positions && r.positions.length ? ("Posities: " + r.positions.join(", ")) : r.sub, style: "font-size:0.76rem; color:var(--muted);" })]),
                   el("strong", { text: r.title, style: "color:var(--brand);" }),
                   el("p", { text: r.desc, style: "font-size:0.84rem; margin:0;" }),
                   el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "Openen", onClick: function () {
                     if (r.type === "Verhaal") { state.currentStoryIdx = r.idx; state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; }
                     else if (r.type === "Boekwinkel") { state.selectedBookId = r.bookId; state.vp2Page = "winkel"; state.vp1Tab = "winkel"; }
-                    else { state.vp2Page = "notities"; }
+                    else state.vp2Page = "notities";
                     state.searchOverlayOpen = false; render();
                   } })
                 ]);
@@ -1437,89 +1594,23 @@
       }
 
       /* ========================================================================
-         10. BEHEER MODAL (PIN 1330 — SOLID POD, LAYOUT & WEBRTC MONITOR)
-         ======================================================================== */
-      function renderCmsModal() {
-        const d = state.design;
-        let body = null;
-        if (state.cmsTab === "solid") {
-          body = renderSolidPodPanel();
-        } else if (state.cmsTab === "layout") {
-          body = el("div", { className: "card" }, [
-            el("h3", { text: "Layout & Design Tokens (direct opgeslagen in Solid POD)" }),
-            el("div", { className: "grid-2" }, [
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "VP1 Breedte: " + state.prefs.leftWidth + "%" }),
-                el("input", { type: "range", min: "25", max: "70", value: String(state.prefs.leftWidth), onInput: function (e) { state.prefs.leftWidth = parseInt(e.target.value, 10); onLayoutChanged(); render(); } })
-              ]),
-              el("div", {}, [
-                el("label", { className: "form-lbl", text: "Knop-afronding:" }),
-                el("select", { onChange: function (e) { d.btnRadius = e.target.value; onLayoutChanged(); render(); } }, [
-                  ["10px", "Klassiek (10px)"], ["999px", "Pill (999px)"], ["2px", "Scherp (2px)"]
-                ].map(function (o) { return el("option", { value: o[0], selected: d.btnRadius === o[0] ? "true" : null, text: o[1] }); }))
-              ]),
-              el("div", { className: "toolbar-row" }, [el("input", { type: "color", value: d.brand, onInput: function (e) { d.brand = e.target.value; onLayoutChanged(); render(); } }), el("strong", { text: "Merkkleur (" + d.brand + ")" })]),
-              el("div", { className: "toolbar-row" }, [el("input", { type: "color", value: d.accent, onInput: function (e) { d.accent = e.target.value; onLayoutChanged(); render(); } }), el("strong", { text: "Accentkleur (" + d.accent + ")" })])
-            ]),
-            el("button", { className: "btn btn-danger btn-sm", type: "button", style: "margin-top:12px;", text: "Reset naar WCAG AAA Standaard", onClick: function () { state.design = Object.assign({}, DEFAULT_DESIGN); state.prefs.leftWidth = 48; state.prefs.dark = false; onLayoutChanged(); render(); } })
-          ]);
-        } else {
-          body = el("div", { className: "card" }, [
-            el("h3", { text: "WebRTC DataChannel Monitor (Serverless P2P)" }),
-            el("div", { className: "kpi-grid" }, [
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.mode }), el("div", { className: "kpi-lbl", text: "Verbindingsmodus" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE-status (iceServers: [])" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "Laatste Latency" })]),
-              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten (Verz / Ontv)" })])
-            ]),
-            el("div", { className: "toolbar-row" }, [
-              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herstart Loopback DataChannel", onClick: initWebRtcLoopback }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Start Multi-Tab P2P Offer", onClick: startMultiTabWebRtc })
-            ])
-          ]);
-        }
-
-        return el("div", { className: "modal-overlay is-open" }, [
-          el("div", { className: "modal-box" }, [
-            el("div", { className: "modal-head" }, [
-              el("h2", { text: "Beheer — Archief Tholen (PIN 1330)" }),
-              el("div", { className: "toolbar-row" }, [
-                el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: function () { state.cmsUnlocked = false; state.cmsOpen = false; render(); } }),
-                el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.cmsOpen = false; render(); } })
-              ])
-            ]),
-            el("div", { className: "modal-body" }, [
-              el("div", { className: "tabs-bar" }, [
-                ["solid", "1. Solid POD & Turtle"], ["layout", "2. Layout & WCAG Tokens"], ["webrtc", "3. WebRTC DataChannel Monitor"]
-              ].map(function (t) {
-                return el("button", { className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.cmsTab = t[0]; render(); } });
-              })),
-              body
-            ])
-          ])
-        ]);
-      }
-
-      /* ========================================================================
-         11. HOOFDRENDERER (DUAL-VIEWPORT + SPLITTER + MODALS)
+         11. HOOFDRENDERER
          ======================================================================== */
       function render() {
         const focusSnap = captureFocus();
+        cleanupList(appCleanups);
         applyPrefs();
-        const root = document.getElementById("app");
-        clearNode(root);
+        const root = document.getElementById("app"); clearNode(root);
         const totals = computeCartTotals();
 
         const vp1Stage = el("div", { className: "vp1-stage" });
+        const vp1Tabs = [["omslag", "Omslag"], ["winkel", "Winkel Etalage"], ["webrtc", "WebRTC / Solid"]];
+        if (state.tvLive.active && state.tvLive.onVp1) vp1Tabs.unshift(["tvlive", "TV Tholen Live"]);
+
         const vp1 = el("aside", { className: "vp1" + (state.mobileStageHidden ? " is-hidden-mobile" : "") }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", {
-              className: "vp1-brand", role: "button", tabindex: "0",
-              onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.menuOpen = false; render(); }
-            }, [createTholenLogoSvg(), el("span", { text: state.profile.siteTitle })]),
-            el("div", { className: "vp1-tabs" }, [
-              ["omslag", "Omslag"], ["winkel", "Winkel Etalage"], ["webrtc", "WebRTC / Solid"]
-            ].map(function (t) {
+            el("div", { className: "vp1-brand", role: "button", tabindex: "0", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.menuOpen = false; render(); } }, [createSiteLogoNode(), el("span", { text: state.profile.siteTitle })]),
+            el("div", { className: "vp1-tabs" }, vp1Tabs.map(function (t) {
               return el("button", { className: "vp1-tab-btn" + (state.vp1Tab === t[0] ? " is-active" : ""), type: "button", text: t[1], onClick: function () { state.vp1Tab = t[0]; if (t[0] === "winkel") state.vp2Page = "winkel"; render(); } });
             })),
             el("button", { className: "vp1-tab-btn", type: "button", text: state.vpFullscreen ? "Split" : "Volledig", onClick: function () { state.vpFullscreen = !state.vpFullscreen; render(); } })
@@ -1528,20 +1619,19 @@
         ]);
 
         const vp1MenuOverlay = el("nav", { className: "vp1-menu-overlay no-print" + (state.menuOpen ? " is-open" : "") }, [
-          el("div", { className: "vp1-menu-head" }, [
-            el("strong", { text: "Hoofdmenu — " + state.profile.siteTitle }),
-            el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.menuOpen = false; render(); } })
-          ]),
+          el("div", { className: "vp1-menu-head" }, [el("strong", { text: "Hoofdmenu — " + state.profile.siteTitle }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.menuOpen = false; render(); } })]),
           el("div", { className: "vp1-menu-body" }, [
             el("span", { className: "menu-section-lbl", text: "Navigatie" }),
             el("div", { className: "menu-nav-grid" }, state.menuItems.filter(function (m) { return m.active; }).map(function (mi) {
               return el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: mi.label, onClick: function () {
                 state.menuOpen = false;
                 if (mi.id === "home") { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; }
-                else if (mi.id === "zoekenLabels") { state.vp2SearchOpen = true; }
+                else if (mi.id === "zoekenLabels") { state.vp2SearchOpen = true; dispatchRtcSearch(); }
                 else if (mi.id === "zoekmachine") { state.searchOverlayOpen = true; dispatchRtcSearch(); }
                 else if (mi.id === "solidpod") { state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; }
+                else if (mi.id === "transcriptie") { requirePin("transcriptie"); return; }
                 else if (mi.id === "winkel") { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; }
+                else if (mi.id === "taalstaat") { state.vp2Page = "taalstaat"; }
                 else if (mi.id === "notities") { state.vp2Page = "notities"; }
                 else if (mi.id === "fotoalbum") { state.vp2Page = "fotoalbum"; }
                 else if (mi.id === "leeshulp") { state.aidsOpen = !state.aidsOpen; }
@@ -1556,35 +1646,11 @@
           className: "splitter", role: "separator", tabindex: "0", "aria-label": "Schermverdeling aanpassen",
           onPointerdown: function (e) {
             e.preventDefault();
-            function onM(ev) {
-              state.prefs.leftWidth = Math.round(Math.max(25, Math.min(72, (ev.clientX / window.innerWidth) * 100)));
-              document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%");
-            }
-            function onU() {
-              window.removeEventListener("pointermove", onM);
-              window.removeEventListener("pointerup", onU);
-              onLayoutChanged();
-              if (state.vp1Tab === "webrtc" || state.vp2Page === "solidpod") render();
-            }
-            window.addEventListener("pointermove", onM);
-            window.addEventListener("pointerup", onU);
-          },
-          onKeydown: function (e) {
-            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-              e.preventDefault();
-              state.prefs.leftWidth = Math.max(25, Math.min(72, state.prefs.leftWidth + (e.key === "ArrowRight" ? 2 : -2)));
-              onLayoutChanged(); render();
-            }
+            function onM(ev) { state.prefs.leftWidth = Math.round(Math.max(25, Math.min(72, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.prefs.leftWidth + "%"); }
+            function onU() { window.removeEventListener("pointermove", onM); window.removeEventListener("pointerup", onU); onLayoutChanged(); if (state.vp1Tab === "webrtc" || state.vp2Page === "solidpod") render(); }
+            window.addEventListener("pointermove", onM); window.addEventListener("pointerup", onU);
           }
         });
-
-        const vp2SearchPanel = el("section", { className: "vp2-search-panel no-print" + (state.vp2SearchOpen ? " is-open" : "") }, [
-          el("div", { className: "toolbar-row" }, [
-            el("input", { type: "search", "data-focus-id": "vp2-search-in", placeholder: "Zoek direct via WebRTC DataChannel...", value: state.searchQuery, style: "flex:1; min-width:190px;", onInput: function (e) { state.searchQuery = e.target.value; dispatchRtcSearch(); } }),
-            el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Open Zoekmachine Overlay", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } })
-          ]),
-          el("div", { style: "font-size:0.8rem; font-weight:700; color:var(--brand);", text: "WebRTC: " + rtcEngine.channelState + " | Latency: " + state.searchLatencyMs + " ms | Resultaten: " + state.searchResults.length })
-        ]);
 
         const vp2 = el("div", { className: "vp2" }, [
           el("div", { className: "caption-bar no-print" + (state.prefs.captionBar ? "" : " hidden") }, [
@@ -1595,17 +1661,16 @@
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.menuOpen ? "Menu sluiten" : "Menu openen", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
               el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: "Home", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; render(); } }),
-              el("button", { className: "btn btn-sm" + (state.vp2SearchOpen ? " btn-active" : ""), type: "button", text: "Zoeken", onClick: function () { state.vp2SearchOpen = !state.vp2SearchOpen; if (state.vp2SearchOpen) dispatchRtcSearch(); render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Zoekmachine P2P", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }),
               el("button", { className: "btn btn-sm" + (state.vp2Page === "solidpod" ? " btn-active" : ""), type: "button", text: "Solid POD", onClick: function () { state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Winkelwagen (" + totals.count + ")", onClick: function () { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; render(); } })
             ]),
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }),
-              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer (1330)", onClick: function () { if (state.cmsUnlocked) state.cmsOpen = true; else state.pinModalOpen = true; render(); } })
+              state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer (1330)", onClick: function () { requirePin("cms"); } })
             ])
           ]),
-          vp2SearchPanel,
           el("section", { className: "aids-panel no-print" + (state.aidsOpen ? " is-open" : "") }, [
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-sm", type: "button", text: "Tekst kleiner", onClick: function () { state.prefs.fontSize = "16px"; onLayoutChanged(); render(); } }),
@@ -1616,36 +1681,71 @@
             ])
           ]),
           el("main", { className: "content-main" }, [renderVp2Content()]),
-          el("footer", { className: "vp2-footer no-print" }, [
-            el("strong", { text: state.profile.siteTitle }),
-            " — " + state.profile.tagline
-          ])
+          el("footer", { className: "vp2-footer no-print" }, [el("strong", { text: state.profile.siteTitle }), " — " + state.profile.tagline])
         ]);
 
         root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
         if (state.searchOverlayOpen) root.appendChild(renderSearchOverlay());
-        if (state.cmsOpen && state.cmsUnlocked) root.appendChild(renderCmsModal());
 
+        /* PIN & ROL MODAL */
         if (state.pinModalOpen) {
+          const roleSel = el("select", {}, Object.keys(ROLES).map(function (rk) { return el("option", { value: rk, selected: state.activeRole === rk ? "true" : null, text: ROLES[rk].name }); }));
           const pinIn = el("input", { type: "password", inputmode: "numeric", maxlength: "8", placeholder: "Pincode (standaard: 1330)" });
           const errEl = el("div", { style: "color:var(--danger); font-weight:700; margin-top:8px;" });
-          async function verifyPin() {
-            const h = await sha256Hex(pinIn.value.trim());
-            if (h === state.pinHash) {
-              state.cmsUnlocked = true; state.pinModalOpen = false; state.cmsOpen = true; render();
+          async function verify() {
+            const rk = roleSel.value, h = await sha256Hex(pinIn.value.trim());
+            if (state.rolePinHashes[rk] && h === state.rolePinHashes[rk]) {
+              state.activeRole = rk; state.cmsTab = ROLES[rk].perms[0]; state.cmsUnlocked = true; state.pinModalOpen = false;
+              const act = state.pendingPinAction || "cms"; state.pendingPinAction = null; executePinAction(act);
             } else { errEl.textContent = "Onjuiste pincode (standaard: 1330)."; pinIn.value = ""; pinIn.focus(); }
           }
-          pinIn.addEventListener("keydown", function (e) { if (e.key === "Enter") verifyPin(); });
+          pinIn.addEventListener("keydown", function (e) { if (e.key === "Enter") verify(); });
           root.appendChild(el("div", { className: "modal-overlay is-open" }, [
             el("div", { className: "modal-box is-narrow" }, [
-              el("div", { className: "modal-head" }, [el("h2", { text: "Beheer — Pincode" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.pinModalOpen = false; render(); } })]),
+              el("div", { className: "modal-head" }, [el("h2", { text: "Beheer — Rol & Pincode" }), el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.pinModalOpen = false; render(); } })]),
               el("div", { className: "modal-body" }, [
-                el("label", { className: "form-lbl", text: "Voer pincode in (standaard 1330):" }), pinIn, errEl,
-                el("button", { className: "btn btn-primary", type: "button", style: "margin-top:12px;", text: "Ontgrendel", onClick: verifyPin })
+                el("label", { className: "form-lbl", text: "Gebruikersrol:" }), roleSel,
+                el("label", { className: "form-lbl", text: "Pincode (standaard 1330):" }), pinIn, errEl,
+                el("button", { className: "btn btn-primary", type: "button", style: "margin-top:12px;", text: "Ontgrendel", onClick: verify })
               ])
             ])
           ]));
           setTimeout(function () { pinIn.focus(); }, 25);
+        }
+
+        /* VOLLEDIG CMS BEHEER MODAL (7 TABBLADEN + RBAC) */
+        if (state.cmsOpen && state.cmsUnlocked) {
+          const allTabs = [
+            ["solid", "1. Solid POD & Turtle"],
+            ["verhalen", "2. CMS Verhalen & Bestanden"],
+            ["archief", "3. Archiefbeheer"],
+            ["winkel", "4. Expert Winkelbeheer"],
+            ["layout", "5. Layout & WCAG Tokens"],
+            ["interactie", "6. Userinteractie & Knoppen"],
+            ["it", "7. IT, WebRTC, TV & Scraper"]
+          ];
+          const allowed = ROLES[state.activeRole] ? ROLES[state.activeRole].perms : ["solid"];
+          const visibleTabs = allTabs.filter(function (t) { return allowed.indexOf(t[0]) !== -1; });
+          if (allowed.indexOf(state.cmsTab) === -1) state.cmsTab = allowed[0];
+
+          root.appendChild(el("div", { className: "modal-overlay is-open" + (state.cmsFullscreen ? " is-fs" : "") }, [
+            el("div", { className: "modal-box" + (state.cmsFullscreen ? " is-fullscreen" : "") }, [
+              el("div", { className: "modal-head" }, [
+                el("div", { className: "toolbar-row" }, [el("h2", { text: "Beheer — " + state.profile.siteTitle }), el("span", { className: "pill", text: ROLES[state.activeRole].name })]),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }),
+                  el("button", { className: "btn btn-sm", type: "button", text: state.cmsFullscreen ? "Normaal" : "Beeldvullend", onClick: function () { state.cmsFullscreen = !state.cmsFullscreen; render(); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Sluiten", onClick: function () { state.cmsOpen = false; render(); } })
+                ])
+              ]),
+              el("div", { className: "modal-body" }, [
+                el("div", { className: "tabs-bar" }, visibleTabs.map(function (t) {
+                  return el("button", { className: "btn btn-sm" + (state.cmsTab === t[0] ? " btn-active" : ""), type: "button", text: t[1], onClick: function () { state.cmsTab = t[0]; render(); } });
+                })),
+                renderCmsTabContent()
+              ])
+            ])
+          ]));
         }
 
         mountVp1Stage(vp1Stage);
@@ -1653,13 +1753,16 @@
       }
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
-          state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; render();
-        }
+        if (e.key === "Escape") { state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; render(); }
       });
 
       window.onload = async function () {
-        if (!state.pinHash) state.pinHash = await sha256Hex("1330");
+        const defHash = await sha256Hex("1330");
+        Object.keys(ROLES).forEach(function (rk) { if (!state.rolePinHashes[rk]) state.rolePinHashes[rk] = defHash; });
+        await openMediaDb();
+        (await dbGetAll("covers")).forEach(function (c) { state.covers[c.id] = c; });
+        state.photos = await dbGetAll("fotos");
+        state.storyFiles = await dbGetAll("story_files");
         await saveToLocalSolidVault(true);
         await initWebRtcLoopback();
         render();
