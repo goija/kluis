@@ -111,6 +111,27 @@
     body.vp1-fullscreen .splitter,
     body.vp1-fullscreen .vp2 { display: none !important; }
 
+    /* Viewport 2 beeldvullend bij verhalen */
+    body.vp2-fullscreen .vp1,
+    body.vp2-fullscreen .splitter { display: none !important; }
+    body.vp2-fullscreen .vp2 { margin-left: 0 !important; width: 100vw !important; }
+
+    /* Bovenbalk met knoppen verbergen & zwevende herstelknop */
+    body.topbar-hidden .vp2-topbar,
+    body.topbar-hidden .caption-bar { display: none !important; }
+    .floating-controls {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .floating-controls .btn {
+      box-shadow: 0 6px 18px rgba(7, 40, 71, 0.28);
+    }
+
     .vp1-topbar {
       background: rgba(7, 40, 71, 0.97);
       color: #FFFFFF;
@@ -496,6 +517,36 @@
     .story-body h2 { font-size: 1.22rem; color: var(--brand); border-left: 4px solid var(--accent); padding-left: 10px; margin: 22px 0 10px 0; }
     .story-body blockquote { margin: 14px 0; padding: 12px 16px; background: var(--surface); border-left: 5px solid var(--brand); font-family: var(--font-serif); font-style: italic; }
     .story-body ul { margin: 0 0 14px 0; padding-left: 1.5rem; }
+    .story-inline-figure {
+      margin: 16px 0;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+    }
+    .story-inline-figure img,
+    .story-inline-figure video {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+      background: #061E36;
+    }
+    .story-inline-figure figcaption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .link-insert-box {
+      background: var(--surface-alt);
+      border: 2px solid var(--brand);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 8px 0;
+    }
 
     .story-actions-bar {
       display: flex;
@@ -701,7 +752,7 @@
       function clearNode(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
       function clean(s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
       function euro(n) { return "EUR " + Number(n || 0).toFixed(2).replace(".", ","); }
-      function isSafeUrl(u) { return /^(https?:\/\/|data:image\/|data:application\/pdf|blob:)/i.test(String(u || "").trim()); }
+      function isSafeUrl(u) { return /^(https?:\/\/|data:image\/|data:video\/|data:application\/pdf|blob:|media:)/i.test(String(u || "").trim()); }
 
       const appCleanups = [], stageCleanups = [];
       function cleanupList(list) { while (list.length) { try { list.pop()(); } catch (e) {} } }
@@ -860,7 +911,7 @@
 
       function renderFormattedInline(text) {
         const nodes = [], str = String(text || "");
-        const tokenRe = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g;
+        const tokenRe = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
         let lastIdx = 0, m;
         while ((m = tokenRe.exec(str)) !== null) {
           if (m.index > lastIdx) nodes.push(str.slice(lastIdx, m.index));
@@ -868,9 +919,18 @@
           if (tok.startsWith("**") && tok.endsWith("**")) nodes.push(el("strong", { text: tok.slice(2, -2) }));
           else if (tok.startsWith("__") && tok.endsWith("__")) nodes.push(el("u", { text: tok.slice(2, -2) }));
           else if (tok.startsWith("*") && tok.endsWith("*")) nodes.push(el("em", { text: tok.slice(1, -1) }));
-          else if (tok.startsWith("[")) {
+          else if (tok.startsWith("![")) {
+            const im = tok.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+            const resolved = im ? resolveStoryMediaSrc(im[2]) : "";
+            if (im && resolved) {
+              nodes.push(el("figure", { className: "story-inline-figure" }, [
+                el("img", { src: resolved, alt: im[1] || "Afbeelding" }),
+                im[1] ? el("figcaption", { text: im[1] }) : null
+              ]));
+            } else nodes.push(tok);
+          } else if (tok.startsWith("[")) {
             const lm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-            if (lm && isSafeUrl(lm[2])) nodes.push(el("a", { href: lm[2], target: "_blank", rel: "noopener noreferrer", text: lm[1] }));
+            if (lm && isSafeUrl(lm[2]) && !lm[2].startsWith("media:")) nodes.push(el("a", { href: lm[2], target: "_blank", rel: "noopener noreferrer", text: lm[1] }));
             else nodes.push(tok);
           }
           lastIdx = tokenRe.lastIndex;
@@ -879,11 +939,43 @@
         return nodes;
       }
 
+      function resolveStoryMediaSrc(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!u) return "";
+        if (u.startsWith("media:")) {
+          const item = state.storyMedia[u.slice(6)];
+          return item ? getSafeMediaSrc(item, "app") : "";
+        }
+        return isSafeUrl(u) ? u : "";
+      }
+
       function renderStoryBlocks(bodyText) {
         const nodes = [];
         String(bodyText || "").split(/\n\s*\n/).forEach(function (blk) {
           const t = blk.trim(); if (!t) return;
           if (t.startsWith("## ")) { nodes.push(el("h2", {}, renderFormattedInline(t.slice(3)))); return; }
+          const vidMatch = t.match(/^@@video\[([^\]]*)\]\(([^)]+)\)$/);
+          if (vidMatch) {
+            const vSrc = resolveStoryMediaSrc(vidMatch[2]);
+            if (vSrc) {
+              nodes.push(el("figure", { className: "story-inline-figure" }, [
+                el("video", { controls: "true", playsinline: "true", src: vSrc }),
+                vidMatch[1] ? el("figcaption", { text: vidMatch[1] }) : null
+              ]));
+              return;
+            }
+          }
+          const imgMatch = t.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+          if (imgMatch) {
+            const iSrc = resolveStoryMediaSrc(imgMatch[2]);
+            if (iSrc) {
+              nodes.push(el("figure", { className: "story-inline-figure" }, [
+                el("img", { src: iSrc, alt: imgMatch[1] || "Afbeelding" }),
+                imgMatch[1] ? el("figcaption", { text: imgMatch[1] }) : null
+              ]));
+              return;
+            }
+          }
           const lines = t.split(/\r?\n/).map(function (ln) { return ln.trim(); }).filter(Boolean);
           if (lines.length && lines.every(function (ln) { return ln.startsWith(">"); })) {
             const qNodes = [];
@@ -1053,6 +1145,7 @@
         appliedDiscount: null,
         covers: {},
         productGallery: {},
+        storyMedia: {},
         photos: [],
         storyFiles: [],
         activeDocId: null,
@@ -1069,9 +1162,13 @@
         searchLatencyMs: 0,
         mobileStageHidden: false,
         vpFullscreen: false,
+        vp2Fullscreen: false,
+        topbarHidden: false,
         vp1Tab: "omslag",
         vp2Page: "verhalen",
         storyEditorOpen: false,
+        storyDraft: null,
+        linkBoxOpen: false,
         productEditorOpen: false,
         confirmDeleteStoryId: null,
         isSpeaking: false,
@@ -1685,6 +1782,8 @@
         document.body.classList.toggle("reading-spacious", !!state.prefs.spacious);
         document.body.classList.toggle("ruler-on", !!state.prefs.ruler);
         document.body.classList.toggle("vp1-fullscreen", !!state.vpFullscreen);
+        document.body.classList.toggle("vp2-fullscreen", !!state.vp2Fullscreen);
+        document.body.classList.toggle("topbar-hidden", !!state.topbarHidden);
         document.body.classList.remove("mode-desktop", "mode-kiosk", "mode-mobile");
         document.body.classList.add("mode-" + (state.prefs.viewMode || "desktop"));
       }
@@ -2149,14 +2248,29 @@
         }
 
         if (state.storyEditorOpen) {
-          const tIn = el("input", { type: "text", value: s.title || "", onInput: upd });
-          const cIn = el("input", { type: "text", value: s.code || "", placeholder: "Bijv. THOLEN-1950" });
-          const pIn = el("input", { type: "text", value: s.period || "", placeholder: "Bijv. 1950 - 1965" });
-          const rIn = el("input", { type: "text", value: s.region || "", placeholder: "Bijv. Tholen of Steenbergen" });
-          const oIn = el("input", { type: "text", value: s.org || "", placeholder: "Bijv. Familiearchief" });
-          const lbIn = el("input", { type: "text", value: (s.labels || []).join(", "), placeholder: "Bijv. Tholen, Familie, Vroeger" });
-          const lIn = el("textarea", { rows: "2", placeholder: "Schrijf een korte samenvatting van het verhaal...", onInput: upd }, s.lead || "");
-          const bIn = el("textarea", { rows: "10", placeholder: "Schrijf hier het hele verhaal...", onInput: upd }, s.body || "");
+          if (!state.storyDraft || state.storyDraft.id !== s.id) {
+            state.storyDraft = {
+              id: s.id,
+              title: s.title || "",
+              code: s.code || "",
+              period: s.period || "",
+              region: s.region || "",
+              org: s.org || "",
+              labels: (s.labels || []).join(", "),
+              lead: s.lead || "",
+              body: s.body || ""
+            };
+          }
+          const dr = state.storyDraft;
+          const tIn = el("input", { type: "text", "data-focus-id": "ed-title", value: dr.title, onInput: function () { dr.title = tIn.value; upd(); } });
+          const cIn = el("input", { type: "text", "data-focus-id": "ed-code", value: dr.code, placeholder: "Bijv. THOLEN-1950", onInput: function () { dr.code = cIn.value; } });
+          const pIn = el("input", { type: "text", "data-focus-id": "ed-period", value: dr.period, placeholder: "Bijv. 1950 - 1965", onInput: function () { dr.period = pIn.value; } });
+          const rIn = el("input", { type: "text", "data-focus-id": "ed-region", value: dr.region, placeholder: "Bijv. Tholen of Steenbergen", onInput: function () { dr.region = rIn.value; } });
+          const oIn = el("input", { type: "text", "data-focus-id": "ed-org", value: dr.org, placeholder: "Bijv. Familiearchief", onInput: function () { dr.org = oIn.value; } });
+          const lbIn = el("input", { type: "text", "data-focus-id": "ed-labels", value: dr.labels, placeholder: "Bijv. Tholen, Familie, Vroeger", onInput: function () { dr.labels = lbIn.value; } });
+          const lIn = el("textarea", { rows: "2", "data-focus-id": "ed-lead", placeholder: "Schrijf een korte samenvatting van het verhaal...", onInput: function () { dr.lead = lIn.value; upd(); } }, dr.lead);
+          const bIn = el("textarea", { rows: "11", "data-focus-id": "ed-body", placeholder: "Schrijf hier het hele verhaal...", onInput: function () { dr.body = bIn.value; upd(); } }, dr.body);
+
           const covIn = el("input", {
             type: "file",
             accept: "image/*",
@@ -2166,10 +2280,73 @@
               const obj = { id: "story:" + s.id, name: clean(f.name), blob: f };
               await dbPut("covers", obj);
               state.covers[obj.id] = obj;
-              showToast("Eigen foto voor dit verhaal opgeslagen.");
+              showToast("Omslagfoto voor dit verhaal opgeslagen.");
               render();
             }
           });
+
+          const inlineImgIn = el("input", {
+            type: "file",
+            accept: "image/*",
+            style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const mid = "img-" + Date.now();
+              const obj = { id: "storymedia:" + mid, mediaId: mid, storyId: s.id, kind: "image", name: clean(f.name), blob: f };
+              await dbPut("covers", obj);
+              state.storyMedia[mid] = obj;
+              insertAtCursor("\n\n![" + clean(f.name) + "](media:" + mid + ")\n\n");
+              showToast("Afbeelding toegevoegd aan uw verhaal.");
+              e.target.value = "";
+              render();
+            }
+          });
+
+          const inlineVidIn = el("input", {
+            type: "file",
+            accept: "video/*",
+            style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const mid = "vid-" + Date.now();
+              const obj = { id: "storymedia:" + mid, mediaId: mid, storyId: s.id, kind: "video", name: clean(f.name), blob: f };
+              await dbPut("covers", obj);
+              state.storyMedia[mid] = obj;
+              insertAtCursor("\n\n@@video[" + clean(f.name) + "](media:" + mid + ")\n\n");
+              showToast("Video toegevoegd aan uw verhaal.");
+              e.target.value = "";
+              render();
+            }
+          });
+
+          const mdUploadIn = el("input", {
+            type: "file",
+            accept: ".md,.markdown,.txt,text/markdown,text/plain",
+            style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              try {
+                let txt = await f.text();
+                const h1 = txt.match(/^#\s+(.+)\r?\n+/);
+                if (h1 && h1[1]) {
+                  dr.title = clean(h1[1]);
+                  txt = txt.slice(h1[0].length);
+                }
+                dr.body = txt.trim();
+                showToast("Markdown-bestand (.md) ingeladen: " + clean(f.name));
+                e.target.value = "";
+                render();
+              } catch (err) {
+                showToast("Kon het .md-bestand niet lezen.");
+              }
+            }
+          });
+
+          const linkTxtIn = el("input", { type: "text", placeholder: "Tekst van de link (bijv. Bekijk website)" });
+          const linkUrlIn = el("input", { type: "url", placeholder: "Webadres (bijv. https://www.archieftholen.nl)" });
 
           const pT = el("h3", { style: "margin:0 0 8px 0; color:var(--brand); font-family:var(--font-serif);" });
           const pL = el("p", { style: "font-weight:700; margin:0 0 10px 0;" });
@@ -2181,10 +2358,19 @@
             clearNode(pB);
             renderStoryBlocks(bIn.value).forEach(function (n) { pB.appendChild(n); });
           }
+          function insertAtCursor(snippet) {
+            const st = typeof bIn.selectionStart === "number" ? bIn.selectionStart : bIn.value.length;
+            const en = typeof bIn.selectionEnd === "number" ? bIn.selectionEnd : bIn.value.length;
+            bIn.value = bIn.value.slice(0, st) + snippet + bIn.value.slice(en);
+            dr.body = bIn.value;
+            bIn.focus();
+            upd();
+          }
           function wrap(before, after, ph) {
             const st = bIn.selectionStart || 0, en = bIn.selectionEnd || 0;
             const sel = bIn.value.slice(st, en) || ph;
             bIn.value = bIn.value.slice(0, st) + before + sel + after + bIn.value.slice(en);
+            dr.body = bIn.value;
             bIn.focus();
             upd();
           }
@@ -2193,9 +2379,22 @@
           return el("section", { className: "card" }, [
             el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;" }, [
               el("h2", { text: "Verhaal bewerken", style: "margin:0;" }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Terug naar lezen", onClick: function () { state.storyEditorOpen = false; state.confirmDeleteStoryId = null; render(); } })
+              el("div", { className: "toolbar-row" }, [
+                el("button", {
+                  className: "btn btn-sm" + (state.vp2Fullscreen ? " btn-active" : ""),
+                  type: "button",
+                  text: state.vp2Fullscreen ? "Sluit beeldvullend" : "Beeldvullend schrijven",
+                  onClick: function () { state.vpFullscreen = false; state.vp2Fullscreen = !state.vp2Fullscreen; render(); }
+                }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Terug naar lezen",
+                  onClick: function () { state.storyEditorOpen = false; state.storyDraft = null; state.linkBoxOpen = false; state.confirmDeleteStoryId = null; render(); }
+                })
+              ])
             ]),
-            el("p", { text: "Pas hieronder rustig de tekst of foto aan. Rechts ziet u direct hoe het verhaal eruit komt te zien. Vergeet onderaan niet op 'Verhaal opslaan' te klikken.", style: "font-size:0.9rem; margin-top:0; color:var(--muted);" }),
+            el("p", { text: "Pas hieronder rustig de tekst, foto's, video's of links aan. U kunt ook een .md-bestand inladen. Vergeet onderaan niet op 'Verhaal opslaan' te klikken.", style: "font-size:0.9rem; margin-top:0; color:var(--muted);" }),
             el("div", { className: "grid-2" }, [
               el("div", {}, [el("label", { className: "form-lbl", text: "Titel van het verhaal:" }), tIn]),
               el("div", {}, [el("label", { className: "form-lbl", text: "Periode of jaartal:" }), pIn]),
@@ -2205,7 +2404,7 @@
               el("div", {}, [el("label", { className: "form-lbl", text: "Onderwerpen (met komma ertussen):" }), lbIn])
             ]),
             el("div", { className: "subcard", style: "margin:12px 0;" }, [
-              el("label", { className: "form-lbl", style: "margin-top:0;", text: "Eigen foto bij dit verhaal kiezen (optioneel):" }),
+              el("label", { className: "form-lbl", style: "margin-top:0;", text: "Omslagfoto links bij dit verhaal kiezen (optioneel):" }),
               covIn,
               state.covers["story:" + s.id] ? el("button", {
                 className: "btn btn-sm",
@@ -2223,15 +2422,45 @@
             el("div", { className: "editor-split" }, [
               el("div", {}, [
                 el("label", { className: "form-lbl", text: "Korte inleiding:" }), lIn,
-                el("label", { className: "form-lbl", text: "Het verhaal:" }),
+                el("label", { className: "form-lbl", text: "Het verhaal (media, links en .md invoegen):" }),
                 el("div", { className: "editor-toolbar" }, [
                   el("button", { className: "btn btn-sm", type: "button", text: "Vet", onClick: function () { wrap("**", "**", "vet woord"); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Cursief", onClick: function () { wrap("*", "*", "schuin woord"); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Onderstrepen", onClick: function () { wrap("__", "__", "onderstreept"); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Tussenkop", onClick: function () { wrap("\n\n## ", "\n\n", "Nieuwe tussenkop"); } }),
                   el("button", { className: "btn btn-sm", type: "button", text: "Citaat", onClick: function () { wrap("\n\n> ", "\n\n", "Een mooie uitspraak"); } }),
-                  el("button", { className: "btn btn-sm", type: "button", text: "Lijstje", onClick: function () { wrap("\n\n- ", "\n- Tweede punt\n\n", "Eerste punt"); } })
+                  el("button", { className: "btn btn-sm", type: "button", text: "Lijstje", onClick: function () { wrap("\n\n- ", "\n- Tweede punt\n\n", "Eerste punt"); } }),
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Afbeelding uploaden", onClick: function () { inlineImgIn.click(); } }),
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Video uploaden", onClick: function () { inlineVidIn.click(); } }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Plaats link", onClick: function () { state.linkBoxOpen = !state.linkBoxOpen; render(); } }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Upload .md", onClick: function () { mdUploadIn.click(); } }),
+                  inlineImgIn, inlineVidIn, mdUploadIn
                 ]),
+                state.linkBoxOpen ? el("div", { className: "link-insert-box" }, [
+                  el("strong", { text: "Link invoegen in uw verhaal", style: "color:var(--brand); display:block; margin-bottom:6px;" }),
+                  el("div", { className: "grid-2" }, [
+                    el("div", {}, [el("label", { className: "form-lbl", text: "Naam van de link:" }), linkTxtIn]),
+                    el("div", {}, [el("label", { className: "form-lbl", text: "Webadres (https://...):" }), linkUrlIn])
+                  ]),
+                  el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                    el("button", {
+                      className: "btn btn-primary btn-sm",
+                      type: "button",
+                      text: "Link plaatsen",
+                      onClick: function () {
+                        let u = linkUrlIn.value.trim();
+                        if (!u) { showToast("Vul een webadres in."); return; }
+                        if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+                        const lbl = clean(linkTxtIn.value) || u;
+                        insertAtCursor("[" + lbl + "](" + u + ")");
+                        state.linkBoxOpen = false;
+                        showToast("Link geplaatst in uw verhaal.");
+                        render();
+                      }
+                    }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Annuleren", onClick: function () { state.linkBoxOpen = false; render(); } })
+                  ])
+                ]) : null,
                 bIn
               ]),
               el("div", {}, [
@@ -2255,13 +2484,15 @@
                     s.lead = lIn.value.trim();
                     s.body = bIn.value;
                     state.storyEditorOpen = false;
+                    state.storyDraft = null;
+                    state.linkBoxOpen = false;
                     state.confirmDeleteStoryId = null;
                     await saveToLocalSolidVault(true);
                     showToast("Uw verhaal is veilig opgeslagen.");
                     render();
                   }
                 }),
-                el("button", { className: "btn", type: "button", text: "Annuleren", onClick: function () { state.storyEditorOpen = false; state.confirmDeleteStoryId = null; render(); } })
+                el("button", { className: "btn", type: "button", text: "Annuleren", onClick: function () { state.storyEditorOpen = false; state.storyDraft = null; state.linkBoxOpen = false; state.confirmDeleteStoryId = null; render(); } })
               ]),
               state.stories.length > 1 ? el("button", {
                 className: "btn btn-danger btn-sm",
@@ -2282,6 +2513,8 @@
                   delete state.covers["story:" + s.id];
                   state.currentStoryIdx = 0;
                   state.storyEditorOpen = false;
+                  state.storyDraft = null;
+                  state.linkBoxOpen = false;
                   state.confirmDeleteStoryId = null;
                   await saveToLocalSolidVault(true);
                   showToast("Verhaal verwijderd.");
@@ -2297,7 +2530,7 @@
           el("div", { className: "story-actions-bar no-print" }, [
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.isSpeaking ? "Stop voorlezen" : "Lees hardop voor", onClick: function () { toggleReadAloud(s); } }),
-              el("button", { className: "btn btn-sm", type: "button", text: "Verhaal bewerken", onClick: function () { state.storyEditorOpen = true; state.confirmDeleteStoryId = null; render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Verhaal bewerken", onClick: function () { state.storyDraft = null; state.storyEditorOpen = true; state.confirmDeleteStoryId = null; render(); } }),
               el("button", {
                 className: "btn btn-accent btn-sm",
                 type: "button",
@@ -2317,12 +2550,19 @@
                   };
                   state.stories.unshift(ns);
                   state.currentStoryIdx = 0;
+                  state.storyDraft = null;
                   state.storyEditorOpen = true;
                   state.confirmDeleteStoryId = null;
                   await saveToLocalSolidVault(true);
                   showToast("Nieuw verhaal gestart. U kunt nu direct typen.");
                   render();
                 }
+              }),
+              el("button", {
+                className: "btn btn-sm" + (state.vp2Fullscreen ? " btn-active" : ""),
+                type: "button",
+                text: state.vp2Fullscreen ? "✕ Sluit beeldvullend" : "Beeldvullend lezen",
+                onClick: function () { state.vpFullscreen = false; state.vp2Fullscreen = !state.vp2Fullscreen; render(); }
               }),
               canEditStoriesOrFiles() ? el("button", { className: "btn btn-sm", type: "button", text: "Documenten & Transcriptie", onClick: function () { requirePin("transcriptie"); } }) : null
             ]),
@@ -2341,8 +2581,8 @@
           el("p", { className: "story-lead" }, renderFormattedInline(s.lead)),
           el("div", { className: "story-body" }, renderStoryBlocks(s.body)),
           el("div", { className: "toolbar-row no-print", style: "justify-content:space-between; margin-top:24px; padding-top:14px; border-top:2px solid var(--border);" }, [
-            el("button", { className: "btn", type: "button", text: "← Vorig verhaal", onClick: function () { if (state.isSpeaking && "speechSynthesis" in window) { window.speechSynthesis.cancel(); state.isSpeaking = false; } state.heroZoom = 1; state.currentStoryIdx = (state.currentStoryIdx - 1 + state.stories.length) % state.stories.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } }),
-            el("button", { className: "btn btn-primary", type: "button", text: "Volgend verhaal →", onClick: function () { if (state.isSpeaking && "speechSynthesis" in window) { window.speechSynthesis.cancel(); state.isSpeaking = false; } state.heroZoom = 1; state.currentStoryIdx = (state.currentStoryIdx + 1) % state.stories.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } })
+            el("button", { className: "btn", type: "button", text: "← Vorig verhaal", onClick: function () { if (state.isSpeaking && "speechSynthesis" in window) { window.speechSynthesis.cancel(); state.isSpeaking = false; } state.heroZoom = 1; state.storyDraft = null; state.currentStoryIdx = (state.currentStoryIdx - 1 + state.stories.length) % state.stories.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } }),
+            el("button", { className: "btn btn-primary", type: "button", text: "Volgend verhaal →", onClick: function () { if (state.isSpeaking && "speechSynthesis" in window) { window.speechSynthesis.cancel(); state.isSpeaking = false; } state.heroZoom = 1; state.storyDraft = null; state.currentStoryIdx = (state.currentStoryIdx + 1) % state.stories.length; window.scrollTo({ top: 0, behavior: "smooth" }); render(); } })
           ])
         ]);
       }
@@ -3282,7 +3522,7 @@
             el("div", { className: "vp1-tabs" }, vp1Tabs.map(function (t) {
               return el("button", { className: "vp1-tab-btn" + (state.vp1Tab === t[0] ? " is-active" : ""), type: "button", text: t[1], onClick: function () { state.vp1Tab = t[0]; if (t[0] === "winkel") state.vp2Page = "winkel"; render(); } });
             })),
-            el("button", { className: "vp1-tab-btn", type: "button", text: state.vpFullscreen ? "Naast elkaar" : "Groot beeld", onClick: function () { state.vpFullscreen = !state.vpFullscreen; render(); } })
+            el("button", { className: "vp1-tab-btn", type: "button", text: state.vpFullscreen ? "Naast elkaar" : "Groot beeld", onClick: function () { state.vp2Fullscreen = false; state.vpFullscreen = !state.vpFullscreen; render(); } })
           ]),
           vp1Stage
         ]);
@@ -3383,6 +3623,7 @@
             ]),
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Verberg balk", title: "Verberg de bovenbalk met knoppen", onClick: function () { state.topbarHidden = true; render(); } }),
               state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer", onClick: function () { requirePin("cms"); } })
             ])
@@ -3409,6 +3650,25 @@
         ]);
 
         root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
+
+        /* ZWEVENDE KNOPPEN WANNEER BOVENBALK VERBORGEN IS OF VP2 BEELDVULLEND IS */
+        if (state.topbarHidden || state.vp2Fullscreen) {
+          root.appendChild(el("div", { className: "floating-controls no-print" }, [
+            state.topbarHidden ? el("button", {
+              className: "btn btn-primary btn-sm",
+              type: "button",
+              text: "Toon bovenbalk",
+              onClick: function () { state.topbarHidden = false; render(); }
+            }) : null,
+            state.vp2Fullscreen ? el("button", {
+              className: "btn btn-accent btn-sm",
+              type: "button",
+              text: "✕ Sluit beeldvullend",
+              onClick: function () { state.vp2Fullscreen = false; render(); }
+            }) : null
+          ]));
+        }
+
         if (state.searchOverlayOpen) root.appendChild(renderSearchOverlay());
 
         /* LICENTIE MODAL */
@@ -3504,7 +3764,12 @@
 
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
-          state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; state.licenseModalOpen = false; render();
+          if (state.searchOverlayOpen || state.pinModalOpen || state.cmsOpen || state.menuOpen || state.licenseModalOpen) {
+            state.searchOverlayOpen = false; state.pinModalOpen = false; state.cmsOpen = false; state.menuOpen = false; state.licenseModalOpen = false;
+          } else if (state.vp2Fullscreen || state.vpFullscreen) {
+            state.vp2Fullscreen = false; state.vpFullscreen = false;
+          }
+          render();
         }
       });
 
@@ -3516,6 +3781,8 @@
           if (c.id && c.id.indexOf("bookgal:") === 0 && c.bookId) {
             if (!state.productGallery[c.bookId]) state.productGallery[c.bookId] = [];
             state.productGallery[c.bookId].push(c);
+          } else if (c.id && c.id.indexOf("storymedia:") === 0 && c.mediaId) {
+            state.storyMedia[c.mediaId] = c;
           } else {
             state.covers[c.id] = c;
           }
