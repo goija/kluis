@@ -267,6 +267,45 @@
       cursor: zoom-in;
       transition: transform 0.12s ease-out;
     }
+    .gallery-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      justify-content: center;
+    }
+    .gallery-thumb {
+      width: 56px;
+      height: 56px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: #061E36;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-thumb.is-active {
+      border-color: #A3D1FA;
+      box-shadow: 0 0 0 2px #FFFFFF;
+    }
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+    .product-preview-img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      background: #061E36;
+      border: 2px solid var(--brand);
+      border-radius: var(--radius);
+      display: block;
+    }
     .vp1-body-pad { padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
     .vp1-scan-bar {
       background: rgba(7, 40, 71, 0.96);
@@ -915,12 +954,12 @@
       ];
 
       const INITIAL_BOOKS = [
-        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Kring Streekgeschiedenis", category: "1609", price: 24.95, vat: 9, stock: 18, active: true, desc: "Rijk geïllustreerde uitgave over het bezoek aan Steenbergen in 1609." },
-        { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 - Bout en Van Vrijberghe", author: "Historische Kring Tholen", category: "Tholen", price: 22.50, vat: 9, stock: 12, active: true, desc: "Reconstructie van de Slag in de Dalemsestraat en het Request van Jacob Wouters." },
-        { id: "boek-twaalfjarig-bestand", title: "1609: Het Twaalfjarig Bestand in Prent en Woord", author: "Redactie Kringplatform", category: "1609", price: 27.90, vat: 9, stock: 9, active: true, desc: "Over het Verdrag van Antwerpen, Mare Liberum en Claes Jansz. Visscher." },
-        { id: "boek-auvergne-brederode", title: "Auvergne en Brederode - Adel langs Schelde en Lek", author: "Streekarchief Werkgroep", category: "Adel", price: 29.50, vat: 9, stock: 4, active: true, desc: "Van Yolande van Lalaing tot de markiezen van Bergen op Zoom en de Auvergnepolder." },
-        { id: "boek-matelieff-de-heen", title: "Cornelis Matelieff en De Heen in 1609", author: "Maritiem en Waterstaat Kring", category: "Maritiem", price: 21.00, vat: 9, stock: 14, active: true, desc: "Van elf VOC-schepen naar Ternate tot de bedijking van De Heen." },
-        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) met Kaartenset", author: "Archivaris Tholen", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW)." }
+        { id: "boek-philips-willem", title: "De Blijde Inkomst van Prins Philips Willem (1609)", author: "Kring Streekgeschiedenis", sku: "978-90-831609-1-4", category: "1609", price: 24.95, vat: 9, stock: 18, active: true, desc: "Rijk geïllustreerde uitgave over het bezoek aan Steenbergen in 1609.", longDesc: "## Over deze uitgave\n\nGebonden archiefuitgave met **volledige transcripties** van de gemeenterekeningen uit 1609.\n\n- Inclusief kaartmateriaal van de Damstraat\n- Voorzien van personenregister" },
+        { id: "boek-thoolse-opstand", title: "De Thoolse Opstand van 1702 - Bout en Van Vrijberghe", author: "Historische Kring Tholen", sku: "978-90-831702-2-1", category: "Tholen", price: 22.50, vat: 9, stock: 12, active: true, desc: "Reconstructie van de Slag in de Dalemsestraat en het Request van Jacob Wouters.", longDesc: "## Bronnen\n\nGebaseerd op **vierschaar- en sententieboeken** van het Gemeentearchief Tholen." },
+        { id: "boek-twaalfjarig-bestand", title: "1609: Het Twaalfjarig Bestand in Prent en Woord", author: "Redactie Kringplatform", sku: "978-90-831609-3-8", category: "1609", price: 27.90, vat: 9, stock: 9, active: true, desc: "Over het Verdrag van Antwerpen, Mare Liberum en Claes Jansz. Visscher.", longDesc: "## Inhoud\n\nMet alle tien *tableaux vivants* van P.C. Hooft op de Dam te Amsterdam." },
+        { id: "boek-auvergne-brederode", title: "Auvergne en Brederode - Adel langs Schelde en Lek", author: "Streekarchief Werkgroep", sku: "978-90-831700-4-5", category: "Adel", price: 29.50, vat: 9, stock: 4, active: true, desc: "Van Yolande van Lalaing tot de markiezen van Bergen op Zoom en de Auvergnepolder.", longDesc: "## Adel & Waterstaat\n\nOver de bedijking van de **Auvergnepolder** in 1700." },
+        { id: "boek-matelieff-de-heen", title: "Cornelis Matelieff en De Heen in 1609", author: "Maritiem en Waterstaat Kring", sku: "978-90-831605-5-2", category: "Maritiem", price: 21.00, vat: 9, stock: 14, active: true, desc: "Van elf VOC-schepen naar Ternate tot de bedijking van De Heen.", longDesc: "## Archiefbron\n\nMet stukken uit het archief van Oud- en Nieuw-Vossemeer (**NL-TlnGAT-195**)." },
+        { id: "boek-archiefgids-tholen", title: "Bronnengids Gemeentearchief Tholen (002) met Kaartenset", author: "Archivaris Tholen", sku: "978-90-831330-6-9", category: "Archiefgids", price: 19.95, vat: 21, stock: 25, active: true, desc: "Praktische onderzoeksmap met reproducties van historische kaarten (21% BTW).", longDesc: "## Onderzoeksmap\n\nUitleg over **transporten**, **plechten** en historische kaarten van het eiland Tholen." }
       ];
 
       const INITIAL_PLANS = [
@@ -981,6 +1020,7 @@
         activeDiscountCode: "",
         appliedDiscount: null,
         covers: {},
+        productGallery: {},
         photos: [],
         storyFiles: [],
         activeDocId: null,
@@ -1000,8 +1040,11 @@
         vp1Tab: "omslag",
         vp2Page: "verhalen",
         storyEditorOpen: false,
+        productEditorOpen: false,
         currentStoryIdx: 0,
         heroZoom: 1,
+        bookCoverZoom: 1,
+        activeGalleryIdx: 0,
         selectedBookId: INITIAL_BOOKS[0].id,
         aidsOpen: false,
         rolePinHashes: (saved.rolePinHashes && typeof saved.rolePinHashes === "object") ? saved.rolePinHashes : {},
@@ -1015,6 +1058,7 @@
         cmsTab: "solid",
         shopSubTab: "overzicht",
         cmsEditingStoryId: null,
+        cmsEditingBookId: null,
         pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*",
         pdfStatus: ""
       };
@@ -1141,6 +1185,19 @@
         });
         lines.push("", "# === 4. BESTELLINGEN ===");
         state.orders.forEach(function (o) { lines.push(buildOrderTurtle(o)); });
+        lines.push("", "# === 5. GOEDEREN & PRODUCTEN (SCHEMA:PRODUCT) ===");
+        state.books.forEach(function (b) {
+          lines.push(
+            "<#product-" + encodeURIComponent(b.id) + "> a schema:Product ;",
+            '  schema:name "' + escTtl(b.title) + '"@nl ;',
+            '  schema:sku "' + escTtl(b.sku || b.id) + '" ;',
+            '  schema:category "' + escTtl(b.category || "Algemeen") + '" ;',
+            '  schema:brand "' + escTtl(b.author || state.profile.siteTitle) + '" ;',
+            '  schema:description "' + escTtl(b.desc || "") + '"@nl ;',
+            '  schema:price "' + Number(b.price || 0).toFixed(2) + '" ;',
+            '  schema:priceCurrency "EUR" .'
+          );
+        });
         return lines.join("\n");
       }
 
@@ -1363,13 +1420,18 @@
          ======================================================================== */
       function roleHasPerm(perm) { const r = ROLES[state.activeRole]; return !!(r && Array.isArray(r.perms) && r.perms.indexOf(perm) !== -1); }
       function canEditStoriesOrFiles() { return state.cmsUnlocked && (roleHasPerm("verhalen") || roleHasPerm("archief")); }
+      function canEditProducts() { return state.cmsUnlocked && roleHasPerm("winkel"); }
       function executePinAction(action) {
         if (action === "editor") { if (!canEditStoriesOrFiles()) { showToast("Geen rechten voor verhaaleditor."); state.cmsOpen = true; render(); return; } state.vp2Page = "verhalen"; state.storyEditorOpen = true; render(); }
         else if (action === "transcriptie") { if (!canEditStoriesOrFiles()) { showToast("Geen rechten voor Bestanden en Transcriptie."); state.cmsOpen = true; render(); return; } state.vp1Tab = "bestanden"; state.vp2Page = "transcriptie"; state.menuOpen = false; render(); }
+        else if (action === "productEditor") {
+          if (!canEditProducts()) { showToast("Alleen Beheerder en Winkelbeheerder mogen goederen bewerken."); state.cmsOpen = true; render(); return; }
+          state.vp1Tab = "winkel"; state.vp2Page = "winkel"; state.cmsEditingBookId = state.selectedBookId; state.productEditorOpen = true; state.cmsOpen = false; render();
+        }
         else { state.cmsOpen = true; render(); }
       }
       function requirePin(action) { if (state.cmsUnlocked) executePinAction(action); else { state.pendingPinAction = action || "cms"; state.pinModalOpen = true; render(); } }
-      function lockBeheer() { state.cmsUnlocked = false; state.cmsOpen = false; state.storyEditorOpen = false; state.flushConfirmOpen = false; if (state.vp2Page === "transcriptie") state.vp2Page = "verhalen"; if (state.vp1Tab === "bestanden") state.vp1Tab = "omslag"; showToast("Beheer vergrendeld."); render(); }
+      function lockBeheer() { state.cmsUnlocked = false; state.cmsOpen = false; state.storyEditorOpen = false; state.productEditorOpen = false; state.flushConfirmOpen = false; if (state.vp2Page === "transcriptie") state.vp2Page = "verhalen"; if (state.vp1Tab === "bestanden") state.vp1Tab = "omslag"; showToast("Beheer vergrendeld."); render(); }
 
       async function importOldDocuments(fileList, targetStoryId) {
         const files = Array.from(fileList || []); if (!files.length) return;
@@ -1469,7 +1531,7 @@
       function getCurrentStory() { return state.stories[state.currentStoryIdx] || state.stories[0]; }
       function getStoryCover(s, scope) { const c = state.covers["story:" + s.id]; if (c) { const u = getSafeMediaSrc(c, scope); if (u) return u; } return makeArchivalSvg(s.title, s.org, s.period); }
       function getBookCover(b, scope) { const c = state.covers["book:" + b.id]; if (c) { const u = getSafeMediaSrc(c, scope); if (u) return u; } return makeArchivalSvg(b.title, b.author, euro(b.price)); }
-
+      function getBookGallery(bookId) { return Array.isArray(state.productGallery[bookId]) ? state.productGallery[bookId] : []; }
       function addToCart(bookId) {
         const b = state.books.find(function (x) { return x.id === bookId && x.active; }); if (!b || b.stock <= 0) { showToast("Uitverkocht."); return; }
         const ex = state.cart.find(function (c) { return c.id === bookId && c.type !== "plan"; });
@@ -1564,17 +1626,70 @@
 
         if (state.vp1Tab === "winkel") {
           const book = state.books.find(function (b) { return b.id === state.selectedBookId; }) || state.books[0];
+          if (!book) { stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [el("div", { className: "vp1-body-pad" }, [el("p", { text: "Geen goederen beschikbaar." })])])); return; }
+          const gallery = getBookGallery(book.id);
+          const allImages = [{ id: "main", name: "Hoofdfoto", src: getBookCover(book, "stage") }].concat(gallery.map(function (g) {
+            return { id: g.id, name: g.name || "Galerijfoto", src: getSafeMediaSrc(g, "stage") };
+          }).filter(function (x) { return !!x.src; }));
+          const activeImgIdx = Math.max(0, Math.min(allImages.length - 1, state.activeGalleryIdx || 0));
+          const activeImg = allImages[activeImgIdx] || allImages[0];
+
+          const coverWrap = el("div", { style: "position:relative; display:flex; flex-direction:column; align-items:center; max-width:230px;" });
+          const coverImg = el("img", {
+            className: "vp1-book-cover",
+            src: activeImg.src,
+            alt: book.title + " — " + activeImg.name,
+            style: "transform: scale(" + state.bookCoverZoom.toFixed(2) + ");"
+          });
+          const coverZb = el("div", { className: "zoom-badge", text: Math.round(state.bookCoverZoom * 100) + "%", style: Math.abs(state.bookCoverZoom - 1) > 0.02 ? "display:block;" : "display:none;" });
+          coverWrap.onwheel = function (e) {
+            e.preventDefault();
+            state.bookCoverZoom = Math.max(0.6, Math.min(3.5, Number((state.bookCoverZoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2))));
+            coverImg.style.transform = "scale(" + state.bookCoverZoom.toFixed(2) + ")";
+            coverZb.textContent = Math.round(state.bookCoverZoom * 100) + "%";
+            coverZb.style.display = Math.abs(state.bookCoverZoom - 1) > 0.02 ? "block" : "none";
+          };
+          coverWrap.ondblclick = function () { state.bookCoverZoom = 1; coverImg.style.transform = "scale(1)"; coverZb.style.display = "none"; };
+          coverWrap.append(coverImg, coverZb);
+
+          if (allImages.length > 1) {
+            coverWrap.appendChild(el("div", { className: "gallery-thumbs", "aria-label": "Productfoto's kiezen" }, allImages.map(function (im, idx) {
+              return el("button", {
+                className: "gallery-thumb" + (idx === activeImgIdx ? " is-active" : ""),
+                type: "button",
+                title: im.name,
+                onClick: function () { state.activeGalleryIdx = idx; state.bookCoverZoom = 1; mountVp1Stage(stage); }
+              }, [el("img", { src: im.src, alt: im.name })]);
+            })));
+          }
+
+          const stockLabel = book.stock > 5 ? ("Op voorraad (" + book.stock + ")") : (book.stock > 0 ? ("Nog slechts " + book.stock + " stuks") : "Uitverkocht");
           stage.appendChild(el("div", { className: "vp1-scroll-panel" }, [
             el("div", { className: "vp1-shop-hero" }, [
-              el("img", { className: "vp1-book-cover", src: getBookCover(book, "stage"), alt: book.title }),
+              coverWrap,
               el("div", { style: "flex:1; min-width:190px; display:flex; flex-direction:column; gap:8px;" }, [
-                el("span", { className: "pill", text: book.category + " | Voorraad: " + book.stock }),
+                el("div", { className: "toolbar-row" }, [
+                  el("span", { className: "pill", text: book.category || "Algemeen" }),
+                  el("span", { className: "pill " + (book.stock > 0 ? "pill-ok" : "pill-danger"), text: stockLabel })
+                ]),
                 el("h2", { text: book.title, style: "margin:0; color:#FFFFFF; font-family:var(--font-serif); font-size:1.25rem;" }),
-                el("div", { text: euro(book.price) + " (incl. " + book.vat + "% BTW)", style: "font-size:1.2rem; font-weight:900; color:#A3D1FA;" }),
-                el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "In winkelwagen", onClick: function () { addToCart(book.id); } })
+                el("div", { text: (book.author || "Archief Tholen") + (book.sku ? (" | Artikel/ISBN: " + book.sku) : ""), style: "font-size:0.84rem; color:#D5E0EB;" }),
+                el("div", { text: euro(book.price) + " (incl. " + (Number(book.vat) === 21 ? 21 : 9) + "% BTW)", style: "font-size:1.2rem; font-weight:900; color:#A3D1FA;" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", disabled: book.stock <= 0 ? "true" : null, text: "In winkelwagen", onClick: function () { addToCart(book.id); } }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Bewerk goed (PIN 1330)", onClick: function () { state.selectedBookId = book.id; requirePin("productEditor"); } })
+                ])
               ])
             ]),
-            el("div", { className: "vp1-body-pad" }, [el("div", { className: "card", style: "margin:0;" }, [el("p", { text: book.desc, style: "margin:0;" })])])
+            el("div", { className: "vp1-body-pad" }, [
+              el("div", { className: "card", style: "margin:0; background:var(--bg);" }, [
+                el("strong", { text: "Korte omschrijving", style: "color:var(--brand); display:block; margin-bottom:6px;" }),
+                el("p", { text: book.desc || "Geen korte omschrijving.", style: "margin:0;" })
+              ]),
+              book.longDesc ? el("div", { className: "card", style: "margin:0;" }, [
+                el("div", { className: "story-body" }, renderStoryBlocks(book.longDesc))
+              ]) : null
+            ])
           ]));
           return;
         }
@@ -1678,16 +1793,23 @@
         if (state.vp2Page === "winkel") {
           const totals = computeCartTotals();
           const discIn = el("input", { type: "text", placeholder: "Kortingscode (KRING1609 / THOLEN2026)", value: state.activeDiscountCode, style: "max-width:260px;" });
+          const editBook = state.books.find(function (b) { return b.id === state.selectedBookId; }) || state.books[0];
           return el("section", {}, [
+            (state.productEditorOpen && canEditProducts() && editBook)
+              ? renderProductEditorModule(editBook, function () { state.productEditorOpen = false; render(); })
+              : null,
             el("div", { className: "card" }, [
               el("h2", { text: "Boekwinkel (" + state.books.filter(function (b) { return b.active; }).length + " uitgaven)" }),
               el("div", { className: "grid-3" }, state.books.filter(function (b) { return b.active; }).map(function (b) {
                 return el("article", { className: "book-card" + (state.selectedBookId === b.id ? " is-selected" : "") }, [
-                  el("img", { src: getBookCover(b, "app"), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.vp1Tab = "winkel"; render(); } }),
+                  el("img", { src: getBookCover(b, "app"), alt: b.title, onClick: function () { state.selectedBookId = b.id; state.activeGalleryIdx = 0; state.bookCoverZoom = 1; state.vp1Tab = "winkel"; render(); } }),
                   el("div", { className: "book-card-body" }, [
                     el("strong", { text: b.title, style: "color:var(--brand); font-size:0.9rem;" }),
                     el("div", { text: euro(b.price) + " | Voorraad: " + b.stock, style: "font-weight:800; font-size:0.84rem;" }),
-                    el("button", { className: "btn btn-primary btn-sm", type: "button", text: "In winkelwagen", onClick: function () { addToCart(b.id); } })
+                    el("div", { className: "toolbar-row" }, [
+                      el("button", { className: "btn btn-primary btn-sm", type: "button", disabled: b.stock <= 0 ? "true" : null, text: "In winkelwagen", onClick: function () { addToCart(b.id); } }),
+                      canEditProducts() ? el("button", { className: "btn btn-sm", type: "button", text: "Bewerk", onClick: function () { state.selectedBookId = b.id; state.activeGalleryIdx = 0; state.vp1Tab = "winkel"; state.productEditorOpen = true; render(); } }) : null
+                    ])
                   ])
                 ]);
               }))
@@ -1824,6 +1946,189 @@
       }
 
       /* ========================================================================
+         9B. GOEDEREN-BEWERKERSMODULE (FOTO & TEKST — HERBRUIKBAAR IN VP2 & CMS)
+         ======================================================================== */
+      function renderProductEditorModule(book, onClose) {
+        const gallery = getBookGallery(book.id);
+        const titleIn = el("input", { type: "text", value: book.title || "" });
+        const authorIn = el("input", { type: "text", value: book.author || "" });
+        const catIn = el("input", { type: "text", value: book.category || "" });
+        const skuIn = el("input", { type: "text", value: book.sku || "", placeholder: "Bijv. ISBN of artikelcode" });
+        const priceIn = el("input", { type: "number", step: "0.05", min: "0", value: String(book.price || 0) });
+        const vatSel = el("select", {}, [
+          el("option", { value: "9", selected: Number(book.vat) !== 21 ? "true" : null, text: "9% BTW (Boeken / Laag)" }),
+          el("option", { value: "21", selected: Number(book.vat) === 21 ? "true" : null, text: "21% BTW (Algemeen / Hoog)" })
+        ]);
+        const stockIn = el("input", { type: "number", min: "0", value: String(book.stock || 0) });
+        const descIn = el("textarea", { rows: "2", placeholder: "Korte omschrijving voor de etalage..." }, book.desc || "");
+        const longIn = el("textarea", { rows: "8", placeholder: "Uitgebreide producttekst (Markdown ondersteund)..." }, book.longDesc || "");
+
+        const prevTitle = el("h3", { style: "margin:0 0 6px 0; color:var(--brand);" });
+        const prevMeta = el("div", { style: "font-size:0.82rem; color:var(--muted); margin-bottom:8px;" });
+        const prevDesc = el("p", { style: "font-weight:700; margin:0 0 10px 0;" });
+        const prevBody = el("div", { className: "story-body" });
+
+        function updatePreview() {
+          prevTitle.textContent = clean(titleIn.value) || "Zonder titel";
+          prevMeta.textContent = (clean(authorIn.value) || "Archief Tholen") + " | " + (clean(catIn.value) || "Algemeen") + " | " + euro(parseFloat(priceIn.value) || 0) + " (" + vatSel.value + "% BTW)";
+          prevDesc.textContent = descIn.value.trim();
+          clearNode(prevBody);
+          renderStoryBlocks(longIn.value).forEach(function (n) { prevBody.appendChild(n); });
+        }
+        [titleIn, authorIn, catIn, priceIn, vatSel, descIn, longIn].forEach(function (inp) {
+          inp.addEventListener("input", updatePreview);
+          inp.addEventListener("change", updatePreview);
+        });
+        updatePreview();
+
+        function wrapMd(before, after, ph) {
+          const st = longIn.selectionStart || 0, en = longIn.selectionEnd || 0;
+          const sel = longIn.value.slice(st, en) || ph;
+          longIn.value = longIn.value.slice(0, st) + before + sel + after + longIn.value.slice(en);
+          longIn.focus();
+          updatePreview();
+        }
+
+        const mainPhotoIn = el("input", {
+          type: "file",
+          accept: "image/*",
+          onChange: async function (e) {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const obj = { id: "book:" + book.id, name: clean(f.name), blob: f };
+            await dbPut("covers", obj);
+            state.covers[obj.id] = obj;
+            state.activeGalleryIdx = 0;
+            showToast("Hoofdfoto opgeslagen in IndexedDB.");
+            render();
+          }
+        });
+
+        const galPhotoIn = el("input", {
+          type: "file",
+          accept: "image/*",
+          multiple: "true",
+          onChange: async function (e) {
+            const files = Array.from(e.target.files || []).filter(function (f) { return f.type.startsWith("image/"); });
+            if (!files.length) return;
+            if (!state.productGallery[book.id]) state.productGallery[book.id] = [];
+            for (let i = 0; i < files.length; i++) {
+              const obj = { id: "bookgal:" + book.id + ":" + Date.now() + "-" + i, bookId: book.id, name: clean(files[i].name), blob: files[i] };
+              await dbPut("covers", obj);
+              state.productGallery[book.id].push(obj);
+            }
+            showToast(files.length + " galerijfoto('s) toegevoegd.");
+            render();
+          }
+        });
+
+        return el("div", { className: "card" }, [
+          el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:12px;" }, [
+            el("h3", { text: "Goederen-Bewerkersmodule: " + book.title, style: "margin:0;" }),
+            onClose ? el("button", { className: "btn btn-sm", type: "button", text: "Sluit bewerker", onClick: onClose }) : null
+          ]),
+
+          /* FOTO-MODULE (INDEXEDDB) */
+          el("div", { className: "subcard", style: "margin-bottom:14px;" }, [
+            el("strong", { text: "1. Foto-module (IndexedDB — Hoofdfoto & Galerij)", style: "color:var(--brand);" }),
+            el("div", { className: "grid-2" }, [
+              el("div", {}, [
+                el("img", { className: "product-preview-img", src: getBookCover(book, "app"), alt: book.title }),
+                state.covers["book:" + book.id] ? el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  style: "margin-top:8px;",
+                  text: "Herstel standaard afbeelding",
+                  onClick: async function () {
+                    await dbDelete("covers", "book:" + book.id);
+                    delete state.covers["book:" + book.id];
+                    state.activeGalleryIdx = 0;
+                    showToast("Standaard archief-afbeelding hersteld.");
+                    render();
+                  }
+                }) : null
+              ]),
+              el("div", {}, [
+                el("label", { className: "form-lbl", text: "Hoofdfoto uploaden (image/*):" }), mainPhotoIn,
+                el("label", { className: "form-lbl", text: "Extra galerijfoto's toevoegen (meerdere mogelijk):" }), galPhotoIn,
+                gallery.length ? el("div", { style: "display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;" }, gallery.map(function (g) {
+                  return el("div", { style: "display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--surface); padding:6px; border-radius:6px; border:1px solid var(--border);" }, [
+                    el("img", { src: getSafeMediaSrc(g, "app"), alt: g.name, style: "width:64px; height:64px; object-fit:cover; border-radius:4px;" }),
+                    el("button", {
+                      className: "btn btn-danger btn-sm",
+                      type: "button",
+                      style: "min-height:28px; padding:2px 8px; font-size:0.74rem;",
+                      text: "Verwijder",
+                      onClick: async function () {
+                        await dbDelete("covers", g.id);
+                        state.productGallery[book.id] = getBookGallery(book.id).filter(function (x) { return x.id !== g.id; });
+                        state.activeGalleryIdx = 0;
+                        showToast("Galerijfoto verwijderd.");
+                        render();
+                      }
+                    })
+                  ]);
+                })) : el("p", { text: "Nog geen extra galerijfoto's toegevoegd.", style: "font-size:0.82rem; color:var(--muted); margin:8px 0 0 0;" })
+              ])
+            ])
+          ]),
+
+          /* TEKST- & SPECIFICATIES-MODULE */
+          el("div", { className: "grid-2" }, [
+            el("div", {}, [el("label", { className: "form-lbl", text: "Titel:" }), titleIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Maker / Auteur:" }), authorIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Categorie:" }), catIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Artikelcode / ISBN:" }), skuIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Prijs (EUR):" }), priceIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "BTW-tarief:" }), vatSel]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Voorraad:" }), stockIn]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "Korte omschrijving:" }), descIn])
+          ]),
+
+          el("div", { className: "editor-split", style: "margin-top:10px;" }, [
+            el("div", {}, [
+              el("label", { className: "form-lbl", text: "Uitgebreide producttekst (Markdown):" }),
+              el("div", { className: "editor-toolbar" }, [
+                el("button", { className: "btn btn-sm", type: "button", text: "Vet", onClick: function () { wrapMd("**", "**", "vet"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Cursief", onClick: function () { wrapMd("*", "*", "cursief"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Kop 2", onClick: function () { wrapMd("\n\n## ", "\n\n", "Tussenkop"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Lijst", onClick: function () { wrapMd("\n\n- ", "\n- Punt 2\n\n", "Punt 1"); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Citaat", onClick: function () { wrapMd("\n\n> ", "\n\n", "Citaat"); } })
+              ]),
+              longIn
+            ]),
+            el("div", {}, [
+              el("label", { className: "form-lbl", text: "Live Voorvertoning:" }),
+              el("div", { className: "editor-preview" }, [prevTitle, prevMeta, prevDesc, prevBody])
+            ])
+          ]),
+
+          el("div", { className: "toolbar-row", style: "margin-top:14px;" }, [
+            el("button", {
+              className: "btn btn-primary",
+              type: "button",
+              text: "Opslaan in Winkel & Solid POD (.ttl)",
+              onClick: async function () {
+                book.title = clean(titleIn.value) || book.title;
+                book.author = clean(authorIn.value);
+                book.category = clean(catIn.value) || "Algemeen";
+                book.sku = clean(skuIn.value);
+                book.price = Math.max(0, parseFloat(priceIn.value) || 0);
+                book.vat = parseInt(vatSel.value, 10) === 21 ? 21 : 9;
+                book.stock = Math.max(0, parseInt(stockIn.value, 10) || 0);
+                book.desc = descIn.value.trim();
+                book.longDesc = longIn.value;
+                state.selectedBookId = book.id;
+                await saveToLocalSolidVault(true);
+                showToast("Goed opgeslagen en gesynchroniseerd met Winkel Etalage & Solid POD.");
+                render();
+              }
+            })
+          ])
+        ]);
+      }
+
+      /* ========================================================================
          10. VOLLEDIG CMS BEHEER (7 TABBLADEN ACHTER PIN 1330 & RBAC)
          ======================================================================== */
       function renderCmsTabContent() {
@@ -1889,7 +2194,7 @@
         if (t === "winkel") {
           const sub = state.shopSubTab || "overzicht";
           const subBar = el("div", { className: "subtabs-bar" }, [
-            ["overzicht", "Overzicht & KPI's"], ["boeken", "Boeken (" + state.books.length + ")"], ["abonnementen", "Abonnementen (" + state.plans.length + ")"], ["bestellingen", "Bestellingen (" + state.orders.length + ")"], ["kortingen", "Kortingscodes & Kassa"]
+            ["overzicht", "Overzicht & KPI's"], ["boeken", "Goederen & Bewerkersmodule (" + state.books.length + ")"], ["abonnementen", "Abonnementen (" + state.plans.length + ")"], ["bestellingen", "Bestellingen (" + state.orders.length + ")"], ["kortingen", "Kortingscodes & Kassa"]
           ].map(function (st) { return el("button", { className: "btn btn-sm" + (sub === st[0] ? " btn-active" : ""), type: "button", text: st[1], onClick: function () { state.shopSubTab = st[0]; render(); } }); }));
 
           let bodyNode = null;
@@ -1912,21 +2217,56 @@
               ])
             ]);
           } else if (sub === "boeken") {
-            bodyNode = el("div", { className: "card" }, [
-              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
-                el("h3", { text: "Boekenassortiment", style: "margin:0;" }),
-                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Nieuw boek", onClick: function () { state.books.unshift({ id: "boek-" + Date.now(), title: "Nieuwe Uitgave", author: "Archief Tholen", category: "Tholen", price: 19.95, vat: 9, stock: 10, active: true, desc: "Omschrijving." }); persistState(); render(); } })
+            const eb = state.books.find(function (b) { return b.id === state.cmsEditingBookId; }) || state.books[0];
+            if (eb) state.cmsEditingBookId = eb.id;
+            bodyNode = el("div", {}, [
+              el("div", { className: "card" }, [
+                el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                  el("h3", { text: "Goederen- & Boekenassortiment", style: "margin:0;" }),
+                  el("button", {
+                    className: "btn btn-primary btn-sm",
+                    type: "button",
+                    text: "Nieuw goed",
+                    onClick: async function () {
+                      const nb = { id: "goed-" + Date.now(), title: "Nieuwe Uitgave / Goed", author: "Archief Tholen", sku: "AT-" + Date.now().toString().slice(-4), category: "Tholen", price: 19.95, vat: 9, stock: 10, active: true, desc: "Korte omschrijving.", longDesc: "## Omschrijving\n\nUitgebreide tekst." };
+                      state.books.unshift(nb);
+                      state.cmsEditingBookId = nb.id;
+                      state.selectedBookId = nb.id;
+                      await saveToLocalSolidVault(true);
+                      showToast("Nieuw goed aangemaakt.");
+                      render();
+                    }
+                  })
+                ]),
+                el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.books.map(function (b) {
+                  return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                    el("strong", { text: b.title + " (" + euro(b.price) + " | Voorraad: " + b.stock + ")" }),
+                    el("div", { className: "toolbar-row" }, [
+                      el("button", { className: "btn btn-sm", type: "button", text: "-1", onClick: function () { b.stock = Math.max(0, b.stock - 1); persistState(); render(); } }),
+                      el("button", { className: "btn btn-sm", type: "button", text: "+1", onClick: function () { b.stock += 1; persistState(); render(); } }),
+                      el("button", { className: "btn btn-sm " + (b.active ? "btn-primary" : ""), type: "button", text: b.active ? "Actief" : "Verborgen", onClick: function () { b.active = !b.active; persistState(); render(); } }),
+                      el("button", { className: "btn btn-sm" + (eb && eb.id === b.id ? " btn-active" : ""), type: "button", text: "Bewerk", onClick: function () { state.cmsEditingBookId = b.id; state.selectedBookId = b.id; state.activeGalleryIdx = 0; render(); } }),
+                      el("button", {
+                        className: "btn btn-danger btn-sm",
+                        type: "button",
+                        text: "Verwijder",
+                        onClick: async function () {
+                          if (state.books.length <= 1) { showToast("Minstens één goed vereist."); return; }
+                          state.books = state.books.filter(function (x) { return x.id !== b.id; });
+                          await dbDelete("covers", "book:" + b.id);
+                          delete state.covers["book:" + b.id];
+                          state.cmsEditingBookId = state.books[0].id;
+                          state.selectedBookId = state.books[0].id;
+                          await saveToLocalSolidVault(true);
+                          showToast("Goed verwijderd.");
+                          render();
+                        }
+                      })
+                    ])
+                  ])]);
+                }))
               ]),
-              el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.books.map(function (b) {
-                return el("div", { className: "subcard" }, [el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
-                  el("strong", { text: b.title + " (" + euro(b.price) + " | Voorraad: " + b.stock + ")" }),
-                  el("div", { className: "toolbar-row" }, [
-                    el("button", { className: "btn btn-sm", type: "button", text: "-1", onClick: function () { b.stock = Math.max(0, b.stock - 1); persistState(); render(); } }),
-                    el("button", { className: "btn btn-sm", type: "button", text: "+1", onClick: function () { b.stock += 1; persistState(); render(); } }),
-                    el("button", { className: "btn btn-sm " + (b.active ? "btn-primary" : ""), type: "button", text: b.active ? "Actief" : "Verborgen", onClick: function () { b.active = !b.active; persistState(); render(); } })
-                  ])
-                ])]);
-              }))
+              eb ? renderProductEditorModule(eb, null) : null
             ]);
           } else if (sub === "abonnementen") {
             bodyNode = el("div", { className: "card" }, [
@@ -2330,7 +2670,14 @@
         const defHash = await sha256Hex("1330");
         Object.keys(ROLES).forEach(function (rk) { if (!state.rolePinHashes[rk]) state.rolePinHashes[rk] = defHash; });
         await openMediaDb();
-        (await dbGetAll("covers")).forEach(function (c) { state.covers[c.id] = c; });
+        (await dbGetAll("covers")).forEach(function (c) {
+          if (c.id && c.id.indexOf("bookgal:") === 0 && c.bookId) {
+            if (!state.productGallery[c.bookId]) state.productGallery[c.bookId] = [];
+            state.productGallery[c.bookId].push(c);
+          } else {
+            state.covers[c.id] = c;
+          }
+        });
         state.photos = await dbGetAll("fotos");
         state.storyFiles = await dbGetAll("story_files");
         await saveToLocalSolidVault(true);
