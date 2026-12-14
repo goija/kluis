@@ -1400,6 +1400,94 @@
         '</archiefCollectie>'
       ].join("\n");
 
+      const INITIAL_MD_DOCS = [
+        {
+          id: "md-1",
+          name: "onderzoeksverslag-tholen-1609.md",
+          archiveNumber: "NL-TlnGAT-002",
+          date: "14-12-2026",
+          content: "# Onderzoeksverslag Tholen & Steenbergen (1609)\n\n## Bevindingen\n\n- **Archiefnummer:** NL-TlnGAT-002 (folio 14r)\n- **Onderwerp:** Transporten, plechten en de *Blijde Inkomst* van Prins Philips Willem.\n\n> \"Compareerde voor schepenen der stadt Tholen...\""
+        }
+      ];
+
+      const INITIAL_ARCHIVE_NUMBERS = [
+        { id: "an-1", number: "NL-TlnGAT-002", repo: "Gemeentearchief Tholen", period: "1330 - 1935", title: "Stad en gemeente Tholen — Transporten en plechten", notes: "Folio 14r geraadpleegd." },
+        { id: "an-2", number: "WBA-ST-1609", repo: "West-Brabants Archief", period: "1609", title: "Stadsrekeningen Steenbergen — Blijde Inkomst", notes: "Schenking 1.500 gulden aan Philips Willem." },
+        { id: "an-3", number: "NL-TlnGAT-195", repo: "Gemeentearchief Tholen", period: "1609", title: "Oud- en Nieuw-Vossemeer — Bedijking De Heen", notes: "Koppeling met Cornelis Matelieff." }
+      ];
+
+      const LATIN_GLOSSARY = {
+        "anno": "in het jaar",
+        "domini": "des Heren",
+        "actum": "gedaan / opgesteld te",
+        "coram": "ten overstaan van",
+        "scabinis": "schepenen",
+        "scabini": "schepenen",
+        "folio": "blad / bladzijde",
+        "testamentum": "testament / uiterste wil",
+        "obiit": "is overleden",
+        "natus": "geboren (m.)",
+        "nata": "geboren (v.)",
+        "baptizatus": "gedoopt (m.)",
+        "baptizata": "gedoopt (v.)",
+        "matrimonium": "huwelijk",
+        "uxor": "echtgenote",
+        "maritus": "echtgenoot",
+        "filius": "zoon",
+        "filia": "dochter",
+        "pater": "vader",
+        "mater": "moeder",
+        "vidua": "weduwe",
+        "civis": "burger / poorter",
+        "oppidum": "stad / vesting",
+        "ecclesia": "kerk",
+        "pax": "vrede",
+        "mare": "zee",
+        "liberum": "vrij",
+        "dominus": "heer",
+        "rex": "koning",
+        "princeps": "prins / vorst",
+        "chartae": "oorkonden / charters",
+        "sigillum": "zegel",
+        "in": "in",
+        "et": "en",
+        "cum": "met",
+        "pro": "voor",
+        "sub": "onder",
+        "de": "over / van",
+        "ex": "uit"
+      };
+
+      const GREEK_GLOSSARY = {
+        "ιστορια": "geschiedenis / onderzoek (historia)",
+        "αρχειον": "archief / bestuurshuis (archeion)",
+        "πολις": "stad / stadstaat (polis)",
+        "δημος": "volk / gemeente (demos)",
+        "βιβλος": "boek / boekrol (biblos)",
+        "χρονος": "tijd (chronos)",
+        "νομος": "wet / gebruik (nomos)",
+        "εκκλησια": "volksvergadering / kerk (ekklesia)",
+        "λογος": "woord / rede / verslag (logos)",
+        "γραφη": "schrift / geschrift (graphe)",
+        "βασιλευς": "koning (basileus)",
+        "ειρηνη": "vrede (eirene)",
+        "πολεμος": "oorlog (polemos)",
+        "θαλασσα": "zee (thalassa)",
+        "πατηρ": "vader (pater)",
+        "μητηρ": "moeder (meter)",
+        "υιος": "zoon (huios)",
+        "οικος": "huis / huishouden (oikos)",
+        "ετος": "jaar (etos)",
+        "και": "en (kai)",
+        "εν": "in (en)"
+      };
+
+      const GREEK_TRANSLIT_MAP = {
+        "α": "a", "β": "b", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "e", "θ": "th",
+        "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p",
+        "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "y", "φ": "ph", "χ": "ch", "ψ": "ps", "ω": "o"
+      };
+
       function loadSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; } }
       const saved = loadSaved() || {};
 
@@ -1417,6 +1505,15 @@
         xmlEditorText: (saved.xmlDocs && saved.xmlDocs[0] ? saved.xmlDocs[0].content : DEFAULT_SAMPLE_XML),
         xmlValidationMsg: "XML is geldig en klaar voor bewerking.",
         xmlValidationOk: true,
+        mdDocs: Array.isArray(saved.mdDocs) && saved.mdDocs.length ? saved.mdDocs : JSON.parse(JSON.stringify(INITIAL_MD_DOCS)),
+        activeMdId: (saved.mdDocs && saved.mdDocs[0] ? saved.mdDocs[0].id : "md-1"),
+        archiveNumbers: Array.isArray(saved.archiveNumbers) && saved.archiveNumbers.length ? saved.archiveNumbers : JSON.parse(JSON.stringify(INITIAL_ARCHIVE_NUMBERS)),
+        archiveNumFilter: "",
+        translateLang: "la",
+        translateInput: "Anno Domini 1609, actum coram scabinis in oppidum Tholen.",
+        translateOutput: "",
+        readerBookId: (saved.books && saved.books[0] ? saved.books[0].id : INITIAL_BOOKS[0].id),
+        scraperImages: Array.isArray(saved.scraperImages) ? saved.scraperImages : [],
         researcherTab: "pdf",
         pdfReaderZoom: 1,
         pdfReaderRotate: 0,
@@ -1537,7 +1634,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             stories: state.stories, books: state.books, plans: state.plans, discounts: state.discounts,
-            orders: state.orders, tickets: state.tickets, faq: state.faq, newspapers: state.newspapers, xmlDocs: state.xmlDocs, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
+            orders: state.orders, tickets: state.tickets, faq: state.faq, newspapers: state.newspapers, xmlDocs: state.xmlDocs, mdDocs: state.mdDocs, archiveNumbers: state.archiveNumbers, scraperImages: state.scraperImages, notes: state.notes, bugs: state.bugs, scraperLinks: state.scraperLinks, taalstaat: state.taalstaat,
             profile: state.profile, design: state.design, shopConfig: state.shopConfig, menuItems: state.menuItems,
             vp1Buttons: state.vp1Buttons, prefs: state.prefs, solid: state.solid, cart: state.cart, checkout: state.checkout,
             rolePinHashes: state.rolePinHashes, rolePinCustom: state.rolePinCustom
@@ -1684,6 +1781,13 @@
         state.notes.forEach(function (n) {
           lines.push("<#note-" + encodeURIComponent(n.id) + '> a schema:NoteDigitalDocument ; schema:name "' + escTtl(n.title) + '"@nl ; schema:text "' + escTtl(n.text) + '"@nl .');
         });
+        lines.push("", "# === 3B. ARCHIEFNUMMERS & MARKDOWN-DOSSIERS ===");
+        (state.archiveNumbers || []).forEach(function (an) {
+          lines.push("<#archiefnr-" + encodeURIComponent(an.id) + '> a dcterms:BibliographicResource ; dcterms:identifier "' + escTtl(an.number) + '" ; schema:name "' + escTtl(an.title) + '"@nl ; dcterms:publisher "' + escTtl(an.repo) + '" .');
+        });
+        (state.mdDocs || []).forEach(function (md) {
+          lines.push("<#md-" + encodeURIComponent(md.id) + '> a schema:DigitalDocument ; schema:name "' + escTtl(md.name) + '" ; dcterms:identifier "' + escTtl(md.archiveNumber || "-") + '" .');
+        });
         lines.push("", "# === 4. BESTELLINGEN ===");
         state.orders.forEach(function (o) { lines.push(buildOrderTurtle(o)); });
         lines.push("", "# === 5. GOEDEREN & PRODUCTEN (SCHEMA:PRODUCT) ===");
@@ -1815,6 +1919,13 @@
         (state.xmlDocs || []).forEach(function (xd) {
           const plainXml = clean(xd.content || "");
           docs.push({ docId: "xml:" + xd.id, type: "XML-Archief", xmlId: xd.id, title: xd.name, sub: "XML Document | " + (xd.date || ""), desc: plainXml.slice(0, 170), labels: ["XML"], tokens: tokenize(xd.name + " " + plainXml) });
+        });
+        (state.mdDocs || []).forEach(function (md) {
+          const plainMd = clean(md.content || "");
+          docs.push({ docId: "md:" + md.id, type: "Markdown", mdId: md.id, title: md.name, sub: "MD | " + (md.archiveNumber || "-"), desc: plainMd.slice(0, 160), labels: ["Markdown"], tokens: tokenize(md.name + " " + (md.archiveNumber || "") + " " + plainMd) });
+        });
+        (state.archiveNumbers || []).forEach(function (an) {
+          docs.push({ docId: "an:" + an.id, type: "Archiefnummer", title: an.number + " — " + an.title, sub: an.repo + " | " + (an.period || "-"), desc: an.notes || "", labels: ["Archiefnummer"], tokens: tokenize([an.number, an.repo, an.period, an.title, an.notes].join(" ")) });
         });
         (state.scraperLinks || []).forEach(function (lk, idx) {
           docs.push({ docId: "bron:" + idx, type: "Archiefbron", url: lk.url, title: lk.title, sub: lk.source || "Extern archief", desc: lk.url, labels: ["Archiefbron"], tokens: tokenize(lk.title + " " + lk.url + " " + (lk.source || "")) });
@@ -2449,26 +2560,65 @@
         return found;
       }
 
+      function parseImagesFromHtml(htmlText, baseUrl) {
+        const doc = new DOMParser().parseFromString(String(htmlText || ""), "text/html");
+        const seen = {}, found = [];
+        Array.from(doc.querySelectorAll("img[src]")).forEach(function (img) {
+          const raw = img.getAttribute("src") || "";
+          if (!raw) return;
+          let full = raw;
+          try { full = new URL(raw, baseUrl || "https://www.hanleune.nl/").href; } catch (e) { return; }
+          if (!isSafeUrl(full) || seen[full]) return;
+          seen[full] = true;
+          found.push({ alt: clean(img.getAttribute("alt")) || "Afbeelding", src: full, source: clean(baseUrl || "Geplakte HTML") });
+        });
+        return found;
+      }
+
       async function runLinkScraper(targetUrl) {
         const u = String(targetUrl || "").trim();
         if (!isSafeUrl(u)) { showToast("Ongeldige URL."); return; }
-        state.scraperStatus = "Ophalen van " + u + "...";
+        state.scraperStatus = "Ophalen van links en afbeeldingen op " + u + "...";
         render();
         try {
           const res = await fetch(u, { mode: "cors" });
           if (!res.ok) throw new Error("HTTP " + res.status);
-          const links = parseLinksFromHtml(await res.text(), u);
-          if (links.length) {
-            state.scraperLinks = links;
-            state.scraperStatus = links.length + " linkjes opgehaald.";
-            persistState();
-          } else {
-            state.scraperStatus = "Geen linkjes gevonden.";
-          }
+          const html = await res.text();
+          const links = parseLinksFromHtml(html, u);
+          const imgs = parseImagesFromHtml(html, u);
+          if (links.length) state.scraperLinks = links;
+          if (imgs.length) state.scraperImages = imgs;
+          state.scraperStatus = links.length + " link(s) en " + imgs.length + " afbeelding(en) opgehaald.";
+          persistState();
+          showToast(state.scraperStatus);
         } catch (err) {
-          state.scraperStatus = "CORS-beperking — plak HTML-broncode hieronder en klik op Extraheer HTML.";
+          state.scraperStatus = "CORS-beperking — plak HTML-broncode (Ctrl+U) hieronder en klik op 'Extraheer Links & Images'.";
         }
         render();
+      }
+
+      function runClassicTranslate(text, lang) {
+        const raw = String(text || "").trim();
+        if (!raw) return { summary: "", matches: [], translit: "" };
+        const norm = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const words = norm.split(/[^a-z\u0370-\u03ff]+/).filter(Boolean);
+        const dict = lang === "grc" ? GREEK_GLOSSARY : LATIN_GLOSSARY;
+        const matches = [], seen = {};
+        words.forEach(function (w) {
+          if (dict[w] && !seen[w]) {
+            seen[w] = true;
+            matches.push({ word: w, nl: dict[w] });
+          }
+        });
+        let translit = "";
+        if (lang === "grc") {
+          translit = norm.split("").map(function (ch) { return GREEK_TRANSLIT_MAP[ch] || ch; }).join("");
+        }
+        const replaced = raw.split(/(\s+)/).map(function (tok) {
+          const k = tok.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\u0370-\u03ff]/g, "");
+          return dict[k] ? (tok + " [" + dict[k] + "]") : tok;
+        }).join("");
+        return { summary: replaced, matches: matches, translit: translit };
       }
 
       const liveCtrl = { stream: null, audioCtx: null, analyser: null, vuRaf: 0 };
@@ -2801,10 +2951,15 @@
         const s = getCurrentStory();
 
         const tabBar = el("div", { className: "tabs-bar" }, [
-          ["pdf",       "1. PDF Reader & Transcripter (" + state.storyFiles.length + ")"],
-          ["xml",       "2. XML Bewerkertool (" + state.xmlDocs.length + ")"],
-          ["archieven", "3. Alle Archieven & Kranten (" + state.newspapers.length + ")"],
-          ["notities",  "4. Onderzoeksnotities (" + state.notes.length + ")"]
+          ["pdf",           "1. PDF & Transcripter (" + state.storyFiles.length + ")"],
+          ["boeken",        "2. Boeken & PDF Lezer (" + state.books.length + ")"],
+          ["md",            "3. MD & Notebooks (" + state.mdDocs.length + ")"],
+          ["archiefnummers","4. Archiefnummers (" + state.archiveNumbers.length + ")"],
+          ["fotoalbum",     "5. Fotoalbums (" + state.photos.length + ")"],
+          ["vertalen",      "6. Vertaaltools (Grieks / Latijn)"],
+          ["xml",           "7. XML Bewerker (" + state.xmlDocs.length + ")"],
+          ["scraper",       "8. Links & Images Scraper"],
+          ["archieven",     "9. Archieven & Kranten"]
         ].map(function (t) {
           return el("button", {
             className: "btn btn-sm" + (rTab === t[0] ? " btn-active" : ""),
@@ -2920,6 +3075,21 @@
                   el("button", {
                     className: "btn btn-sm",
                     type: "button",
+                    text: "Sla op als .md",
+                    onClick: async function () {
+                      const mdName = (activeDoc ? activeDoc.name : s.code).replace(/\.[^.]+$/, "") + "-transcriptie.md";
+                      const mdObj = { id: "md-" + Date.now(), name: mdName, archiveNumber: s.code || "-", date: new Date().toLocaleDateString("nl-NL"), content: "# Transcriptie: " + (activeDoc ? activeDoc.name : s.title) + "\n\n" + transTa.value };
+                      state.mdDocs.unshift(mdObj);
+                      state.activeMdId = mdObj.id;
+                      state.researcherTab = "md";
+                      await saveToLocalSolidVault(true);
+                      showToast("Transcriptie opgeslagen als Markdown-bestand.");
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-sm",
+                    type: "button",
                     text: "Kopieer naar XML Bewerker",
                     onClick: function () {
                       const docName = (activeDoc ? activeDoc.name : s.code).replace(/\.[^.]+$/, "") + "-transcriptie.xml";
@@ -2942,6 +3112,478 @@
                   el("button", { className: "btn btn-sm", type: "button", text: "Download TXT", onClick: function () { downloadFile((activeDoc ? activeDoc.name : s.code) + ".txt", transTa.value); } }),
                   el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Download PDF", onClick: function () { downloadFile((activeDoc ? activeDoc.name : s.code) + "-transcriptie.pdf", buildArchivePdfBlob(s.code, activeDoc ? activeDoc.name : "Transcriptie", s.org, s.period, transTa.value), "application/pdf"); } })
                 ])
+              ])
+            ])
+          ]);
+        } else if (rTab === "boeken") {
+          const activeBook = state.books.find(function (b) { return b.id === state.readerBookId; }) || state.books[0];
+          const pdfFiles = state.storyFiles.filter(function (f) { return f.kind === "pdf"; });
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Boeken- & PDF-Lezer voor Onderzoek" }),
+              el("p", { text: "Kies een historisch boek uit de collectie om direct te lezen, of open een geüploade PDF in de PDF Reader.", style: "font-size:0.88rem; color:var(--muted); margin-top:0;" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, state.books.map(function (b) {
+                return el("button", {
+                  className: "btn btn-sm" + (activeBook && b.id === activeBook.id ? " btn-active" : ""),
+                  type: "button",
+                  text: b.title.slice(0, 34),
+                  onClick: function () { state.readerBookId = b.id; render(); }
+                });
+              })),
+              activeBook ? el("div", { className: "researcher-split" }, [
+                el("div", { className: "subcard" }, [
+                  el("img", { src: getBookCover(activeBook, "app"), alt: activeBook.title, className: "product-preview-img", style: "margin-bottom:8px;" }),
+                  el("strong", { text: activeBook.title, style: "color:var(--brand); font-size:1.05rem;" }),
+                  el("span", { text: "Auteur: " + (activeBook.author || "-") + " | Code/ISBN: " + (activeBook.sku || "-"), style: "font-size:0.82rem; color:var(--muted);" }),
+                  el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                    el("button", {
+                      className: "btn btn-primary btn-sm",
+                      type: "button",
+                      text: "Lees boek hardop voor",
+                      onClick: function () { toggleReadAloud({ title: activeBook.title, lead: activeBook.desc, body: activeBook.longDesc || "" }); }
+                    }),
+                    el("button", {
+                      className: "btn btn-sm",
+                      type: "button",
+                      text: "Maak Notebook-notitie",
+                      onClick: async function () {
+                        state.notes.unshift({ id: "n-" + Date.now(), title: "Boeknotitie: " + activeBook.title, text: activeBook.desc || "", date: new Date().toLocaleDateString("nl-NL") });
+                        state.researcherTab = "md";
+                        await saveToLocalSolidVault(true);
+                        showToast("Boeknotitie toegevoegd aan Notebooks.");
+                        render();
+                      }
+                    }),
+                    el("button", {
+                      className: "btn btn-accent btn-sm",
+                      type: "button",
+                      text: "Download Boekuittreksel PDF",
+                      onClick: function () { downloadFile(activeBook.id + ".pdf", buildArchivePdfBlob(activeBook.sku || activeBook.id, activeBook.title, activeBook.author, activeBook.category, (activeBook.desc || "") + "\n\n" + (activeBook.longDesc || "")), "application/pdf"); }
+                    })
+                  ])
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("span", { className: "pill", text: "Leesweergave" }),
+                  el("h3", { text: activeBook.title, style: "margin:6px 0; font-family:var(--font-serif);" }),
+                  el("p", { text: activeBook.desc, style: "font-weight:700; margin:0 0 10px 0;" }),
+                  el("div", { className: "story-body" }, renderStoryBlocks(activeBook.longDesc || ""))
+                ])
+              ]) : null
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Geüploade PDF-bestanden (" + pdfFiles.length + ")" }),
+              pdfFiles.length === 0
+                ? el("p", { text: "Nog geen PDF-bestanden geüpload. Klik op 'PDF & Transcripter' om een PDF in te laden." })
+                : el("div", { className: "toolbar-row" }, pdfFiles.map(function (pf) {
+                    return el("button", {
+                      className: "btn btn-sm",
+                      type: "button",
+                      text: "Open PDF: " + pf.name,
+                      onClick: function () { state.activeDocId = pf.id; state.vp1Tab = "bestanden"; state.researcherTab = "pdf"; render(); }
+                    });
+                  }))
+            ])
+          ]);
+        } else if (rTab === "md") {
+          const activeMd = state.mdDocs.find(function (m) { return m.id === state.activeMdId; }) || state.mdDocs[0] || null;
+          if (activeMd && state.activeMdId !== activeMd.id) state.activeMdId = activeMd.id;
+          const mdNameIn = el("input", { type: "text", "data-focus-id": "md-name", value: activeMd ? activeMd.name : "notitie.md" });
+          const mdArchIn = el("input", { type: "text", "data-focus-id": "md-arch", value: activeMd ? (activeMd.archiveNumber || "") : "", placeholder: "Koppel archiefnummer (bijv. NL-TlnGAT-002)" });
+          const mdTa = el("textarea", { rows: "12", "data-focus-id": "md-body", placeholder: "Schrijf of bewerk hier uw Markdown (.md) document..." }, activeMd ? (activeMd.content || "") : "");
+          const mdPrev = el("div", { className: "editor-preview" });
+          function updMdPrev() {
+            clearNode(mdPrev);
+            renderStoryBlocks(mdTa.value).forEach(function (n) { mdPrev.appendChild(n); });
+          }
+          mdTa.addEventListener("input", updMdPrev);
+          updMdPrev();
+          function wrapMdTxt(b, a, ph) {
+            const st = mdTa.selectionStart || 0, en = mdTa.selectionEnd || 0, sel = mdTa.value.slice(st, en) || ph;
+            mdTa.value = mdTa.value.slice(0, st) + b + sel + a + mdTa.value.slice(en);
+            mdTa.focus();
+            updMdPrev();
+          }
+          const mdFileIn = el("input", {
+            type: "file", accept: ".md,.markdown,.txt", multiple: "true", style: "display:none;",
+            onChange: async function (e) {
+              const files = Array.from(e.target.files || []);
+              for (let i = 0; i < files.length; i++) {
+                const txt = await files[i].text();
+                const obj = { id: "md-" + Date.now() + "-" + i, name: clean(files[i].name), archiveNumber: "", date: new Date().toLocaleDateString("nl-NL"), content: txt };
+                state.mdDocs.unshift(obj);
+                state.activeMdId = obj.id;
+              }
+              if (files.length) { await saveToLocalSolidVault(true); showToast(files.length + " .md bestand(en) ingeladen."); render(); }
+              e.target.value = "";
+            }
+          });
+          const ntT = el("input", { type: "text", placeholder: "Titel van uw notebook-notitie" });
+          const ntB = el("textarea", { rows: "3", placeholder: "Schrijf uw korte aantekening of bronverwijzing..." });
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("div", { className: "toolbar-row", style: "justify-content:space-between; margin-bottom:10px;" }, [
+                el("h2", { text: "Markdown (.md) Bewerker", style: "margin:0;" }),
+                el("div", { className: "toolbar-row" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Upload .md bestand", onClick: function () { mdFileIn.click(); } }),
+                  el("button", {
+                    className: "btn btn-sm",
+                    type: "button",
+                    text: "Nieuw .md bestand",
+                    onClick: async function () {
+                      const nm = { id: "md-" + Date.now(), name: "onderzoek-" + (state.mdDocs.length + 1) + ".md", archiveNumber: "", date: new Date().toLocaleDateString("nl-NL"), content: "# Nieuw onderzoek\n\nTyp hier uw tekst in Markdown." };
+                      state.mdDocs.unshift(nm);
+                      state.activeMdId = nm.id;
+                      await saveToLocalSolidVault(true);
+                      render();
+                    }
+                  }),
+                  mdFileIn
+                ])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, state.mdDocs.map(function (md) {
+                return el("button", {
+                  className: "btn btn-sm" + (activeMd && md.id === activeMd.id ? " btn-active" : ""),
+                  type: "button",
+                  text: md.name,
+                  onClick: function () { state.activeMdId = md.id; render(); }
+                });
+              })),
+              el("div", { className: "grid-2", style: "margin-bottom:8px;" }, [
+                el("div", {}, [el("label", { className: "form-lbl", text: "Bestandsnaam (.md):" }), mdNameIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Gekoppeld Archiefnummer:" }), mdArchIn])
+              ]),
+              el("div", { className: "editor-split" }, [
+                el("div", {}, [
+                  el("div", { className: "editor-toolbar" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Vet", onClick: function () { wrapMdTxt("**", "**", "vet"); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Cursief", onClick: function () { wrapMdTxt("*", "*", "cursief"); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Kop 2", onClick: function () { wrapMdTxt("\n\n## ", "\n\n", "Tussenkop"); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Citaat", onClick: function () { wrapMdTxt("\n\n> ", "\n\n", "Citaat"); } }),
+                    el("button", { className: "btn btn-sm", type: "button", text: "Lijst", onClick: function () { wrapMdTxt("\n\n- ", "\n- Punt 2\n\n", "Punt 1"); } })
+                  ]),
+                  mdTa
+                ]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Live Voorvertoning:" }), mdPrev])
+              ]),
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", {
+                  className: "btn btn-primary btn-sm",
+                  type: "button",
+                  text: "Bewaar .md in Archief & Solid POD",
+                  onClick: async function () {
+                    if (activeMd) {
+                      activeMd.name = clean(mdNameIn.value) || activeMd.name;
+                      activeMd.archiveNumber = clean(mdArchIn.value);
+                      activeMd.content = mdTa.value;
+                      activeMd.date = new Date().toLocaleDateString("nl-NL");
+                    }
+                    await saveToLocalSolidVault(true);
+                    showToast("Markdown-bestand opgeslagen.");
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-accent btn-sm",
+                  type: "button",
+                  text: "Download .md",
+                  onClick: function () {
+                    const fn = clean(mdNameIn.value) || "onderzoek.md";
+                    downloadFile(/\.md$/i.test(fn) ? fn : (fn + ".md"), mdTa.value, "text/markdown;charset=utf-8");
+                  }
+                }),
+                state.mdDocs.length > 1 && activeMd ? el("button", {
+                  className: "btn btn-danger btn-sm",
+                  type: "button",
+                  text: "Verwijder .md",
+                  onClick: async function () {
+                    state.mdDocs = state.mdDocs.filter(function (x) { return x.id !== activeMd.id; });
+                    state.activeMdId = state.mdDocs[0].id;
+                    await saveToLocalSolidVault(true);
+                    render();
+                  }
+                }) : null
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h2", { text: "Notebooks & Onderzoeksnotities (" + state.notes.length + ")" }),
+              el("label", { className: "form-lbl", text: "Titel:" }), ntT,
+              el("label", { className: "form-lbl", text: "Aantekening:" }), ntB,
+              el("button", {
+                className: "btn btn-primary btn-sm",
+                type: "button",
+                style: "margin:8px 0 12px 0;",
+                text: "Bewaar in Notebook",
+                onClick: async function () {
+                  if (!ntT.value.trim() || !ntB.value.trim()) { showToast("Vul titel en tekst in."); return; }
+                  state.notes.unshift({ id: "n-" + Date.now(), title: clean(ntT.value), text: ntB.value.trim(), date: new Date().toLocaleDateString("nl-NL") });
+                  await saveToLocalSolidVault(true);
+                  showToast("Opgeslagen in Notebook.");
+                  render();
+                }
+              }),
+              el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, state.notes.map(function (n) {
+                return el("div", { className: "subcard" }, [
+                  el("strong", { text: n.title + " (" + n.date + ")", style: "color:var(--brand);" }),
+                  el("p", { text: n.text, style: "margin:0; white-space:pre-wrap;" }),
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Kopieer", onClick: function () { copyToClipboard(n.title + "\n\n" + n.text); } }),
+                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: async function () { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); await saveToLocalSolidVault(true); render(); } })
+                  ])
+                ]);
+              }))
+            ])
+          ]);
+        } else if (rTab === "archiefnummers") {
+          const nrIn = el("input", { type: "text", placeholder: "Archiefnummer / Inventarisnr. (bijv. NL-TlnGAT-002)" });
+          const repIn = el("input", { type: "text", placeholder: "Archiefdienst (bijv. Gemeentearchief Tholen)" });
+          const perIn = el("input", { type: "text", placeholder: "Datering / Periode (bijv. 1609)" });
+          const titIn = el("input", { type: "text", placeholder: "Omschrijving / Stuktitel" });
+          const notIn = el("textarea", { rows: "2", placeholder: "Folio, vindplaats of notitie..." });
+          const fIn = el("input", {
+            type: "search", "data-focus-id": "an-filter", value: state.archiveNumFilter,
+            placeholder: "Filter bewaarde archiefnummers...",
+            onInput: function (e) { state.archiveNumFilter = e.target.value; render(); }
+          });
+          const q = state.archiveNumFilter.trim().toLowerCase();
+          const filteredAn = state.archiveNumbers.filter(function (an) {
+            return !q || (an.number + " " + an.repo + " " + an.title + " " + an.notes).toLowerCase().indexOf(q) !== -1;
+          });
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Bewaar Archiefnummers (" + state.archiveNumbers.length + ")" }),
+              el("div", { className: "grid-2" }, [
+                el("div", {}, [el("label", { className: "form-lbl", text: "Archief- / Inventarisnummer:" }), nrIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Archiefdienst / Instelling:" }), repIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Periode / Jaartal:" }), perIn]),
+                el("div", {}, [el("label", { className: "form-lbl", text: "Titel / Omschrijving:" }), titIn])
+              ]),
+              el("label", { className: "form-lbl", text: "Folio / Aantekening:" }), notIn,
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", {
+                  className: "btn btn-primary btn-sm",
+                  type: "button",
+                  text: "Archiefnummer bewaren",
+                  onClick: async function () {
+                    if (!nrIn.value.trim()) { showToast("Vul een archiefnummer in."); return; }
+                    state.archiveNumbers.unshift({
+                      id: "an-" + Date.now(),
+                      number: clean(nrIn.value),
+                      repo: clean(repIn.value) || "Gemeentearchief Tholen",
+                      period: clean(perIn.value) || "-",
+                      title: clean(titIn.value) || "Archiefstuk",
+                      notes: notIn.value.trim()
+                    });
+                    await saveToLocalSolidVault(true);
+                    showToast("Archiefnummer bewaard in register & Solid POD.");
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-accent btn-sm",
+                  type: "button",
+                  text: "Export Archiefnummers CSV",
+                  onClick: function () {
+                    exportCsv("archiefnummers.csv", ["Nummer", "Archiefdienst", "Periode", "Titel", "Notitie"], state.archiveNumbers.map(function (a) { return [a.number, a.repo, a.period, a.title, a.notes]; }));
+                  }
+                })
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Bewaarde Archiefnummers (" + filteredAn.length + ")" }),
+              fIn,
+              el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-top:10px;" }, filteredAn.map(function (an) {
+                return el("div", { className: "subcard" }, [
+                  el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                    el("strong", { text: an.number + " — " + an.title, style: "color:var(--brand);" }),
+                    el("span", { className: "pill", text: an.repo + " (" + an.period + ")" })
+                  ]),
+                  an.notes ? el("p", { text: an.notes, style: "margin:0; font-size:0.86rem;" }) : null,
+                  el("div", { className: "toolbar-row" }, [
+                    el("button", { className: "btn btn-sm", type: "button", text: "Kopieer bronvermelding", onClick: function () { copyToClipboard(an.repo + ", " + an.number + " (" + an.period + "): " + an.title); } }),
+                    el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: async function () { state.archiveNumbers = state.archiveNumbers.filter(function (x) { return x.id !== an.id; }); await saveToLocalSolidVault(true); render(); } })
+                  ])
+                ]);
+              }))
+            ])
+          ]);
+        } else if (rTab === "fotoalbum") {
+          body = el("div", { className: "card" }, [
+            el("h2", { text: "Onderzoeks-Fotoalbums (" + state.photos.length + " foto's)" }),
+            el("p", { text: "Upload archieffoto's, kaarten of scans rechtstreeks in uw lokale fotoalbum (IndexedDB). Klik op een foto om te zoomen in de Klantservice-weergave.", style: "font-size:0.88rem; color:var(--muted); margin-top:0;" }),
+            el("input", {
+              type: "file", accept: "image/*", multiple: "true",
+              onChange: async function (e) {
+                const fl = Array.from(e.target.files || []).filter(function (f) { return f.type.startsWith("image/"); });
+                for (let i = 0; i < fl.length; i++) {
+                  const obj = { id: "ph-" + Date.now() + "-" + i, name: clean(fl[i].name), blob: fl[i] };
+                  await dbPut("fotos", obj);
+                  state.photos.unshift(obj);
+                }
+                if (fl.length) { showToast(fl.length + " foto('s) toegevoegd aan het fotoalbum."); render(); }
+              }
+            }),
+            state.photos.length === 0
+              ? el("p", { text: "Nog geen foto's in uw album. U kunt ook foto's opslaan vanuit de Links & Images Scraper.", style: "margin-top:12px;" })
+              : el("div", { className: "grid-3", style: "margin-top:12px;" }, state.photos.map(function (ph, idx) {
+                  return el("div", { className: "photo-card" }, [
+                    el("img", { src: getSafeMediaSrc(ph, "app"), alt: ph.name, onClick: function () { openLightbox("fotoalbum", { photoIdx: idx }); } }),
+                    el("div", { className: "photo-card-body" }, [
+                      el("strong", { text: ph.name, style: "font-size:0.84rem;" }),
+                      el("div", { className: "toolbar-row" }, [
+                        el("button", { className: "btn btn-sm", type: "button", text: "Vergroot", onClick: function () { openLightbox("fotoalbum", { photoIdx: idx }); } }),
+                        el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Verwijder", onClick: async function () { await dbDelete("fotos", ph.id); state.photos = state.photos.filter(function (x) { return x.id !== ph.id; }); render(); } })
+                      ])
+                    ])
+                  ]);
+                }))
+          ]);
+        } else if (rTab === "vertalen") {
+          const lang = state.translateLang || "la";
+          const res = runClassicTranslate(state.translateInput, lang);
+          const trTa = el("textarea", {
+            rows: "5",
+            "data-focus-id": "tr-input",
+            placeholder: lang === "grc" ? "Typ of plak Oud-Griekse tekst (bijv. ἱστορία, ἀρχεῖον, πόλις)..." : "Typ of plak Latijnse archieftekst (bijv. Anno Domini 1609, actum coram scabinis)...",
+            onInput: function (e) { state.translateInput = e.target.value; }
+          }, state.translateInput);
+          const greekLetters = ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ", "λ", "μ", "ν", "ξ", "ο", "π", "ρ", "σ", "ς", "τ", "υ", "φ", "χ", "ψ", "ω"];
+          const qEnc = encodeURIComponent(state.translateInput.trim());
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Vertaaltools — Latijn & Oud-Grieks (Archiefonderzoek)" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+                el("button", { className: "btn btn-sm" + (lang === "la" ? " btn-active" : ""), type: "button", text: "Latijn → Nederlands", onClick: function () { state.translateLang = "la"; if (!state.translateInput) state.translateInput = "Anno Domini 1609, actum coram scabinis in oppidum Tholen."; render(); } }),
+                el("button", { className: "btn btn-sm" + (lang === "grc" ? " btn-active" : ""), type: "button", text: "Oud-Grieks → Nederlands", onClick: function () { state.translateLang = "grc"; if (state.translateInput.indexOf("Anno") === 0) state.translateInput = "ἱστορία καὶ ἀρχεῖον ἐν πόλις"; render(); } })
+              ]),
+              lang === "grc" ? el("div", { className: "paleo-bar" }, greekLetters.map(function (gl) {
+                return el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  style: "min-height:32px; padding:2px 8px;",
+                  text: gl,
+                  onClick: function () {
+                    const st = trTa.selectionStart || trTa.value.length;
+                    trTa.value = trTa.value.slice(0, st) + gl + trTa.value.slice(st);
+                    state.translateInput = trTa.value;
+                    trTa.focus();
+                  }
+                });
+              })) : null,
+              trTa,
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Analyseer & Vertaal (Lokaal Glossarium)", onClick: function () { state.translateInput = trTa.value; render(); } }),
+                el("a", { className: "btn-link btn-accent btn-sm", href: "https://translate.google.com/?sl=" + (lang === "grc" ? "el" : "la") + "&tl=nl&text=" + qEnc, target: "_blank", rel: "noopener noreferrer", text: "Open in Google Translate" }),
+                el("a", { className: "btn-link btn-sm", href: "https://logeion.uchicago.edu/" + encodeURIComponent((state.translateInput.trim().split(/\s+/)[0] || "historia")), target: "_blank", rel: "noopener noreferrer", text: "Logeion (Latijn/Grieks)" }),
+                el("a", { className: "btn-link btn-sm", href: "https://www.perseus.tufts.edu/hopper/morph?l=" + encodeURIComponent((state.translateInput.trim().split(/\s+/)[0] || "historia")) + "&la=" + (lang === "grc" ? "greek" : "la"), target: "_blank", rel: "noopener noreferrer", text: "Perseus Woordanalyse" }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Bewaar in Notebook",
+                  onClick: async function () {
+                    state.notes.unshift({ id: "n-" + Date.now(), title: "Vertaling (" + (lang === "grc" ? "Grieks" : "Latijn") + ")", text: "Bron: " + state.translateInput + "\n\nAnalyse: " + res.summary, date: new Date().toLocaleDateString("nl-NL") });
+                    await saveToLocalSolidVault(true);
+                    showToast("Vertaling bewaard in Notebooks.");
+                    render();
+                  }
+                })
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "Woord-voor-woord Archiefvertaling" }),
+              el("div", { className: "subcard", style: "margin-bottom:10px;" }, [
+                el("strong", { text: "Geannoteerde tekst:", style: "color:var(--brand);" }),
+                el("p", { text: res.summary || "Typ hierboven Latijnse of Griekse tekst.", style: "margin:0; white-space:pre-wrap;" }),
+                res.translit ? el("div", { text: "Transliteratie: " + res.translit, style: "font-family:var(--font-mono); font-size:0.84rem; color:var(--muted); margin-top:6px;" }) : null
+              ]),
+              res.matches.length ? el("div", { className: "grid-3" }, res.matches.map(function (m) {
+                return el("div", { className: "subcard" }, [
+                  el("strong", { text: m.word, style: "color:var(--brand);" }),
+                  el("span", { text: m.nl, style: "font-size:0.86rem;" })
+                ]);
+              })) : el("p", { text: "Geen woorden uit het basisglossarium herkend — gebruik de directe knoppen voor Logeion, Perseus of Google Translate.", style: "font-size:0.86rem; color:var(--muted);" })
+            ])
+          ]);
+        } else if (rTab === "scraper") {
+          const scUrlIn = el("input", { type: "url", "data-focus-id": "res-sc-url", value: state.scraperUrl, placeholder: "https://...", onInput: function (e) { state.scraperUrl = e.target.value; } });
+          const scHtmlIn = el("textarea", { rows: "4", "data-focus-id": "res-sc-html", placeholder: "CORS-fallback: plak HTML-broncode (Ctrl+U) om zowel alle links (<a href>) als afbeeldingen (<img src>) te extraheren..." }, state.scraperHtmlPaste);
+          body = el("div", {}, [
+            el("div", { className: "card" }, [
+              el("h2", { text: "Links & Images Scraper (Onderzoekstool)" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                el("div", { style: "flex:1; min-width:220px;" }, [scUrlIn]),
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Scrape Links & Images", onClick: function () { runLinkScraper(scUrlIn.value); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Steenbergen", onClick: function () { state.scraperUrl = "https://www.hanleune.nl/steenbergen"; runLinkScraper(state.scraperUrl); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Bergen op Zoom", onClick: function () { state.scraperUrl = "https://www.hanleune.nl/bergen-op-zoom"; runLinkScraper(state.scraperUrl); } })
+              ]),
+              el("p", { text: state.scraperStatus, style: "font-size:0.84rem; font-weight:700; color:var(--brand);" }),
+              scHtmlIn,
+              el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                el("button", {
+                  className: "btn btn-accent btn-sm",
+                  type: "button",
+                  text: "Extraheer Links & Images uit HTML",
+                  onClick: function () {
+                    state.scraperHtmlPaste = scHtmlIn.value;
+                    const fl = parseLinksFromHtml(scHtmlIn.value, state.scraperUrl);
+                    const fi = parseImagesFromHtml(scHtmlIn.value, state.scraperUrl);
+                    if (fl.length) state.scraperLinks = fl;
+                    if (fi.length) state.scraperImages = fi;
+                    state.scraperStatus = fl.length + " link(s) en " + fi.length + " afbeelding(en) geëxtraheerd uit HTML.";
+                    persistState();
+                    showToast(state.scraperStatus);
+                    render();
+                  }
+                }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export Links CSV", onClick: function () { exportCsv("gescrapete-links.csv", ["Titel", "URL", "Bron"], state.scraperLinks.map(function (l) { return [l.title, l.url, l.source || ""]; })); } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export Images CSV", onClick: function () { exportCsv("gescrapete-images.csv", ["Omschrijving", "Image URL", "Bron"], state.scraperImages.map(function (im) { return [im.alt, im.src, im.source || ""]; })); } })
+              ])
+            ]),
+            el("div", { className: "grid-2" }, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Gescrapete Links (" + state.scraperLinks.length + ")" }),
+                el("div", { style: "max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;" }, state.scraperLinks.map(function (lk) {
+                  return el("div", { className: "subcard" }, [
+                    el("a", { href: lk.url, target: "_blank", rel: "noopener noreferrer", text: lk.title }),
+                    el("div", { className: "toolbar-row" }, [
+                      el("button", {
+                        className: "btn btn-sm",
+                        type: "button",
+                        text: "Bewaar in Notebook",
+                        onClick: async function () {
+                          state.notes.unshift({ id: "n-" + Date.now(), title: lk.title, text: lk.url, date: new Date().toLocaleDateString("nl-NL") });
+                          await saveToLocalSolidVault(true);
+                          showToast("Link opgeslagen in Notebook.");
+                          render();
+                        }
+                      })
+                    ])
+                  ]);
+                }))
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "Gescrapete Afbeeldingen (" + state.scraperImages.length + ")" }),
+                state.scraperImages.length === 0
+                  ? el("p", { text: "Nog geen afbeeldingen gescrapet. Plak HTML met <img>-tags of scrape een pagina." })
+                  : el("div", { className: "grid-2", style: "max-height:320px; overflow-y:auto;" }, state.scraperImages.map(function (im) {
+                      return el("div", { className: "photo-card" }, [
+                        el("img", { src: im.src, alt: im.alt, onClick: function () { openLightbox("verhalen", { customSrc: im.src, customTitle: im.alt }); } }),
+                        el("div", { className: "photo-card-body" }, [
+                          el("strong", { text: im.alt.slice(0, 32), style: "font-size:0.8rem;" }),
+                          el("button", {
+                            className: "btn btn-primary btn-sm",
+                            type: "button",
+                            text: "Bewaar in Fotoalbum",
+                            onClick: async function () {
+                              const obj = { id: "ph-" + Date.now(), name: im.alt, dataUrl: im.src };
+                              await dbPut("fotos", obj);
+                              state.photos.unshift(obj);
+                              showToast("Afbeelding bewaard in Fotoalbum.");
+                              render();
+                            }
+                          })
+                        ])
+                      ]);
+                    }))
               ])
             ])
           ]);
@@ -5632,10 +6274,15 @@
               el("span", { className: "menu-section-lbl", text: "Menu 2 — Archief Onderzoeker (Alle Tools)" }),
               el("div", { className: "menu-nav-grid" }, [
                 el("button", { className: "btn btn-accent btn-sm", type: "button", style: "justify-content:flex-start;", text: "PDF Reader & Transcripter", onClick: function () { openResearcherTool("pdf"); } }),
-                el("button", { className: "btn btn-accent btn-sm", type: "button", style: "justify-content:flex-start;", text: "XML Bewerkertool", onClick: function () { openResearcherTool("xml"); } }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", style: "justify-content:flex-start;", text: "Boeken & PDF Lezer", onClick: function () { openResearcherTool("boeken"); } }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", style: "justify-content:flex-start;", text: "MD & Notebooks bewerken", onClick: function () { openResearcherTool("md"); } }),
+                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Archiefnummers bewaren", onClick: function () { openResearcherTool("archiefnummers"); } }),
+                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Fotoalbums (Onderzoek)", onClick: function () { openResearcherTool("fotoalbum"); } }),
+                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Vertaaltools (Grieks / Latijn)", onClick: function () { openResearcherTool("vertalen"); } }),
+                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "XML Bewerkertool", onClick: function () { openResearcherTool("xml"); } }),
+                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Links & Images Scraper", onClick: function () { openResearcherTool("scraper"); } }),
                 el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Alle Archieven & Kranten", onClick: function () { openResearcherTool("archieven"); } }),
                 el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Zoekmachine (Alles)", onClick: function () { state.menuOpen = false; state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }),
-                el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Onderzoeksnotities", onClick: function () { openResearcherTool("notities"); } }),
                 el("button", { className: "btn btn-sm", type: "button", style: "justify-content:flex-start;", text: "Solid POD Kluis", onClick: function () { state.menuOpen = false; state.vp2Page = "solidpod"; state.vp1Tab = "webrtc"; render(); } })
               ])
             ]),
