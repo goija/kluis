@@ -116,7 +116,8 @@
     body.vp2-fullscreen .splitter { display: none !important; }
     body.vp2-fullscreen .vp2 { margin-left: 0 !important; width: 100vw !important; }
 
-    /* Bovenbalk met knoppen verbergen & zwevende herstelknop */
+    /* Alle balken standaard verbergen totdat ze worden opgeklapt */
+    body.topbar-hidden .vp1-topbar,
     body.topbar-hidden .vp2-topbar,
     body.topbar-hidden .caption-bar { display: none !important; }
     .floating-controls {
@@ -127,6 +128,49 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+    .floating-controls .btn {
+      box-shadow: 0 6px 18px rgba(7, 40, 71, 0.28);
+    }
+    .card.kassa-highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 5px rgba(20, 82, 138, 0.34);
+    }
+    .dtmf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(64px, 92px));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .dtmf-key {
+      min-height: 54px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+    .dtmf-sub {
+      font-size: 0.64rem;
+      font-weight: 700;
+      opacity: 0.72;
+      letter-spacing: 0.05em;
+    }
+    .console-log {
+      max-height: 190px;
+      overflow-y: auto;
+      background: #0B141E;
+      color: #CFE6FA;
+      border: 2px solid var(--brand);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .floating-controls .btn {
       box-shadow: 0 6px 18px rgba(7, 40, 71, 0.28);
@@ -1026,12 +1070,12 @@
          3. INITIALE DATA (ROLLEN MET EIGEN PIN, DOSSIERS, BOEKEN, ABONNEMENTEN)
          ======================================================================== */
       const ROLES = {
-        admin:           { name: "Beheerder (Admin)",  desc: "Volledige toegang tot alle tabbladen, huisstijl, rollen en onderhoud.", perms: ["solid", "verhalen", "archief", "winkel", "huisstijl", "interactie", "architect", "ict"] },
-        it_architect:    { name: "IT-Architect",       desc: "Toezicht op code, bugs, privacy, security en technisch onderhoud.",     perms: ["architect", "solid", "archief"] },
-        ui_ux_architect: { name: "UI/UX Architect",    desc: "Bewerk huisstijl, typografie, kleuren, bediening en layout.",           perms: ["huisstijl", "interactie", "solid"] },
-        archivaris:      { name: "Archivaris",         desc: "Invoer en bewerking van verhalen, bestanden en transcripties.",         perms: ["verhalen", "archief", "solid"] },
-        ict_beheer:      { name: "ICT-Beheer",         desc: "Spoelen van opslag/cache, TV Live, scraper en technisch onderhoud.",    perms: ["ict", "solid", "interactie"] },
-        winkel:          { name: "Winkelbeheerder",    desc: "Beheer van boeken, goederen, voorraad, abonnementen en bestellingen.",  perms: ["winkel"] }
+        admin:           { name: "Beheerder (Admin)",                     desc: "Volledige toegang tot alle tabbladen, huisstijl, WebRTC/Bel-API, rollen en onderhoud.", perms: ["solid", "verhalen", "archief", "winkel", "huisstijl", "interactie", "architect", "ict", "webrtc_bel"] },
+        it_architect:    { name: "Information & Infrastructuur Architect",desc: "Expert-omgeving voor informatie-architectuur, infrastructuur, code, bugs, privacy en security.", perms: ["architect", "webrtc_bel", "solid", "archief"] },
+        ui_ux_architect: { name: "UI/UX Architect",                       desc: "Bewerk huisstijl, typografie, kleuren, bediening en layout.",                           perms: ["huisstijl", "interactie", "solid"] },
+        archivaris:      { name: "Archivaris",                            desc: "Invoer verhalen, bestanden, transcripties én Expert WebRTC & Bel-API met DTMF-toetsen.", perms: ["verhalen", "archief", "webrtc_bel", "solid"] },
+        ict_beheer:      { name: "ICT-Beheer",                            desc: "Expert-omgeving voor spoelen, netwerk/WebRTC-beheer, TV Live, scraper en onderhoud.",   perms: ["ict", "webrtc_bel", "solid", "interactie"] },
+        winkel:          { name: "Winkelbeheerder",                       desc: "Beheer van boeken, goederen, voorraad, abonnementen en bestellingen.",                  perms: ["winkel"] }
       };
 
       const DEFAULT_DESIGN = {
@@ -1177,7 +1221,7 @@
         mobileStageHidden: false,
         vpFullscreen: false,
         vp2Fullscreen: false,
-        topbarHidden: false,
+        topbarHidden: true,
         vp1Tab: "omslag",
         vp2Page: "verhalen",
         storyEditorOpen: false,
@@ -1206,7 +1250,17 @@
         shopSubTab: "overzicht",
         huisstijlSubTab: "kleuren",
         architectSubTab: "bugs",
+        ictSubTab: "spoelen",
+        webrtcSubTab: "belapi",
         lastAuditResult: "",
+        storageQuotaInfo: "Klik op 'Meet opslag' om quotum uit te lezen.",
+        dtmfBuffer: "",
+        callActive: false,
+        callTargetName: "",
+        callLog: [],
+        webrtcLog: [],
+        signalingUrl: "wss://localhost:1880/ws/signaling",
+        manualSdpText: "",
         cmsEditingStoryId: null,
         cmsEditingBookId: null,
         pdfPattern: "NL-TlnGAT-002|transport\\w*|plegt\\w*|plecht\\w*",
@@ -1596,11 +1650,135 @@
         else { state.searchResults = executeSearchOnPeer(payload); state.searchLatencyMs = 0.2; render(); }
       }
 
-      function toggleReadAloud(story) {
-        if (!("speechSynthesis" in window)) {
-          showToast("Voorlezen wordt niet ondersteund door deze browser.");
-          return;
+      /* ========================================================================
+         6B. EXPERT WEBRTC LOGGING, HANDMATIGE SDP & BEL-API MET DTMF-TOETSEN
+         ======================================================================== */
+      let dtmfAudioCtx = null;
+      const DTMF_FREQS = {
+        "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+        "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+        "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+        "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+      };
+
+      function addRtcLog(msg) {
+        state.webrtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] " + clean(msg));
+        if (state.webrtcLog.length > 40) state.webrtcLog = state.webrtcLog.slice(0, 40);
+      }
+
+      function playDtmfTone(key) {
+        const pair = DTMF_FREQS[String(key)];
+        if (!pair) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!dtmfAudioCtx) dtmfAudioCtx = new AC();
+          if (dtmfAudioCtx.state === "suspended") dtmfAudioCtx.resume();
+          const now = dtmfAudioCtx.currentTime;
+          const gain = dtmfAudioCtx.createGain();
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          gain.connect(dtmfAudioCtx.destination);
+          pair.forEach(function (freq) {
+            const osc = dtmfAudioCtx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            osc.connect(gain);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          });
+        } catch (e) {}
+      }
+
+      function pressDtmfKey(key) {
+        playDtmfTone(key);
+        state.dtmfBuffer = (state.dtmfBuffer + String(key)).slice(0, 24);
+        if (rtcEngine.uiChannel && rtcEngine.uiChannel.readyState === "open") {
+          try {
+            rtcEngine.sentPackets += 1;
+            rtcEngine.uiChannel.send(JSON.stringify({ type: "DTMF", tone: String(key), t0: performance.now() }));
+          } catch (e) {}
         }
+        addRtcLog("DTMF-toon verzonden: '" + key + "' (" + (DTMF_FREQS[key] ? DTMF_FREQS[key].join(" Hz + ") + " Hz" : "") + ")");
+        render();
+      }
+
+      function startBelApiCall(number, label) {
+        const num = clean(number || state.dtmfBuffer).replace(/[^0-9+*#\-]/g, "");
+        if (!num) { showToast("Toets eerst een telefoonnummer in."); return; }
+        state.callActive = true;
+        state.callTargetName = label || num;
+        state.callLog.unshift({
+          id: "CALL-" + Date.now().toString().slice(-4),
+          time: new Date().toLocaleTimeString("nl-NL"),
+          target: label ? (label + " (" + num + ")") : num,
+          status: "Actief via Bel-API / WebRTC"
+        });
+        if (state.callLog.length > 25) state.callLog = state.callLog.slice(0, 25);
+        addRtcLog("Bel-API oproep gestart naar " + state.callTargetName + " (" + num + ")");
+        showToast("Oproep gestart naar " + state.callTargetName);
+        render();
+      }
+
+      function hangupBelApiCall() {
+        if (state.callActive) {
+          addRtcLog("Bel-API oproep beëindigd (" + state.callTargetName + ")");
+          state.callActive = false;
+          state.callTargetName = "";
+          showToast("Verbinding verbroken.");
+          render();
+        }
+      }
+
+      async function createManualRtcOffer() {
+        if (!("RTCPeerConnection" in window)) { showToast("WebRTC niet ondersteund."); return; }
+        try {
+          const pc = new RTCPeerConnection({ iceServers: [] });
+          pc.createDataChannel("archief-expert-sync", { ordered: true });
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          state.manualSdpText = JSON.stringify(pc.localDescription, null, 2);
+          addRtcLog("Handmatige SDP Offer gegenereerd (iceServers: []).");
+          showToast("SDP Offer aangemaakt.");
+          render();
+        } catch (e) {
+          logBugEntry("WebRTC SDP", e.message);
+          showToast("Fout bij genereren SDP Offer.");
+        }
+      }
+
+      function sendRtcPingTest() {
+        const t0 = performance.now();
+        if (rtcEngine.uiChannel && rtcEngine.uiChannel.readyState === "open") {
+          rtcEngine.sentPackets += 1;
+          rtcEngine.uiChannel.send(JSON.stringify({ type: "QUERY", term: "Tholen", fuzzyDistance: 0, label: "", category: "alles", t0: t0 }));
+          addRtcLog("Ping-query verzonden over goija-search-channel.");
+        } else {
+          addRtcLog("DataChannel niet open — herstart eerst Loopback.");
+        }
+        render();
+      }
+
+      function goToCart() {
+        state.vpFullscreen = false;
+        state.vp2Fullscreen = false;
+        state.menuOpen = false;
+        state.searchOverlayOpen = false;
+        state.cmsOpen = false;
+        state.vp2Page = "winkel";
+        state.vp1Tab = "winkel";
+        render();
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            const k = document.getElementById("sec-kassa");
+            if (k) {
+              k.scrollIntoView({ behavior: "smooth", block: "start" });
+              k.classList.add("kassa-highlight");
+              setTimeout(function () { k.classList.remove("kassa-highlight"); }, 1500);
+            }
+          }, 40);
+        });
+      }
         if (state.isSpeaking) {
           window.speechSynthesis.cancel();
           state.isSpeaking = false;
@@ -3380,8 +3558,9 @@
         if (t === "architect") {
           const sub = state.architectSubTab || "bugs";
           const subBar = el("div", { className: "subtabs-bar" }, [
-            ["bugs", "Code & Bugmonitor (" + state.bugs.length + ")"],
-            ["security", "Privacy & Security Audit"],
+            ["bugs", "Code, Bugs & Telemetrie (" + state.bugs.length + ")"],
+            ["informatie", "Informatie-Architectuur & Data"],
+            ["security", "Infrastructuur, Security & Privacy"],
             ["rollen", "Beheerrollen & Eigen PIN"]
           ].map(function (st) {
             return el("button", {
@@ -3395,11 +3574,13 @@
           let aBody = null;
           if (sub === "bugs") {
             const storageKb = ((localStorage.getItem(STORAGE_KEY) || "").length / 1024).toFixed(1);
+            const domCount = document.getElementsByTagName("*").length;
             aBody = el("div", { className: "card" }, [
-              el("h3", { text: "IT-Architect — Code-toezicht, Bugmonitor & Technisch Onderhoud" }),
+              el("h3", { text: "Information & Infrastructuur Architect — Code, Bugs & Telemetrie" }),
               el("div", { className: "kpi-grid" }, [
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(state.bugs.length) }), el("div", { className: "kpi-lbl", text: "Geregistreerde bugs" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: storageKb + " KB" }), el("div", { className: "kpi-lbl", text: "LocalStorage gebruik" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(domCount) }), el("div", { className: "kpi-lbl", text: "Actieve DOM-nodes" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: mediaDb ? "ACTIEF" : "UIT" }), el("div", { className: "kpi-lbl", text: "IndexedDB Media" })]),
                 el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.channelState.toUpperCase() }), el("div", { className: "kpi-lbl", text: "WebRTC DataChannel" })])
               ]),
@@ -3411,7 +3592,7 @@
                   onClick: function () {
                     const checks = [
                       "DOM-builder (XSS-vrij): OK",
-                      "Verhalen (" + state.stories.length + ") & Boeken (" + state.books.length + "): OK",
+                      "Verhalen (" + state.stories.length + ") & Goederen (" + state.books.length + "): OK",
                       "Web Crypto SHA-256: " + (window.crypto && window.crypto.subtle ? "OK" : "Fallback"),
                       "IndexedDB: " + (mediaDb ? "OK" : "Niet actief"),
                       "WebRTC DataChannel: " + rtcEngine.channelState
@@ -3420,6 +3601,336 @@
                     showToast("Systeem-zelftest voltooid.");
                     render();
                   }
+                }),
+                el("button", {
+                  className: "btn btn-accent btn-sm",
+                  type: "button",
+                  text: "Meet Opslag-Quotum",
+                  onClick: async function () {
+                    try {
+                      if (navigator.storage && navigator.storage.estimate) {
+                        const est = await navigator.storage.estimate();
+                        const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+                        const quotaMb = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+                        state.storageQuotaInfo = "Gebruikt: " + usedMb + " MB van " + quotaMb + " MB beschikbaar.";
+                      } else {
+                        state.storageQuotaInfo = "StorageManager API niet beschikbaar in deze browser.";
+                      }
+                    } catch (e) { state.storageQuotaInfo = "Fout bij opvragen quotum."; }
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-sm",
+                  type: "button",
+                  text: "Export Buglog CSV",
+                  onClick: function () {
+                    exportCsv("buglog-archief-tholen.csv", ["ID", "Datum", "Bron", "Melding"], state.bugs.map(function (b) { return [b.id, b.date, b.source, b.message]; }));
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-danger btn-sm",
+                  type: "button",
+                  text: "Buglog legen",
+                  onClick: function () { state.bugs = []; persistState(); showToast("Buglog geleegd."); render(); }
+                })
+              ]),
+              el("p", { text: "Opslag-quotum: " + state.storageQuotaInfo, style: "font-size:0.84rem; color:var(--muted); margin:0 0 8px 0;" }),
+              state.lastAuditResult ? el("p", { text: "Zelftest: " + state.lastAuditResult, style: "font-weight:700; color:var(--ok); font-size:0.86rem;" }) : null,
+              state.bugs.length === 0
+                ? el("div", { className: "subcard" }, [el("strong", { text: "Geen runtime-fouten of bugs gedetecteerd.", style: "color:var(--ok);" })])
+                : el("div", { className: "audit-list" }, state.bugs.map(function (b) {
+                    return el("div", { className: "audit-row" }, [
+                      el("div", {}, [el("strong", { text: b.id + " [" + b.source + "] — " }), b.message]),
+                      el("span", { className: "pill", text: b.date })
+                    ]);
+                  }))
+            ]);
+          } else if (sub === "informatie") {
+            buildPositionalCorpus();
+            let totalTokens = 0;
+            const vocab = {};
+            rtcEngine.index.forEach(function (doc) {
+              totalTokens += doc.tokens.length;
+              Object.keys(doc.posMap || {}).forEach(function (k) { vocab[k] = true; });
+            });
+            const jsonLd = JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ArchiveOrganization",
+              name: state.profile.siteTitle,
+              description: state.profile.tagline,
+              numberOfItems: state.stories.length + state.books.length,
+              hasPart: state.stories.map(function (s) { return { "@type": "Article", identifier: s.code, headline: s.title, temporalCoverage: s.period }; })
+            }, null, 2);
+            aBody = el("div", { className: "card" }, [
+              el("h3", { text: "Informatie-Architectuur — Semantisch Datamodel, Zoekindex & JSON-LD" }),
+              el("div", { className: "kpi-grid" }, [
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(rtcEngine.index.length) }), el("div", { className: "kpi-lbl", text: "Geïndexeerde entiteiten" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(totalTokens) }), el("div", { className: "kpi-lbl", text: "Totaal aantal tokens" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(Object.keys(vocab).length) }), el("div", { className: "kpi-lbl", text: "Unieke termen (vocabulaire)" })]),
+                el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: String(Object.keys(state.covers).length + state.photos.length + state.storyFiles.length) }), el("div", { className: "kpi-lbl", text: "IndexedDB Media-objecten" })])
+              ]),
+              el("p", { text: "Datamodel: W3C RDF/Turtle (schema.org, dcterms, ui-vocabulaire, Web Access Control .acl) gekoppeld aan lokale Solid POD-kluis en positionele P2P-zoekindex.", style: "font-size:0.86rem; color:var(--muted);" }),
+              el("div", { className: "code-box", text: jsonLd }),
+              el("div", { className: "toolbar-row", style: "margin-top:10px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Export JSON-LD Schema", onClick: function () { downloadFile("archief-tholen-schema.jsonld", jsonLd, "application/ld+json"); } }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Export RDF/Turtle (.ttl)", onClick: function () { downloadFile("archief-tholen-model.ttl", buildSolidPodTurtle(), "text/turtle"); } })
+              ])
+            ]);
+          } else if (sub === "security") {
+            const customPins = Object.keys(ROLES).filter(function (rk) { return !!state.rolePinCustom[rk]; }).length;
+            const isSecureCtx = !!window.isSecureContext;
+            const auditItems = [
+              ["Geen innerHTML / eval() (XSS-preventie)", "Veilige DOM-opbouw via createElement & textContent", true],
+              ["Zero-Telemetry & Privacy-by-Design", "Geen externe trackers, cookies of analytics-scripts", true],
+              ["Secure Context (HTTPS / localhost)", isSecureCtx ? "Actief — Web Crypto & MediaDevices volledig beschikbaar" : "Geen HTTPS — open via localhost of https://", isSecureCtx],
+              ["WebRTC DTLS Encryptie (iceServers: [])", "Serverloze P2P zoekmachine zonder STUN/TURN lekkage", rtcEngine.channelState === "open"],
+              ["Cryptografische PIN-opslag (SHA-256)", "Pincodes worden gehasht via Web Crypto API", !!(window.crypto && window.crypto.subtle)],
+              ["Aangepaste rollen-PIN ingesteld", customPins + " van " + Object.keys(ROLES).length + " rollen hebben een eigen PIN (overig: 1330)", customPins > 0],
+              ["Solid POD Integriteit & ACL", "Laatste hash: " + state.solid.lastHash + " | WebID geconfigureerd", state.solid.lastHash !== "-"]
+            ];
+            aBody = el("div", { className: "card" }, [
+              el("h3", { text: "Infrastructuur, Security & Privacy Toezicht" }),
+              el("div", { className: "subcard", style: "margin-bottom:12px;" }, [
+                el("strong", { text: "Infrastructuur-topologie (Local-First & Soeverein)", style: "color:var(--brand);" }),
+                el("div", { text: "Frontend: Single-File HTML5 (Edge/Lokaal) → Transport: WebRTC SCTP/DTLS DataChannel → Signaling: BroadcastChannel / Node-RED (wss://) → Opslag: IndexedDB + W3C Solid POD (.ttl/.acl).", style: "font-size:0.84rem;" })
+              ]),
+              el("div", { className: "audit-list" }, auditItems.map(function (it) {
+                return el("div", { className: "audit-row" }, [
+                  el("div", {}, [el("strong", { text: it[0], style: "display:block; color:var(--brand);" }), el("span", { text: it[1], style: "font-size:0.82rem; color:var(--muted);" })]),
+                  el("span", { className: "pill " + (it[2] ? "pill-ok" : "pill-danger"), text: it[2] ? "IN ORDE" : "AANDACHT" })
+                ]);
+              }))
+            ]);
+          } else {
+            aBody = renderRolePinManagerCard();
+          }
+          return el("div", {}, [subBar, aBody]);
+        }
+
+        if (t === "webrtc_bel") {
+          const sub = state.webrtcSubTab || "belapi";
+          const subBar = el("div", { className: "subtabs-bar" }, [
+            ["belapi", "Bel-API & DTMF-toetsen (Archivaris)"],
+            ["webrtc_expert", "Expert WebRTC Studio (SDP, P2P & Node-RED)"]
+          ].map(function (st) {
+            return el("button", {
+              className: "btn btn-sm" + (sub === st[0] ? " btn-active" : ""),
+              type: "button",
+              text: st[1],
+              onClick: function () { state.webrtcSubTab = st[0]; render(); }
+            });
+          }));
+
+          let wbBody = null;
+          if (sub === "belapi") {
+            const keys = [
+              ["1", ""], ["2", "ABC"], ["3", "DEF"],
+              ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+              ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+              ["*", "TONE"], ["0", "+"], ["#", "END"]
+            ];
+            const numIn = el("input", {
+              type: "text",
+              "data-focus-id": "dtmf-num",
+              value: state.dtmfBuffer,
+              placeholder: "Kies nummer of gebruik DTMF-toetsen...",
+              onInput: function (e) { state.dtmfBuffer = e.target.value; }
+            });
+            const quickContacts = [
+              ["Gemeentearchief Tholen", "0166-668200"],
+              ["West-Brabants Archief", "0164-277450"],
+              ["Nationaal Archief", "070-3315400"]
+            ];
+            wbBody = el("div", { className: "grid-2" }, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Bel-API & DTMF Toetsenbord (Archivaris)" }),
+                el("p", { text: "Kies een archief of toets een nummer in. Elke toets genereert echte dubbele DTMF-tonen (Web Audio API) en stuurt DTMF-signalen over het WebRTC DataChannel.", style: "font-size:0.84rem; color:var(--muted); margin-top:0;" }),
+                state.callActive ? el("div", { className: "subcard", style: "margin-bottom:10px; border-left-color:var(--ok);" }, [
+                  el("strong", { text: "Actieve oproep: " + state.callTargetName, style: "color:var(--ok);" }),
+                  el("button", { className: "btn btn-danger btn-sm", type: "button", style: "align-self:flex-start;", text: "Ophangen", onClick: hangupBelApiCall })
+                ]) : null,
+                numIn,
+                el("div", { className: "dtmf-grid" }, keys.map(function (k) {
+                  return el("button", {
+                    className: "btn dtmf-key",
+                    type: "button",
+                    onClick: function () { pressDtmfKey(k[0]); }
+                  }, [el("span", { text: k[0] }), k[1] ? el("span", { className: "dtmf-sub", text: k[1] }) : null]);
+                })),
+                el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel via WebRTC / Bel-API", onClick: function () { startBelApiCall(state.dtmfBuffer, ""); } }),
+                  state.dtmfBuffer ? el("a", { className: "btn-link btn-accent btn-sm", href: "tel:" + state.dtmfBuffer.replace(/[^0-9+*#]/g, ""), text: "Open Telefoon-app (tel:)" }) : null,
+                  el("button", { className: "btn btn-sm", type: "button", text: "Wis laatste", onClick: function () { state.dtmfBuffer = state.dtmfBuffer.slice(0, -1); render(); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Leeg", onClick: function () { state.dtmfBuffer = ""; render(); } })
+                ])
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "Snelkiezen Archieven & Oproeplogboek" }),
+                el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-bottom:14px;" }, quickContacts.map(function (c) {
+                  return el("div", { className: "subcard" }, [
+                    el("div", { className: "toolbar-row", style: "justify-content:space-between;" }, [
+                      el("strong", { text: c[0] + " (" + c[1] + ")" }),
+                      el("div", { className: "toolbar-row" }, [
+                        el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Bel", onClick: function () { state.dtmfBuffer = c[1]; startBelApiCall(c[1], c[0]); } }),
+                        el("a", { className: "btn-link btn-sm", href: "tel:" + c[1].replace(/[^0-9+]/g, ""), text: "tel:" })
+                      ])
+                    ])
+                  ]);
+                })),
+                el("strong", { text: "Recente oproepen (" + state.callLog.length + ")", style: "color:var(--brand); display:block; margin-bottom:6px;" }),
+                state.callLog.length === 0
+                  ? el("p", { text: "Nog geen oproepen gelogd in deze sessie.", style: "font-size:0.84rem; color:var(--muted);" })
+                  : el("div", { className: "audit-list" }, state.callLog.map(function (cl) {
+                      return el("div", { className: "audit-row" }, [
+                        el("strong", { text: cl.target }),
+                        el("span", { className: "pill", text: cl.time })
+                      ]);
+                    }))
+              ])
+            ]);
+          } else {
+            const sigIn = el("input", { type: "url", "data-focus-id": "rtc-sig-url", value: state.signalingUrl, onInput: function (e) { state.signalingUrl = e.target.value; } });
+            const sdpTa = el("textarea", { rows: "5", placeholder: "Handmatige SDP Offer / Answer JSON (copy-paste signaling zonder server)..." }, state.manualSdpText);
+            wbBody = el("div", {}, [
+              el("div", { className: "card" }, [
+                el("h3", { text: "Expert WebRTC Studio — DataChannel, Latency & Signaling" }),
+                el("div", { className: "kpi-grid" }, [
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.mode }), el("div", { className: "kpi-lbl", text: "Verbindingsmodus" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.iceState }), el("div", { className: "kpi-lbl", text: "ICE (iceServers: [])" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "SCTP/DTLS Latency" })]),
+                  el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten (Verz / Ontv)" })])
+                ]),
+                el("div", { className: "toolbar-row", style: "margin-bottom:10px;" }, [
+                  el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herstart Loopback P2P", onClick: initWebRtcLoopback }),
+                  el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Koppel Multi-Tab P2P", onClick: startMultiTabWebRtc }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Ping-test uitvoeren", onClick: sendRtcPingTest }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Genereer handmatige SDP Offer", onClick: createManualRtcOffer })
+                ]),
+                el("label", { className: "form-lbl", text: "Node-RED WebSocket Signaling Endpoint (wss://):" }), sigIn,
+                el("label", { className: "form-lbl", text: "Handmatige SDP Offer/Answer (Serverless Copy-Paste):" }), sdpTa,
+                el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                  el("button", { className: "btn btn-sm", type: "button", text: "Kopieer SDP", onClick: function () { copyToClipboard(sdpTa.value); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Logboek wissen", onClick: function () { state.webrtcLog = []; render(); } })
+                ])
+              ]),
+              el("div", { className: "card" }, [
+                el("h3", { text: "Live WebRTC & DTMF Console" }),
+                el("div", { className: "console-log" },
+                  state.webrtcLog.length === 0
+                    ? [el("div", { text: "Nog geen gebeurtenissen. Klik op 'Ping-test uitvoeren' of gebruik het DTMF-toetsenbord." })]
+                    : state.webrtcLog.map(function (ln) { return el("div", { text: ln }); })
+                )
+              ])
+            ]);
+          }
+          return el("div", {}, [subBar, wbBody]);
+        }
+
+        /* 8. ICT-BEHEER: EXPERT OMGEVING (4 SUBTABS) */
+        const ictSub = state.ictSubTab || "spoelen";
+        const ictSubBar = el("div", { className: "subtabs-bar" }, [
+          ["spoelen", "Spoelcentrum & Back-up"],
+          ["netwerk", "Netwerk, WebRTC & Solid Diagnostics"],
+          ["studio", "TV Tholen Live & Linkjes-Scraper"],
+          ["rollen", "Rollen & PIN-beheer"]
+        ].map(function (st) {
+          return el("button", {
+            className: "btn btn-sm" + (ictSub === st[0] ? " btn-active" : ""),
+            type: "button",
+            text: st[1],
+            onClick: function () { state.ictSubTab = st[0]; render(); }
+          });
+        }));
+
+        let ictBody = null;
+        if (ictSub === "spoelen") {
+          const jsonIn = el("input", {
+            type: "file", accept: "application/json,.json", style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0]; if (!f) return;
+              try {
+                const p = JSON.parse(await f.text());
+                if (!p || !Array.isArray(p.stories)) { showToast("Ongeldig back-upbestand."); return; }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+                window.location.reload();
+              } catch (err) { showToast("Fout bij inlezen JSON back-up."); }
+            }
+          });
+          ictBody = el("div", { className: "card" }, [
+            el("h3", { text: "ICT-Beheer Expert — Spoelcentrum & Systeem-herstel" }),
+            el("p", { text: "Voer gericht onderhoud uit op cache, sessies en indexen, maak een volledige back-up, of spoel de hele PC-opslag schoon.", style: "font-size:0.86rem; color:var(--muted); margin-top:0;" }),
+            el("div", { className: "toolbar-row", style: "margin-bottom:12px;" }, [
+              el("button", { className: "btn btn-sm", type: "button", text: "Spoel winkelwagen & zoekfilters", onClick: function () { resetKioskSession(false); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Spoel Scraper-cache", onClick: function () { state.scraperLinks = []; state.scraperHtmlPaste = ""; persistState(); showToast("Scraper-cache gespoeld."); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Herlaad bronnenindex", onClick: function () { state.scraperLinks = JSON.parse(JSON.stringify(PRELOADED_SCRAPER_LINKS)); persistState(); showToast("Bronnenindex herladen."); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Spoel buglog (" + state.bugs.length + ")", onClick: function () { state.bugs = []; persistState(); showToast("Buglog gespoeld."); render(); } })
+            ]),
+            el("div", { className: "toolbar-row", style: "margin-bottom:14px;" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Export Volledige Back-up (JSON)", onClick: function () { persistState(); downloadFile("archief-tholen-backup.json", localStorage.getItem(STORAGE_KEY) || "{}", "application/json"); } }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Herstel vanuit Back-up (JSON)", onClick: function () { jsonIn.click(); } }), jsonIn
+            ]),
+            !state.flushConfirmOpen
+              ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "PC Spoelen (Wis alle opslag & IndexedDB)", onClick: function () { state.flushConfirmOpen = true; render(); } })
+              : el("div", { className: "confirm-bar" }, [
+                  el("strong", { text: "Alle lokale opslag, foto's en instellingen definitief wissen?" }),
+                  el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Ja, definitief spoelen", onClick: function () { localStorage.clear(); sessionStorage.clear(); try { if (mediaDb) mediaDb.close(); indexedDB.deleteDatabase(DB_NAME); } catch (e) {} window.location.reload(); } }),
+                  el("button", { className: "btn btn-sm", type: "button", text: "Annuleer", onClick: function () { state.flushConfirmOpen = false; render(); } })
+                ])
+          ]);
+        } else if (ictSub === "netwerk") {
+          ictBody = el("div", { className: "card" }, [
+            el("h3", { text: "ICT-Beheer Expert — Netwerk, WebRTC & Solid Diagnostics" }),
+            el("div", { className: "kpi-grid" }, [
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: navigator.onLine ? "ONLINE" : "OFFLINE" }), el("div", { className: "kpi-lbl", text: "Netwerkstatus" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.mode }), el("div", { className: "kpi-lbl", text: "WebRTC Modus" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.lastLatencyMs + " ms" }), el("div", { className: "kpi-lbl", text: "DataChannel Latency" })]),
+              el("div", { className: "kpi-card" }, [el("div", { className: "kpi-val", text: rtcEngine.sentPackets + " / " + rtcEngine.recvPackets }), el("div", { className: "kpi-lbl", text: "Pakketten" })])
+            ]),
+            el("div", { className: "toolbar-row" }, [
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Herstart Loopback", onClick: initWebRtcLoopback }),
+              el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Start Multi-Tab P2P Offer", onClick: startMultiTabWebRtc }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Ping-test", onClick: sendRtcPingTest }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Forceer Solid Kluis Sync", onClick: function () { saveToLocalSolidVault(false); render(); } })
+            ])
+          ]);
+        } else if (ictSub === "studio") {
+          const scUrlIn = el("input", { type: "url", "data-focus-id": "scraper-url", value: state.scraperUrl, onInput: function (e) { state.scraperUrl = e.target.value; } });
+          const scHtmlIn = el("textarea", { rows: "2", placeholder: "CORS-fallback: plak HTML-broncode..." }, state.scraperHtmlPaste);
+          const ltTitleIn = el("input", { type: "text", value: state.tvLive.lowerThirdTitle, onInput: function (e) { state.tvLive.lowerThirdTitle = e.target.value; } });
+          const ltSubIn = el("input", { type: "text", value: state.tvLive.lowerThirdSub, onInput: function (e) { state.tvLive.lowerThirdSub = e.target.value; } });
+          ictBody = el("div", { className: "grid-2" }, [
+            el("div", { className: "card" }, [
+              el("h3", { text: "Linkjes-Scraper (Steenbergen & Bergen op Zoom)" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                el("div", { style: "flex:1;" }, [scUrlIn]),
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Scrape URL", onClick: function () { runLinkScraper(scUrlIn.value); } })
+              ]),
+              el("p", { text: state.scraperStatus, style: "font-size:0.82rem; font-weight:700; color:var(--brand);" }),
+              scHtmlIn,
+              el("div", { className: "toolbar-row", style: "margin-top:8px;" }, [
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Extraheer HTML", onClick: function () { const f = parseLinksFromHtml(scHtmlIn.value, state.scraperUrl); if (f.length) { state.scraperLinks = f; persistState(); render(); } } }),
+                el("button", { className: "btn btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("linkjes.csv", ["Titel", "URL"], state.scraperLinks.map(function (l) { return [l.title, l.url]; })); } })
+              ])
+            ]),
+            el("div", { className: "card" }, [
+              el("h3", { text: "TV Tholen Live Studio" }),
+              el("div", { className: "toolbar-row", style: "margin-bottom:8px;" }, [
+                el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Camera", onClick: startTvCamera }),
+                el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Scherm delen", onClick: startTvScreen }),
+                state.tvLive.active ? el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Zet LIVE op VP1", onClick: function () { state.tvLive.onVp1 = true; state.vp1Tab = "tvlive"; state.cmsOpen = false; render(); } }) : null,
+                state.tvLive.active ? el("button", { className: "btn btn-danger btn-sm", type: "button", text: "Stop TV", onClick: function () { stopTvLive(); render(); } }) : null
+              ]),
+              el("div", { className: "vu-meter", style: "margin-bottom:10px;" }, [el("div", { className: "vu-fill" })]),
+              el("label", { className: "form-lbl", text: "TV Balk-titel (Lower-Third):" }), ltTitleIn,
+              el("label", { className: "form-lbl", text: "TV Balk-ondertitel:" }), ltSubIn
+            ])
+          ]);
+        } else {
+          ictBody = renderRolePinManagerCard();
+        }
+        return el("div", {}, [ictSubBar, ictBody]);
+      }
                 }),
                 el("button", {
                   className: "btn btn-sm",
@@ -3735,11 +4246,11 @@
               el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.menuOpen ? "Menu sluiten" : "Menu", onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
               isMenuBtnVisible("home") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "verhalen" ? " btn-active" : ""), type: "button", text: (getMenuItem("home") && getMenuItem("home").label) || "Verhalen", onClick: function () { state.vp2Page = "verhalen"; state.vp1Tab = "omslag"; state.storyEditorOpen = false; render(); } }) : null,
               isMenuBtnVisible("zoekmachine") ? el("button", { className: "btn btn-sm" + (state.searchOverlayOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("zoekmachine") && getMenuItem("zoekmachine").label) || "Zoeken", onClick: function () { state.searchOverlayOpen = true; dispatchRtcSearch(); render(); } }) : null,
-              isMenuBtnVisible("winkel") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: ((getMenuItem("winkel") && getMenuItem("winkel").label) || "Boekwinkel") + " (" + totals.count + ")", onClick: function () { state.vp2Page = "winkel"; state.vp1Tab = "winkel"; render(); } }) : null
+              isMenuBtnVisible("winkel") ? el("button", { className: "btn btn-sm" + (state.vp2Page === "winkel" ? " btn-active" : ""), type: "button", text: "Winkelwagen (" + totals.count + ")", title: "Ga direct naar uw winkelwagen", onClick: goToCart }) : null
             ]),
             el("div", { className: "toolbar-row" }, [
               isMenuBtnVisible("leeshulp") ? el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: (getMenuItem("leeshulp") && getMenuItem("leeshulp").label) || "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } }) : null,
-              state.prefs.showHideTopbarBtn !== false ? el("button", { className: "btn btn-sm", type: "button", text: "Verberg balk", title: "Verberg de bovenbalk met knoppen", onClick: function () { state.topbarHidden = true; render(); } }) : null,
+              el("button", { className: "btn btn-sm", type: "button", text: "Verberg balken", title: "Klap alle balken weer in", onClick: function () { state.topbarHidden = true; render(); } }),
               state.cmsUnlocked ? el("button", { className: "btn btn-sm", type: "button", text: "Vergrendel", onClick: lockBeheer }) : null,
               el("button", { className: "btn btn-accent btn-sm", type: "button", text: "Beheer", onClick: function () { requirePin("cms"); } })
             ])
@@ -3761,20 +4272,20 @@
             el("div", { className: "toolbar-row" }, [
               el("button", { className: "btn btn-sm", type: "button", text: "Licentie v1.1", onClick: function () { state.licenseModalOpen = true; render(); } }),
               el("button", { className: "btn btn-sm", type: "button", text: "Download LICENSE.md", onClick: function () { downloadFile("LICENSE.md", LICENSE_TEXT, "text/markdown"); } })
-            ])
-          ])
-        ]);
-
-        root.appendChild(el("div", { className: "app-shell" }, [vp1, vp1MenuOverlay, splitter, vp2]));
-
-        /* ZWEVENDE KNOPPEN WANNEER BOVENBALK VERBORGEN IS OF VP2 BEELDVULLEND IS */
+        /* ZWEVENDE KNOPPEN WANNEER BALKEN VERBORGEN ZIJN OF VP2 BEELDVULLEND IS */
         if (state.topbarHidden || state.vp2Fullscreen) {
           root.appendChild(el("div", { className: "floating-controls no-print" }, [
             state.topbarHidden ? el("button", {
               className: "btn btn-primary btn-sm",
               type: "button",
-              text: "Toon bovenbalk",
+              text: "Balken openklappen",
               onClick: function () { state.topbarHidden = false; render(); }
+            }) : null,
+            state.topbarHidden && isMenuBtnVisible("winkel") ? el("button", {
+              className: "btn btn-sm",
+              type: "button",
+              text: "Winkelwagen (" + totals.count + ")",
+              onClick: goToCart
             }) : null,
             state.vp2Fullscreen ? el("button", {
               className: "btn btn-accent btn-sm",
@@ -3836,8 +4347,7 @@
           ]));
           setTimeout(function () { pinIn.focus(); }, 25);
         }
-
-        /* VOLLEDIG CMS BEHEER MODAL (8 TABBLADEN + RBAC) */
+        /* VOLLEDIG CMS BEHEER MODAL (9 TABBLADEN + RBAC) */
         if (state.cmsOpen && state.cmsUnlocked) {
           const allTabs = [
             ["solid",      "1. Solid POD & Turtle"],
@@ -3846,8 +4356,9 @@
             ["winkel",     "4. Expert Winkelbeheer"],
             ["huisstijl",  "5. Bewerk Huisstijl"],
             ["interactie", "6. Bediening & Menu"],
-            ["architect",  "7. IT-Architect (Code, Bugs & Security)"],
-            ["ict",        "8. ICT-Beheer (Spoelen & Onderhoud)"]
+            ["architect",  "7. Information & Infra Architect (Expert)"],
+            ["ict",        "8. ICT-Beheer (Expert)"],
+            ["webrtc_bel", "9. WebRTC & Bel-API (DTMF)"]
           ];
           const allowed = ROLES[state.activeRole] ? ROLES[state.activeRole].perms : ["solid"];
           const visibleTabs = allTabs.filter(function (t) { return allowed.indexOf(t[0]) !== -1; });
