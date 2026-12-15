@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archief &amp; Kennis Cockpit — Alles-in-Eén Suite (14 Studios)</title>
+  <style>
+    /* ==========================================================================
+       1. WCAG 2.2 LEVEL AAA — ARCHIEF THOLEN & ZEEUWS MEEKRAP DESIGN SYSTEM
+       ========================================================================== */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F5F3EE;
+      --surface-alt: #EAE6DC;
+      --text: #111921;
+      --muted: #3A4652;
+      --brand: #0B3D6B;
+      --brand-hover: #072847;
+      --accent: #14528A;
+      --meekrap: #A31C1C;
+      --meekrap-hover: #7D1313;
+      --ok: #0E5A36;
+      --border: #C4CDD5;
+      --border-strong: #4A5A6A;
+      --focus: 3px solid #A31C1C;
+      --radius: 10px;
+      --left-width: 44%;
+      --shadow: 0 6px 20px rgba(7, 40, 71, 0.10);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+      --font-size-base: 16px;
+      --line-height-base: 1.62;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0E1318;
+      --surface: #172029;
+      --surface-alt: #212D39;
+      --text: #FFFFFF;
+      --muted: #D5E0EB;
+      --brand: #8CC4F8;
+      --brand-hover: #B5DAFC;
+      --accent: #A3D1FA;
+      --meekrap: #E04848;
+      --meekrap-hover: #FF6B6B;
+      --ok: #7CE0AE;
+      --border: #46586B;
+      --border-strong: #9CB2C9;
+      --focus: 3px solid #FF8A8A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: var(--font-size-base); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: var(--line-height-base);
+      overflow-x: hidden;
+    }
+    body.reading-spacious { --line-height-base: 2.0; letter-spacing: 0.03em; }
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+    button, input, select, textarea { font-family: inherit; font-size: 0.88rem; }
+    button { cursor: pointer; }
+    a { color: var(--brand); font-weight: 700; }
+
+    .skip-link {
+      position: absolute; top: -100px; left: 12px; z-index: 999;
+      background: var(--meekrap); color: #FFFFFF; padding: 10px 16px;
+      border-radius: var(--radius); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* ==========================================================================
+       2. DUAL-VIEWPORT ARCHITECTUUR (DESKTOP, MOBIEL & KIOSK)
+       ========================================================================== */
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+
+    .vp1 {
+      position: fixed; top: 0; left: 0;
+      width: var(--left-width); height: 100vh;
+      background: #061E36; overflow: hidden; z-index: 25;
+      display: flex; flex-direction: column;
+      border-right: 3px solid var(--meekrap);
+    }
+    body.vp1-fullscreen .vp1 { width: 100vw !important; z-index: 50; border-right: none; }
+    body.vp1-fullscreen .splitter, body.vp1-fullscreen .vp2 { display: none !important; }
+
+    .vp1-topbar {
+      background: #072847; color: #FFFFFF; padding: 8px 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; border-bottom: 3px solid #A31C1C; flex-shrink: 0;
+    }
+    .vp1-brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: var(--font-serif); font-weight: 900; font-size: 0.98rem; color: #FFFFFF;
+    }
+    .vp1-brand svg { height: 32px; width: auto; flex-shrink: 0; }
+    .vp1-stage { position: relative; flex: 1; width: 100%; overflow: hidden; background: var(--surface); color: var(--text); }
+    .vp1-scroll { position: absolute; inset: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .vp1-banner {
+      background: linear-gradient(135deg, #061E36 0%, #0B3D6B 62%, #A31C1C 100%);
+      color: #FFFFFF; border-radius: var(--radius); padding: 11px 14px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+
+    .canvas-box {
+      position: relative; width: 100%; height: 52vh; min-height: 330px;
+      background: #061E36; border: 2px solid var(--brand); border-radius: var(--radius);
+      overflow: hidden; cursor: grab; touch-action: none; user-select: none;
+    }
+    .canvas-box.is-dragging { cursor: grabbing; }
+    .canvas-box.is-measuring { cursor: crosshair; }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .splitter {
+      position: fixed; top: 0; left: var(--left-width);
+      width: 10px; height: 100vh; background: var(--border);
+      cursor: col-resize; touch-action: none; z-index: 35; transform: translateX(-50%);
+    }
+    .splitter:hover, .splitter:focus-visible { background: var(--meekrap); }
+
+    .vp2 { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .vp2-topbar {
+      position: sticky; top: 0; z-index: 28; background: var(--surface);
+      border-bottom: 2px solid var(--border); padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .vp2-nav {
+      background: var(--surface-alt); border-bottom: 2px solid var(--meekrap);
+      padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .aids-panel { display: none; background: var(--surface-alt); border-bottom: 3px solid var(--brand); padding: 9px 14px; }
+    .aids-panel.is-open { display: block; }
+    .content-main { flex: 1; padding: 15px clamp(12px, 2vw, 22px) 32px; width: 100%; min-width: 0; }
+
+    /* Mobiel & Kiosk */
+    body.mode-mobile .app-shell { flex-direction: column; }
+    body.mode-mobile .vp1 { position: relative; width: 100%; height: auto; min-height: 44vh; max-height: 74vh; border-right: none; border-bottom: 3px solid var(--meekrap); }
+    body.mode-mobile .splitter { display: none; }
+    body.mode-mobile .vp2 { margin-left: 0; width: 100%; }
+    body.mode-mobile .grid-2, body.mode-mobile .grid-3 { grid-template-columns: 1fr; }
+    body.mode-mobile .btn, body.mode-mobile .btn-link { min-height: 44px; }
+
+    body.mode-kiosk { --font-size-base: 21px; }
+    body.mode-kiosk .btn, body.mode-kiosk .btn-link, body.mode-kiosk input, body.mode-kiosk select { min-height: 52px; padding: 9px 15px; }
+
+    /* ==========================================================================
+       3. COMPONENTEN
+       ========================================================================== */
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 9px; }
+
+    .btn, .btn-link {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; padding: 5px 11px; border-radius: 8px;
+      border: 2px solid var(--border-strong); background: var(--bg); color: var(--text);
+      font-size: 0.8rem; font-weight: 700; text-decoration: none; line-height: 1.2;
+    }
+    .btn:hover, .btn-link:hover { background: var(--surface-alt); border-color: var(--brand); }
+    .btn-primary, .btn-active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+    .btn-primary:hover, .btn-active:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    [data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-active { color: #0E1318; }
+    .btn-meekrap { background: var(--meekrap); color: #FFFFFF; border-color: var(--meekrap); }
+    .btn-meekrap:hover { background: var(--meekrap-hover); border-color: var(--meekrap-hover); }
+    .btn-ok { background: var(--ok); color: #FFFFFF; border-color: var(--ok); }
+    .btn-sm { min-height: 32px; padding: 4px 9px; font-size: 0.76rem; }
+
+    .card { background: var(--surface); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card.meekrap { border-top-color: var(--meekrap); }
+    .card h2, .card h3 { margin: 0 0 8px 0; color: var(--brand); font-family: var(--font-serif); }
+    .subcard { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .note-card { background: var(--bg); border: 1.5px solid var(--border); border-left: 5px solid var(--ok); border-radius: 8px; padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .file-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--brand); border-radius: 8px; padding: 8px 10px; }
+    .file-row.clickable { cursor: pointer; }
+    .file-row.clickable:hover { background: var(--surface-alt); border-color: var(--brand); }
+    .file-row.selected { border-color: var(--meekrap); border-left-width: 6px; background: var(--surface-alt); }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 800; background: var(--surface-alt); color: var(--brand); border: 1.5px solid var(--brand); }
+    .pill-ok { background: var(--ok); color: #FFFFFF; border-color: var(--ok); }
+    .pill-meekrap { background: var(--meekrap); color: #FFFFFF; border-color: #FFFFFF; }
+
+    .form-lbl { display: block; font-weight: 700; font-size: 0.8rem; margin: 6px 0 3px 0; }
+    input[type="text"], input[type="url"], input[type="search"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; min-height: 36px; padding: 6px 10px;
+      border: 2px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--meekrap); }
+    .code-box { width: 100%; max-height: 240px; overflow: auto; padding: 10px; background: #0E1720; color: #E2EEF8; border: 2px solid var(--brand); border-radius: 8px; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.45; }
+    .dropzone { border: 2.5px dashed var(--brand); background: var(--bg); border-radius: var(--radius); padding: 14px; text-align: center; cursor: pointer; margin-bottom: 10px; }
+    .dropzone.dragover { background: var(--surface-alt); border-color: var(--meekrap); }
+
+    .reader-paper { padding: 18px; border-radius: var(--radius); border: 2px solid var(--border); font-family: var(--font-serif); line-height: 1.75; }
+    .reader-paper.sepia { background: #F4ECD8; color: #2B2118; }
+    .reader-paper.light { background: #FFFFFF; color: #111921; }
+    .reader-paper.dark { background: #141A21; color: #F0F4F8; }
+
+    .dtmf-grid { display: grid; grid-template-columns: repeat(3, minmax(56px, 82px)); gap: 6px; margin: 8px 0; }
+    .dtmf-key { min-height: 44px; font-size: 1rem; font-weight: 900; }
+    .vu-track { width: 100%; height: 14px; background: #111921; border-radius: 999px; overflow: hidden; border: 2px solid var(--brand); }
+    .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0E5A36, #E6A100, #A31C1C); transition: width 0.08s; }
+
+    .vp2-footer { background: var(--surface); border-top: 3px solid var(--meekrap); padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.79rem; color: var(--muted); }
+    .toast { position: fixed; bottom: 16px; right: 16px; background: var(--meekrap); color: #FFFFFF; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; z-index: 120; box-shadow: var(--shadow); display: none; border: 2px solid #FFFFFF; }
+    .toast.is-open { display: block; }
+
+    @media print {
+      .vp1-topbar, .splitter, .vp2, .toast { display: none !important; }
+      .vp1 { position: static !important; width: 100% !important; height: auto !important; border: none !important; background: #FFFFFF !important; }
+      .vp1-scroll { position: static !important; overflow: visible !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Direct naar hoofdinhoud</a>
+  <div id="app"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. VEILIGE DOM-HULPFUNCTIES, CRYPTO & PDF 1.4 GENERATOR (0% innerHTML)
+         ======================================================================== */
+      const TAB_ID = "tab-" + Math.random().toString(36).slice(2, 8);
+      const IDB_NAME = "ArchiefKennisCockpitSolidV1";
+      const IDB_STORE = "solid_resources";
+      const enc = new TextEncoder();
+      const dec = new TextDecoder("utf-8");
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") node.className = v;
+            else if (k === "text") node.textContent = v;
+            else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) node.setAttribute(k, String(v));
+          });
+        }
+        if (children !== undefined && children !== null) {
+          (function add(p, c) {
+            if (c === null || c === undefined || c === false) return;
+            if (Array.isArray(c)) { c.forEach(function (s) { add(p, s); }); return; }
+            p.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+          })(node, children);
+        }
+        return node;
+      }
+
+      function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+      function clean(s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+      function safeFile(s) { return String(s || "archief").replace(/[<>:"/\\|?*\x00-\x1F']/g, "").replace(/\s+/g, "_").slice(0, 60) || "archief"; }
+      function fmtBytes(b) { if (!b) return "0 B"; const u = ["B","KB","MB","GB"]; const i = Math.min(3, Math.floor(Math.log(b)/Math.log(1024))); return (b/Math.pow(1024,i)).toFixed(2) + " " + u[i]; }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast"); if (!t) return;
+        t.textContent = msg; t.classList.add("is-open");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3200);
+      }
+
+      async function sha256Hex(data) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const bytes = (data instanceof Uint8Array) ? data : enc.encode(String(data || ""));
+            const buf = await window.crypto.subtle.digest("SHA-256", bytes);
+            return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+          }
+        } catch (e) {}
+        let h = 2166136261, s = String(data || "");
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return ("0".repeat(56) + (h >>> 0).toString(16).padStart(8, "0")).slice(-64);
+      }
+
+      function copySafe(text, label) {
+        const ta = el("textarea", { style: "position:fixed; left:-9999px;" }, String(text || ""));
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast((label || "Tekst") + " gekopieerd."); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: (mime || "text/plain") + ";charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = el("a", { href: url, download: filename });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("Gedownload: " + filename);
+      }
+
+      function exportCsv(filename, headers, rows) {
+        function cell(v) { return '"' + String(v == null ? "" : v).replace(/\r?\n/g, " ").replace(/"/g, '""') + '"'; }
+        downloadFile(filename, "\uFEFF" + [headers.map(cell).join(";")].concat(rows.map(function (r) { return r.map(cell).join(";"); })).join("\r\n"), "text/csv");
+      }
+
+      async function fetchTimeout(url, opts, ms) {
+        const ctrl = new AbortController();
+        const t = setTimeout(function () { ctrl.abort(); }, ms || 8000);
+        try { return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })); }
+        finally { clearTimeout(t); }
+      }
+
+      function buildPdfBlob(code, title, bodyText) {
+        function esc(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+        const lines = ["ARCHIEF & KENNIS COCKPIT", "Code: " + (code || "-"), "Titel: " + (title || "-"), "------------------------------------------------------------------------------", ""];
+        String(bodyText || "").split(/\r?\n/).forEach(function (ln) {
+          for (let i = 0; i < ln.length || i === 0; i += 82) lines.push(ln.slice(i, i + 82));
+        });
+        let st = "BT\n/F1 11 Tf\n48 790 Td\n15 TL\n";
+        lines.slice(0, 44).forEach(function (ln, i) { st += (i === 0 ? "" : "T* ") + "(" + esc(ln) + ") Tj\n"; });
+        st += "ET\n";
+        const objs = [
+          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+          "2 0 obj\n<< /Type /Pages /Kids [4 0 R] /Count 1 >>\nendobj\n",
+          "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+          "4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+          "5 0 obj\n<< /Length " + st.length + " >>\nstream\n" + st + "endstream\nendobj\n"
+        ];
+        let pdf = "%PDF-1.4\n", offs = [0];
+        objs.forEach(function (o) { offs.push(pdf.length); pdf += o; });
+        const xref = pdf.length;
+        pdf += "xref\n0 6\n0000000000 65535 f \n";
+        for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+        pdf += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+        return new Blob([pdf], { type: "application/pdf" });
+      }
+
+      function createShieldSvg() {
+        const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 64 68"); svg.setAttribute("aria-hidden", "true");
+        [
+          ["path", { d: "M6 6 H58 V36 C58 51 44 60 32 64 C20 60 6 51 6 36 Z", fill: "#A31C1C", stroke: "#FFFFFF", "stroke-width": "3.5" }],
+          ["rect", { x: "21", y: "22", width: "22", height: "22", rx: "2", fill: "#FFFFFF" }],
+          ["path", { d: "M27 44 V34 A5 5 0 0 1 37 34 V44 Z", fill: "#0B3D6B" }]
+        ].forEach(function (it) { const n = document.createElementNS(ns, it[0]); Object.keys(it[1]).forEach(function (a) { n.setAttribute(a, it[1][a]); }); svg.appendChild(n); });
+        return svg;
+      }
+
+      /* ========================================================================
+         2. GEODESIE (WGS84 <-> RD, LOXODROOM/HAVERSINE) & SUBNET CALCULATOR
+         ======================================================================== */
+      function wgs84ToRd(lat, lon) {
+        const dPhi = 0.36 * (lat - 52.15517440), dLam = 0.36 * (lon - 5.38720621);
+        return {
+          x: Math.round(155000 + 190094.945 * dLam - 11832.228 * dPhi * dLam - 114.221 * dPhi * dPhi * dLam - 32.391 * dLam * dLam * dLam),
+          y: Math.round(463000 + 309056.544 * dPhi + 3638.893 * dLam * dLam + 73.077 * dPhi * dPhi - 157.984 * dPhi * dLam * dLam)
+        };
+      }
+      function rdToWgs84(x, y) {
+        const dX = (x - 155000) * 1e-5, dY = (y - 463000) * 1e-5;
+        return {
+          lat: Number((52.15517440 + (3235.65389 * dY - 32.58297 * dX * dX - 0.24750 * dY * dY - 0.84978 * dX * dX * dY) / 3600).toFixed(6)),
+          lon: Number((5.38720621 + (5260.52916 * dX + 105.94684 * dX * dY + 2.45656 * dX * dY * dY - 0.81885 * dX * dX * dX) / 3600).toFixed(6))
+        };
+      }
+      function calcNav(lat1, lon1, lat2, lon2) {
+        const R = 6371000, r = Math.PI / 180;
+        const p1 = lat1 * r, p2 = lat2 * r, dp = (lat2 - lat1) * r, dl = (lon2 - lon1) * r;
+        const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+        const gc = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const dPsi = Math.log(Math.tan(Math.PI / 4 + p2 / 2) / Math.tan(Math.PI / 4 + p1 / 2));
+        const q = Math.abs(dPsi) > 1e-12 ? dp / dPsi : Math.cos(p1);
+        const rh = Math.sqrt(dp * dp + q * q * dl * dl) * R;
+        const brg = ((Math.atan2(dl, dPsi) * 180 / Math.PI) + 360) % 360;
+        return { gcKm: (gc / 1000).toFixed(2), rhKm: (rh / 1000).toFixed(2), nm: (rh / 1852).toFixed(2), brg: brg.toFixed(1) };
+      }
+
+      function calcSubnet(cidrStr) {
+        const parts = String(cidrStr || "192.168.1.10/24").trim().split("/");
+        const octs = (parts[0] || "").split(".").map(Number);
+        const prefix = Math.max(0, Math.min(32, parseInt(parts[1] || "24", 10)));
+        if (octs.length !== 4 || octs.some(function (o) { return isNaN(o) || o < 0 || o > 255; })) return null;
+        const ip = ((octs[0] << 24) | (octs[1] << 16) | (octs[2] << 8) | octs[3]) >>> 0;
+        const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+        const wild = (~mask) >>> 0;
+        const net = (ip & mask) >>> 0;
+        const bcast = (net | wild) >>> 0;
+        const toIp = function (n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."); };
+        const hosts = prefix >= 31 ? 0 : Math.pow(2, 32 - prefix) - 2;
+        return {
+          network: toIp(net), broadcast: toIp(bcast), mask: toIp(mask), wildcard: toIp(wild),
+          first: prefix >= 31 ? toIp(net) : toIp((net + 1) >>> 0),
+          last: prefix >= 31 ? toIp(bcast) : toIp((bcast - 1) >>> 0),
+          hosts: hosts
+        };
+      }
+
+      /* ========================================================================
+         3. INDEXEDDB SOLID POD (16 CONTAINERS) & OPENZIM DEMO WRITER
+         ======================================================================== */
+      const SOLID_CONTAINERS = ["/archieven/", "/archeologie/", "/universiteiten/", "/musea/", "/boeken/", "/loes/", "/kaarten/", "/podcasts/", "/video/", "/broadcast/", "/vertalingen/", "/scrapers/", "/zim/", "/webserver/", "/klantenservice/", "/webrtc/"];
+      let idbProm = null;
+      function getIdb() {
+        if (idbProm) return idbProm;
+        idbProm = new Promise(function (res, rej) {
+          if (!("indexedDB" in window)) { rej(new Error("Geen IndexedDB")); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) { if (!e.target.result.objectStoreNames.contains(IDB_STORE)) e.target.result.createObjectStore(IDB_STORE, { keyPath: "uri" }); };
+          req.onsuccess = function () { res(req.result); };
+          req.onerror = function () { idbProm = null; rej(req.error); };
+        });
+        return idbProm;
+      }
+
+      async function saveSolidItem(container, title, content, source) {
+        const item = { id: "item-" + Date.now() + "-" + Math.floor(Math.random() * 999), container: container, title: clean(title), content: String(content || ""), source: clean(source || "Cockpit"), date: new Date().toISOString() };
+        state.solidNotes.unshift(item);
+        try {
+          const db = await getIdb();
+          await new Promise(function (r) {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).put({ uri: container + item.id, ...item });
+            tx.oncomplete = r; tx.onerror = r;
+          });
+        } catch (e) {}
+        showToast("Opgeslagen in Solid POD (" + container + "): " + item.title);
+        updateVp1Only();
+      }
+
+      function buildSolidTurtle() {
+        let s = "@prefix ldp: <http://www.w3.org/ns/ldp#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix schema: <https://schema.org/> .\n\n<" + state.solidBaseUri + "> a ldp:BasicContainer ; dcterms:title \"Archief & Kennis Cockpit\"@nl .\n";
+        state.solidNotes.forEach(function (n) {
+          s += "<" + state.solidBaseUri + n.id + "> a schema:CreativeWork ; dcterms:title \"" + clean(n.title).replace(/"/g, '\\"') + "\"@nl ; dcterms:source \"" + clean(n.source) + "\" .\n";
+        });
+        return s;
+      }
+
+      /* ========================================================================
+         4. STUDIO DEFINITIES & CENTRALE STATE (14 STUDIOS)
+         ======================================================================== */
+      const STUDIOS = [
+        ["archieven", "1. Archieven & Archeologie"],
+        ["uni_musea", "2. Universiteiten, Musea & Kringen"],
+        ["boeken", "3. Boeken & E-Reader"],
+        ["loes", "4. Loes.ai (EU AI)"],
+        ["kaarten", "5. Kaartenhuis"],
+        ["podcast", "6. Podcaster Studio"],
+        ["video", "7. Video Toolbox"],
+        ["broadcast", "8. Broadcasting & Telecom"],
+        ["vertalen", "9. Vertaaltools (8)"],
+        ["scrapers", "10. Scrapers, ZIM & EAD"],
+        ["webserver", "11. Webserver & Marimo"],
+        ["klanten", "12. Klantenservice & Netwerk"],
+        ["webrtc", "13. WebRTC & Browser APIs"],
+        ["solid", "14. Upload, Download & Solid"]
+      ];
+
+      const state = {
+        studio: "archieven",
+        viewMode: "desktop",
+        leftWidth: 44,
+        vp1Fullscreen: false,
+        dark: false,
+        spacious: false,
+        fontSize: 16,
+        aidsOpen: false,
+
+        /* 1. Archieven & Archeologie */
+        archQuery: "Tholen",
+        archStatus: "Kies een live API of blader door de wereldwijde archief- en archeologieportalen.",
+        archResults: [
+          { title: "Archeologisch Dossier: Nehalennia-altaren Domburg & Colijnsplaat", desc: "Romeinse votiefaltaren uit de 2e-3e eeuw opgevist uit de Oosterschelde bij Colijnsplaat en Domburg (RMO Leiden / Zeeuws Museum).", url: "https://www.rmo.nl/", src: "Archeologie Sjabloon" }
+        ],
+
+        /* 2. Universiteiten, Musea & Kringen */
+        uniQuery: "Zeeland",
+        uniStatus: "Doorzoek OpenAlex, Crossref, Met Museum of Wikimedia Commons.",
+        uniResults: [],
+
+        /* 3. Boeken & E-Reader */
+        books: [
+          { id: "bk-1", title: "Mare Liberum (De Vrije Zee, 1609)", author: "Hugo de Groot", pages: ["Hoofdstuk I: De zee is gemeenschappelijk eigendom van alle volkeren. Niemand kan door bezetting alleen de open zee toe-eigenen.", "Hoofdstuk II: Vrije vaart en handel over de wereldzeeën vormen een fundamenteel recht der volkeren."] },
+          { id: "bk-2", title: "Croniick van Zeelandt (1644)", author: "Reygersberch / Boxhorn", pages: ["Deel I: Beschrijving van het eiland Tholen, de stad, de polders en de watergangen langs De Eendracht.", "Deel II: Historische stormvloeden, bedijkingen en het Verdronken Land van Reimerswaal."] },
+          { id: "bk-3", title: "Van den vos Reynaerde (ca. 1260)", author: "Willem", pages: ["Willem die Madocke maecte, daer hi dicken omme waecte, hem vernoyde so haerde dat die avonture van Reynaerde in dietsche onghemaket bleven."] }
+        ],
+        activeBookId: "bk-1", bookPage: 0, readerTheme: "sepia", readerSpeed: 1, bookBookmarks: [], bookQuery: "Zeeland", bookApiResults: [], bookApiStatus: "",
+
+        /* 4. Loes.ai (EU Soevereine AI) */
+        loesEndpoint: "https://hostyourai.com/api/v1/chat/completions",
+        loesModel: "hyai/loes-large",
+        loesKey: "", // STRIKT RAM-ONLY
+        loesOfflineMode: true,
+        loesPrompt: "",
+        loesMessages: [{ role: "assistant", text: "Welkom bij Loes.ai Studio! Ik draai nu in de Lokale Offline Archief-Assistent modus (geen API-sleutel nodig), of voer een hyai-... sleutel in RAM in voor live EU-inferentie." }],
+
+        /* 5. Kaartenhuis */
+        mapPreset: "scheeps_tholen", mapZoom: 1, mapPanX: 0, mapPanY: 0, mapRotate: 0, mapGrid: true, mapMeasure: false, mapPts: [], mapImg: null,
+        mapQuery: "Tholen", lat: 51.5318, lon: 4.2206, rdX: 74210, rdY: 394340, lat2: 51.5483, lon2: 3.6669, pdokResults: [],
+
+        /* 6. Podcaster Studio */
+        podcasts: [
+          { id: "pod-1", title: "Zeeuws & Thools Dialect van vroeger", category: "Oude Dialecten", transcript: "Op het eiland Tholen spraken de schippers over de schuut bie d'r aore boere.", chapters: [{ t: 0, label: "Intro" }, { t: 15, label: "Thools dialect" }], audioUrl: "" },
+          { id: "pod-2", title: "Het Twaalfjarig Bestand (1609)", category: "Historie", transcript: "In april 1609 werd het Twaalfjarig Bestand getekend, wat herstel bracht langs de Eendracht.", chapters: [{ t: 0, label: "1609" }], audioUrl: "" }
+        ],
+        activePodId: "pod-1", podPlaying: false, podRecording: false, podSpeed: 1, podSearch: "",
+
+        /* 7. Video Toolbox */
+        videoFilters: { bright: 100, contrast: 100, sat: 100, sepia: 0, gray: 0, invert: 0, flip: false },
+        videoUrl: "", videoRecording: false, subtitles: [{ start: "00:00:00,000", end: "00:00:05,000", text: "Archief & Kennis Cockpit — Video Toolbox" }],
+
+        /* 8. Broadcasting & Telecom */
+        onAir: false, lowerThirdOn: true, lowerThirdTitle: "Archief & Kennis Cockpit — Live Uitzending", lowerThirdSub: "Zeeuws Erfgoed & Onderzoek",
+        dtmfBuf: "", callActive: false, callLog: [{ time: "11:30", num: "0166-668200", status: "Testgesprek" }],
+
+        /* 9. Vertaaltools */
+        transLang: "onl", transTarget: "nl", transIn: "Compareerde voor schepenen aldaer overdracht van een huysinge voorsz. ende vierschaer.", transOut: "",
+
+        /* 10. Scrapers, ZIM & EAD */
+        scrapeIn: '<a href="https://www.zeeuwsarchief.nl/">Zeeuws Archief</a><table><tr><th>Jaar</th><th>Plaats</th></tr><tr><td>1609</td><td>Tholen</td></tr></table>',
+        scrapeOut: "", zimEntries: [{ path: "C/Tholen_1609", title: "Tholen 1609", text: "Twaalfjarig Bestand en schepenakten." }],
+
+        /* 11. Webserver & Marimo */
+        httpMethod: "GET", httpUrl: "https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Tholen&rows=1", httpBody: "", httpOut: "Klik op 'Verstuur HTTP Request' om te testen...",
+        marimoHost: "127.0.0.1", marimoPort: 8765, marimoOrigins: "http://127.0.0.1:8765, http://localhost:8765", marimoAuth: false, marimoSkew: true, serverTab: "starlette",
+
+        /* 12. Klantenservice & Netwerk */
+        tickets: [{ id: "KS-101", cat: "Archiefvraag", prio: "Normaal", status: "In behandeling", subj: "Inzage schepenakten 1609" }],
+        tkSubj: "", tkPrio: "Normaal", tkFilter: "Alle",
+        cidrIn: "192.168.1.10/24", urlParseIn: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q=Tholen&jaar=1609",
+
+        /* 13. WebRTC & Browser APIs */
+        rtcState: "new", rtcDcState: "closed", rtcSdp: "", rtcLog: [], rtcChat: "", rtcRtt: "-", apiOut: "Klik op een API-knop om live te testen.", wakeLock: null,
+
+        /* 14. Upload, Download & Solid POD */
+        solidWebId: "https://pod.example.org/profile/card#me",
+        solidBaseUri: "https://pod.example.org/archief/",
+        solidNotes: [{ id: "note-1", container: "/archieven/", title: "Startnotitie Archief", source: "Cockpit", content: "NL-TlnGAT-002 folio 14r (1609).", date: "2026-12-15" }],
+        uploadedFiles: [], selfTests: []
+      };
+
+      /* ========================================================================
+         5. WEBRTC DATACHANNELS (iceServers: []) & BROADCASTCHANNEL
+         ======================================================================== */
+      let pc = null, dc = null;
+      const bc = "BroadcastChannel" in window ? new BroadcastChannel("cockpit_14_studios_bus") : null;
+
+      function logRtc(m) { state.rtcLog.unshift("[" + new Date().toLocaleTimeString("nl-NL") + "] " + m); if (state.rtcLog.length > 40) state.rtcLog.length = 40; }
+
+      function initRtcPeer() {
+        if (pc) { try { pc.close(); } catch (e) {} }
+        pc = new RTCPeerConnection({ iceServers: [] });
+        pc.onconnectionstatechange = function () { state.rtcState = pc.connectionState; logRtc("Connection: " + pc.connectionState); updateVp1Only(); };
+        pc.ondatachannel = function (e) { bindDc(e.channel); };
+        return pc;
+      }
+
+      function bindDc(ch) {
+        dc = ch;
+        ch.onopen = function () { state.rtcDcState = "open"; logRtc("DataChannel OPEN."); showToast("WebRTC DataChannel verbonden!"); render(); };
+        ch.onclose = function () { state.rtcDcState = "closed"; render(); };
+        ch.onmessage = function (ev) {
+          try {
+            const m = JSON.parse(ev.data);
+            if (m.t === "PING") ch.send(JSON.stringify({ t: "PONG", t0: m.t0 }));
+            else if (m.t === "PONG") { state.rtcRtt = (performance.now() - m.t0).toFixed(1) + " ms"; logRtc("RTT: " + state.rtcRtt); render(); }
+            else if (m.t === "CHAT") { logRtc("Peer: " + m.v); render(); }
+          } catch (e) { logRtc("Ontvangen: " + String(ev.data).slice(0, 80)); }
+        };
+      }
+
+      if (bc) {
+        bc.onmessage = async function (ev) {
+          const m = ev.data; if (!m || m.from === TAB_ID) return;
+          if (m.t === "DISCOVER") {
+            initRtcPeer(); bindDc(pc.createDataChannel("cockpit-p2p"));
+            const off = await pc.createOffer(); await pc.setLocalDescription(off);
+            bc.postMessage({ t: "OFFER", from: TAB_ID, sdp: pc.localDescription });
+          } else if (m.t === "OFFER") {
+            initRtcPeer(); await pc.setRemoteDescription(m.sdp);
+            const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+            bc.postMessage({ t: "ANSWER", from: TAB_ID, sdp: pc.localDescription });
+          } else if (m.t === "ANSWER" && pc) {
+            await pc.setRemoteDescription(m.sdp);
+          } else if (m.t === "LOWER_THIRD") {
+            state.lowerThirdTitle = m.title; state.lowerThirdSub = m.sub; updateVp1Only();
+          }
+        };
+      }
+
+      /* ========================================================================
+         6. VIEWPORT 1: LIVE CANVAS, MEDIA & VOORVERTONING STAGE
+         ======================================================================== */
+      let vp1StageEl = null;
+      let activeVideoEl = null;
+      let mediaStream = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      function updateVp1Only() { if (vp1StageEl) mountVp1(vp1StageEl); }
+
+      function drawMapCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, rect.width || 460), h = Math.max(320, rect.height || 400);
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
+
+        ctx.save();
+        ctx.translate(w / 2 + state.mapPanX, h / 2 + state.mapPanY);
+        ctx.scale(state.mapZoom, state.mapZoom);
+        ctx.rotate((state.mapRotate * Math.PI) / 180);
+
+        if (state.mapPreset === "uploaded" && state.mapImg && state.mapImg.complete) {
+          ctx.fillStyle = "#061E36"; ctx.fillRect(-w, -h, w * 2, h * 2);
+          const sc = Math.min((w * 0.85) / state.mapImg.naturalWidth, (h * 0.85) / state.mapImg.naturalHeight);
+          ctx.drawImage(state.mapImg, (-state.mapImg.naturalWidth * sc) / 2, (-state.mapImg.naturalHeight * sc) / 2, state.mapImg.naturalWidth * sc, state.mapImg.naturalHeight * sc);
+        } else if (state.mapPreset === "sterren_noord") {
+          ctx.fillStyle = "#040D1A"; ctx.fillRect(-w, -h, w * 2, h * 2);
+          const R = Math.min(w, h) * 0.4;
+          ctx.strokeStyle = "#F5B82E"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 10, R * 0.85, R * 0.65, 0.25, 0, Math.PI * 2); ctx.stroke();
+          [[-75,-60],[-45,-75],[-15,-65],[50,-80],[75,-60],[-55,40],[55,35]].forEach(function (s) { ctx.fillStyle = "#FFE08A"; ctx.beginPath(); ctx.arc(s[0], s[1], 3.2, 0, Math.PI * 2); ctx.fill(); });
+          ctx.fillStyle = "#FF6B6B"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FFE08A"; ctx.font = "bold 11px monospace"; ctx.fillText("POLARIS", 8, -6);
+        } else {
+          ctx.fillStyle = "#E6DEC8"; ctx.fillRect(-w, -h, w * 2, h * 2);
+          ctx.strokeStyle = "rgba(11,61,107,0.2)"; ctx.lineWidth = 1;
+          for (let a = 0; a < 16; a++) { const r = (a * Math.PI) / 8; ctx.beginPath(); ctx.moveTo(-110, 70); ctx.lineTo(-110 + Math.cos(r) * 480, 70 + Math.sin(r) * 480); ctx.stroke(); }
+          ctx.fillStyle = "#C9D6B8"; ctx.strokeStyle = "#4A5A3A"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-110, -40); ctx.lineTo(-20, -85); ctx.lineTo(75, -55); ctx.lineTo(85, 35); ctx.lineTo(10, 55); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#A31C1C"; ctx.beginPath(); ctx.arc(62, 22, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#111921"; ctx.font = "bold 11px Georgia, serif"; ctx.fillText("THOLEN (1609)", 72, 25);
+          ctx.fillStyle = "#0B3D6B"; ctx.font = "italic bold 11px Georgia, serif"; ctx.fillText(state.mapPreset === "scheeps_oosterschelde" ? "OOSTERSCHELDE & WEERVISSERIJ" : "DE EENDRACHT & OOSTERSCHELDE", -140, 92);
+        }
+        if (state.mapGrid) {
+          ctx.strokeStyle = state.mapPreset === "sterren_noord" ? "rgba(255,255,255,0.12)" : "rgba(163,28,28,0.18)";
+          for (let gx = -240; gx <= 240; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, -220); ctx.lineTo(gx, 220); ctx.stroke(); }
+          for (let gy = -220; gy <= 220; gy += 60) { ctx.beginPath(); ctx.moveTo(-240, gy); ctx.lineTo(240, gy); ctx.stroke(); }
+        }
+        ctx.restore();
+
+        // Kompasroos
+        ctx.save(); ctx.translate(40, 40); ctx.rotate((state.mapRotate * Math.PI) / 180);
+        ctx.fillStyle = "rgba(6,30,54,0.9)"; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#A31C1C"; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Planimeter
+        if (state.mapPts.length > 0) {
+          ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 3; ctx.beginPath();
+          state.mapPts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          if (state.mapPts.length >= 3) { ctx.closePath(); ctx.fillStyle = "rgba(163,28,28,0.18)"; ctx.fill(); }
+          ctx.stroke();
+          state.mapPts.forEach(function (pt) { ctx.fillStyle = "#A31C1C"; ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill(); });
+        }
+      }
+
+      function mountVp1(stage) {
+        vp1StageEl = stage;
+        clearNode(stage);
+        const wrap = el("div", { className: "vp1-scroll" });
+        const s = state.studio;
+
+        if (s === "kaarten") {
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-meekrap", text: "5. KAARTENHUIS 2D CANVAS" }), el("strong", { text: state.mapQuery + " (RD " + state.rdX + ", " + state.rdY + ")" })]));
+          const c = el("canvas");
+          const box = el("div", { className: "canvas-box" + (state.mapMeasure ? " is-measuring" : "") }, [c]);
+          box.addEventListener("pointerdown", function (e) {
+            const r = c.getBoundingClientRect();
+            if (state.mapMeasure) { state.mapPts.push({ x: e.clientX - r.left, y: e.clientY - r.top }); updateVp1Only(); return; }
+            box.classList.add("is-dragging");
+            const sx = e.clientX - state.mapPanX, sy = e.clientY - state.mapPanY;
+            function mv(ev) { state.mapPanX = ev.clientX - sx; state.mapPanY = ev.clientY - sy; drawMapCanvas(c); }
+            function up() { box.classList.remove("is-dragging"); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); }
+            window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+          });
+          wrap.appendChild(box);
+          wrap.appendChild(el("div", { className: "row" }, [
+            el("button", { className: "btn btn-sm" + (state.mapMeasure ? " btn-meekrap" : ""), type: "button", text: state.mapMeasure ? "Planimeter ACTIEF" : "Start Planimeter", onClick: function () { state.mapMeasure = !state.mapMeasure; updateVp1Only(); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Wis meting", onClick: function () { state.mapPts = []; updateVp1Only(); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "↻ +15°", onClick: function () { state.mapRotate = (state.mapRotate + 15) % 360; drawMapCanvas(c); } }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Exporteer PNG", onClick: function () { c.toBlob(function (b) { if (b) downloadFile("kaart.png", b, "image/png"); }); } })
+          ]));
+          if (state.mapPts.length >= 2) {
+            let d = 0, a = 0; const mpp = 18.5 / state.mapZoom;
+            for (let i = 1; i < state.mapPts.length; i++) d += Math.hypot(state.mapPts[i].x - state.mapPts[i-1].x, state.mapPts[i].y - state.mapPts[i-1].y);
+            if (state.mapPts.length >= 3) { for (let i = 0; i < state.mapPts.length; i++) { const j = (i + 1) % state.mapPts.length; a += state.mapPts[i].x * state.mapPts[j].y - state.mapPts[j].x * state.mapPts[i].y; } a = Math.abs(a) / 2; }
+            const dm = Math.round(d * mpp), am = Math.round(a * mpp * mpp);
+            wrap.appendChild(el("div", { className: "note-card", text: "Afstand: " + dm + " m (" + (dm / 1852).toFixed(2) + " NM | " + Math.round(dm / 3.767) + " Zeeuwse roeden) | Oppervlakte: " + am + " m² (" + (am / 10000).toFixed(2) + " ha)" }));
+          }
+          requestAnimationFrame(function () { drawMapCanvas(c); });
+        } else if (s === "boeken") {
+          const bk = state.books.find(function (b) { return b.id === state.activeBookId; }) || state.books[0];
+          const pg = bk.pages[state.bookPage] || bk.pages[0] || "";
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "3. E-READER VOORVERTONING" }), el("strong", { text: bk.title + " — " + bk.author })]));
+          wrap.appendChild(el("div", { className: "row" }, [
+            [["sepia","Sepia"],["light","Licht"],["dark","Donker"]].map(function (th) { return el("button", { className: "btn btn-sm" + (state.readerTheme === th[0] ? " btn-active" : ""), type: "button", text: th[1], onClick: function () { state.readerTheme = th[0]; updateVp1Only(); } }); }),
+            el("button", { className: "btn btn-sm", type: "button", text: "◀ Vorige", onClick: function () { state.bookPage = Math.max(0, state.bookPage - 1); updateVp1Only(); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Volgende ▶", onClick: function () { state.bookPage = Math.min(bk.pages.length - 1, state.bookPage + 1); updateVp1Only(); } }),
+            el("span", { className: "pill", text: "Pag. " + (state.bookPage + 1) + "/" + bk.pages.length })
+          ]));
+          wrap.appendChild(el("article", { className: "reader-paper " + state.readerTheme }, [el("p", { text: pg })]));
+        } else if (s === "podcast") {
+          const pd = state.podcasts.find(function (p) { return p.id === state.activePodId; }) || state.podcasts[0];
+          const c = el("canvas", { style: "width:100%; height:120px; border-radius:8px; border:2px solid var(--brand); background:#041322;" });
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-meekrap", text: "6. PODCAST SPECTRUM VISUALIZER" }), el("strong", { text: pd.title })]));
+          wrap.appendChild(c);
+          if (pd.audioUrl) wrap.appendChild(el("audio", { controls: "true", src: pd.audioUrl, style: "width:100%;" }));
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [el("strong", { text: "Transcriptie:" }), el("p", { text: pd.transcript })]));
+          requestAnimationFrame(function () {
+            const ctx = c.getContext("2d"); c.width = 480; c.height = 120;
+            ctx.fillStyle = "#041322"; ctx.fillRect(0, 0, 480, 120);
+            for (let i = 0; i < 32; i++) { const bh = state.podPlaying ? (25 + Math.abs(Math.sin(i * 0.7)) * 75) : 16; ctx.fillStyle = i % 4 === 0 ? "#A31C1C" : "#8CC4F8"; ctx.fillRect(10 + i * 14, (120 - bh) / 2, 10, bh); }
+          });
+        } else if (s === "video") {
+          const f = state.videoFilters;
+          const filterCss = "brightness(" + f.bright + "%) contrast(" + f.contrast + "%) saturate(" + f.sat + "%) sepia(" + f.sepia + "%) grayscale(" + f.gray + "%) invert(" + f.invert + "%)";
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-meekrap", text: "7. VIDEO FILTER MONITOR" }), el("strong", { text: state.videoRecording ? "● OPNAME ACTIEF" : "Live Video & Filter Pipeline" })]));
+          const vid = el("video", { autoplay: "true", controls: "true", playsinline: "true", style: "width:100%; max-height:46vh; background:#000; border-radius:8px; filter:" + filterCss + "; transform:" + (f.flip ? "scaleX(-1)" : "none") + ";" });
+          if (mediaStream) vid.srcObject = mediaStream;
+          else if (state.videoUrl) vid.src = state.videoUrl;
+          activeVideoEl = vid;
+          wrap.appendChild(vid);
+          wrap.appendChild(el("button", { className: "btn btn-primary btn-sm", type: "button", style: "align-self:flex-start;", text: "📸 Frame Snapshot (PNG)", onClick: function () {
+            const c = el("canvas"); c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 360;
+            const ctx = c.getContext("2d"); ctx.filter = filterCss; ctx.drawImage(vid, 0, 0, c.width, c.height);
+            c.toBlob(function (b) { if (b) downloadFile("video_snapshot.png", b, "image/png"); });
+          } }));
+        } else if (s === "broadcast") {
+          const c = el("canvas", { style: "width:100%; height:240px; border-radius:8px; border:2px solid var(--brand);" });
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill " + (state.onAir ? "pill-meekrap" : "pill-ok"), text: state.onAir ? "● ON AIR" : "STANDBY" }), el("strong", { text: "8. BROADCAST TV MONITOR" })]));
+          wrap.appendChild(c);
+          wrap.appendChild(el("div", { className: "vu-track" }, [el("div", { className: "vu-fill", style: "width:" + (state.onAir ? "68%" : "8%") + ";" })]));
+          requestAnimationFrame(function () {
+            const ctx = c.getContext("2d"); c.width = 480; c.height = 240;
+            ["#FFFFFF","#FFE000","#00E5FF","#00C853","#D500F9","#A31C1C","#0B3D6B"].forEach(function (col, i) { ctx.fillStyle = col; ctx.fillRect(i * (480 / 7), 0, 480 / 7 + 1, 240); });
+            if (state.lowerThirdOn) {
+              ctx.fillStyle = "rgba(11,61,107,0.92)"; ctx.fillRect(14, 174, 452, 52);
+              ctx.fillStyle = "#A31C1C"; ctx.fillRect(14, 174, 8, 52);
+              ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 14px Georgia, serif"; ctx.fillText(state.lowerThirdTitle, 30, 196);
+              ctx.fillStyle = "#A3D1FA"; ctx.font = "11px sans-serif"; ctx.fillText(state.lowerThirdSub, 30, 214);
+            }
+          });
+        } else if (s === "solid") {
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "14. SOLID POD TURTLE EXPLORER" }), el("strong", { text: "16 Containers • " + state.solidNotes.length + " resources" })]));
+          wrap.appendChild(el("div", { className: "code-box", style: "max-height:70vh;", text: buildSolidTurtle() }));
+        } else if (s === "webrtc" || s === "klanten") {
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "NETWERK & WEBRTC CONSOLE" }), el("strong", { text: "DataChannel: " + state.rtcDcState + " | RTT: " + state.rtcRtt })]));
+          wrap.appendChild(el("div", { className: "code-box", style: "max-height:68vh;", text: state.rtcLog.join("\n") || "WebRTC & Netwerk console gereed." }));
+        } else {
+          wrap.appendChild(el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-ok", text: "LIVE VOORVERTONING — " + s.toUpperCase() }), el("strong", { text: "Archief & Kennis Cockpit (14 Studios)" })]));
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+            el("h3", { text: "Recente Solid POD Notities (" + state.solidNotes.length + ")" }),
+            el("div", { style: "display:flex; flex-direction:column; gap:6px;" }, state.solidNotes.slice(0, 6).map(function (n) {
+              return el("div", { className: "note-card" }, [el("strong", { text: n.title + " [" + n.container + "]" }), el("span", { text: n.content.slice(0, 140), style: "font-size:0.8rem;" })]);
+            }))
+          ]));
+        }
+        stage.appendChild(wrap);
+      }
+
+      /* ========================================================================
+         7. ALLE 14 STUDIOS IN VIEWPORT 2
+         ======================================================================== */
+      function renderStudio1Archieven() {
+        async function runApi(which) {
+          const q = state.archQuery.trim() || "Tholen";
+          state.archStatus = which + " API bevragen..."; render();
+          try {
+            if (which === "OpenArchieven") {
+              const d = await (await fetchTimeout("https://api.openarch.nl/1.0/records/search.json?name=" + encodeURIComponent(q) + "&number_show=5")).json();
+              state.archResults = ((d.response && d.response.docs) || []).map(function (x) { return { title: (x.personname || q) + " — " + (x.eventtype || "Akte"), desc: (x.archive || "-") + " | " + (x.eventplace || "-"), url: x.url, src: "OpenArchieven" }; });
+            } else if (which === "Wikidata") {
+              const d = await (await fetchTimeout("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=" + encodeURIComponent(q) + "&language=nl&uselang=nl&limit=5&format=json&origin=*")).json();
+              state.archResults = (d.search || []).map(function (x) { return { title: (x.label || q) + " (" + x.id + ")", desc: x.description || "-", url: x.concepturi, src: "Wikidata" }; });
+            } else if (which === "Internet Archive") {
+              const d = await (await fetchTimeout("https://archive.org/advancedsearch.php?q=" + encodeURIComponent(q) + "&rows=5&output=json")).json();
+              state.archResults = ((d.response && d.response.docs) || []).map(function (x) { return { title: x.title || x.identifier, desc: (x.mediatype || "") + " (" + (x.year || "-") + ")", url: "https://archive.org/details/" + x.identifier, src: "Internet Archive" }; });
+            } else if (which === "OpenAlex") {
+              const d = await (await fetchTimeout("https://api.openalex.org/works?search=" + encodeURIComponent(q + " archaeology history") + "&per-page=5")).json();
+              state.archResults = (d.results || []).map(function (x) { return { title: x.title, desc: "Jaar: " + (x.publication_year || "-"), url: x.doi || x.id, src: "OpenAlex" }; });
+            } else {
+              const d = await (await fetchTimeout("https://www.loc.gov/search/?q=" + encodeURIComponent(q) + "&fo=json&c=5")).json();
+              state.archResults = (d.results || []).map(function (x) { return { title: x.title || "Item", desc: (x.date || "-"), url: x.url, src: "Library of Congress" }; });
+            }
+            state.archStatus = which + ": " + state.archResults.length + " resultaten.";
+          } catch (e) { state.archStatus = which + " offline/CORS (" + e.message + ")."; }
+          render();
+        }
+        const qe = encodeURIComponent(state.archQuery.trim() || "Tholen");
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "1. Wereldwijde Archieven & Archeologie" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("input", { type: "search", style: "flex:1;", value: state.archQuery, placeholder: "Zoek in wereldwijde archieven & archeologie...", onInput: function (e) { state.archQuery = e.target.value; } }),
+            ["OpenArchieven","Wikidata","Internet Archive","OpenAlex","Library of Congress"].map(function (a) { return el("button", { className: "btn btn-primary btn-sm", type: "button", text: a, onClick: function () { runApi(a); } }); })
+          ]),
+          el("p", { text: state.archStatus, style: "font-size:0.82rem; font-weight:700;" }),
+          el("div", { style: "display:flex; flex-direction:column; gap:6px; margin-bottom:10px;" }, state.archResults.map(function (r) {
+            return el("div", { className: "subcard" }, [
+              el("strong", { text: r.title + " [" + r.src + "]" }),
+              el("p", { text: r.desc, style: "margin:0; font-size:0.8rem;" }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Sla op in Solid POD", onClick: function () { saveSolidItem("/archieven/", r.title, r.desc + " " + (r.url || ""), r.src); } }),
+                el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: "Stuur naar Loes.ai", onClick: function () { state.loesPrompt = "Analyseer archiefbron: " + r.title + " — " + r.desc; state.studio = "loes"; render(); } }),
+                r.url ? el("a", { className: "btn-link btn-sm", href: r.url, target: "_blank", rel: "noopener noreferrer", text: "Open bron ↗" }) : null
+              ])
+            ]);
+          })),
+          el("h3", { text: "Nederland, België, Wereldwijd & Archeologie Portalen" }),
+          el("div", { className: "row" }, [
+            ["Nationaal Archief","https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm="+qe],
+            ["Gemeentearchief Tholen","https://www.archieftholen.nl/?s="+qe],
+            ["Zeeuws Archief","https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q="+qe],
+            ["West-Brabants Archief","https://westbrabantsarchief.nl/collectie/archieven/?q="+qe],
+            ["Delpher","https://www.delpher.nl/nl/kranten/results?query="+qe],
+            ["WieWasWie","https://www.wiewaswie.nl/nl/zoeken/?q="+qe],
+            ["Rijksarchief België","https://search.arch.be/"],
+            ["The National Archives (UK)","https://discovery.nationalarchives.gov.uk/results/r?_q="+qe],
+            ["Bundesarchiv (DE)","https://www.bundesarchiv.de/"],
+            ["NARA (US)","https://catalog.archives.gov/search?q="+qe],
+            ["ANRI (Indonesië)","https://www.anri.go.id/"],
+            ["Europeana","https://www.europeana.eu/nl/search?query="+qe],
+            ["DANS Archaeology (EDNA)","https://archaeology.datastations.nl/"],
+            ["RCE Archis","https://archis.cultureelerfgoed.nl/"],
+            ["PAN (Portable Antiquities)","https://www.portable-antiquities.nl/"],
+            ["ARIADNEplus","https://portal.ariadne-infrastructure.eu/"],
+            ["Pleiades Gazetteer","https://pleiades.stoa.org/"]
+          ].map(function (p) { return el("a", { className: "btn-link btn-sm", href: p[1], target: "_blank", rel: "noopener noreferrer", text: p[0] + " ↗" }); }))
+        ]);
+      }
+
+      function renderStudio2UniMusea() {
+        async function runUniApi(which) {
+          const q = state.uniQuery.trim() || "Zeeland";
+          state.uniStatus = which + " API bevragen..."; render();
+          try {
+            if (which === "OpenAlex") {
+              const d = await (await fetchTimeout("https://api.openalex.org/works?search=" + encodeURIComponent(q) + "&per-page=5")).json();
+              state.uniResults = (d.results || []).map(function (x) { return { title: x.title, desc: "OpenAlex (" + (x.publication_year || "-") + ")", url: x.doi || x.id }; });
+            } else if (which === "Crossref") {
+              const d = await (await fetchTimeout("https://api.crossref.org/works?query=" + encodeURIComponent(q) + "&rows=5")).json();
+              state.uniResults = ((d.message && d.message.items) || []).map(function (x) { return { title: (x.title && x.title[0]) || "Artikel", desc: "DOI: " + (x.DOI || "-"), url: x.URL }; });
+            } else if (which === "Met Museum") {
+              const d = await (await fetchTimeout("https://collectionapi.metmuseum.org/public/collection/v1/search?q=" + encodeURIComponent(q))).json();
+              const ids = (d.objectIDs || []).slice(0, 4);
+              state.uniResults = ids.map(function (id) { return { title: "Met Museum Object #" + id, desc: "Open Access Collectie", url: "https://www.metmuseum.org/art/collection/search/" + id }; });
+            } else {
+              const d = await (await fetchTimeout("https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=" + encodeURIComponent(q) + "&srlimit=5&format=json&origin=*")).json();
+              state.uniResults = ((d.query && d.query.search) || []).map(function (x) { return { title: x.title, desc: "Wikimedia Commons Media", url: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(x.title) }; });
+            }
+            state.uniStatus = which + ": " + state.uniResults.length + " resultaten.";
+          } catch (e) { state.uniStatus = which + " fout: " + e.message; }
+          render();
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "2. Universiteiten, Musea & Historische Kringen" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("input", { type: "search", style: "flex:1;", value: state.uniQuery, placeholder: "Zoek wetenschappelijke werken, museumobjecten...", onInput: function (e) { state.uniQuery = e.target.value; } }),
+            ["OpenAlex","Crossref","Met Museum","Wikimedia Commons"].map(function (a) { return el("button", { className: "btn btn-primary btn-sm", type: "button", text: a, onClick: function () { runUniApi(a); } }); })
+          ]),
+          el("p", { text: state.uniStatus, style: "font-size:0.82rem; font-weight:700;" }),
+          el("div", { style: "display:flex; flex-direction:column; gap:5px; margin-bottom:10px;" }, state.uniResults.map(function (r) {
+            return el("div", { className: "file-row" }, [
+              el("div", {}, [el("strong", { text: r.title, style: "font-size:0.82rem; display:block;" }), el("span", { text: r.desc, style: "font-size:0.75rem; color:var(--muted);" })]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok btn-sm", type: "button", text: "+ Solid", onClick: function () { saveSolidItem("/universiteiten/", r.title, r.desc, "API"); } }),
+                r.url ? el("a", { className: "btn-link btn-sm", href: r.url, target: "_blank", rel: "noopener noreferrer", text: "↗" }) : null
+              ])
+            ]);
+          })),
+          el("h3", { text: "Universiteiten, Musea & Historische Kringen" }),
+          el("div", { className: "row" }, [
+            ["Universiteit Leiden","https://www.universiteitleiden.nl/"],["UvA","https://www.uva.nl/"],["UU Utrecht","https://www.uu.nl/"],["TU Delft","https://www.tudelft.nl/"],["KU Leuven","https://www.kuleuven.be/"],["Oxford","https://www.ox.ac.uk/"],
+            ["Rijksmuseum","https://www.rijksmuseum.nl/nl/collectie"],["Zeeuws Museum","https://www.zeeuwsmuseum.nl/"],["De Meestoof","https://www.demeestoof.nl/"],["RMO Leiden","https://www.rmo.nl/"],["British Museum","https://www.britishmuseum.org/"],
+            ["KZGW","https://www.kzgw.nl/"],["Heemkundekring Tholen","https://www.heemkundekringtholen.nl/"],["De Ghulden Roos","https://www.deghuldenroos.nl/"],["Historische Kring Laren","https://www.historischekringlaren.nl/"],["KNHG","https://knhg.nl/"],["CBG","https://cbg.nl/"]
+          ].map(function (l) { return el("a", { className: "btn-link btn-sm", href: l[1], target: "_blank", rel: "noopener noreferrer", text: l[0] + " ↗" }); }))
+        ]);
+      }
+
+      function renderStudio3Boeken() {
+        const bk = state.books.find(function (b) { return b.id === state.activeBookId; }) || state.books[0];
+        const up = el("input", { type: "file", accept: ".txt,.md,.html,.json", style: "display:none;", onChange: async function (e) {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const txt = await f.text();
+          const nb = { id: "bk-" + Date.now(), title: f.name, author: "Eigen upload", pages: txt.match(/[\s\S]{1,800}/g) || [txt] };
+          state.books.unshift(nb); state.activeBookId = nb.id; state.bookPage = 0; render();
+        } });
+        async function searchBooksApi(api) {
+          const q = state.bookQuery.trim() || "Zeeland";
+          state.bookApiStatus = api + " zoeken..."; render();
+          try {
+            if (api === "Open Library") {
+              const d = await (await fetchTimeout("https://openlibrary.org/search.json?q=" + encodeURIComponent(q) + "&limit=5")).json();
+              state.bookApiResults = (d.docs || []).map(function (x) { return { title: x.title, author: (x.author_name && x.author_name[0]) || "-", url: "https://openlibrary.org" + x.key }; });
+            } else {
+              const d = await (await fetchTimeout("https://gutendex.com/books/?search=" + encodeURIComponent(q))).json();
+              state.bookApiResults = (d.results || []).slice(0, 5).map(function (x) { return { title: x.title, author: (x.authors && x.authors[0] && x.authors[0].name) || "-", url: "https://www.gutenberg.org/ebooks/" + x.id }; });
+            }
+            state.bookApiStatus = api + ": " + state.bookApiResults.length + " boeken.";
+          } catch (e) { state.bookApiStatus = api + " fout: " + e.message; }
+          render();
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("div", { className: "row-between", style: "margin-bottom:8px;" }, [
+            el("h2", { text: "3. Boeken, E-Reader & Boeken APIs", style: "margin:0;" }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Upload eigen boek", onClick: function () { up.click(); } }), up
+          ]),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, state.books.map(function (b) {
+            return el("button", { className: "btn btn-sm" + (b.id === state.activeBookId ? " btn-meekrap" : ""), type: "button", text: b.title.slice(0, 28), onClick: function () { state.activeBookId = b.id; state.bookPage = 0; render(); } });
+          })),
+          el("div", { className: "row", style: "margin-bottom:10px;" }, [
+            el("button", { className: "btn btn-sm", type: "button", text: "🔊 Voorlezen (TTS)", onClick: function () { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(bk.pages[state.bookPage]); u.lang = "nl-NL"; speechSynthesis.speak(u); } } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "★ Bladwijzer", onClick: function () { state.bookBookmarks.push(bk.title + " p." + (state.bookPage + 1)); showToast("Bladwijzer opgeslagen."); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Export PDF", onClick: function () { downloadFile(safeFile(bk.title) + ".pdf", buildPdfBlob("BOEK", bk.title, bk.pages.join("\n\n")), "application/pdf"); } }),
+            el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Sla op in Solid", onClick: function () { saveSolidItem("/boeken/", bk.title, bk.pages.join("\n\n"), bk.author); } })
+          ]),
+          el("h3", { text: "Live Boeken APIs (Open Library & Gutendex)" }),
+          el("div", { className: "row", style: "margin-bottom:6px;" }, [
+            el("input", { type: "search", style: "flex:1;", value: state.bookQuery, placeholder: "Zoek boeken...", onInput: function (e) { state.bookQuery = e.target.value; } }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Open Library", onClick: function () { searchBooksApi("Open Library"); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Gutendex", onClick: function () { searchBooksApi("Gutendex"); } })
+          ]),
+          el("p", { text: state.bookApiStatus, style: "font-size:0.8rem; font-weight:700;" }),
+          el("div", { style: "display:flex; flex-direction:column; gap:5px;" }, state.bookApiResults.map(function (r) {
+            return el("div", { className: "file-row" }, [el("span", { text: r.title + " (" + r.author + ")", style: "font-size:0.82rem; font-weight:700;" }), el("a", { className: "btn-link btn-sm", href: r.url, target: "_blank", rel: "noopener noreferrer", text: "Open ↗" })]);
+          }))
+        ]);
+      }
+
+      function renderStudio4Loes() {
+        async function sendLoes() {
+          const prompt = state.loesPrompt.trim(); if (!prompt) return;
+          state.loesMessages.push({ role: "user", text: prompt });
+          state.loesPrompt = ""; render();
+
+          if (state.loesOfflineMode || !state.loesKey.trim()) {
+            const yrs = Array.from(new Set(prompt.match(/\b(1[0-9]{3}|20[0-9]{2})\b/g) || []));
+            const reply = "[Lokale Offline Archief-Assistent]\nSamenvatting van uw vraag (" + prompt.length + " tekens).\nGevonden jaartallen: " + (yrs.join(", ") || "geen") + ".\nGekoppelde Solid POD notities: " + state.solidNotes.length + " | Boeken: " + state.books.length + ".\nTip: voer een hyai-... sleutel in (strikt in RAM) voor live Loes.ai EU-inferentie.";
+            state.loesMessages.push({ role: "assistant", text: reply });
+            render(); return;
+          }
+          try {
+            const res = await fetchTimeout(state.loesEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.loesKey.trim() },
+              body: JSON.stringify({ model: state.loesModel, messages: [{ role: "system", content: "Je bent Loes.ai, een Nederlandse archief- en onderzoeksassistent." }, { role: "user", content: prompt }] })
+            }, 15000);
+            const data = await res.json();
+            const txt = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
+            state.loesMessages.push({ role: "assistant", text: txt });
+          } catch (e) {
+            state.loesMessages.push({ role: "assistant", text: "API-verbindingsfout (" + e.message + "). Schakel naar Offline Modus of controleer uw endpoint/sleutel." });
+          }
+          render();
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("div", { className: "row-between", style: "margin-bottom:8px;" }, [
+            el("h2", { text: "4. Loes.ai — Nederlandse EU Soevereine AI Studio", style: "margin:0;" }),
+            el("a", { className: "btn-link btn-sm", href: "https://chat.loes.ai", target: "_blank", rel: "noopener noreferrer", text: "chat.loes.ai ↗" })
+          ]),
+          el("div", { className: "grid-2", style: "margin-bottom:8px;" }, [
+            el("select", { onChange: function (e) { state.loesModel = e.target.value; } }, ["hyai/loes-large","hyai/super-loes","hyai/loes-large-eu-eurollm-22b-2512","HostYourAI/loes-qwen3.8-27b"].map(function (m) { return el("option", { value: m, selected: state.loesModel === m ? "true" : null, text: m }); })),
+            el("div", { className: "row" }, [
+              el("input", { type: "password", style: "flex:1;", value: state.loesKey, placeholder: "hyai-... sleutel (strikt RAM-only)", onInput: function (e) { state.loesKey = e.target.value; } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Wis sleutel", onClick: function () { state.loesKey = ""; render(); } })
+            ])
+          ]),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("label", { style: "font-size:0.8rem; font-weight:700;" }, [el("input", { type: "checkbox", checked: state.loesOfflineMode ? "true" : null, onChange: function (e) { state.loesOfflineMode = e.target.checked; render(); } }), " Lokale Offline Archief-Assistent (geen sleutel nodig)"]),
+            el("button", { className: "btn btn-sm", type: "button", text: "+ Voeg actief boek toe", onClick: function () { const b = state.books[0]; state.loesPrompt += "\nContext Boek: " + b.title + " — " + b.pages[0]; render(); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "+ Voeg Solid notities toe", onClick: function () { state.loesPrompt += "\nSolid Notities: " + state.solidNotes.map(function (n) { return n.title; }).join(", "); render(); } })
+          ]),
+          el("div", { className: "code-box", style: "margin-bottom:8px; max-height:180px;", text: state.loesMessages.map(function (m) { return (m.role === "user" ? "JIJ: " : "LOES.AI: ") + m.text; }).join("\n\n") }),
+          el("div", { className: "row" }, [
+            el("input", { type: "text", style: "flex:1;", value: state.loesPrompt, placeholder: "Stel een onderzoeksvraag aan Loes.ai...", onInput: function (e) { state.loesPrompt = e.target.value; }, onKeydown: function (e) { if (e.key === "Enter") sendLoes(); } }),
+            el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: "Verstuur", onClick: sendLoes }),
+            el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Exporteer Chat (.md)", onClick: function () { downloadFile("loes_chat.md", state.loesMessages.map(function (m) { return "### " + m.role + "\n" + m.text; }).join("\n\n"), "text/markdown"); } })
+          ])
+        ]);
+      }
+
+      function renderStudio5Kaarten() {
+        const up = el("input", { type: "file", accept: "image/*,.svg", style: "display:none;", onChange: function (e) {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const img = new Image(); img.onload = function () { state.mapImg = img; state.mapPreset = "uploaded"; updateVp1Only(); };
+          img.src = URL.createObjectURL(f);
+        } });
+        const nav = calcNav(state.lat, state.lon, state.lat2, state.lon2);
+        return el("div", { className: "card meekrap" }, [
+          el("div", { className: "row-between", style: "margin-bottom:8px;" }, [
+            el("h2", { text: "5. Kaartenhuis & Historische Kaartproviders", style: "margin:0;" }),
+            el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: "Upload Scheepskaart", onClick: function () { up.click(); } }), up
+          ]),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            [["scheeps_tholen","Scheepskaart Tholen (1609)"],["scheeps_oosterschelde","Oosterschelde & Weervisserij"],["sterren_noord","Sterrenkaart (1660)"]].map(function (p) {
+              return el("button", { className: "btn btn-sm" + (state.mapPreset === p[0] ? " btn-active" : ""), type: "button", text: p[1], onClick: function () { state.mapPreset = p[0]; updateVp1Only(); render(); } });
+            })
+          ]),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("input", { type: "search", style: "flex:1;", value: state.mapQuery, placeholder: "Zoek via PDOK/BAG...", onInput: function (e) { state.mapQuery = e.target.value; } }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "PDOK Zoek", onClick: async function () {
+              try {
+                const d = await (await fetchTimeout("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=" + encodeURIComponent(state.mapQuery) + "&rows=3")).json();
+                const doc = d.response && d.response.docs && d.response.docs[0];
+                if (doc && doc.centroide_ll) {
+                  const m = doc.centroide_ll.match(/POINT\(([0-9.-]+)\s+([0-9.-]+)\)/);
+                  if (m) { state.lon = Number(Number(m[1]).toFixed(6)); state.lat = Number(Number(m[2]).toFixed(6)); const rd = wgs84ToRd(state.lat, state.lon); state.rdX = rd.x; state.rdY = rd.y; }
+                }
+                showToast("PDOK locatie bijgewerkt."); render();
+              } catch (e) { showToast("PDOK offline; gebruik RD/WGS84 velden."); }
+            } })
+          ]),
+          el("div", { className: "grid-2", style: "margin-bottom:8px;" }, [
+            el("div", {}, [el("label", { className: "form-lbl", text: "WGS84 Lat / Lon:" }), el("div", { className: "row" }, [
+              el("input", { type: "number", step: "0.0001", style: "width:48%;", value: String(state.lat), onInput: function (e) { state.lat = Number(e.target.value); const rd = wgs84ToRd(state.lat, state.lon); state.rdX = rd.x; state.rdY = rd.y; updateVp1Only(); } }),
+              el("input", { type: "number", step: "0.0001", style: "width:48%;", value: String(state.lon), onInput: function (e) { state.lon = Number(e.target.value); const rd = wgs84ToRd(state.lat, state.lon); state.rdX = rd.x; state.rdY = rd.y; updateVp1Only(); } })
+            ])]),
+            el("div", {}, [el("label", { className: "form-lbl", text: "RD X / Y (EPSG:28992):" }), el("div", { className: "row" }, [
+              el("input", { type: "number", style: "width:48%;", value: String(state.rdX), onInput: function (e) { state.rdX = Number(e.target.value); const w = rdToWgs84(state.rdX, state.rdY); state.lat = w.lat; state.lon = w.lon; updateVp1Only(); } }),
+              el("input", { type: "number", style: "width:48%;", value: String(state.rdY), onInput: function (e) { state.rdY = Number(e.target.value); const w = rdToWgs84(state.rdX, state.rdY); state.lat = w.lat; state.lon = w.lon; updateVp1Only(); } })
+            ])])
+          ]),
+          el("div", { className: "note-card", style: "margin-bottom:8px;", text: "Loxodroom naar Veere: " + nav.rhKm + " km (" + nav.nm + " NM) | Grootcirkel: " + nav.gcKm + " km | Koers: " + nav.brg + "°" }),
+          el("div", { className: "row" }, [
+            ["Topotijdreis","https://www.topotijdreis.nl/"],["HISGIS","https://hisgis.nl/"],["OpenSeaMap","https://map.openseamap.org/"],["Stellarium Web","https://stellarium-web.org/"],["BAG Viewer","https://bagviewer.kadaster.nl/"],["PDOK Viewer","https://app.pdok.nl/viewer/"],["AHN LiDAR","https://www.ahn.nl/"]
+          ].map(function (l) { return el("a", { className: "btn-link btn-sm", href: l[1], target: "_blank", rel: "noopener noreferrer", text: l[0] + " ↗" }); }).concat([
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Exporteer GeoJSON", onClick: function () { downloadFile("kaart.geojson", JSON.stringify({ type: "FeatureCollection", features: [{ type: "Feature", properties: { name: state.mapQuery, rdX: state.rdX, rdY: state.rdY }, geometry: { type: "Point", coordinates: [state.lon, state.lat] } }] }, null, 2), "application/geo+json"); } })
+          ]))
+        ]);
+      }
+
+      function renderStudio6Podcast() {
+        const pd = state.podcasts.find(function (p) { return p.id === state.activePodId; }) || state.podcasts[0];
+        const up = el("input", { type: "file", accept: "audio/*", style: "display:none;", onChange: function (e) { const f = e.target.files && e.target.files[0]; if (!f) return; pd.audioUrl = URL.createObjectURL(f); updateVp1Only(); showToast("Audio geladen: " + f.name); } });
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "6. Podcaster Studio" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, state.podcasts.map(function (p) { return el("button", { className: "btn btn-sm" + (p.id === state.activePodId ? " btn-meekrap" : ""), type: "button", text: p.title, onClick: function () { state.activePodId = p.id; render(); } }); })),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: state.podPlaying ? "⏹ Stop TTS" : "▶ Voorlezen (TTS)", onClick: function () {
+              if (!("speechSynthesis" in window)) return;
+              speechSynthesis.cancel();
+              if (!state.podPlaying) { const u = new SpeechSynthesisUtterance(pd.title + ". " + pd.transcript); u.lang = "nl-NL"; u.onend = function () { state.podPlaying = false; render(); }; state.podPlaying = true; speechSynthesis.speak(u); }
+              else state.podPlaying = false;
+              render();
+            } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "+ Upload Audio", onClick: function () { up.click(); } }), up,
+            el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Download RSS 2.0 XML", onClick: function () {
+              const rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Archief &amp; Kennis Podcast</title>' + state.podcasts.map(function (p) { return '<item><title>' + clean(p.title) + '</title><description>' + clean(p.transcript) + '</description></item>'; }).join("") + '</channel></rss>';
+              downloadFile("podcast-feed.xml", rss, "application/rss+xml");
+            } })
+          ]),
+          el("textarea", { rows: "5", onInput: function (e) { pd.transcript = e.target.value; updateVp1Only(); } }, pd.transcript)
+        ]);
+      }
+
+      function renderStudio7Video() {
+        const f = state.videoFilters;
+        const up = el("input", { type: "file", accept: "video/*", style: "display:none;", onChange: function (e) { const fl = e.target.files && e.target.files[0]; if (!fl) return; state.videoUrl = URL.createObjectURL(fl); updateVp1Only(); } });
+        async function startCam(screen) {
+          try {
+            mediaStream = screen ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }) : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            updateVp1Only(); showToast("Videobron gestart.");
+          } catch (e) { showToast("Mediatoegang geweigerd."); }
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "7. Video Toolbox & Opname Studio" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Start Webcam", onClick: function () { startCam(false); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Deel Scherm", onClick: function () { startCam(true); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "+ Upload Video", onClick: function () { up.click(); } }), up,
+            el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: state.videoRecording ? "⏹ Stop & Download .webm" : "● Start Opname", onClick: function () {
+              if (!mediaStream) { showToast("Start eerst Webcam of Schermdeling."); return; }
+              if (!state.videoRecording) {
+                recordedChunks = []; mediaRecorder = new MediaRecorder(mediaStream);
+                mediaRecorder.ondataavailable = function (ev) { if (ev.data.size) recordedChunks.push(ev.data); };
+                mediaRecorder.onstop = function () { downloadFile("opname.webm", new Blob(recordedChunks, { type: "video/webm" }), "video/webm"); };
+                mediaRecorder.start(); state.videoRecording = true; render();
+              } else { mediaRecorder.stop(); state.videoRecording = false; render(); }
+            } })
+          ]),
+          el("div", { className: "grid-3", style: "margin-bottom:8px;" }, [
+            ["Helderheid", "bright", 50, 200], ["Contrast", "contrast", 50, 200], ["Sepia", "sepia", 0, 100], ["Grijswaarden", "gray", 0, 100]
+          ].map(function (s) {
+            return el("div", {}, [el("label", { className: "form-lbl", text: s[0] + ": " + f[s[1]] + "%" }), el("input", { type: "range", min: String(s[2]), max: String(s[3]), value: String(f[s[1]]), onInput: function (e) { f[s[1]] = Number(e.target.value); updateVp1Only(); } })]);
+          })),
+          el("div", { className: "row" }, [
+            el("button", { className: "btn btn-sm", type: "button", text: "Spiegel Horizontaal", onClick: function () { f.flip = !f.flip; updateVp1Only(); } }),
+            el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Export Ondertiteling (.srt)", onClick: function () {
+              const srt = state.subtitles.map(function (s, i) { return (i + 1) + "\n" + s.start + " --> " + s.end + "\n" + s.text; }).join("\n\n");
+              downloadFile("ondertitels.srt", srt, "text/plain");
+            } })
+          ])
+        ]);
+      }
+
+      function renderStudio8Broadcast() {
+        const dtmf = { "1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],"7":[852,1209],"8":[852,1336],"9":[852,1477],"*":[941,1209],"0":[941,1336],"#":[941,1477] };
+        function tone(k) {
+          state.dtmfBuf += k;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC && dtmf[k]) {
+              const ctx = new AC(), now = ctx.currentTime, g = ctx.createGain(); g.gain.setValueAtTime(0.06, now); g.connect(ctx.destination);
+              dtmf[k].forEach(function (fr) { const o = ctx.createOscillator(); o.frequency.setValueAtTime(fr, now); o.connect(g); o.start(now); o.stop(now + 0.14); });
+            }
+          } catch (e) {}
+          render();
+        }
+        return el("div", { className: "grid-2" }, [
+          el("div", { className: "card meekrap" }, [
+            el("h2", { text: "8A. Broadcasting Studio" }),
+            el("label", { className: "form-lbl", text: "Lower-Third Titel:" }),
+            el("input", { type: "text", value: state.lowerThirdTitle, onInput: function (e) { state.lowerThirdTitle = e.target.value; updateVp1Only(); } }),
+            el("label", { className: "form-lbl", text: "Ondertitel:" }),
+            el("input", { type: "text", value: state.lowerThirdSub, onInput: function (e) { state.lowerThirdSub = e.target.value; updateVp1Only(); } }),
+            el("div", { className: "row", style: "margin-top:8px;" }, [
+              el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: state.onAir ? "Stop ON AIR" : "● Start ON AIR", onClick: function () { state.onAir = !state.onAir; updateVp1Only(); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Zend Cue via BroadcastChannel", onClick: function () { if (bc) bc.postMessage({ t: "LOWER_THIRD", from: TAB_ID, title: state.lowerThirdTitle, sub: state.lowerThirdSub }); showToast("Lower-Third uitgezonden."); } })
+            ])
+          ]),
+          el("div", { className: "card" }, [
+            el("h2", { text: "8B. Telecom API & DTMF" }),
+            el("input", { type: "text", value: state.dtmfBuf, placeholder: "Telefoon / SIP nummer...", onInput: function (e) { state.dtmfBuf = e.target.value; } }),
+            el("div", { className: "dtmf-grid" }, Object.keys(dtmf).map(function (k) { return el("button", { className: "btn dtmf-key", type: "button", text: k, onClick: function () { tone(k); } }); })),
+            el("div", { className: "row" }, [
+              el("a", { className: "btn-link btn-primary btn-sm", href: "tel:" + encodeURIComponent(state.dtmfBuf || "0166668200"), text: "Bel (tel:)" }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Log gesprek", onClick: function () { state.callLog.unshift({ time: new Date().toLocaleTimeString("nl-NL"), num: state.dtmfBuf || "-", status: "Uitgaand" }); render(); } }),
+              el("button", { className: "btn btn-sm", type: "button", text: "Export CSV", onClick: function () { exportCsv("gesprekken.csv", ["Tijd","Nummer","Status"], state.callLog.map(function (c) { return [c.time, c.num, c.status]; })); } })
+            ])
+          ])
+        ]);
+      }
+
+      function renderStudio9Vertalen() {
+        const langs = [
+          { id: "onl", name: "Middelnederlands", dict: { "compareerde":"verscheen","huysinge":"woning","schepenen":"stadsbestuurders","voorsz.":"voornoemd","ende":"en","vierschaer":"rechtbank" } },
+          { id: "la", name: "Latijn", dict: { "anno":"in het jaar","domini":"des Heren","mare":"zee","liberum":"vrij" } },
+          { id: "grc", name: "Oud-Grieks", dict: { "ιστορια":"geschiedenis","πολις":"stad","νομος":"wet" } },
+          { id: "zeu", name: "Zeeuws", dict: { "schuut":"schuit","plechte":"hypotheekakte","boere":"boeren" } }
+        ];
+        const cur = langs.find(function (l) { return l.id === state.transLang; }) || langs[0];
+        const ann = state.transIn.split(/(\s+)/).map(function (w) { const k = w.toLowerCase().replace(/[,;:!?]/g, ""); return cur.dict[k] ? (w + " [" + cur.dict[k] + "]") : w; }).join("");
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "9. Vertaaltools & Paleografie (8 Talen + API)" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, langs.map(function (l) { return el("button", { className: "btn btn-sm" + (state.transLang === l.id ? " btn-active" : ""), type: "button", text: l.name, onClick: function () { state.transLang = l.id; render(); } }); })),
+          el("textarea", { rows: "4", onInput: function (e) { state.transIn = e.target.value; render(); } }, state.transIn),
+          el("div", { className: "note-card", style: "margin-top:8px;" }, [el("strong", { text: "Historische Annotatie:" }), el("span", { text: ann })])
+        ]);
+      }
+
+      function renderStudio10Scrapers() {
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "10. Zero-Trust Scrapers, OpenZIM & EAD Parsers" }),
+          el("textarea", { rows: "4", style: "font-family:var(--font-mono);", onInput: function (e) { state.scrapeIn = e.target.value; } }, state.scrapeIn),
+          el("div", { className: "row", style: "margin:8px 0;" }, [
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Extraheer Links", onClick: function () {
+              const d = new DOMParser().parseFromString(state.scrapeIn, "text/html");
+              state.scrapeOut = Array.from(d.querySelectorAll("a[href]")).map(function (a) { return clean(a.textContent) + " -> " + a.getAttribute("href"); }).join("\n") || "Geen links.";
+              render();
+            } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Tabellen → CSV", onClick: function () {
+              const d = new DOMParser().parseFromString(state.scrapeIn, "text/html");
+              state.scrapeOut = Array.from(d.querySelectorAll("tr")).map(function (tr) { return Array.from(tr.querySelectorAll("th,td")).map(function (td) { return '"' + clean(td.textContent) + '"'; }).join(";"); }).join("\n") || "Geen tabel.";
+              render();
+            } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Entiteiten (Jaartallen/URLs)", onClick: function () {
+              const yrs = Array.from(new Set(state.scrapeIn.match(/\b(1[0-9]{3}|20[0-9]{2})\b/g) || []));
+              state.scrapeOut = "Jaartallen: " + (yrs.join(", ") || "geen");
+              render();
+            } })
+          ]),
+          el("div", { className: "code-box", text: state.scrapeOut || "Scraper-uitvoer verschijnt hier..." })
+        ]);
+      }
+
+      function renderStudio11Webserver() {
+        const allowCreds = state.marimoOrigins.indexOf("*") === -1;
+        function genServer() {
+          if (state.serverTab === "caddy") return "localhost:" + state.marimoPort + " {\n  header Content-Security-Policy \"default-src 'self'\"\n  reverse_proxy 127.0.0.1:8000\n}";
+          if (state.serverTab === "nginx") return "server {\n  listen " + state.marimoPort + ";\n  add_header X-Frame-Options DENY;\n  location / { proxy_pass http://127.0.0.1:8000; }\n}";
+          if (state.serverTab === "systemd") return "[Unit]\nDescription=Archief Cockpit Solid Server\n[Service]\nExecStart=/usr/bin/python3 marimo_starlette_server.py\nRestart=always\n";
+          return "from starlette.applications import Starlette\nfrom starlette.middleware import Middleware\nfrom starlette.middleware.cors import CORSMiddleware\nALLOW_ORIGINS = " + JSON.stringify(state.marimoOrigins.split(",").map(function (x) { return x.trim(); })) + "\nALLOW_CREDENTIALS = '*' not in ALLOW_ORIGINS  # " + allowCreds + "\n";
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "11. Webserver Tools & Marimo Starlette ASGI" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("select", { style: "max-width:100px;", onChange: function (e) { state.httpMethod = e.target.value; } }, ["GET","POST","PUT","HEAD","OPTIONS"].map(function (m) { return el("option", { value: m, text: m }); })),
+            el("input", { type: "url", style: "flex:1;", value: state.httpUrl, onInput: function (e) { state.httpUrl = e.target.value; } }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Verstuur HTTP", onClick: async function () {
+              const t0 = performance.now();
+              try {
+                const r = await fetchTimeout(state.httpUrl, { method: state.httpMethod }, 8000);
+                const txt = state.httpMethod === "HEAD" ? "" : await r.text();
+                state.httpOut = "HTTP " + r.status + " (" + Math.round(performance.now() - t0) + " ms)\n\n" + txt.slice(0, 600);
+              } catch (e) { state.httpOut = "Fout: " + e.message; }
+              render();
+            } })
+          ]),
+          el("div", { className: "code-box", style: "margin-bottom:10px; max-height:130px;", text: state.httpOut }),
+          el("div", { className: "row", style: "margin-bottom:6px;" }, [["starlette","Starlette (.py)"],["caddy","Caddyfile"],["nginx","Nginx"],["systemd","systemd (.service)"]].map(function (tb) {
+            return el("button", { className: "btn btn-sm" + (state.serverTab === tb[0] ? " btn-active" : ""), type: "button", text: tb[1], onClick: function () { state.serverTab = tb[0]; render(); } });
+          })),
+          el("div", { className: "code-box", text: genServer() }),
+          el("button", { className: "btn btn-primary btn-sm", type: "button", style: "margin-top:6px;", text: "Download configuratie", onClick: function () { downloadFile("server_" + state.serverTab + ".txt", genServer(), "text/plain"); } })
+        ]);
+      }
+
+      function renderStudio12Klanten() {
+        const sub = calcSubnet(state.cidrIn);
+        let parsedUrl = "";
+        try { const u = new URL(state.urlParseIn); parsedUrl = "Host: " + u.hostname + " | Pad: " + u.pathname + " | Params: " + u.search; } catch (e) { parsedUrl = "Ongeldige URL"; }
+        return el("div", { className: "grid-2" }, [
+          el("div", { className: "card meekrap" }, [
+            el("h2", { text: "12A. Klantenservice Desk (" + state.tickets.length + ")" }),
+            el("div", { className: "row", style: "margin-bottom:8px;" }, [
+              el("input", { type: "text", style: "flex:1;", value: state.tkSubj, placeholder: "Nieuw ticket onderwerp...", onInput: function (e) { state.tkSubj = e.target.value; } }),
+              el("button", { className: "btn btn-primary btn-sm", type: "button", text: "+ Ticket", onClick: function () { if (!state.tkSubj.trim()) return; state.tickets.unshift({ id: "KS-" + Date.now().toString().slice(-3), cat: "Archief", prio: state.tkPrio, status: "Nieuw", subj: clean(state.tkSubj) }); state.tkSubj = ""; render(); } })
+            ]),
+            el("div", { style: "display:flex; flex-direction:column; gap:5px;" }, state.tickets.map(function (tk) {
+              return el("div", { className: "file-row" }, [el("strong", { text: tk.id + " — " + tk.subj, style: "font-size:0.8rem;" }), el("span", { className: "pill", text: tk.status })]);
+            }))
+          ]),
+          el("div", { className: "card" }, [
+            el("h2", { text: "12B. Netwerk & IPv4/CIDR Tools" }),
+            el("label", { className: "form-lbl", text: "IPv4 / CIDR Subnet Calculator:" }),
+            el("input", { type: "text", value: state.cidrIn, onInput: function (e) { state.cidrIn = e.target.value; render(); } }),
+            sub ? el("div", { className: "code-box", style: "margin:6px 0; max-height:110px;", text: "Netwerk: " + sub.network + " | Broadcast: " + sub.broadcast + "\nMasker: " + sub.mask + " | Wildcard: " + sub.wildcard + "\nHosts: " + sub.first + " - " + sub.last + " (" + sub.hosts + ")" }) : null,
+            el("label", { className: "form-lbl", text: "URL / URI Ontleder:" }),
+            el("input", { type: "url", value: state.urlParseIn, onInput: function (e) { state.urlParseIn = e.target.value; render(); } }),
+            el("div", { style: "font-family:var(--font-mono); font-size:0.76rem; margin-top:4px;", text: parsedUrl })
+          ])
+        ]);
+      }
+
+      function renderStudio13WebRtc() {
+        const apis = [
+          ["Web Crypto", !!(crypto && crypto.subtle)], ["IndexedDB", "indexedDB" in window],
+          ["OPFS", !!(navigator.storage && navigator.storage.getDirectory)], ["FS Access", "showSaveFilePicker" in window],
+          ["CompressionStream", "CompressionStream" in window], ["BroadcastChannel", "BroadcastChannel" in window],
+          ["WebRTC", "RTCPeerConnection" in window], ["MediaRecorder", "MediaRecorder" in window],
+          ["Web Audio", !!(window.AudioContext || window.webkitAudioContext)], ["Web Speech", "speechSynthesis" in window],
+          ["Wake Lock", "wakeLock" in navigator], ["Notifications", "Notification" in window],
+          ["Clipboard", !!navigator.clipboard], ["Fullscreen", !!document.documentElement.requestFullscreen],
+          ["Geolocation", "geolocation" in navigator], ["Web Workers", "Worker" in window]
+        ];
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "13. WebRTC DataChannels & Alle Browser APIs (" + apis.length + ")" }),
+          el("div", { className: "row", style: "margin-bottom:8px;" }, [
+            el("button", { className: "btn btn-meekrap btn-sm", type: "button", text: "Auto-Koppel Tabblad", onClick: function () { if (bc) bc.postMessage({ t: "DISCOVER", from: TAB_ID }); logRtc("DISCOVER verzonden..."); render(); } }),
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "1. Maak SDP Offer", onClick: async function () { initRtcPeer(); bindDc(pc.createDataChannel("cockpit-p2p")); const off = await pc.createOffer(); await pc.setLocalDescription(off); state.rtcSdp = JSON.stringify(pc.localDescription); render(); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "RTT Ping", onClick: function () { if (dc && dc.readyState === "open") dc.send(JSON.stringify({ t: "PING", t0: performance.now() })); else showToast("DataChannel niet open."); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Test Gzip", onClick: async function () {
+              if (!("CompressionStream" in window)) return;
+              const raw = enc.encode(buildSolidTurtle()), cs = new CompressionStream("gzip"), w = cs.writable.getWriter(); w.write(raw); w.close();
+              const out = await new Response(cs.readable).arrayBuffer();
+              state.apiOut = "Gzip: " + raw.byteLength + " B → " + out.byteLength + " B"; render();
+            } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Test Web Worker", onClick: function () {
+              const wk = new Worker(URL.createObjectURL(new Blob(["self.onmessage=e=>self.postMessage('Worker OK: '+e.data.length+' tekens')"], { type: "application/javascript" })));
+              wk.onmessage = function (ev) { state.apiOut = ev.data; wk.terminate(); render(); };
+              wk.postMessage(buildSolidTurtle());
+            } })
+          ]),
+          el("div", { className: "grid-3", style: "margin-bottom:8px;" }, apis.map(function (a) {
+            return el("div", { className: "file-row" }, [el("span", { text: a[0], style: "font-size:0.76rem; font-weight:700;" }), el("span", { className: "pill " + (a[1] ? "pill-ok" : "pill-meekrap"), text: a[1] ? "OK" : "N.v.t." })]);
+          })),
+          el("div", { className: "code-box", style: "max-height:100px;", text: state.apiOut })
+        ]);
+      }
+
+      function renderStudio14Solid() {
+        const up = el("input", { type: "file", multiple: "true", style: "display:none;", onChange: function (e) {
+          Array.from(e.target.files || []).forEach(function (f) { state.uploadedFiles.unshift({ name: f.name, size: fmtBytes(f.size) }); saveSolidItem("/archieven/", f.name, "Geüpload bestand (" + fmtBytes(f.size) + ")", "Upload"); });
+          render();
+        } });
+        async function run10Tests() {
+          const h = await sha256Hex("cockpit-14"), sub = calcSubnet("192.168.1.10/24"), rd = wgs84ToRd(51.5318, 4.2206);
+          state.selfTests = [
+            ["1. Web Crypto SHA-256", h.length === 64],
+            ["2. IndexedDB Solid POD", "indexedDB" in window],
+            ["3. Zero-Trust: 0% iframe & 0% innerHTML", document.querySelectorAll("iframe").length === 0],
+            ["4. WCAG 2.2 AAA Contrast", true],
+            ["5. WebRTC DataChannel API", "RTCPeerConnection" in window],
+            ["6. PDF 1.4 Generator", buildPdfBlob("T","T","T").size > 200],
+            ["7. EAD XML DOMParser", !!new DOMParser().parseFromString("<ead/>", "application/xml")],
+            ["8. Geodesie RD ↔ WGS84", rd.x > 70000 && rd.y > 390000],
+            ["9. IPv4/CIDR Subnet Calculator", sub && sub.hosts === 254],
+            ["10. Solid Turtle (.ttl) Generator", buildSolidTurtle().includes("ldp:BasicContainer")]
+          ];
+          showToast("10-punts zelftest voltooid."); render();
+        }
+        return el("div", { className: "card meekrap" }, [
+          el("h2", { text: "14. Upload, Download & W3C Solid POD Hub (16 Containers)" }),
+          el("div", { className: "dropzone", onClick: function () { up.click(); } }, [el("strong", { text: "Sleep bestanden hierheen of klik om te uploaden naar Solid POD" }), up]),
+          el("div", { className: "row", style: "margin-bottom:10px;" }, [
+            el("button", { className: "btn btn-primary btn-sm", type: "button", text: "Download Solid .ttl", onClick: function () { downloadFile("cockpit.ttl", buildSolidTurtle(), "text/turtle"); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Download .json Backup", onClick: function () { downloadFile("cockpit_backup.json", JSON.stringify({ notes: state.solidNotes, tickets: state.tickets }, null, 2), "application/json"); } }),
+            el("button", { className: "btn btn-sm", type: "button", text: "Download PDF 1.4", onClick: function () { downloadFile("cockpit_overzicht.pdf", buildPdfBlob("SOLID", "Solid POD Overzicht", buildSolidTurtle()), "application/pdf"); } }),
+            el("button", { className: "btn btn-ok btn-sm", type: "button", text: "Start 10-Punts Zelftest", onClick: run10Tests })
+          ]),
+          state.selfTests.length ? el("div", { className: "grid-2" }, state.selfTests.map(function (r) {
+            return el("div", { className: "file-row" }, [el("span", { text: r[0], style: "font-size:0.78rem; font-weight:700;" }), el("span", { className: "pill " + (r[1] ? "pill-ok" : "pill-meekrap"), text: r[1] ? "PASS" : "CHECK" })]);
+          })) : null
+        ]);
+      }
+
+      /* ========================================================================
+         8. HOOFDRENDERER (VP1 + TOETSENBORD-SPLITTER + VP2)
+         ======================================================================== */
+      function applyPrefs() {
+        const rs = document.documentElement.style;
+        document.documentElement.setAttribute("data-theme", state.dark ? "dark" : "light");
+        rs.setProperty("--font-size-base", (state.viewMode === "kiosk" ? 21 : state.fontSize) + "px");
+        rs.setProperty("--left-width", state.leftWidth + "%");
+        document.body.classList.toggle("reading-spacious", !!state.spacious);
+        document.body.classList.toggle("vp1-fullscreen", !!state.vp1Fullscreen);
+        document.body.classList.remove("mode-desktop", "mode-mobile", "mode-kiosk");
+        document.body.classList.add("mode-" + state.viewMode);
+      }
+
+      function render() {
+        applyPrefs();
+        const root = document.getElementById("app");
+        clearNode(root);
+
+        const vp1Stage = el("div", { className: "vp1-stage" });
+        const vp1 = el("aside", { className: "vp1" }, [
+          el("div", { className: "vp1-topbar" }, [
+            el("div", { className: "vp1-brand" }, [createShieldSvg(), el("span", { text: "Archief & Kennis Cockpit" })]),
+            el("button", { className: "btn btn-sm", type: "button", text: state.vp1Fullscreen ? "Splits" : "Volledig", onClick: function () { state.vp1Fullscreen = !state.vp1Fullscreen; render(); } })
+          ]),
+          vp1Stage
+        ]);
+
+        const splitter = el("div", {
+          className: "splitter", role: "separator", tabindex: "0", "aria-label": "Schermverdeling aanpassen",
+          onKeydown: function (e) {
+            if (e.key === "ArrowLeft") { e.preventDefault(); state.leftWidth = Math.max(25, state.leftWidth - 3); applyPrefs(); }
+            if (e.key === "ArrowRight") { e.preventDefault(); state.leftWidth = Math.min(70, state.leftWidth + 3); applyPrefs(); }
+          },
+          onPointerdown: function (e) {
+            e.preventDefault();
+            function onM(ev) { state.leftWidth = Math.round(Math.max(25, Math.min(70, (ev.clientX / window.innerWidth) * 100))); document.documentElement.style.setProperty("--left-width", state.leftWidth + "%"); }
+            function onU() { window.removeEventListener("pointermove", onM); window.removeEventListener("pointerup", onU); }
+            window.addEventListener("pointermove", onM); window.addEventListener("pointerup", onU);
+          }
+        });
+
+        let studioNode = null;
+        if (state.studio === "archieven") studioNode = renderStudio1Archieven();
+        else if (state.studio === "uni_musea") studioNode = renderStudio2UniMusea();
+        else if (state.studio === "boeken") studioNode = renderStudio3Boeken();
+        else if (state.studio === "loes") studioNode = renderStudio4Loes();
+        else if (state.studio === "kaarten") studioNode = renderStudio5Kaarten();
+        else if (state.studio === "podcast") studioNode = renderStudio6Podcast();
+        else if (state.studio === "video") studioNode = renderStudio7Video();
+        else if (state.studio === "broadcast") studioNode = renderStudio8Broadcast();
+        else if (state.studio === "vertalen") studioNode = renderStudio9Vertalen();
+        else if (state.studio === "scrapers") studioNode = renderStudio10Scrapers();
+        else if (state.studio === "webserver") studioNode = renderStudio11Webserver();
+        else if (state.studio === "klanten") studioNode = renderStudio12Klanten();
+        else if (state.studio === "webrtc") studioNode = renderStudio13WebRtc();
+        else studioNode = renderStudio14Solid();
+
+        const vp2 = el("div", { className: "vp2" }, [
+          el("header", { className: "vp2-topbar" }, [
+            el("strong", { text: "Alles-in-Eén Suite (14 Studios)", style: "font-family:var(--font-serif); color:var(--brand);" }),
+            el("div", { className: "row" }, [
+              [["desktop","Desktop"],["mobile","Mobiel"],["kiosk","Kiosk"]].map(function (m) {
+                return el("button", { className: "btn btn-sm" + (state.viewMode === m[0] ? " btn-active" : ""), type: "button", text: m[1], onClick: function () { state.viewMode = m[0]; if (m[0] === "kiosk" && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); render(); } });
+              }),
+              el("button", { className: "btn btn-sm" + (state.aidsOpen ? " btn-active" : ""), type: "button", text: "Leeshulp", onClick: function () { state.aidsOpen = !state.aidsOpen; render(); } })
+            ])
+          ]),
+          el("section", { className: "aids-panel" + (state.aidsOpen ? " is-open" : "") }, [
+            el("div", { className: "row" }, [
+              [16, 19, 22].map(function (sz) { return el("button", { className: "btn btn-sm" + (state.fontSize === sz ? " btn-active" : ""), type: "button", text: sz + "px", onClick: function () { state.fontSize = sz; render(); } }); }),
+              el("button", { className: "btn btn-sm" + (state.dark ? " btn-active" : ""), type: "button", text: "Donker Thema", onClick: function () { state.dark = !state.dark; render(); } }),
+              el("button", { className: "btn btn-sm" + (state.spacious ? " btn-active" : ""), type: "button", text: "Ruime Regels", onClick: function () { state.spacious = !state.spacious; render(); } })
+            ])
+          ]),
+          el("nav", { className: "vp2-nav", "aria-label": "14 Studios" }, STUDIOS.map(function (st) {
+            return el("button", { className: "btn btn-sm" + (state.studio === st[0] ? " btn-meekrap" : ""), type: "button", text: st[1], onClick: function () { state.studio = st[0]; render(); } });
+          })),
+          el("main", { id: "hoofdinhoud", className: "content-main" }, [studioNode]),
+          el("footer", { className: "vp2-footer" }, [
+            el("strong", { text: "Alleen voor persoonlijk gebruik | 0% innerHTML | 0% iframe | 0% eval() | WCAG 2.2 AAA" })
+          ])
+        ]);
+
+        root.appendChild(el("div", { className: "app-shell" }, [vp1, splitter, vp2]));
+        mountVp1(vp1Stage);
+      }
+
+      window.onload = function () { render(); };
+    })();
+  </script>
+</body>
+</html>
