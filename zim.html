@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZIM Importer & Exporter</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Externe bibliotheken via CDN (met fallbacks in JS) -->
+  <script src="https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/dist/turndown.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Artikel voorvertoning typografie */
+    .article-preview h1 { font-size: 1.875rem; font-weight: 700; color: #0f172a; margin-top: 1.25rem; margin-bottom: 0.75rem; line-height: 1.25; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.4rem; }
+    .article-preview h2 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 1.25rem; margin-bottom: 0.6rem; line-height: 1.3; }
+    .article-preview h3 { font-size: 1.25rem; font-weight: 600; color: #1e293b; margin-top: 1rem; margin-bottom: 0.5rem; }
+    .article-preview h4 { font-size: 1.1rem; font-weight: 600; color: #334155; margin-top: 0.85rem; margin-bottom: 0.4rem; }
+    .article-preview h5 { font-size: 1rem; font-weight: 600; color: #475569; margin-top: 0.75rem; margin-bottom: 0.35rem; }
+    .article-preview p { margin-bottom: 0.85rem; line-height: 1.7; color: #334155; }
+    .article-preview ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.85rem; color: #334155; }
+    .article-preview ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.85rem; color: #334155; }
+    .article-preview li { margin-bottom: 0.3rem; line-height: 1.6; }
+    .article-preview a { color: #4f46e5; text-decoration: underline; text-underline-offset: 2px; }
+    .article-preview a:hover { color: #3730a3; }
+    .article-preview blockquote { border-left: 4px solid #6366f1; padding-left: 1rem; color: #475569; font-style: italic; margin: 1rem 0; background: #f8fafc; padding-top: 0.5rem; padding-bottom: 0.5rem; border-radius: 0 0.375rem 0.375rem 0; }
+    .article-preview pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin: 1rem 0; font-size: 0.875rem; line-height: 1.5; }
+    .article-preview code { background: #f1f5f9; color: #be123c; padding: 0.15rem 0.35rem; border-radius: 0.25rem; font-size: 0.875em; }
+    .article-preview pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    .article-preview table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .article-preview th, .article-preview td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+    .article-preview th { background: #f1f5f9; font-weight: 600; color: #1e293b; }
+    .article-preview img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.75rem 0; }
+    .article-preview .zim-task { list-style-type: none; margin-left: -1.25rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+
+    /* XML Syntax Highlighting */
+    .xml-tag { color: #818cf8; }
+    .xml-attr { color: #38bdf8; }
+    .xml-val { color: #a7f3d0; }
+    .xml-cdata { color: #fcd34d; }
+    .xml-decl { color: #94a3b8; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print fallback voor PDF */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: white;
+      }
+      .pdf-page-break { page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Meldingen Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Verborgen Print Container voor PDF Fallback -->
+  <div id="print-area" class="hidden print:block"></div>
+
+  <!-- Navigatiebalk / Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">ZIM Importer & Exporter</h1>
+          <p class="text-xs text-slate-500">OpenZIM (.zim) &amp; Zim Desktop Wiki (.txt) naar PDF, Markdown, XML &amp; ZIP</p>
+        </div>
+      </div>
+
+      <!-- Snelle Demo & Upload Knoppen -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-demo-zim" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          Laad voorbeeld .zim archief
+        </button>
+        <button id="btn-download-demo-zim" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition" title="Download het gegenereerde binaire voorbeeld .zim bestand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download voorbeeld .zim
+        </button>
+        <button id="btn-demo-wiki" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Laad voorbeeld Zim Wiki (.txt)
+        </button>
+        <button id="btn-toggle-upload" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Bestand openen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+    <!-- Upload & Drag-and-Drop Zone -->
+    <section id="upload-section" class="transition-all">
+      <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-white rounded-2xl p-8 sm:p-12 text-center transition cursor-pointer shadow-sm">
+        <input id="file-input" type="file" accept=".zim,.txt" multiple class="hidden" />
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-900 mb-1">Sleep uw .zim of Zim Wiki (.txt) bestanden hierheen</h2>
+        <p class="text-sm text-slate-500 mb-4 max-w-lg mx-auto">
+          Ondersteunt binaire <strong>OpenZIM (.zim)</strong> archieven (Kiwix-formaat, ongecomprimeerd &amp; Zstd) en meerdere <strong>Zim Desktop Wiki (.txt)</strong> notities tegelijk. Alles wordt 100% lokaal in uw browser verwerkt.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" id="btn-select-files" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition">
+            Bestanden kiezen
+          </button>
+          <span class="text-xs text-slate-400">of probeer een van de voorbeelden rechtsboven</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Werkruimte (zichtbaar zodra bestanden geladen zijn) -->
+    <section id="workspace-section" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Linker Zijbalk: Artikellijst & Statistieken -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]">
+        <!-- Bestandsstatistieken -->
+        <div class="p-4 border-b border-slate-200 bg-slate-50/70">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="source-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">OpenZIM</span>
+            <span id="stats-count" class="text-xs font-medium text-slate-500">0 artikelen</span>
+          </div>
+          <p id="source-filename" class="text-sm font-semibold text-slate-900 truncate" title="">bestand.zim</p>
+          <p id="source-subinfo" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+
+        <!-- Zoekveld & Selectie -->
+        <div class="p-3 border-b border-slate-200 space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="Zoek op titel of pad..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-medium select-none">
+              <input id="select-all-checkbox" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              Alles selecteren
+            </label>
+            <span id="selected-count-label" class="text-indigo-600 font-semibold">0 geselecteerd</span>
+          </div>
+        </div>
+
+        <!-- Artikelen Lijst -->
+        <div id="article-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-96 lg:max-h-none">
+          <!-- Dynamisch gevuld -->
+        </div>
+
+        <!-- Paginering voor grote ZIM bestanden -->
+        <div id="load-more-container" class="hidden p-3 border-t border-slate-200 bg-slate-50 text-center">
+          <button id="btn-load-more" class="w-full py-1.5 px-3 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition">
+            Laad meer artikelen...
+          </button>
+        </div>
+      </aside>
+
+      <!-- Rechter Hoofdgebied: Exportbalk + 4 Tabbladen -->
+      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+        <!-- Export Bedieningspaneel -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <!-- Export Modus & Opties -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label for="export-mode" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Exportmodus</label>
+                <select id="export-mode" class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="current">Huidig artikel exporteren</option>
+                  <option value="merged">Geselecteerde samenvoegen (1 bestand)</option>
+                  <option value="zip">Geselecteerde als ZIP (.zip)</option>
+                </select>
+              </div>
+
+              <div class="pt-4">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                  <input id="opt-frontmatter" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  YAML frontmatter (.md)
+                </label>
+              </div>
+            </div>
+
+            <!-- Export Knoppen -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-pdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                PDF (.pdf)
+              </button>
+              <button id="btn-export-md" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Markdown (.md)
+              </button>
+              <button id="btn-export-xml" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                XML (.xml)
+              </button>
+              <button id="btn-export-zim" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition" title="Schrijf geselecteerde of alle artikelen weg als geldig ongecomprimeerd OpenZIM (.zim) bestand">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                Exporteer als .zim
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbladen & Inhoud -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[520px]">
+          <!-- Tab Navigatie -->
+          <div class="border-b border-slate-200 bg-slate-50/70 px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
+            <nav class="flex gap-1 -mb-px" role="tablist">
+              <button data-tab="preview" class="tab-btn active px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-700 transition">
+                Voorvertoning
+              </button>
+              <button data-tab="markdown" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+                Markdown (.md)
+              </button>
+              <button data-tab="xml" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+                XML (.xml)
+              </button>
+              <button data-tab="info" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">
+                Bestandsinfo
+              </button>
+            </nav>
+
+            <!-- Huidige artikel meta-badge -->
+            <div id="active-article-meta" class="hidden sm:flex items-center gap-2 pb-2 text-xs text-slate-500">
+              <span id="active-path-badge" class="font-mono bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded"></span>
+              <span id="active-mime-badge" class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium"></span>
+            </div>
+          </div>
+
+          <!-- Tab 1: Voorvertoning -->
+          <div id="tab-preview" class="tab-panel p-6 sm:p-8 flex-1 overflow-auto">
+            <div id="preview-content" class="article-preview max-w-none">
+              <p class="text-slate-400 text-sm">Selecteer een artikel aan de linkerkant om de voorvertoning te bekijken.</p>
+            </div>
+          </div>
+
+          <!-- Tab 2: Markdown (.md) -->
+          <div id="tab-markdown" class="tab-panel hidden flex-1 flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-400">Live Markdown conversie</span>
+              <button id="btn-copy-md" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Kopieer Markdown
+              </button>
+            </div>
+            <pre id="markdown-output" class="flex-1 p-5 bg-slate-950 text-slate-200 text-sm font-mono overflow-auto whitespace-pre-wrap leading-relaxed m-0"></pre>
+          </div>
+
+          <!-- Tab 3: XML (.xml) -->
+          <div id="tab-xml" class="tab-panel hidden flex-1 flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-400">Live XML conversie (UTF-8)</span>
+              <button id="btn-copy-xml" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Kopieer XML
+              </button>
+            </div>
+            <pre id="xml-output" class="flex-1 p-5 bg-slate-950 text-slate-200 text-sm font-mono overflow-auto whitespace-pre leading-relaxed m-0"></pre>
+          </div>
+
+          <!-- Tab 4: Bestandsinfo -->
+          <div id="tab-info" class="tab-panel hidden p-6 flex-1 overflow-auto">
+            <div id="file-info-content" class="space-y-6"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>ZIM Importer &amp; Exporter &mdash; 100% client-side verwerking in uw browser.</span>
+      <span>Ondersteunt OpenZIM (.zim) &amp; Zim Desktop Wiki (.txt)</span>
+    </div>
+  </footer>
+
+  <!-- Applicatie Logica -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. APPLICATIE STATE
+      // =========================================================================
+      const state = {
+        sourceType: null,        // 'openzim' | 'zimwiki'
+        sourceFilename: '',
+        fileSize: 0,
+        zimParser: null,         // Instantie van OpenZimParser indien .zim geladen
+        fileMetadata: {},        // Header metadata voor Bestandsinfo tab
+        articles: [],            // Array van { id, index, title, path, namespace, mimeType, isRedirect, redirectIndex, clusterNumber, blobNumber, html, rawWiki, headers, loaded }
+        loadedCount: 0,          // Aantal geladen entries (voor paginering bij grote ZIM)
+        batchSize: 200,
+        selectedIds: new Set(),  // Geselecteerde artikel-ID's voor batch-export
+        activeArticleId: null,
+        activeTab: 'preview',
+        searchQuery: '',
+        rawMarkdownCache: '',
+        rawXmlCache: ''
+      };
+
+      const textDecoder = new TextDecoder('utf-8');
+      const textEncoder = new TextEncoder();
+
+      // =========================================================================
+      // 2. HULPFUNCTIES (TOAST, KOPIËREN, DOWNLOADEN, ESCAPEN)
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          error: 'bg-rose-600 text-white border-rose-500'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeXmlAttr(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function sanitizeFilename(name) {
+        return String(name || 'export')
+          .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+          .replace(/\s+/g, '_')
+          .slice(0, 80) || 'export';
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      function copyToClipboard(text, label) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(`${label} gekopieerd naar klembord.`, 'success');
+          } else {
+            throw new Error('execCommand mislukt');
+          }
+        } catch (err) {
+          showToast('Kon niet kopiëren naar klembord.', 'error');
+        }
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =========================================================================
+      // 3. ECHTE BINAIRE OPENZIM (.ZIM) PARSER
+      // =========================================================================
+      class OpenZimParser {
+        constructor(arrayBuffer) {
+          this.buffer = arrayBuffer;
+          this.bytes = new Uint8Array(arrayBuffer);
+          this.view = new DataView(arrayBuffer);
+          this.header = null;
+          this.mimeTypes = [];
+          this.clusterCache = new Map();
+        }
+
+        parseHeader() {
+          if (this.buffer.byteLength < 80) {
+            throw new Error('Bestand is te klein om een geldig OpenZIM (.zim) archief te zijn (minimaal 80 bytes).');
+          }
+
+          const magicNumber = this.view.getUint32(0, true);
+          if (magicNumber !== 0x44D495A) { // 72173914 ("ZIM\x04")
+            throw new Error(`Ongeldig ZIM magic number: 0x${magicNumber.toString(16).toUpperCase()} (verwacht: 0x44D495A).`);
+          }
+
+          const majorVersion = this.view.getUint16(4, true);
+          const minorVersion = this.view.getUint16(6, true);
+
+          // 16-byte UUID lezen (offset 8..23)
+          const uuidBytes = this.bytes.slice(8, 24);
+          const hex = Array.from(uuidBytes, b => b.toString(16).padStart(2, '0')).join('');
+          const uuid = `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+
+          const entryCount = this.view.getUint32(24, true);
+          const clusterCount = this.view.getUint32(28, true);
+          const urlPtrPos = Number(this.view.getBigUint64(32, true));
+          const titlePtrPos = Number(this.view.getBigUint64(40, true));
+          const clusterPtrPos = Number(this.view.getBigUint64(48, true));
+          const mimeListPos = Number(this.view.getBigUint64(56, true));
+          const mainPage = this.view.getUint32(64, true);
+          const layoutPage = this.view.getUint32(68, true);
+          const checksumPos = this.buffer.byteLength >= 80 ? Number(this.view.getBigUint64(72, true)) : this.buffer.byteLength;
+
+          this.header = {
+            magicNumber: `0x${magicNumber.toString(16).toUpperCase()} (${magicNumber})`,
+            majorVersion,
+            minorVersion,
+            uuid,
+            entryCount,
+            clusterCount,
+            urlPtrPos,
+            titlePtrPos,
+            clusterPtrPos,
+            mimeListPos,
+            mainPage: mainPage === 0xFFFFFFFF ? 'Geen' : mainPage,
+            layoutPage: layoutPage === 0xFFFFFFFF ? 'Geen' : layoutPage,
+            checksumPos
+          };
+
+          this.parseMimeList();
+          return this.header;
+        }
+
+        readNullTerminatedString(offset) {
+          let end = offset;
+          while (end < this.bytes.length && this.bytes[end] !== 0) {
+            end++;
+          }
+          const str = textDecoder.decode(this.bytes.subarray(offset, end));
+          return { str, nextOffset: end + 1 };
+        }
+
+        parseMimeList() {
+          this.mimeTypes = [];
+          let pos = this.header.mimeListPos;
+          while (pos < this.bytes.length) {
+            if (this.bytes[pos] === 0) break;
+            const { str, nextOffset } = this.readNullTerminatedString(pos);
+            this.mimeTypes.push(str);
+            pos = nextOffset;
+          }
+        }
+
+        readDirectoryEntries(startIndex, count) {
+          const entries = [];
+          const endIndex = Math.min(startIndex + count, this.header.entryCount);
+
+          for (let i = startIndex; i < endIndex; i++) {
+            const ptrOffset = this.header.urlPtrPos + i * 8;
+            if (ptrOffset + 8 > this.buffer.byteLength) break;
+
+            const entryOffset = Number(this.view.getBigUint64(ptrOffset, true));
+            if (entryOffset + 12 > this.buffer.byteLength) continue;
+
+            const mimeTypeIdx = this.view.getUint16(entryOffset, true);
+            const paramLen = this.view.getUint8(entryOffset + 2);
+            const namespace = String.fromCharCode(this.view.getUint8(entryOffset + 3));
+            const revision = this.view.getUint32(entryOffset + 4, true);
+
+            if (mimeTypeIdx === 0xFFFF) {
+              // Redirect Entry
+              const redirectIndex = this.view.getUint32(entryOffset + 8, true);
+              const urlRes = this.readNullTerminatedString(entryOffset + 12);
+              const titleRes = this.readNullTerminatedString(urlRes.nextOffset);
+              entries.push({
+                id: `zim-${i}`,
+                index: i,
+                namespace,
+                path: `${namespace}/${urlRes.str}`,
+                url: urlRes.str,
+                title: titleRes.str || urlRes.str || `Redirect #${i}`,
+                mimeType: 'redirect',
+                isRedirect: true,
+                redirectIndex,
+                revision,
+                html: null,
+                loaded: false
+              });
+            } else if (mimeTypeIdx < 0xFFF0) {
+              // Content / Article Entry
+              const clusterNumber = this.view.getUint32(entryOffset + 8, true);
+              const blobNumber = this.view.getUint32(entryOffset + 12, true);
+              const urlRes = this.readNullTerminatedString(entryOffset + 16);
+              const titleRes = this.readNullTerminatedString(urlRes.nextOffset);
+              const mimeType = this.mimeTypes[mimeTypeIdx] || `application/octet-stream (#${mimeTypeIdx})`;
+
+              entries.push({
+                id: `zim-${i}`,
+                index: i,
+                namespace,
+                path: `${namespace}/${urlRes.str}`,
+                url: urlRes.str,
+                title: titleRes.str || urlRes.str || `Artikel #${i}`,
+                mimeType,
+                isRedirect: false,
+                clusterNumber,
+                blobNumber,
+                revision,
+                html: null,
+                loaded: false
+              });
+            }
+          }
+          return entries;
+        }
+
+        getClusterOffset(clusterNumber) {
+          const ptrPos = this.header.clusterPtrPos + clusterNumber * 8;
+          if (ptrPos + 8 > this.buffer.byteLength) {
+            throw new Error(`Cluster pointer #${clusterNumber} valt buiten het bestand.`);
+          }
+          return Number(this.view.getBigUint64(ptrPos, true));
+        }
+
+        getBlobData(clusterNumber, blobNumber) {
+          let clusterObj = this.clusterCache.get(clusterNumber);
+
+          if (!clusterObj) {
+            const clusterStart = this.getClusterOffset(clusterNumber);
+            if (clusterStart >= this.buffer.byteLength) {
+              throw new Error(`Cluster #${clusterNumber} startpositie ongeldig.`);
+            }
+
+            const clusterInfo = this.view.getUint8(clusterStart);
+            const compType = clusterInfo & 0x0F;
+            const isExtended = (clusterInfo & 0x10) !== 0;
+
+            // Bepaal einde van cluster voor gecomprimeerde data
+            let clusterEnd = this.buffer.byteLength;
+            if (clusterNumber + 1 < this.header.clusterCount) {
+              clusterEnd = this.getClusterOffset(clusterNumber + 1);
+            } else if (this.header.checksumPos > clusterStart && this.header.checksumPos <= this.buffer.byteLength) {
+              clusterEnd = this.header.checksumPos;
+            }
+
+            let rawClusterBytes;
+            if (compType === 0 || compType === 1) {
+              // Ongecomprimeerd
+              rawClusterBytes = this.bytes.subarray(clusterStart + 1, clusterEnd);
+            } else if (compType === 5) {
+              // Zstd compressie via fzstd
+              if (typeof fzstd === 'undefined' || !fzstd.decompress) {
+                return {
+                  error: true,
+                  message: 'Dit artikel gebruikt Zstd-compressie (type 5), maar de fzstd-bibliotheek kon niet worden geladen.'
+                };
+              }
+              try {
+                const compressed = this.bytes.subarray(clusterStart + 1, clusterEnd);
+                rawClusterBytes = fzstd.decompress(compressed);
+              } catch (e) {
+                return {
+                  error: true,
+                  message: `Fout bij Zstd-decompressie van cluster #${clusterNumber}: ${e.message}`
+                };
+              }
+            } else if (compType === 4) {
+              // LZMA2 / XZ
+              return {
+                error: true,
+                message: `Dit artikel is gecomprimeerd met LZMA2/XZ (compressietype 4, cluster #${clusterNumber}). Browser-decompressie voor LZMA2 is niet beschikbaar in deze lichtgewicht weergave, maar alle bestands- en artikelmetadata blijven volledig behouden.`
+              };
+            } else {
+              return {
+                error: true,
+                message: `Onbekend compressietype (${compType}) in cluster #${clusterNumber}.`
+              };
+            }
+
+            clusterObj = {
+              bytes: rawClusterBytes,
+              view: new DataView(rawClusterBytes.buffer, rawClusterBytes.byteOffset, rawClusterBytes.byteLength),
+              isExtended,
+              compType
+            };
+            this.clusterCache.set(clusterNumber, clusterObj);
+          }
+
+          const offsetSize = clusterObj.isExtended ? 8 : 4;
+          const pos1 = blobNumber * offsetSize;
+          const pos2 = (blobNumber + 1) * offsetSize;
+
+          if (pos2 + offsetSize > clusterObj.bytes.byteLength) {
+            return { error: true, message: `Blob #${blobNumber} niet gevonden in cluster #${clusterNumber}.` };
+          }
+
+          const blobStart = clusterObj.isExtended
+            ? Number(clusterObj.view.getBigUint64(pos1, true))
+            : clusterObj.view.getUint32(pos1, true);
+          const blobEnd = clusterObj.isExtended
+            ? Number(clusterObj.view.getBigUint64(pos2, true))
+            : clusterObj.view.getUint32(pos2, true);
+
+          if (blobStart > blobEnd || blobEnd > clusterObj.bytes.byteLength) {
+            return { error: true, message: `Ongeldige blob-grenzen (${blobStart}..${blobEnd}) in cluster #${clusterNumber}.` };
+          }
+
+          return {
+            error: false,
+            data: clusterObj.bytes.subarray(blobStart, blobEnd)
+          };
+        }
+      }
+
+      // =========================================================================
+      // 4. ECHTE BINAIRE OPENZIM (.ZIM) WRITER (ONGECONPRIMEERD, SPEC v6.0)
+      // =========================================================================
+      function buildOpenZimBinary(articlesInput) {
+        const items = articlesInput
+          .filter(a => !a.isRedirect)
+          .map((a, idx) => {
+            let url = (a.url || a.path || `artikel_${idx + 1}.html`).replace(/^[A-Z]\//, '');
+            if (!url) url = `artikel_${idx + 1}.html`;
+            const title = a.title || url;
+            const html = a.html || '<p>Geen inhoud</p>';
+            return {
+              namespace: 'C',
+              url,
+              title,
+              bytes: textEncoder.encode(html)
+            };
+          });
+
+        if (items.length === 0) {
+          throw new Error('Geen artikelen beschikbaar om naar een .zim bestand te schrijven.');
+        }
+
+        // OpenZIM vereist dat directory entries gesorteerd zijn op namespace + url
+        items.sort((a, b) => (a.namespace + a.url).localeCompare(b.namespace + b.url));
+
+        const entryCount = items.length;
+        const clusterCount = 1;
+
+        // 1. MIME-type lijst: "text/html\0\0"
+        const mimeListBytes = textEncoder.encode('text/html\0\0');
+
+        // 2. Directory entries bouwen
+        const dirEntryBuffers = items.map((item, blobIdx) => {
+          const urlBytes = textEncoder.encode(item.url + '\0');
+          const titleBytes = textEncoder.encode(item.title + '\0');
+          const len = 16 + urlBytes.length + titleBytes.length;
+          const buf = new Uint8Array(len);
+          const dv = new DataView(buf.buffer);
+          dv.setUint16(0, 0, true);                        // mimeType = 0 (text/html)
+          dv.setUint8(2, 0);                               // paramLen = 0
+          dv.setUint8(3, item.namespace.charCodeAt(0));    // namespace 'C'
+          dv.setUint32(4, 0, true);                        // revision = 0
+          dv.setUint32(8, 0, true);                        // clusterNumber = 0
+          dv.setUint32(12, blobIdx, true);                 // blobNumber
+          buf.set(urlBytes, 16);
+          buf.set(titleBytes, 16 + urlBytes.length);
+          return buf;
+        });
+
+        // 3. Ongecomprimeerde Cluster 0 bouwen:
+        //    [1 byte info (0x01 = uncompressed, 4-byte offsets)]
+        //    [(entryCount + 1) * 4 bytes blob offsets]
+        //    [alle blob bytes]
+        const offsetTableSize = (entryCount + 1) * 4;
+        let totalBlobBytes = 0;
+        for (const it of items) totalBlobBytes += it.bytes.length;
+
+        const clusterBytes = new Uint8Array(1 + offsetTableSize + totalBlobBytes);
+        const clusterView = new DataView(clusterBytes.buffer);
+        clusterBytes[0] = 0x01; // compType = 1 (uncompressed), niet extended
+
+        let currentBlobOffset = offsetTableSize;
+        for (let i = 0; i < entryCount; i++) {
+          clusterView.setUint32(1 + i * 4, currentBlobOffset, true);
+          clusterBytes.set(items[i].bytes, 1 + currentBlobOffset);
+          currentBlobOffset += items[i].bytes.length;
+        }
+        clusterView.setUint32(1 + entryCount * 4, currentBlobOffset, true);
+
+        // 4. Posities berekenen
+        const headerSize = 80;
+        const mimeListPos = headerSize;
+        const urlPtrPos = mimeListPos + mimeListBytes.length;
+        const titlePtrPos = urlPtrPos + entryCount * 8;
+        const clusterPtrPos = titlePtrPos + entryCount * 4;
+        const dirEntriesStart = clusterPtrPos + clusterCount * 8;
+
+        let dirEntriesTotalLen = 0;
+        const entryOffsets = [];
+        for (const buf of dirEntryBuffers) {
+          entryOffsets.push(dirEntriesStart + dirEntriesTotalLen);
+          dirEntriesTotalLen += buf.length;
+        }
+
+        const cluster0Pos = dirEntriesStart + dirEntriesTotalLen;
+        const checksumPos = cluster0Pos + clusterBytes.length;
+        const totalSize = checksumPos + 16; // 16 bytes MD5 placeholder
+
+        // 5. Volledige buffer samenstellen
+        const out = new Uint8Array(totalSize);
+        const outView = new DataView(out.buffer);
+
+        // Header (80 bytes)
+        outView.setUint32(0, 0x44D495A, true); // Magic number
+        outView.setUint16(4, 6, true);         // majorVersion = 6
+        outView.setUint16(6, 0, true);         // minorVersion = 0
+        // Willekeurige 16-byte UUID
+        for (let i = 0; i < 16; i++) {
+          out[8 + i] = Math.floor(Math.random() * 256);
+        }
+        outView.setUint32(24, entryCount, true);
+        outView.setUint32(28, clusterCount, true);
+        outView.setBigUint64(32, BigInt(urlPtrPos), true);
+        outView.setBigUint64(40, BigInt(titlePtrPos), true);
+        outView.setBigUint64(48, BigInt(clusterPtrPos), true);
+        outView.setBigUint64(56, BigInt(mimeListPos), true);
+        outView.setUint32(64, 0, true);          // mainPage = 0
+        outView.setUint32(68, 0xFFFFFFFF, true); // layoutPage = geen
+        outView.setBigUint64(72, BigInt(checksumPos), true);
+
+        // MIME list
+        out.set(mimeListBytes, mimeListPos);
+
+        // URL Pointer List (8-byte offsets)
+        for (let i = 0; i < entryCount; i++) {
+          outView.setBigUint64(urlPtrPos + i * 8, BigInt(entryOffsets[i]), true);
+        }
+
+        // Title Pointer List (4-byte indices)
+        for (let i = 0; i < entryCount; i++) {
+          outView.setUint32(titlePtrPos + i * 4, i, true);
+        }
+
+        // Cluster Pointer List (8-byte offset)
+        outView.setBigUint64(clusterPtrPos, BigInt(cluster0Pos), true);
+
+        // Directory Entries
+        for (let i = 0; i < entryCount; i++) {
+          out.set(dirEntryBuffers[i], entryOffsets[i]);
+        }
+
+        // Cluster 0
+        out.set(clusterBytes, cluster0Pos);
+
+        return out;
+      }
+
+      // =========================================================================
+      // 5. ZIM DESKTOP WIKI (.TXT) PARSER
+      // =========================================================================
+      function parseZimWikiText(rawText, filename) {
+        const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+        const headers = {};
+        let bodyStartIdx = 0;
+
+        // Parse Zim headers bovenaan bestand (bijv. Content-Type: text/x-zim-wiki)
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.trim() === '') {
+            bodyStartIdx = i + 1;
+            break;
+          }
+          const match = line.match(/^([A-Za-z0-9-]+):\s*(.+)$/);
+          if (match) {
+            headers[match[1]] = match[2].trim();
+            bodyStartIdx = i + 1;
+          } else {
+            break;
+          }
+        }
+
+        const bodyLines = lines.slice(bodyStartIdx);
+        let extractedTitle = filename.replace(/\.txt$/i, '').replace(/_/g, ' ');
+        const htmlParts = [];
+        let inCodeBlock = false;
+        let codeBuffer = [];
+        let inUl = false;
+        let inOl = false;
+
+        const closeLists = () => {
+          if (inUl) { htmlParts.push('</ul>'); inUl = false; }
+          if (inOl) { htmlParts.push('</ol>'); inOl = false; }
+        };
+
+        const formatInline = (text) => {
+          let s = escapeHtml(text);
+          // Inline code: ''code''
+          s = s.replace(/''([^']+)''/g, '<code>$1</code>');
+          // Vet: **tekst**
+          s = s.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+          // Cursief: //tekst// (vermijd http:// en https://)
+          s = s.replace(/(^|[^:])\/\/([^\/\n]+)\/\//g, '$1<em>$2</em>');
+          // Onderstreept: __tekst__
+          s = s.replace(/__([^_]+)__/g, '<u>$1</u>');
+          // Doorgehaald: ~~tekst~~
+          s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+          // Links: [[target|label]] of [[target]]
+          s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '<a href="$1" target="_blank" rel="noopener">$2</a>');
+          s = s.replace(/\[\[([^\]]+)\]\]/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+          return s;
+        };
+
+        for (let i = 0; i < bodyLines.length; i++) {
+          const line = bodyLines[i];
+
+          // Codeblokken: '''
+          if (line.trim().startsWith("'''")) {
+            closeLists();
+            if (!inCodeBlock) {
+              inCodeBlock = true;
+              codeBuffer = [];
+            } else {
+              htmlParts.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+              inCodeBlock = false;
+            }
+            continue;
+          }
+
+          if (inCodeBlock) {
+            codeBuffer.push(line);
+            continue;
+          }
+
+          // Koppen: ====== H1 ====== t/m == H5 ==
+          const headingMatch = line.match(/^(={2,6})\s+(.+?)\s+\1\s*$/);
+          if (headingMatch) {
+            closeLists();
+            const eqCount = headingMatch[1].length;
+            const level = Math.max(1, Math.min(5, 7 - eqCount));
+            const titleText = headingMatch[2].trim();
+            if (level === 1 && extractedTitle === filename.replace(/\.txt$/i, '').replace(/_/g, ' ')) {
+              extractedTitle = titleText;
+            }
+            htmlParts.push(`<h${level}>${formatInline(titleText)}</h${level}>`);
+            continue;
+          }
+
+          // Taken: [ ] of [*] of [x]
+          const taskMatch = line.match(/^\s*\[( |x|\*)\]\s+(.+)$/i);
+          if (taskMatch) {
+            if (inOl) { htmlParts.push('</ol>'); inOl = false; }
+            if (!inUl) { htmlParts.push('<ul>'); inUl = true; }
+            const checked = taskMatch[1].trim() !== '';
+            const icon = checked ? '☑' : '☐';
+            const style = checked ? 'line-through text-slate-400' : '';
+            htmlParts.push(`<li class="zim-task"><span>${icon}</span><span class="${style}">${formatInline(taskMatch[2])}</span></li>`);
+            continue;
+          }
+
+          // Ongeordende lijst: * item
+          const ulMatch = line.match(/^\s*\*\s+(.+)$/);
+          if (ulMatch) {
+            if (inOl) { htmlParts.push('</ol>'); inOl = false; }
+            if (!inUl) { htmlParts.push('<ul>'); inUl = true; }
+            htmlParts.push(`<li>${formatInline(ulMatch[1])}</li>`);
+            continue;
+          }
+
+          // Geordende lijst: 1. item
+          const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+          if (olMatch) {
+            if (inUl) { htmlParts.push('</ul>'); inUl = false; }
+            if (!inOl) { htmlParts.push('<ol>'); inOl = true; }
+            htmlParts.push(`<li>${formatInline(olMatch[1])}</li>`);
+            continue;
+          }
+
+          // Lege regel
+          if (line.trim() === '') {
+            closeLists();
+            continue;
+          }
+
+          // Gewone paragraaf
+          closeLists();
+          htmlParts.push(`<p>${formatInline(line)}</p>`);
+        }
+
+        if (inCodeBlock && codeBuffer.length > 0) {
+          htmlParts.push(`<pre><code>${escapeHtml(codeBuffer.join('\n'))}</code></pre>`);
+        }
+        closeLists();
+
+        return {
+          title: extractedTitle,
+          headers,
+          html: htmlParts.join('\n')
+        };
+      }
+
+      // =========================================================================
+      // 6. HTML NAAR MARKDOWN & XML CONVERSIE
+      // =========================================================================
+      let turndownService = null;
+      if (typeof TurndownService !== 'undefined') {
+        turndownService = new TurndownService({
+          headingStyle: 'atx',
+          codeBlockStyle: 'fenced',
+          bulletListMarker: '-'
+        });
+      }
+
+      function htmlToMarkdown(html, article, includeFrontmatter = false) {
+        let md = '';
+        if (turndownService) {
+          try {
+            md = turndownService.turndown(html || '');
+          } catch (e) {
+            md = fallbackHtmlToMarkdown(html || '');
+          }
+        } else {
+          md = fallbackHtmlToMarkdown(html || '');
+        }
+
+        if (includeFrontmatter && article) {
+          const dateStr = new Date().toISOString().split('T')[0];
+          const fm = [
+            '---',
+            `title: "${(article.title || '').replace(/"/g, '\\"')}"`,
+            `path: "${article.path || ''}"`,
+            `mimeType: "${article.mimeType || 'text/html'}"`,
+            `date: "${dateStr}"`,
+            '---',
+            ''
+          ].join('\n');
+          return fm + md;
+        }
+        return md;
+      }
+
+      function fallbackHtmlToMarkdown(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        return (div.textContent || div.innerText || '').trim();
+      }
+
+      function articlesToXml(articlesList) {
+        const now = new Date().toISOString();
+        const lines = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<zimExport>',
+          '  <metadata>',
+          `    <sourceFile>${escapeXmlAttr(state.sourceFilename)}</sourceFile>`,
+          `    <sourceType>${escapeXmlAttr(state.sourceType || 'onbekend')}</sourceType>`,
+          `    <exportedAt>${now}</exportedAt>`,
+          `    <articleCount>${articlesList.length}</articleCount>`,
+          '  </metadata>',
+          '  <articles>'
+        ];
+
+        for (const art of articlesList) {
+          const safeContent = (art.html || '').replace(/\]\]>/g, ']]]]><![CDATA[>');
+          lines.push(`    <article id="${escapeXmlAttr(art.id)}" path="${escapeXmlAttr(art.path)}" mimeType="${escapeXmlAttr(art.mimeType)}">`);
+          lines.push(`      <title>${escapeXmlAttr(art.title)}</title>`);
+          lines.push(`      <content><![CDATA[${safeContent}]]></content>`);
+          lines.push('    </article>');
+        }
+
+        lines.push('  </articles>');
+        lines.push('</zimExport>');
+        return lines.join('\n');
+      }
+
+      function highlightXml(xmlStr) {
+        let escaped = escapeHtml(xmlStr);
+        // Highlight CDATA
+        escaped = escaped.replace(/(&lt;!\[CDATA\[[\s\S]*?\]\]&gt;)/g, '<span class="xml-cdata">$1</span>');
+        // Highlight XML declaratie
+        escaped = escaped.replace(/(&lt;\?xml[\s\S]*?\?&gt;)/g, '<span class="xml-decl">$1</span>');
+        // Highlight tags en attributen
+        escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9_-]+)([\s\S]*?)(\/?&gt;)/g, (m, open, attrs, close) => {
+          const coloredAttrs = attrs.replace(/([a-zA-Z0-9_-]+)=(&quot;.*?&quot;)/g, '<span class="xml-attr">$1</span>=<span class="xml-val">$2</span>');
+          return `<span class="xml-tag">${open}</span>${coloredAttrs}<span class="xml-tag">${close}</span>`;
+        });
+        return escaped;
+      }
+
+      // =========================================================================
+      // 7. DEMO-GENERATORS (BINAIRE .ZIM & ZIM WIKI .TXT)
+      // =========================================================================
+      function getDemoArticles() {
+        return [
+          {
+            title: 'Welkom bij OpenZIM',
+            url: 'welkom.html',
+            html: `
+              <h1>Welkom bij het OpenZIM Demo-Archief</h1>
+              <p>Dit archief is zojuist <strong>in-memory gegenereerd</strong> als een volledig geldig binair <code>.zim</code> bestand (OpenZIM v6.0) en direct uitgelezen door de ingebouwde JavaScript <code>DataView</code> parser.</p>
+              <h2>Wat kunt u hiermee doen?</h2>
+              <ul>
+                <li>Bekijk de binaire header-gegevens onder het tabblad <strong>Bestandsinfo</strong>.</li>
+                <li>Schakel naar <strong>Markdown (.md)</strong> of <strong>XML (.xml)</strong> voor live conversie.</li>
+                <li>Exporteer één of meerdere artikelen naar <strong>PDF</strong>, <strong>Markdown</strong>, <strong>XML</strong> of een <strong>ZIP-bundel</strong>.</li>
+              </ul>
+              <blockquote>"OpenZIM maakt offline kennis zoals Wikipedia overal ter wereld toegankelijk, zonder internetverbinding."</blockquote>
+            `
+          },
+          {
+            title: 'Technische Werking van het ZIM-formaat',
+            url: 'techniek/zim-structuur.html',
+            html: `
+              <h1>Technische Werking van het ZIM-formaat</h1>
+              <p>Een OpenZIM-bestand bestaat uit een compacte binaire structuur die geoptimaliseerd is voor snelle willekeurige toegang (<em>random access</em>):</p>
+              <ol>
+                <li><strong>Header (80 bytes):</strong> Begint altijd met het magic number <code>0x44D495A</code>, gevolgd door versienummer, UUID en 64-bits pointers.</li>
+                <li><strong>MIME-type lijst:</strong> Null-terminated UTF-8 strings die aangeven welk bestandstype elke entry heeft.</li>
+                <li><strong>URL- &amp; Titel-pointer tabellen:</strong> Gesorteerde tabellen waarmee artikelen razendsnel opgezocht kunnen worden.</li>
+                <li><strong>Clusters &amp; Blobs:</strong> De eigenlijke inhoud wordt gebundeld in clusters (ongecomprimeerd, LZMA2 of Zstd).</li>
+              </ol>
+              <pre><code>// Voorbeeld: Magic Number controle in JavaScript
+const magic = dataView.getUint32(0, true);
+if (magic !== 0x44D495A) {
+  throw new Error("Geen geldig ZIM-bestand");
+}</code></pre>
+            `
+          },
+          {
+            title: 'Exportgids: PDF, Markdown & XML',
+            url: 'gids/exporteren.html',
+            html: `
+              <h1>Exportgids: PDF, Markdown &amp; XML</h1>
+              <p>Met deze applicatie zet u offline kennisbanken moeiteloos om naar universele bestandsformaten.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Formaat</th>
+                    <th>Ideaal voor</th>
+                    <th>Kenmerken</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>PDF (.pdf)</strong></td>
+                    <td>Delen, printen &amp; archiveren</td>
+                    <td>Nette typografie en automatische pagina-einden</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Markdown (.md)</strong></td>
+                    <td>Obsidian, GitHub &amp; documentatie</td>
+                    <td>Optionele YAML frontmatter met titel en pad</td>
+                  </tr>
+                  <tr>
+                    <td><strong>XML (.xml)</strong></td>
+                    <td>Data-uitwisseling &amp; migratie</td>
+                    <td>Gestructureerd met metadata en CDATA-secties</td>
+                  </tr>
+                </tbody>
+              </table>
+            `
+          }
+        ];
+      }
+
+      function loadDemoZimArchive() {
+        try {
+          const binary = buildOpenZimBinary(getDemoArticles());
+          loadZimArrayBuffer(binary.buffer, 'voorbeeld_kennisbank.zim');
+          showToast('Voorbeeld .zim archief succesvol gegenereerd en ingeladen!', 'success');
+        } catch (err) {
+          showToast(`Fout bij genereren voorbeeld .zim: ${err.message}`, 'error');
+        }
+      }
+
+      function downloadDemoZimArchive() {
+        try {
+          const binary = buildOpenZimBinary(getDemoArticles());
+          const blob = new Blob([binary], { type: 'application/octet-stream' });
+          triggerDownload(blob, 'voorbeeld_kennisbank.zim');
+          showToast('Voorbeeld .zim bestand wordt gedownload.', 'success');
+        } catch (err) {
+          showToast(`Fout bij downloaden: ${err.message}`, 'error');
+        }
+      }
+
+      function loadDemoZimWiki() {
+        const sampleWiki = `Content-Type: text/x-zim-wiki
+Wiki-Format: zim 0.6
+Creation-Date: 2026-12-15T08:30:00+01:00
+
+====== Projectplanning: Kennisbank Migratie ======
+
+Dit is een uitgebreide **Zim Desktop Wiki** notitie. Je kunt tekst //cursief//, __onderstreept__, ~~doorgehaald~~ of als ''inline code'' opmaken.
+
+===== Belangrijkste Doelen =====
+* Alle lokale notities inventariseren en opschonen
+* Bestanden omzetten naar **Markdown** en **PDF**
+* Een offline archief bouwen in het [[https://openzim.org|OpenZIM formaat]]
+
+===== Takenlijst =====
+[*] Parser voor Zim Desktop Wiki (.txt) bouwen
+[*] Ondersteuning voor binaire OpenZIM (.zim) bestanden toevoegen
+[ ] Export testen naar PDF, XML en ZIP-archief
+[ ] Documentatie delen met het team
+
+==== Voorbeeld Configuratie ====
+'''
+{
+  "exportFormat": "markdown",
+  "includeFrontmatter": true,
+  "encoding": "UTF-8"
+}
+'''
+
+=== Vervolgstappen ===
+1. Controleer de voorvertoning in het linker tabblad.
+2. Klik op **Exporteer als .zim** om deze Wiki-notitie om te zetten naar een echt binair OpenZIM-bestand!
+`;
+        loadZimWikiFiles([{ name: 'Projectplanning_Kennisbank.txt', text: sampleWiki, size: sampleWiki.length }]);
+        showToast('Voorbeeld Zim Desktop Wiki (.txt) geladen!', 'success');
+      }
+
+      // =========================================================================
+      // 8. BESTANDEN INLADEN (ZIM & ZIM WIKI)
+      // =========================================================================
+      function loadZimArrayBuffer(arrayBuffer, filename) {
+        try {
+          const parser = new OpenZimParser(arrayBuffer);
+          const header = parser.parseHeader();
+
+          state.sourceType = 'openzim';
+          state.sourceFilename = filename;
+          state.fileSize = arrayBuffer.byteLength;
+          state.zimParser = parser;
+          state.fileMetadata = {
+            ...header,
+            mimeTypes: parser.mimeTypes
+          };
+          state.articles = [];
+          state.loadedCount = 0;
+          state.selectedIds.clear();
+          state.activeArticleId = null;
+
+          loadMoreZimEntries();
+          showWorkspace();
+
+          // Selecteer automatisch eerste niet-redirect HTML artikel indien aanwezig
+          const firstArt = state.articles.find(a => !a.isRedirect && a.mimeType.includes('html')) || state.articles[0];
+          if (firstArt) {
+            selectArticle(firstArt.id);
+          }
+          renderFileInfo();
+        } catch (err) {
+          showToast(`Fout bij lezen van .zim bestand: ${err.message}`, 'error');
+        }
+      }
+
+      function loadMoreZimEntries() {
+        if (!state.zimParser) return;
+        const newEntries = state.zimParser.readDirectoryEntries(state.loadedCount, state.batchSize);
+        state.articles.push(...newEntries);
+        state.loadedCount += newEntries.length;
+        renderArticleList();
+        updateSidebarStats();
+      }
+
+      function loadZimWikiFiles(fileItems) {
+        state.sourceType = 'zimwiki';
+        state.sourceFilename = fileItems.length === 1 ? fileItems[0].name : `${fileItems.length} Zim Wiki bestanden`;
+        state.fileSize = fileItems.reduce((sum, f) => sum + (f.size || 0), 0);
+        state.zimParser = null;
+        state.articles = [];
+        state.selectedIds.clear();
+        state.activeArticleId = null;
+
+        const allHeaders = [];
+        fileItems.forEach((f, idx) => {
+          const parsed = parseZimWikiText(f.text, f.name);
+          allHeaders.push({ filename: f.name, headers: parsed.headers });
+          const art = {
+            id: `wiki-${idx}`,
+            index: idx,
+            namespace: 'W',
+            path: f.name,
+            url: f.name.replace(/\.txt$/i, '.html'),
+            title: parsed.title,
+            mimeType: parsed.headers['Content-Type'] || 'text/x-zim-wiki',
+            isRedirect: false,
+            html: parsed.html,
+            rawWiki: f.text,
+            headers: parsed.headers,
+            loaded: true
+          };
+          state.articles.push(art);
+          state.selectedIds.add(art.id);
+        });
+
+        state.loadedCount = state.articles.length;
+        state.fileMetadata = {
+          fileCount: fileItems.length,
+          totalSize: formatBytes(state.fileSize),
+          wikiHeaders: allHeaders
+        };
+
+        showWorkspace();
+        renderArticleList();
+        updateSidebarStats();
+        renderFileInfo();
+
+        if (state.articles.length > 0) {
+          selectArticle(state.articles[0].id);
+        }
+      }
+
+      async function handleUploadedFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const zimFile = files.find(f => f.name.toLowerCase().endsWith('.zim'));
+        if (zimFile) {
+          showToast(`Bezig met inlezen van ${zimFile.name}...`, 'info');
+          try {
+            const buffer = await zimFile.arrayBuffer();
+            loadZimArrayBuffer(buffer, zimFile.name);
+            showToast(`${zimFile.name} succesvol geladen!`, 'success');
+          } catch (err) {
+            showToast(`Kon ${zimFile.name} niet lezen: ${err.message}`, 'error');
+          }
+          return;
+        }
+
+        const txtFiles = files.filter(f => f.name.toLowerCase().endsWith('.txt'));
+        if (txtFiles.length > 0) {
+          try {
+            const loaded = await Promise.all(txtFiles.map(async f => ({
+              name: f.name,
+              size: f.size,
+              text: await f.text()
+            })));
+            loadZimWikiFiles(loaded);
+            showToast(`${loaded.length} Zim Wiki bestand(en) geladen!`, 'success');
+          } catch (err) {
+            showToast(`Fout bij inlezen van tekstbestanden: ${err.message}`, 'error');
+          }
+          return;
+        }
+
+        showToast('Selecteer een geldig .zim bestand of één of meerdere .txt (Zim Wiki) bestanden.', 'warning');
+      }
+
+      // =========================================================================
+      // 9. ARTIKEL INHOUD LADEN (LAZY LOADING VOOR ZIM)
+      // =========================================================================
+      function ensureArticleLoaded(article) {
+        if (!article || article.loaded) return article;
+
+        if (state.sourceType === 'openzim' && state.zimParser) {
+          if (article.isRedirect) {
+            article.html = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+              <strong>Doorverwijzing (Redirect):</strong> Dit item verwijst door naar directory-index <code>#${article.redirectIndex}</code>.
+            </div>`;
+            article.loaded = true;
+            return article;
+          }
+
+          const res = state.zimParser.getBlobData(article.clusterNumber, article.blobNumber);
+          if (res.error) {
+            article.html = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+              <p class="font-semibold mb-1">Inhoud niet direct leesbaar</p>
+              <p>${escapeHtml(res.message)}</p>
+            </div>`;
+          } else if (article.mimeType.startsWith('text/') || article.mimeType.includes('xml') || article.mimeType.includes('json')) {
+            const decoded = textDecoder.decode(res.data);
+            if (article.mimeType.includes('html')) {
+              // Extraheer body inhoud indien volledig HTML-document
+              const bodyMatch = decoded.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+              article.html = bodyMatch ? bodyMatch[1] : decoded;
+            } else {
+              article.html = `<pre><code>${escapeHtml(decoded)}</code></pre>`;
+            }
+          } else {
+            article.html = `<div class="p-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-sm">
+              Binair bestand (<strong>${escapeHtml(article.mimeType)}</strong>, ${formatBytes(res.data.byteLength)}). Tekstvoorvertoning is alleen beschikbaar voor tekst- en HTML-artikelen.
+            </div>`;
+          }
+          article.loaded = true;
+        }
+        return article;
+      }
+
+      // =========================================================================
+      // 10. UI RENDERING
+      // =========================================================================
+      function showWorkspace() {
+        document.getElementById('upload-section').classList.add('hidden');
+        document.getElementById('workspace-section').classList.remove('hidden');
+        document.getElementById('btn-toggle-upload').classList.remove('hidden');
+      }
+
+      function updateSidebarStats() {
+        const badge = document.getElementById('source-badge');
+        badge.textContent = state.sourceType === 'openzim' ? 'OpenZIM (.zim)' : 'Zim Wiki (.txt)';
+        badge.className = state.sourceType === 'openzim'
+          ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800'
+          : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+
+        document.getElementById('source-filename').textContent = state.sourceFilename;
+        document.getElementById('source-filename').title = state.sourceFilename;
+
+        const total = state.sourceType === 'openzim' && state.zimParser
+          ? state.zimParser.header.entryCount
+          : state.articles.length;
+
+        document.getElementById('stats-count').textContent = `${state.loadedCount} / ${total} items`;
+        document.getElementById('source-subinfo').textContent = `Grootte: ${formatBytes(state.fileSize)}`;
+        document.getElementById('selected-count-label').textContent = `${state.selectedIds.size} geselecteerd`;
+
+        const loadMoreWrap = document.getElementById('load-more-container');
+        if (state.sourceType === 'openzim' && state.zimParser && state.loadedCount < total) {
+          loadMoreWrap.classList.remove('hidden');
+          document.getElementById('btn-load-more').textContent = `Laad volgende ${Math.min(state.batchSize, total - state.loadedCount)} artikelen (${total - state.loadedCount} over)`;
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+      }
+
+      function renderArticleList() {
+        const container = document.getElementById('article-list');
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.articles.filter(a => {
+          if (!q) return true;
+          return (a.title || '').toLowerCase().includes(q) || (a.path || '').toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Geen artikelen gevonden voor "${escapeHtml(state.searchQuery)}".</div>`;
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach(art => {
+          const isActive = art.id === state.activeArticleId;
+          const isChecked = state.selectedIds.has(art.id);
+
+          const row = document.createElement('div');
+          row.className = `flex items-start gap-2.5 p-3 cursor-pointer transition ${isActive ? 'bg-indigo-50/90 border-l-4 border-l-indigo-600' : 'hover:bg-slate-50 border-l-4 border-l-transparent'}`;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isChecked;
+          cb.className = 'mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer';
+          cb.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (cb.checked) state.selectedIds.add(art.id);
+            else state.selectedIds.delete(art.id);
+            updateSidebarStats();
+          });
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          info.innerHTML = `
+            <p class="text-sm font-medium text-slate-900 truncate">${escapeHtml(art.title)}</p>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(art.path)}</span>
+            </div>
+            <span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-medium rounded ${art.isRedirect ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${escapeHtml(art.mimeType)}</span>
+          `;
+
+          row.appendChild(cb);
+          row.appendChild(info);
+          row.addEventListener('click', () => selectArticle(art.id));
+          fragment.appendChild(row);
+        });
+
+        container.innerHTML = '';
+        container.appendChild(fragment);
+      }
+
+      function selectArticle(id) {
+        const art = state.articles.find(a => a.id === id);
+        if (!art) return;
+
+        state.activeArticleId = id;
+        ensureArticleLoaded(art);
+
+        // Update actieve metadata badges
+        document.getElementById('active-path-badge').textContent = art.path;
+        document.getElementById('active-mime-badge').textContent = art.mimeType;
+
+        // 1. Voorvertoning
+        document.getElementById('preview-content').innerHTML = art.html || '<p class="text-slate-400">Geen inhoud.</p>';
+
+        // 2. Markdown
+        const includeFm = document.getElementById('opt-frontmatter').checked;
+        state.rawMarkdownCache = htmlToMarkdown(art.html, art, includeFm);
+        document.getElementById('markdown-output').textContent = state.rawMarkdownCache;
+
+        // 3. XML
+        state.rawXmlCache = articlesToXml([art]);
+        document.getElementById('xml-output').innerHTML = highlightXml(state.rawXmlCache);
+
+        renderArticleList();
+      }
+
+      function renderFileInfo() {
+        const container = document.getElementById('file-info-content');
+        if (state.sourceType === 'openzim') {
+          const h = state.fileMetadata;
+          const rows = [
+            ['Bestandsnaam', state.sourceFilename],
+            ['Bestandsgrootte', formatBytes(state.fileSize)],
+            ['Magic Number', h.magicNumber],
+            ['OpenZIM Versie', `${h.majorVersion}.${h.minorVersion}`],
+            ['UUID', h.uuid],
+            ['Aantal Entries (entryCount)', h.entryCount],
+            ['Aantal Clusters (clusterCount)', h.clusterCount],
+            ['URL Pointer Positie', h.urlPtrPos],
+            ['Titel Pointer Positie', h.titlePtrPos],
+            ['Cluster Pointer Positie', h.clusterPtrPos],
+            ['MIME-lijst Positie', h.mimeListPos],
+            ['Hoofdpagina Index (mainPage)', h.mainPage],
+            ['Layoutpagina Index (layoutPage)', h.layoutPage]
+          ];
+
+          const mimeBadges = (h.mimeTypes || []).map((m, idx) =>
+            `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 text-slate-700 border border-slate-200"><span class="text-slate-400 mr-1.5">#${idx}</span>${escapeHtml(m)}</span>`
+          ).join('');
+
+          container.innerHTML = `
+            <div>
+              <h3 class="text-base font-bold text-slate-900 mb-3">OpenZIM Binaire Header Metadata</h3>
+              <div class="overflow-hidden border border-slate-200 rounded-xl">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                  <tbody class="divide-y divide-slate-100 bg-white">
+                    ${rows.map(([k, v]) => `
+                      <tr>
+                        <td class="px-4 py-2.5 font-medium text-slate-600 bg-slate-50 w-1/3">${escapeHtml(k)}</td>
+                        <td class="px-4 py-2.5 font-mono text-slate-900 break-all">${escapeHtml(v)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900 mb-2">Geregistreerde MIME-types (${(h.mimeTypes || []).length})</h3>
+              <div class="flex flex-wrap gap-2">${mimeBadges || '<span class="text-sm text-slate-400">Geen MIME-types gevonden</span>'}</div>
+            </div>
+          `;
+        } else {
+          const headersList = state.fileMetadata.wikiHeaders || [];
+          container.innerHTML = `
+            <div>
+              <h3 class="text-base font-bold text-slate-900 mb-3">Zim Desktop Wiki Bestandsinformatie</h3>
+              <p class="text-sm text-slate-600 mb-4">Aantal geladen bestanden: <strong>${state.fileMetadata.fileCount}</strong> &bull; Totale grootte: <strong>${state.fileMetadata.totalSize}</strong></p>
+              <div class="space-y-4">
+                ${headersList.map(item => `
+                  <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 font-semibold text-sm text-slate-800">${escapeHtml(item.filename)}</div>
+                    <div class="p-4 text-sm">
+                      ${Object.keys(item.headers).length > 0
+                        ? Object.entries(item.headers).map(([k, v]) => `<div class="flex gap-2 py-1"><span class="font-medium text-slate-500 w-36">${escapeHtml(k)}:</span><span class="font-mono text-slate-800">${escapeHtml(v)}</span></div>`).join('')
+                        : '<span class="text-slate-400 text-xs">Geen specifieke Zim-headers gevonden in dit bestand.</span>'
+                      }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // 11. EXPORT FUNCTIES (PDF, MARKDOWN, XML, ZIP, .ZIM)
+      // =========================================================================
+      function getTargetArticles() {
+        const mode = document.getElementById('export-mode').value;
+        let targets = [];
+
+        if (mode === 'current') {
+          const art = state.articles.find(a => a.id === state.activeArticleId);
+          if (art) targets = [art];
+        } else {
+          targets = state.articles.filter(a => state.selectedIds.has(a.id));
+          if (targets.length === 0 && state.activeArticleId) {
+            const art = state.articles.find(a => a.id === state.activeArticleId);
+            if (art) targets = [art];
+          }
+        }
+
+        targets.forEach(ensureArticleLoaded);
+        return { mode, targets };
+      }
+
+      async function exportMarkdown() {
+        const { mode, targets } = getTargetArticles();
+        if (targets.length === 0) {
+          showToast('Selecteer eerst minstens één artikel om te exporteren.', 'warning');
+          return;
+        }
+        const includeFm = document.getElementById('opt-frontmatter').checked;
+
+        if (mode === 'zip') {
+          if (typeof JSZip === 'undefined') {
+            showToast('JSZip-bibliotheek kon niet worden geladen. Gebruik de samenvoeg-modus.', 'error');
+            return;
+          }
+          const zip = new JSZip();
+          targets.forEach((art, idx) => {
+            const md = htmlToMarkdown(art.html, art, includeFm);
+            zip.file(`${idx + 1}_${sanitizeFilename(art.title)}.md`, md);
+          });
+          const blob = await zip.generateAsync({ type: 'blob' });
+          triggerDownload(blob, `${sanitizeFilename(state.sourceFilename)}_markdown.zip`);
+          showToast(`${targets.length} Markdown-bestanden geëxporteerd als ZIP!`, 'success');
+        } else {
+          const content = targets.map(art => htmlToMarkdown(art.html, art, includeFm)).join('\n\n---\n\n');
+          const fname = targets.length === 1
+            ? `${sanitizeFilename(targets[0].title)}.md`
+            : `${sanitizeFilename(state.sourceFilename)}_samengevoegd.md`;
+          triggerDownload(new Blob([content], { type: 'text/markdown;charset=utf-8' }), fname);
+          showToast(`Markdown (.md) export gestart (${targets.length} artikel(en)).`, 'success');
+        }
+      }
+
+      async function exportXml() {
+        const { mode, targets } = getTargetArticles();
+        if (targets.length === 0) {
+          showToast('Selecteer eerst minstens één artikel om te exporteren.', 'warning');
+          return;
+        }
+
+        if (mode === 'zip') {
+          if (typeof JSZip === 'undefined') {
+            showToast('JSZip-bibliotheek kon niet worden geladen.', 'error');
+            return;
+          }
+          const zip = new JSZip();
+          targets.forEach((art, idx) => {
+            zip.file(`${idx + 1}_${sanitizeFilename(art.title)}.xml`, articlesToXml([art]));
+          });
+          const blob = await zip.generateAsync({ type: 'blob' });
+          triggerDownload(blob, `${sanitizeFilename(state.sourceFilename)}_xml.zip`);
+          showToast(`${targets.length} XML-bestanden geëxporteerd als ZIP!`, 'success');
+        } else {
+          const xml = articlesToXml(targets);
+          const fname = targets.length === 1
+            ? `${sanitizeFilename(targets[0].title)}.xml`
+            : `${sanitizeFilename(state.sourceFilename)}_export.xml`;
+          triggerDownload(new Blob([xml], { type: 'application/xml;charset=utf-8' }), fname);
+          showToast(`XML (.xml) export gestart (${targets.length} artikel(en)).`, 'success');
+        }
+      }
+
+      async function exportPdf() {
+        const { mode, targets } = getTargetArticles();
+        if (targets.length === 0) {
+          showToast('Selecteer eerst minstens één artikel om te exporteren naar PDF.', 'warning');
+          return;
+        }
+
+        const buildPdfHtml = (artList) => artList.map((art, i) => `
+          <div class="article-preview ${i < artList.length - 1 ? 'pdf-page-break' : ''}" style="padding: 12px 4px; color: #0f172a;">
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
+              ${escapeHtml(art.path)} &bull; ${escapeHtml(art.mimeType)}
+            </div>
+            ${art.html || ''}
+          </div>
+        `).join('');
+
+        // Fallback via window.print() indien html2pdf niet geladen is
+        if (typeof html2pdf === 'undefined') {
+          const printArea = document.getElementById('print-area');
+          printArea.innerHTML = buildPdfHtml(targets);
+          showToast('PDF-bibliotheek niet beschikbaar; afdrukdialoog wordt geopend.', 'warning');
+          window.print();
+          return;
+        }
+
+        showToast(`PDF wordt gegenereerd voor ${targets.length} artikel(en)...`, 'info');
+        try {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = buildPdfHtml(targets);
+          const fname = targets.length === 1
+            ? `${sanitizeFilename(targets[0].title)}.pdf`
+            : `${sanitizeFilename(state.sourceFilename)}_bundel.pdf`;
+
+          await html2pdf().set({
+            margin: [14, 14, 14, 14],
+            filename: fname,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+          }).from(wrapper).save();
+
+          showToast('PDF succesvol gedownload!', 'success');
+        } catch (err) {
+          showToast(`Fout bij PDF-generatie: ${err.message}. Probeer afdrukken.`, 'error');
+        }
+      }
+
+      function exportAsZim() {
+        const { targets } = getTargetArticles();
+        const list = targets.length > 0 ? targets : state.articles;
+        if (list.length === 0) {
+          showToast('Geen artikelen beschikbaar om als .zim te exporteren.', 'warning');
+          return;
+        }
+        try {
+          list.forEach(ensureArticleLoaded);
+          const binary = buildOpenZimBinary(list);
+          const blob = new Blob([binary], { type: 'application/octet-stream' });
+          const fname = `${sanitizeFilename(state.sourceFilename.replace(/\.(zim|txt)$/i, ''))}_export.zim`;
+          triggerDownload(blob, fname);
+          showToast(`OpenZIM archief (${list.length} artikel(en)) opgeslagen als ${fname}!`, 'success');
+        } catch (err) {
+          showToast(`Fout bij schrijven van .zim: ${err.message}`, 'error');
+        }
+      }
+
+      // =========================================================================
+      // 12. EVENT LISTENERS
+      // =========================================================================
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+
+      document.getElementById('btn-select-files').addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        handleUploadedFiles(e.target.files);
+        fileInput.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        handleUploadedFiles(e.dataTransfer.files);
+      });
+
+      // Demo & Header knoppen
+      document.getElementById('btn-demo-zim').addEventListener('click', loadDemoZimArchive);
+      document.getElementById('btn-download-demo-zim').addEventListener('click', downloadDemoZimArchive);
+      document.getElementById('btn-demo-wiki').addEventListener('click', loadDemoZimWiki);
+      document.getElementById('btn-toggle-upload').addEventListener('click', () => {
+        document.getElementById('upload-section').classList.toggle('hidden');
+      });
+
+      // Zoeken & Alles selecteren
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderArticleList();
+      });
+
+      document.getElementById('select-all-checkbox').addEventListener('change', (e) => {
+        if (e.target.checked) {
+          state.articles.forEach(a => state.selectedIds.add(a.id));
+        } else {
+          state.selectedIds.clear();
+        }
+        renderArticleList();
+        updateSidebarStats();
+      });
+
+      document.getElementById('btn-load-more').addEventListener('click', loadMoreZimEntries);
+
+      // Tabbladen wisselen
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.dataset.tab;
+          state.activeTab = targetTab;
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'border-indigo-600', 'text-indigo-700', 'font-semibold');
+            b.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+          });
+          btn.classList.add('active', 'border-indigo-600', 'text-indigo-700', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${targetTab}`).classList.remove('hidden');
+        });
+      });
+
+      // Frontmatter optie direct bijwerken in Markdown tab
+      document.getElementById('opt-frontmatter').addEventListener('change', () => {
+        if (state.activeArticleId) {
+          selectArticle(state.activeArticleId);
+        }
+      });
+
+      // Kopieer knoppen
+      document.getElementById('btn-copy-md').addEventListener('click', () => {
+        copyToClipboard(state.rawMarkdownCache, 'Markdown');
+      });
+      document.getElementById('btn-copy-xml').addEventListener('click', () => {
+        copyToClipboard(state.rawXmlCache, 'XML');
+      });
+
+      // Export knoppen
+      document.getElementById('btn-export-pdf').addEventListener('click', exportPdf);
+      document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
+      document.getElementById('btn-export-xml').addEventListener('click', exportXml);
+      document.getElementById('btn-export-zim').addEventListener('click', exportAsZim);
+    })();
+  </script>
+</body>
+</html>
