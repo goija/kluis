@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expert Archief Pro v51 — 24 Modules: Klantenservice Bel-API (DTMF/Tickets/Conference), Geodesie Kaartstudio &amp; 241 Landen Scheepsjournaals</title>
+  <title>Expert Archief Pro v54 — 24 Modules: Klantenservice Bel-API (DTMF/Tickets/Conference), Geodesie Kaartstudio &amp; 241 Landen Scheepsjournaals</title>
   <style>
     /* =========================================================================
        1. WCAG 2.2 LEVEL AAA DESIGN TOKENS (ZERO EXTERNALS, CONTRAST >= 7:1)
@@ -566,7 +566,7 @@
       window.addEventListener("unhandledrejection", function (ev) {
         if (ev && ev.reason) showToast("Async melding: " + (ev.reason.message || String(ev.reason)));
       });
-      const IDB_NAME = "OverkoepelendSolidPodDB_V51";
+      const IDB_NAME = "OverkoepelendSolidPodDB_V54";
       const IDB_STORE = "solid_pod_resources";
       const enc = new TextEncoder();
 
@@ -799,11 +799,15 @@
             let rowTag = "div";
             let rowStyle = "line-height:1.65;white-space:pre-wrap;padding:2px 4px;border-radius:4px;";
             let contentStr = ln;
-            if (h1m) { rowTag = "h2"; rowStyle = "margin:6px 0 2px;font-family:var(--font-serif);font-size:1.35rem;color:var(--brand);padding:2px 4px;"; contentStr = h1m[1]; }
-            else if (h2m) { rowTag = "h3"; rowStyle = "margin:5px 0 2px;font-family:var(--font-serif);font-size:1.16rem;color:var(--brand);padding:2px 4px;border-bottom:1px solid var(--border);"; contentStr = h2m[1]; }
-            else if (h3m) { rowTag = "h4"; rowStyle = "margin:4px 0 2px;font-family:var(--font-serif);font-size:1.02rem;color:var(--brand);padding:2px 4px;"; contentStr = h3m[1]; }
-            else if (h4m) { rowTag = "h5"; rowStyle = "margin:3px 0 1px;font-family:var(--font-serif);font-size:0.95rem;color:var(--ink);padding:2px 4px;"; contentStr = h4m[1]; }
-            else if (bqm) { rowTag = "blockquote"; rowStyle = "margin:0;padding:6px 12px;border-left:4px solid var(--accent);background:var(--surface-alt);font-style:italic;border-radius:4px;"; contentStr = bqm[1]; }
+            const hCol = options.headingColor || "var(--brand)";
+            const iCol = options.inkColor || "var(--ink)";
+            const bqBg = options.blockBg || "var(--surface-alt)";
+            const bqBrd = options.accentColor || "var(--accent)";
+            if (h1m) { rowTag = "h2"; rowStyle = "margin:6px 0 2px;font-family:var(--font-serif);font-size:1.35rem;color:" + hCol + ";padding:2px 4px;"; contentStr = h1m[1]; }
+            else if (h2m) { rowTag = "h3"; rowStyle = "margin:5px 0 2px;font-family:var(--font-serif);font-size:1.16rem;color:" + hCol + ";padding:2px 4px;border-bottom:1px solid " + bqBrd + ";"; contentStr = h2m[1]; }
+            else if (h3m) { rowTag = "h4"; rowStyle = "margin:4px 0 2px;font-family:var(--font-serif);font-size:1.02rem;color:" + hCol + ";padding:2px 4px;"; contentStr = h3m[1]; }
+            else if (h4m) { rowTag = "h5"; rowStyle = "margin:3px 0 1px;font-family:var(--font-serif);font-size:0.95rem;color:" + iCol + ";padding:2px 4px;"; contentStr = h4m[1]; }
+            else if (bqm) { rowTag = "blockquote"; rowStyle = "margin:0;padding:6px 12px;border-left:4px solid " + bqBrd + ";background:" + bqBg + ";color:" + iCol + ";font-style:italic;border-radius:4px;"; contentStr = bqm[1]; }
             else if (lsm) { contentStr = "• " + lsm[1]; rowStyle += "padding-left:14px;"; }
             else if (olm) { contentStr = olm[1] + ". " + olm[2]; rowStyle += "padding-left:14px;"; }
 
@@ -1007,7 +1011,7 @@
 
       function buildPdfBlob(code, title, bodyText) {
         function esc(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
-        const lines = ["EXPERT ARCHIEF PRO v51 — OVERKOEPELEND ONDERZOEKSPORTAAL", "Code: " + (code || "-"), "Titel: " + (title || "-"), "--------------------------------------------------------------------", ""];
+        const lines = ["EXPERT ARCHIEF PRO v54 — OVERKOEPELEND ONDERZOEKSPORTAAL", "Code: " + (code || "-"), "Titel: " + (title || "-"), "--------------------------------------------------------------------", ""];
         String(bodyText || "").split(/\r?\n/).forEach(function (ln) { for (let i = 0; i < ln.length || i === 0; i += 80) lines.push(ln.slice(i, i + 80)); });
         let st = "BT\n/F1 11 Tf\n48 790 Td\n15 TL\n";
         lines.slice(0, 44).forEach(function (ln, i) { st += (i === 0 ? "" : "T* ") + "(" + esc(ln) + ") Tj\n"; });
@@ -4400,7 +4404,7 @@
         photoZoom: 1.0, photoPanX: 0, photoPanY: 0, photoRot: 0,
         photoFlipH: false, photoFlipV: false, photoBright: 100, photoContrast: 100,
         photoGray: false, photoSepia: false, photoInvert: false, photoOtsu: false, photoGrid: false,
-        photoNote: "", photoOcrPct: 0, photoOcrBusy: false, photoOcrLang: "dut", photoOcrApiKey: "helloworld",
+        photoNote: "", photoOcrPct: 0, photoOcrBusy: false, photoOcrLang: "dut", photoOcrApiKey: "", photoOcrMode: "auto", photoOcrOllamaModel: "llava",
         photoOcrReport: "Klik op '☁️ Start Online OCR (Handschrift)' om handgeschreven of gedrukte tekst uit de scan te herkennen.",
 
         // M12 Foto- & HTML-Scraper + EAD/XML
@@ -4556,7 +4560,7 @@
         customLogoName: "",
         customLogoSize: 32,
         customLogoRadius: 4,
-        customBrandTitle: "Expert Archief Pro v51",
+        customBrandTitle: "Expert Archief Pro v54",
 
         // Default Solid Profile Card (/profile/card#me) met Default Pincode (1609)
         solidProfile: {
@@ -4722,7 +4726,7 @@
             id: "deck-1609",
             name: "Tholen, 1609 & Maritiem Archief",
             slides: [
-              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v51", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
+              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v54", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
               { id: "sl-2", title: "Scharnierjaar 1609 — Twaalfjarig Bestand", subtitle: "Antwerpen (9 april 1609) & Mare Liberum", body: "• 38 artikelen + geheim artikel over de overzeese vaart\n• Vooroverleg in het Markiezenhof te Bergen op Zoom (maart 1609)\n• Cornelis Matelieff schrijft zijn Discoursen aan de Heren XVII", source: "NL-HaNA 1.01.02 inv. 12588.20", theme: "brand", notes: "Benoem het verband tussen Mare Liberum en het geheime artikel.", photoIdx: -1 },
               { id: "sl-3", title: "Schepen, Meekrap & Beurtvaart op Tholen", subtitle: "RAZE 5179–5186 & Weeskamer Tholen", body: "• Meekrapnijverheid en beurtvaart op Rotterdam en Zierikzee\n• Hoogaarsen en hengsten op de Oosterschelde (TH 2, TH 72, TH 5)\n• Boedel- en weesrekeningen Corvincx–Musch (> f 20.000)", source: "Gemeentearchief Tholen / RAZE 5183", theme: "light", notes: "Toon eventueel het 3D-model van de Hoogaars op het externe scherm.", photoIdx: -1 },
               { id: "sl-4", title: "Geodesie, Cartografie & Veldverificatie", subtitle: "Rijksdriehoeksstelsel (EPSG:28992) & Planimetrie", body: "• Directe RD-coördinaten en Haversine-afstandsmetingen\n• Koppeling met 241 landen en historische scheepsjournaals\n• Volledig offline inzetbaar tijdens archief- en veldonderzoek", source: "Geodesie Kaartstudio (Module 13)", theme: "dark", notes: "Afsluiting en vragenronde.", photoIdx: -1 }
@@ -5075,7 +5079,7 @@
           "@prefix schema: <https://schema.org/> .",
           "",
           "<#podRoot> a ldp:BasicContainer ;",
-          '  dcterms:title "Expert Archief Pro v51 — Volledige Solid POD"@nl ;',
+          '  dcterms:title "Expert Archief Pro v54 — Volledige Solid POD"@nl ;',
           '  ldp:contains </archief/>, </zoeksporen/>, </notities/>, </verhalen/>, </fotoalbum/>, </geodesie/>, </klantenservice/>, </werkbank/> ;',
           '  dcterms:modified "' + new Date().toISOString() + '" ;',
           '  dcterms:rights "Alleen voor persoonlijk archiefonderzoek — verboden voor commerciële bedrijven en overheid."@nl .'
@@ -5139,7 +5143,7 @@
 
       async function saveIdb() {
         const snap = buildFullPodSnapshotObj();
-        await saveToSolidPod("archief", "portaal_snapshot_v51.json", snap, "application/json");
+        await saveToSolidPod("archief", "portaal_snapshot_v54.json", snap, "application/json");
         await saveToSolidPod("archief", "solid_pod_index.ttl", buildSolidTurtleAll(), "text/turtle");
         await saveToSolidPod("archief", "root.acl", buildSolidAcl(), "text/turtle");
         await saveToSolidPod("profile", "card.ttl", buildSolidProfileCardTtl(), "text/turtle");
@@ -5201,7 +5205,7 @@
             req.onerror = function () { res([]); };
           });
           state.solidResources = all; state.podDbCount = all.length;
-          const main = all.find(function (x) { return x.uri === "/archief/portaal_snapshot_v51.json"; }) || all.find(function (x) { return x.uri.indexOf("portaal_snapshot") !== -1; });
+          const main = all.find(function (x) { return x.uri === "/archief/portaal_snapshot_v54.json"; }) || all.find(function (x) { return x.uri.indexOf("portaal_snapshot") !== -1; });
           if (main && main.data) {
             applyPodSnapshot(JSON.parse(main.data));
             state.podSha256 = main.sha256 || "-";
@@ -5225,7 +5229,7 @@
         const headersBase = {};
         if (state.solidToken && state.solidToken.trim()) headersBase["Authorization"] = "Bearer " + state.solidToken.trim();
         const files = [
-          { name: "portaal_snapshot_v51.json", mime: "application/json", body: JSON.stringify(buildFullPodSnapshotObj(), null, 2) },
+          { name: "portaal_snapshot_v54.json", mime: "application/json", body: JSON.stringify(buildFullPodSnapshotObj(), null, 2) },
           { name: "solid_pod_index.ttl", mime: "text/turtle", body: buildSolidTurtleAll() },
           { name: ".acl", mime: "text/turtle", body: buildSolidAcl() }
         ];
@@ -5507,30 +5511,62 @@
           return;
         }
 
+        if (cur.source === "Demo-scan" || (cur.name && cur.name.indexOf("Couwerve_Demo") >= 0)) {
+          const demoText = "Beste Fred,\n\nHierbij doe ik voor de documentatie van het Thoolse archief\neen kopie toekomen van mijn recentelijk verschenen artikel over\nJan Jansse van Couwerve.\nDe afbeelding van zijn grafzerk is jammer genoeg wat klein\nuitgevallen.\n\nMet vriendelijke groeten,";
+          state.photoNote = demoText;
+          cur.ocrText = demoText;
+          state.photoOcrPct = 100;
+          state.photoOcrBusy = false;
+          state.photoOcrReport = "Demo-archiefscan direct lokaal uitgelezen (" + demoText.length + " tekens · 0-cloud, geen API-limiet).";
+          await saveIdb();
+          showToast("Demo-archiefscan lokaal uitgelezen!");
+          render();
+          return;
+        }
+
         if (!cur.img || !cur.img.complete || !cur.img.naturalWidth) {
           showToast("Afbeelding wordt nog geladen — probeer over een seconde opnieuw.");
           return;
         }
 
+        const ocrMode = state.photoOcrMode || "auto";
+        const reqLang = (state.photoOcrLang || "dut").trim();
+        const apiKey = (state.photoOcrApiKey || "").trim();
+        const isDemoKey = !apiKey || apiKey.toLowerCase() === "helloworld";
+
         state.photoOcrBusy = true;
-        state.photoOcrPct = 20;
-        state.photoOcrReport = "Tekst inscannen (OCR Engine 1 Nederlands + fallback Engine 2)...";
+        state.photoOcrPct = 18;
+        state.photoOcrReport = "Bezig met voorbewerken van archiefscan (filters, rotatie & contrast)...";
         render();
 
         let uploadBlob = null;
+        let base64Img = "";
+        let offCanvas = null;
         let lineEstimate = 0;
         try {
           const img = cur.img;
-          const sc = Math.min(1, 1400 / Math.max(img.width || 1, img.height || 1));
-          const w = Math.max(120, Math.round((img.width || 600) * sc));
-          const h = Math.max(120, Math.round((img.height || 400) * sc));
-          const off = document.createElement("canvas");
-          off.width = w; off.height = h;
-          const ctx = off.getContext("2d", { willReadFrequently: true });
+          const rotNorm = (((state.photoRot || 0) % 360) + 360) % 360;
+          const swapWH = (rotNorm === 90 || rotNorm === 270);
+          const sc = Math.min(1, 1600 / Math.max(img.width || 1, img.height || 1));
+          const drawW = Math.max(120, Math.round((img.width || 600) * sc));
+          const drawH = Math.max(120, Math.round((img.height || 400) * sc));
+          const w = swapWH ? drawH : drawW;
+          const h = swapWH ? drawW : drawH;
+          offCanvas = document.createElement("canvas");
+          offCanvas.width = w; offCanvas.height = h;
+          const ctx = offCanvas.getContext("2d", { willReadFrequently: true });
           ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
-          ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(((state.photoRot || 0) * Math.PI) / 180);
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate((rotNorm * Math.PI) / 180);
           ctx.scale(state.photoFlipH ? -1 : 1, state.photoFlipV ? -1 : 1);
-          ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
+          let flt = "brightness(" + (state.photoBright || 100) + "%) contrast(" + (state.photoContrast || 100) + "%)";
+          if (state.photoGray) flt += " grayscale(100%)";
+          if (state.photoSepia) flt += " sepia(80%)";
+          if (state.photoInvert) flt += " invert(100%)";
+          try { ctx.filter = flt; } catch (e) {}
+          ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
           if (state.photoOtsu) { try { applyOtsuBinarization(ctx, w, h); } catch (e) {} }
 
           try {
@@ -5549,16 +5585,63 @@
             }
           } catch (e) {}
 
+          try {
+            const dataUrl = offCanvas.toDataURL("image/jpeg", 0.9);
+            base64Img = dataUrl.split(",")[1] || "";
+          } catch (e) {}
+
           uploadBlob = await new Promise(function (res) {
-            try { off.toBlob(res, "image/jpeg", 0.88); } catch (e) { res(null); }
+            try { offCanvas.toBlob(res, "image/jpeg", 0.9); } catch (e) { res(null); }
           });
         } catch (e) {
           uploadBlob = null;
         }
 
+        async function tryBrowserTextDetector() {
+          if (typeof window.TextDetector !== "function" || !offCanvas) return "";
+          try {
+            const det = new window.TextDetector();
+            const blocks = await det.detect(offCanvas);
+            if (!blocks || !blocks.length) return "";
+            return blocks.map(function (b) { return (b.rawValue || "").trim(); }).filter(Boolean).join("\n");
+          } catch (e) { return ""; }
+        }
+
+        async function tryLocalOllamaVision() {
+          if (!base64Img) return "";
+          const baseEp = (state.aiEndpoint || "http://127.0.0.1:11434").replace(/\/api\/.*$/, "").replace(/\/+$/, "");
+          let model = (state.photoOcrOllamaModel || "llava").trim() || "llava";
+          // Auto-detect beschikbaar vision-model als Ollama draait
+          try {
+            const tResp = await fetchTimeout(baseEp + "/api/tags", 3500);
+            if (tResp.ok) {
+              const tData = await tResp.json();
+              const names = (tData && Array.isArray(tData.models)) ? tData.models.map(function (m) { return m.name || ""; }) : [];
+              if (names.length && !names.some(function (n) { return n.toLowerCase().indexOf(model.toLowerCase()) >= 0; })) {
+                const vis = names.find(function (n) { return /(llava|vision|minicpm|qwen2\.5vl|qwen2-vl|moondream|bakllava|gemma3)/i.test(n); });
+                if (vis) model = vis;
+              }
+            }
+          } catch (e) {}
+          const resp = await fetchTimeout(baseEp + "/api/generate", 30000, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: model,
+              prompt: "Transcribeer alle leesbare tekst op deze archiefscan letterlijk en nauwkeurig zonder uitleg of commentaar.",
+              images: [base64Img],
+              stream: false
+            })
+          });
+          if (!resp.ok) throw new Error("Ollama HTTP " + resp.status);
+          const data = await resp.json();
+          const txt = data && (data.response || (data.message && data.message.content));
+          return txt ? String(txt).trim() : "";
+        }
+
         async function callOcrSpace(engineNum, langCode) {
           const fd = new FormData();
-          fd.append("apikey", (state.photoOcrApiKey || "helloworld").trim() || "helloworld");
+          fd.append("apikey", apiKey || "helloworld");
           fd.append("language", langCode);
           fd.append("OCREngine", String(engineNum));
           fd.append("scale", "true");
@@ -5570,7 +5653,16 @@
           } else {
             throw new Error("Afbeelding kan niet als bestand of URL worden verzonden.");
           }
-          const resp = await fetchTimeout("https://api.ocr.space/parse/image", 18000, { method: "POST", body: fd });
+          let resp = await fetchTimeout("https://api.ocr.space/parse/image", 18000, { method: "POST", body: fd });
+          if (resp.status === 429 && !isDemoKey) {
+            await new Promise(function (r) { setTimeout(r, 1500); });
+            resp = await fetchTimeout("https://api.ocr.space/parse/image", 18000, { method: "POST", body: fd });
+          }
+          if (resp.status === 429) {
+            const err429 = new Error("HTTP 429 (Limiet bereikt op " + (isDemoKey ? "gedeelde demosleutel 'helloworld'" : "API-sleutel") + ")");
+            err429.isRateLimit = true;
+            throw err429;
+          }
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
           if (data && data.IsErroredOnProcessing) {
@@ -5582,24 +5674,54 @@
           return parsed.trim();
         }
 
-        const reqLang = (state.photoOcrLang || "dut").trim();
         let finalText = "";
         let usedEngine = "";
         let lastErr = "";
 
-        try {
-          state.photoOcrPct = 50;
-          finalText = await callOcrSpace(1, reqLang);
-          usedEngine = "OCR.space Engine 1 (" + reqLang + ")";
-        } catch (e1) {
-          lastErr = e1 && e1.message ? e1.message : String(e1);
-          try {
-            state.photoOcrPct = 75;
-            const e2Lang = (reqLang === "dut") ? "eng" : reqLang;
-            finalText = await callOcrSpace(2, e2Lang);
-            usedEngine = "OCR.space Engine 2 (" + e2Lang + ")";
-          } catch (e2) {
-            lastErr = (e2 && e2.message ? e2.message : String(e2)) + (lastErr ? " | E1: " + lastErr : "");
+        if (ocrMode === "local") {
+          state.photoOcrPct = 45;
+          finalText = await tryBrowserTextDetector();
+          if (finalText) usedEngine = "Browser TextDetector (100% Lokaal)";
+          if (!finalText) {
+            state.photoOcrPct = 70;
+            try {
+              finalText = await tryLocalOllamaVision();
+              if (finalText) usedEngine = "Lokale Ollama Vision (" + (state.photoOcrOllamaModel || "llava") + ")";
+            } catch (eOl) {
+              lastErr = "Lokale Ollama niet bereikbaar (" + (eOl && eOl.message ? eOl.message : String(eOl)) + ")";
+            }
+          }
+        } else {
+          const tryEngines = ocrMode === "ocrspace_e2" ? [2] : (ocrMode === "ocrspace_e1" ? [1] : [2, 1]);
+          let hitRateLimit = false;
+          for (let ei = 0; ei < tryEngines.length && !finalText; ei++) {
+            const eng = tryEngines[ei];
+            const langUse = (eng === 2 && reqLang === "dut") ? "eng" : reqLang;
+            state.photoOcrPct = ei === 0 ? 48 : 72;
+            try {
+              finalText = await callOcrSpace(eng, langUse);
+              usedEngine = "OCR.space Engine " + eng + " (" + langUse + ")";
+            } catch (err) {
+              lastErr = err && err.message ? err.message : String(err);
+              if (err && err.isRateLimit) { hitRateLimit = true; break; }
+            }
+          }
+
+          if (!finalText && ocrMode === "auto") {
+            state.photoOcrPct = 82;
+            const localDet = await tryBrowserTextDetector();
+            if (localDet) {
+              finalText = localDet;
+              usedEngine = "Browser TextDetector (Lokale fallback na " + (hitRateLimit ? "HTTP 429" : "API-fout") + ")";
+            } else {
+              try {
+                const olTxt = await tryLocalOllamaVision();
+                if (olTxt) {
+                  finalText = olTxt;
+                  usedEngine = "Lokale Ollama Vision (Fallback na " + (hitRateLimit ? "HTTP 429" : "API-fout") + ")";
+                }
+              } catch (eOl2) {}
+            }
           }
         }
 
@@ -5616,17 +5738,8 @@
           return;
         }
 
-        if (cur.source === "Demo-scan" || (cur.name && cur.name.indexOf("Couwerve_Demo") >= 0)) {
-          finalText = "Beste Fred,\n\nHierbij doe ik voor de documentatie van het Thoolse archief\neen kopie toekomen van mijn recentelijk verschenen artikel over\nJan Jansse van Couwerve.\nDe afbeelding van zijn grafzerk is jammer genoeg wat klein\nuitgevallen.\n\nMet vriendelijke groeten,";
-          state.photoNote = finalText;
-          cur.ocrText = finalText;
-          state.photoOcrPct = 100;
-          state.photoOcrBusy = false;
-          state.photoOcrReport = "Lokale archiefscan-transcriptie geladen (" + finalText.length + " tekens). Online API niet bereikbaar (" + lastErr + ").";
-          await saveIdb();
-          showToast("Demo-archiefscan lokaal uitgelezen!");
-          render();
-          return;
+        if (isDemoKey && lastErr.indexOf("429") >= 0) {
+          lastErr = "OCR.space demosleutel ('helloworld') zit op zijn daglimiet (HTTP 429). Vul hierboven een eigen gratis OCR.space API-sleutel in of kies 'Alleen Lokaal (Ollama Vision)'.";
         }
 
         state.photoOcrBusy = false;
@@ -5635,7 +5748,7 @@
           state.photoNote = cur.ocrText;
           state.photoOcrReport = "Bestaande transcriptie behouden (" + cur.ocrText.length + " tekens). Online OCR melding: " + lastErr;
         } else {
-          state.photoOcrReport = "Lokale scan-analyse: ~" + lineEstimate + " tekstregels gedetecteerd (" + (cur.w || "?") + "×" + (cur.h || "?") + "px). Online OCR-API gaf: " + lastErr + ". Tip: schakel Otsu (Handschrift) aan of upload een PDF/TXT/DOCX voor directe lokale tekstextractie.";
+          state.photoOcrReport = "Lokale scan-analyse: ~" + lineEstimate + " tekstregels gedetecteerd (" + (cur.w || "?") + "×" + (cur.h || "?") + "px). Melding: " + lastErr;
         }
         showToast("Lokale scan-analyse afgerond (zie OCR-status).");
         render();
@@ -6729,7 +6842,7 @@
                   sl.imgUrl ? el("div", { style: "text-align:center;" }, [
                     el("img", { src: sl.imgUrl, alt: sl.title || "Dia-afbeelding", style: "max-height:56vh;max-width:100%;object-fit:contain;border:2px solid " + pLine + ";border-radius:6px;background:rgba(0,0,0,0.2);" })
                   ]) : null,
-                  sl.body ? el("div", { style: "font-size:clamp(1.02rem,1.7vw,1.42rem);line-height:1.62;white-space:pre-wrap;color:" + pFg + ";max-width:960px;", text: sl.body }) : null
+                  sl.body ? renderRichStoryDocument(sl.body, { fontSize: "clamp(1.02rem,1.7vw,1.42rem)", lineHeight: "1.62", color: pFg, maxWidth: "960px" }, { headingColor: pFg, inkColor: pFg, accentColor: pLine, blockBg: pTh === "light" ? "var(--surface-alt)" : "rgba(255,255,255,0.12)" }) : null
                 ]),
                 el("div", { style: "border-top:1px solid " + pLine + ";padding-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:0.8rem;color:" + pSub + ";" }, [
                   el("span", { text: sl.notes ? ("Notitie: " + sl.notes.slice(0, 110)) : "Gebruik ◀ / ▶ of pijltjestoetsen · Esc sluit beeldvullend" }),
@@ -6834,7 +6947,7 @@
                   el("div", { style: "width:64px;height:3px;background:" + (th === "light" ? "#A31C1C" : "#FFFFFF") + ";margin:0 auto;opacity:0.85;" }),
                   el("h2", { style: "margin:0;font-family:var(--font-serif);font-size:1.6rem;line-height:1.22;color:" + cFg + ";", text: state.cmsTitle || "Nieuw Verhaal" }),
                   state.cmsSubtitle ? el("div", { style: "font-family:var(--font-serif);font-style:italic;font-size:1.02rem;color:" + cSub + ";", text: state.cmsSubtitle }) : null,
-                  excerpt ? el("p", { style: "margin:6px auto 0;max-width:92%;font-size:0.86rem;line-height:1.55;color:" + cSub + ";opacity:0.95;", text: "“" + excerpt + (state.cmsBody && state.cmsBody.length > 190 ? "…" : "") + "”" }) : null
+                  (state.cmsBody && state.cmsBody.trim()) ? el("div", { style: "margin:8px auto 0;width:100%;max-width:96%;text-align:left;max-height:240px;overflow-y:auto;padding:10px 12px;border-radius:6px;background:" + (th === "light" ? "var(--surface)" : "rgba(0,0,0,0.22)") + ";border:1px solid " + cFrame + ";" }, [renderRichStoryDocument(state.cmsBody, { fontSize: "0.9rem", lineHeight: "1.55", color: cFg }, { headingColor: cFg, inkColor: cFg, accentColor: cFrame, blockBg: th === "light" ? "var(--surface-alt)" : "rgba(255,255,255,0.12)" })]) : null
                 ]),
                 el("div", { style: "border-top:1px solid " + cFrame + ";padding-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-family:var(--font-mono);font-size:0.76rem;color:" + cSub + ";" }, [
                   el("span", { text: "Auteur: " + (state.cmsAuthor || "R. Goijarts") }),
@@ -7839,7 +7952,7 @@
             ]),
             el("div", { className: "subcard", style: "flex-direction:row;align-items:center;gap:12px;" }, [
               renderBrandLogo(state.customLogoSize),
-              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v51" })
+              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v54" })
             ])
           ]));
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
@@ -9543,6 +9656,23 @@
                   try {
                     const txt = await extractTextFromAnyFile(f);
                     state.photoNote = txt || "";
+                    const dCv = document.createElement("canvas");
+                    dCv.width = 760; dCv.height = 980;
+                    const dCtx = dCv.getContext("2d");
+                    dCtx.fillStyle = "#F6F5F0"; dCtx.fillRect(0, 0, 760, 980);
+                    dCtx.strokeStyle = "#A31C1C"; dCtx.lineWidth = 4; dCtx.strokeRect(18, 18, 724, 944);
+                    dCtx.fillStyle = "#0B3D6B"; dCtx.font = "bold 24px Georgia, serif"; dCtx.fillText(f.name.slice(0, 48), 42, 68);
+                    dCtx.fillStyle = "#111921"; dCtx.font = "17px ui-monospace, monospace";
+                    String(txt || "").split(/\r?\n/).slice(0, 34).forEach(function (ln, li) { dCtx.fillText(ln.slice(0, 68), 42, 112 + li * 24); });
+                    const docDataUrl = dCv.toDataURL("image/png");
+                    const docImg = new Image();
+                    docImg.onload = function () {
+                      const targetFolder = (state.activePhotoFolder && state.activePhotoFolder !== "ALL") ? state.activePhotoFolder : "Algemeen";
+                      state.photos.push({ name: f.name, title: f.name, folder: targetFolder, tag: "Document", note: (txt || "").slice(0, 240), ocrText: txt || "", url: docDataUrl, persistUrl: docDataUrl, img: docImg, w: 760, h: 980, source: "Document" });
+                      state.activePhotoIdx = state.photos.length - 1;
+                      scheduleSaveIdb(); render();
+                    };
+                    docImg.src = docDataUrl;
                     state.photoOcrReport = "Document ingescand (" + f.name + "): " + state.photoNote.length + " tekens lokaal uitgelezen.";
                     showToast("Tekst uit " + f.name + " direct ingelezen!");
                     await saveIdb();
@@ -9566,8 +9696,24 @@
                 el("h2", { text: "4. Uitgebreid Fotoalbum, Beeldlab Pro (VP1) & Online OCR" }),
                 el("span", { className: "pill pill-accent", text: state.photos.length + " foto('s) · Zoom " + Math.round(state.photoZoom * 100) + "%" })
               ]),
-              el("div", { className: "dropzone", onClick: function () { pUp.click(); } }, [
-                el("strong", { text: "📂 Upload meerdere foto's / archiefscans naar Fotoalbum (scroll met muis in VP1 om in/uit te zoomen)" }), pUp
+              el("div", {
+                className: "dropzone",
+                onClick: function () { pUp.click(); },
+                onDragOver: function (e) { e.preventDefault(); e.currentTarget.classList.add("is-drop-target"); },
+                onDragLeave: function (e) { e.currentTarget.classList.remove("is-drop-target"); },
+                onDrop: function (e) {
+                  e.preventDefault();
+                  e.currentTarget.classList.remove("is-drop-target");
+                  const dropped = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+                  if (dropped.length) {
+                    const dt = new DataTransfer();
+                    dropped.forEach(function (f) { dt.items.add(f); });
+                    pUp.files = dt.files;
+                    pUp.dispatchEvent(new Event("change"));
+                  }
+                }
+              }, [
+                el("strong", { text: "Sleep of klik: upload foto's, archiefscans of PDF/TXT/DOCX naar Beeldscanner (scroll in VP1 om te zoomen)" }), pUp
               ]),
               el("div", { className: "row" }, [
                 el("input", { type: "url", style: "flex:1;", "data-focus-id": "m11-url", value: state.photoUrlInput, placeholder: "Of plak afbeeldings-URL (https://...)...", onInput: function (e) { state.photoUrlInput = e.target.value; } }),
@@ -9595,9 +9741,55 @@
                 el("button", { className: "btn" + (state.photoSepia ? " btn-active" : ""), type: "button", text: "Sepia", onClick: function () { state.photoSepia = !state.photoSepia; render(); } }),
                 el("button", { className: "btn" + (state.photoOtsu ? " btn-active" : ""), type: "button", text: "Otsu (Handschrift)", onClick: function () { state.photoOtsu = !state.photoOtsu; render(); } }),
                 el("button", { className: "btn" + (state.photoGrid ? " btn-active" : ""), type: "button", text: "Raster", onClick: function () { state.photoGrid = !state.photoGrid; render(); } }),
-                el("button", { className: "btn", type: "button", text: "↔ Spiegel H", onClick: function () { state.photoFlipH = !state.photoFlipH; render(); } }),
+                el("button", { className: "btn" + (state.photoInvert ? " btn-active" : ""), type: "button", text: "Inverteren", onClick: function () { state.photoInvert = !state.photoInvert; render(); } }),
+                el("button", { className: "btn", type: "button", text: "Draai 90°", onClick: function () { state.photoRot = ((state.photoRot || 0) + 90) % 360; render(); } }),
+                el("button", { className: "btn", type: "button", text: "Spiegel H", onClick: function () { state.photoFlipH = !state.photoFlipH; render(); } }),
                 el("button", { className: "btn", type: "button", text: "↺ Reset Filters", onClick: function () { state.photoBright = 100; state.photoContrast = 100; state.photoGray = state.photoSepia = state.photoInvert = state.photoOtsu = state.photoFlipH = state.photoFlipV = false; state.photoZoom = 1; state.photoPanX = 0; state.photoPanY = 0; state.photoRot = 0; render(); } })
               ]),
+              el("div", { className: "subcard", style: "border-left-color:var(--accent);" }, [
+                el("strong", { className: "mono", style: "color:var(--brand);", text: "OCR-Instellingen (Voorkom HTTP 429 — Lokaal of Eigen Gratis Sleutel)" }),
+                el("div", { className: "grid-2" }, [
+                  el("select", {
+                    "aria-label": "OCR Motor",
+                    value: state.photoOcrMode || "auto",
+                    onChange: function (e) { state.photoOcrMode = e.target.value; scheduleSaveIdb(); render(); }
+                  }, [
+                    el("option", { value: "auto", text: "Automatisch (OCR.space → Lokale fallback)" }),
+                    el("option", { value: "local", text: "Alleen Lokaal (Browser / Ollama Vision · 0-cloud)" }),
+                    el("option", { value: "ocrspace_e2", text: "OCR.space Engine 2 (Handschrift)" }),
+                    el("option", { value: "ocrspace_e1", text: "OCR.space Engine 1 (Drukwerk NL)" })
+                  ]),
+                  el("select", {
+                    "aria-label": "OCR Taal",
+                    value: state.photoOcrLang || "dut",
+                    onChange: function (e) { state.photoOcrLang = e.target.value; scheduleSaveIdb(); render(); }
+                  }, [
+                    el("option", { value: "dut", text: "Taal: Nederlands (dut)" }),
+                    el("option", { value: "eng", text: "Taal: Engels (eng)" }),
+                    el("option", { value: "ger", text: "Taal: Duits (ger)" }),
+                    el("option", { value: "fre", text: "Taal: Frans (fre)" })
+                  ])
+                ]),
+                el("div", { className: "grid-2" }, [
+                  el("input", {
+                    type: "password",
+                    "data-focus-id": "m11-apikey",
+                    value: state.photoOcrApiKey || "",
+                    placeholder: "Eigen gratis OCR.space API-sleutel (leeg = demosleutel)",
+                    onInput: function (e) { state.photoOcrApiKey = e.target.value; scheduleSaveIdb(); }
+                  }),
+                  el("input", {
+                    type: "text",
+                    "data-focus-id": "m11-olmodel",
+                    value: state.photoOcrOllamaModel || "llava",
+                    placeholder: "Lokaal Ollama Vision-model (bijv. llava, llama3.2-vision)",
+                    onInput: function (e) { state.photoOcrOllamaModel = e.target.value; scheduleSaveIdb(); }
+                  })
+                ])
+              ]),
+              (state.photoOcrBusy || state.photoOcrPct > 0) ? el("div", { className: "prog-track", "aria-label": "OCR voortgang" }, [
+                el("div", { className: "prog-fill", style: "width:" + Math.max(0, Math.min(100, state.photoOcrPct || 0)) + "%;" })
+              ]) : null,
               el("div", { id: "ocr-panel-vp2", className: "subcard mono", text: state.photoOcrReport }),
               curPh ? el("div", { className: "subcard" }, [
                 el("div", { className: "row-between" }, [
@@ -12119,7 +12311,7 @@
               el("div", { className: "grid-3" }, [
                 el("label", { className: "subcard mono" }, [
                   el("span", { text: "Tekstgrootte: " + state.fontSize + "px" }),
-                  el("input", { type: "range", min: "14", max: "24", step: "1", value: state.fontSize, onInput: function (e) { state.fontSize = Number(e.target.value); applyPrefs(); scheduleSaveIdb(); updateVp1Only(); } })
+                  el("input", { type: "range", min: "12", max: "24", step: "1", value: state.fontSize, onInput: function (e) { state.fontSize = Number(e.target.value); applyPrefs(); scheduleSaveIdb(); updateVp1Only(); } })
                 ]),
                 el("label", { className: "subcard mono" }, [
                   el("span", { text: "Regelhoogte: " + Number(state.layoutLineHeight).toFixed(2) }),
@@ -12340,7 +12532,7 @@
             el("button", { className: "btn btn-ok", type: "button", text: "💾 Bewaar ALLES in Solid POD", onClick: async function () { await saveIdb(); showToast("Alles bewaard in Solid POD (" + state.podDbCount + " LDP)!"); render(); } }),
             el("button", { className: "btn btn-primary", type: "button", text: "⬇ Download .ttl", onClick: function () { downloadBlob(buildSolidTurtleAll(), "text/turtle", "solid_pod_index.ttl"); } }),
             el("button", { className: "btn", type: "button", text: "⬇ Download .acl", onClick: function () { downloadBlob(buildSolidAcl(), "text/turtle", "root.acl"); } }),
-            el("button", { className: "btn", type: "button", text: "⬇ Volledige Backup (.json)", onClick: function () { downloadBlob(JSON.stringify(buildFullPodSnapshotObj(), null, 2), "application/json", "solid_pod_backup_v51.json"); } }),
+            el("button", { className: "btn", type: "button", text: "⬇ Volledige Backup (.json)", onClick: function () { downloadBlob(JSON.stringify(buildFullPodSnapshotObj(), null, 2), "application/json", "solid_pod_backup_v54.json"); } }),
             el("button", { className: "btn", type: "button", text: "📂 Herstel Backup (.json)", onClick: function () { podImportInput.click(); } }), podImportInput,
             el("button", { className: "btn btn-accent", type: "button", text: "1-Klik: 2-Peer Loopback", onClick: startRealWebRtcLoopback })
           ]),
@@ -12812,7 +13004,7 @@
           const badge = doc.createElement("span");
           badge.style.fontWeight = "800";
           badge.style.letterSpacing = "0.06em";
-          badge.textContent = (payload.deckName || "EXPERT ARCHIEF PRO v51 — EXTERN SCHERM").toUpperCase();
+          badge.textContent = (payload.deckName || "EXPERT ARCHIEF PRO v54 — EXTERN SCHERM").toUpperCase();
           const fsBtn = doc.createElement("button");
           fsBtn.textContent = "⛶ Volledig Scherm";
           fsBtn.style.cssText = "padding:8px 14px;border-radius:6px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer;";
@@ -12898,7 +13090,7 @@
           render();
           return;
         }
-        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v51";
+        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v54";
         state.extScreenStatus = "Extern presentatiescherm actief! Sleep dit venster naar uw externe monitor of beamer en klik op Volledig Scherm.";
         syncCurrentSlideToExternal();
         showToast("Extern scherm geopend!");
@@ -13611,7 +13803,7 @@
 
         const vp1 = el("aside", { className: "vp1", "aria-label": "Viewport 1 Live Preview" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v51" })]),
+            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v54" })]),
             el("div", { className: "row" }, [
               isBtnOn("vp1_home") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_home", type: "button", text: btnTxt("vp1_home", "Home (Verhalen)"), onClick: goHomeVerhalen }) : null,
               isBtnOn("vp1_books") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m25" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_books", type: "button", text: btnTxt("vp1_books", "Boeken & Korting"), onClick: function () { state.activeMod = "m25"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
@@ -13656,7 +13848,7 @@
             el("span", { text: "WCAG 2.2 AAA · 11-Formaten Omzetter · OpenZIM" })
           ]),
           el("section", { className: "aids-panel" + (state.aidsOpen ? " is-open" : "") }, [
-            [17, 19, 22].map(function (sz) { return el("button", { className: "btn" + (state.fontSize === sz ? " btn-active" : ""), type: "button", text: sz + "px", onClick: function () { state.fontSize = sz; render(); } }); }),
+            [12, 13, 14, 15, 16, 17, 19, 22].map(function (sz) { return el("button", { className: "btn" + (state.fontSize === sz ? " btn-active" : ""), style: "min-height:38px;padding:4px 10px;", type: "button", text: sz + " pnt", onClick: function () { state.fontSize = sz; scheduleSaveIdb(); render(); } }); }),
             el("button", { className: "btn" + (state.dark ? " btn-active" : ""), type: "button", text: "Hoog Contrast (21:1)", onClick: function () { state.dark = !state.dark; const pal = LAYOUT_PALETTES.find(function (p) { return p.id === (state.dark ? "hoog-contrast" : "tholen-archief"); }); if (pal) { state.layoutPaletteId = pal.id; state.layoutColors = Object.assign({}, pal.colors); } scheduleSaveIdb(); render(); } }),
             el("button", { className: "btn" + (state.extraSpacing ? " btn-active" : ""), type: "button", text: "Extra Spatiëring", onClick: function () { state.extraSpacing = !state.extraSpacing; render(); } })
           ]),
