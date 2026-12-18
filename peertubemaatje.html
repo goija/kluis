@@ -3,101 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solid WebID &amp; URL Sanitizer Audit — Zero Iframes · Personal Licence</title>
+  <title>Video Pagina — Media Pod Kluis · Solid User ID Kluis · Bewaar Pod Kluis</title>
   <style>
     :root {
       color-scheme: light;
       --bg: #FFFFFF; --surface: #F6F5F0; --surface-alt: #EAE7DD;
       --ink: #111921; --muted: #3A4652; --accent: #A31C1C;
-      --brand: #0B3D6B; --ok: #0E5A36; --ok-soft: #E3F5EC;
-      --warn: #7C2D12; --warn-soft: #FFF7ED; --border: #5C6F82; --border-strong: #111921;
-      --focus: 3px solid #A31C1C; --radius: 8px;
+      --accent-soft: #FDECEC; --brand: #0B3D6B; --ok: #0E5A36;
+      --ok-soft: #E3F5EC; --warn: #7C2D12; --warn-soft: #FFF7ED;
+      --border: #5C6F82; --border-strong: #111921;
+      --focus: 3px solid #A31C1C; --radius: 8px; --left-width: 54%;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
     [data-theme="dark"] {
       color-scheme: dark;
       --bg: #0B1016; --surface: #12171E; --surface-alt: #1D2631;
       --ink: #FFFFFF; --muted: #E2E8F0; --accent: #FFD400;
-      --brand: #8CC4F8; --ok: #70FF94; --ok-soft: #00290C;
-      --warn: #FFE066; --warn-soft: #332600; --border: #8FA3B8; --border-strong: #FFFFFF;
-      --focus: 3px solid #FFD400;
+      --accent-soft: #2B2400; --brand: #8CC4F8; --ok: #70FF94;
+      --ok-soft: #00290C; --warn: #FFE066; --warn-soft: #332600;
+      --border: #8FA3B8; --border-strong: #FFFFFF; --focus: 3px solid #FFD400;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
-    .shell { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
-    .topbar { background: var(--surface); border-bottom: 4px solid var(--accent); padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .card { background: var(--surface); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
+
+    .skip-link { position: absolute; top: -120px; left: 12px; z-index: 999; background: var(--accent); color: #FFFFFF; padding: 12px 18px; border-radius: var(--radius); font-weight: 800; text-decoration: none; min-height: 44px; }
+    [data-theme="dark"] .skip-link { color: #000000; }
+    .skip-link:focus { top: 12px; }
+
+    .shell { display: flex; min-height: 100vh; width: 100%; }
+    .vp1 { position: fixed; top: 0; left: 0; width: var(--left-width); height: 100vh; background: var(--bg); border-right: 2px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 20; }
+    body.vp1-fullscreen .vp1 { width: 100vw !important; border-right: none; }
+    body.vp1-fullscreen .splitter, body.vp1-fullscreen .vp2 { display: none !important; }
+
+    .topbar { background: var(--surface); border-bottom: 3px solid var(--accent); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .brand { font-family: var(--font-serif); font-weight: 800; font-size: 1rem; color: var(--brand); }
+    .vp1-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    .splitter { position: fixed; top: 0; left: var(--left-width); width: 8px; height: 100vh; background: var(--surface-alt); cursor: col-resize; transform: translateX(-50%); z-index: 30; }
+    .splitter:hover, .splitter:focus-visible { background: var(--accent); }
+
+    .vp2 { margin-left: var(--left-width); width: calc(100% - var(--left-width)); min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+    .vp2-body { flex: 1; padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+
+    .card { background: var(--surface); border: 2px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .card.meekrap { border-top-color: var(--accent); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn { min-height: 44px; padding: 8px 14px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-weight: 700; cursor: pointer; }
+    .card h2, .card h3 { margin: 0; font-family: var(--font-serif); color: var(--brand); font-size: 1.05rem; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    .btn, .btn-link { min-height: 44px; min-width: 44px; padding: 7px 12px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:hover, .btn-link:hover { background: var(--surface-alt); border-color: var(--brand); }
     .btn-primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
     .btn-accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
     .btn-ok { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
     [data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-accent, [data-theme="dark"] .btn-ok { color: #000000; }
-    input { width: 100%; min-height: 44px; padding: 8px 10px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem; }
-    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); }
+
+    label.field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    input, textarea { width: 100%; min-height: 44px; padding: 7px 10px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; }
+    textarea { min-height: 110px; }
+
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); }
     .pill.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+    .mono { font-family: var(--font-mono); font-size: 0.78rem; word-break: break-all; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    video.player { width: 100%; max-height: 58vh; background: #000000; border: 2px solid var(--border-strong); border-radius: 6px; display: block; }
+    body.vp1-fullscreen video.player { max-height: 78vh; }
+
+    .item-box { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--brand); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+    .item-box.active { border-color: var(--accent); border-left-width: 6px; background: var(--accent-soft); }
+
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { background: var(--surface-alt); font-family: var(--font-mono); }
-    .mono { font-family: var(--font-mono); word-break: break-all; }
-    .licence-box { background: var(--surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; font-size: 0.84rem; }
+
+    .licence { background: var(--surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; font-size: 0.84rem; }
+    .toast { position: fixed; right: 16px; bottom: 16px; z-index: 200; background: var(--accent); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 800; display: none; }
+    .toast.is-open { display: block; }
+
+    @media (max-width: 900px) {
+      .vp1 { position: relative; width: 100%; height: auto; border-right: none; border-bottom: 3px solid var(--accent); }
+      .splitter { display: none; }
+      .vp2 { margin-left: 0; width: 100%; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <strong>Solid WebID &amp; URL Sanitizer Audit · Zero Iframes</strong>
-    <div class="row">
-      <button type="button" class="btn" id="btnTheme">Donker / Licht</button>
-      <button type="button" class="btn" id="btnExportJsonl">Export .jsonl</button>
-      <button type="button" class="btn" id="btnReset">Reset keten</button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="card meekrap">
-      <div class="row" style="justify-content:space-between;">
-        <strong>1. URL Sanitizer &amp; Diagnose (zero iframes · RAM-only)</strong>
-        <span class="pill" id="diagPill">Gereed</span>
-      </div>
-      <div class="row">
-        <div style="flex:1;min-width:260px;">
-          <input type="text" id="urlInput" value="https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca6https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp43-27c3-4b3c-bb7b-66e26e4496eb-720.mp4" aria-label="Invoer-URL">
-        </div>
-        <button type="button" class="btn btn-primary" id="btnTest">Saneren &amp; Loggen</button>
-        <button type="button" class="btn btn-ok" id="btnSeedSurf">Test SURF Seed</button>
-        <button type="button" class="btn btn-accent" id="btnTestEmpty">Test leeg</button>
-      </div>
-      <div class="mono" id="diagOut" style="color:var(--muted);"></div>
-    </section>
-
-    <section class="card">
-      <strong>2. SHA-256 Auditketen</strong>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>#</th><th>Type</th><th>Code</th><th>Reden / Doel</th><th>SHA-256</th></tr>
-          </thead>
-          <tbody id="chainBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="licence-box" aria-label="Persoonlijke licentie">
-      <strong>Personal Licence:</strong> Uitsluitend voor persoonlijk, niet-commercieel privégebruik. Commercieel gebruik, doorverkoop en exploitatie door bedrijven of overheden zijn verboden. Zero iframes, zero trackers.
-    </section>
-  </main>
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+  <div id="app"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       "use strict";
+
       const enc = new TextEncoder();
       const GENESIS = "0".repeat(64);
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
-      const state = { chain: [] };
+
+      function el(tag, attrs, children) {
+        const n = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") n.className = v;
+            else if (k === "text") n.textContent = String(v);
+            else if (k === "value" && (tag === "input" || tag === "textarea")) n.value = v == null ? "" : String(v);
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (children !== undefined && children !== null) {
+          (function add(p, c) {
+            if (c === null || c === undefined || c === false) return;
+            if (Array.isArray(c)) { c.forEach(function (s) { add(p, s); }); return; }
+            p.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+          })(n, children);
+        }
+        return n;
+      }
+
+      function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+      function esc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"'); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("is-open");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 2800);
+      }
 
       async function sha256(str) {
         if (window.crypto && crypto.subtle) {
@@ -107,103 +153,317 @@
         return "local-" + String(str).length.toString(16);
       }
 
-      function diagnoseAndSanitize(raw) {
-        const trimmed = String(raw == null ? "" : raw).trim();
-        if (!trimmed) return { ok: false, code: "EMPTY_INPUT", reason: "Lege invoer", url: "" };
-        if (/^blob:/i.test(trimmed)) return { ok: false, code: "BLOB_NOT_HTTP_URL", reason: "Blob-URL is geen HTTP(S)-bron", url: "" };
-        const matches = trimmed.match(/https?:\/\/[^\s"'<>]+/gi) || [];
-        if (!matches.length) return { ok: false, code: "INVALID_URL", reason: "Geen http(s):// schema gevonden", url: "" };
-        const candidate = matches[0];
+      function sanitizeUrl(raw) {
+        const m = String(raw || "").trim().match(/https?:\/\/[^\s"'<>]+/i);
+        if (!m) return "";
         try {
-          const u = new URL(candidate);
-          const isHtmlRoute = /\/(?:w|videos\/watch|videos\/embed)\/[A-Za-z0-9_-]+/.test(u.pathname);
-          return {
-            ok: true,
-            code: isHtmlRoute ? "PEERTUBE_HTML_ROUTE" : (matches.length > 1 ? "REPAIRED_DUPLICATE_URL" : "URL_OK"),
-            reason: isHtmlRoute ? "HTML-pagina (gebruik /api/v1/videos/<id> voor MP4)" : (matches.length > 1 ? "Dubbele URL hersteld -> " + u.toString() : u.toString()),
-            url: u.toString()
-          };
+          const u = new URL(m[0]);
+          return (u.protocol === "https:" || u.protocol === "http:") ? u.toString() : "";
         } catch (e) {
-          return { ok: false, code: "INVALID_URL", reason: "URL-parsefout", url: "" };
+          return "";
         }
       }
 
-      async function appendEntry(kind, code, detail) {
-        const prevHash = state.chain.length ? state.chain[state.chain.length - 1].hash : GENESIS;
+      function detectMime(url, fallback) {
+        const c = String(url || "").split("?")[0].split("#")[0].toLowerCase();
+        if (c.endsWith(".webm")) return "video/webm";
+        if (c.endsWith(".mp4") || c.endsWith(".m4v")) return "video/mp4";
+        if (c.endsWith(".ogv") || c.endsWith(".ogg")) return "video/ogg";
+        if (c.endsWith(".m3u8")) return "application/vnd.apple.mpegurl";
+        if (c.endsWith(".mp3")) return "audio/mpeg";
+        return fallback || "video/mp4";
+      }
+
+      function isHtmlRoute(url) {
+        try {
+          return /\/(?:w|videos\/watch|videos\/embed)\/[A-Za-z0-9_-]+/.test(new URL(url).pathname);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function download(name, mime, text) {
+        const b = new Blob([text], { type: mime + ";charset=utf-8" });
+        const u = URL.createObjectURL(b);
+        const a = el("a", { href: u, download: name });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 800);
+        showToast("Gedownload: " + name);
+      }
+
+      const SEED_MEDIA = {
+        id: "surf-acud-2026",
+        title: "Advanced Computing User Day 2026",
+        author: "SURF",
+        canonicalUrl: "https://video.edu.nl/w/foymptPGZc4r9JQ6HZ4jGL",
+        src: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4",
+        mime: "video/mp4",
+        poster: "https://video.edu.nl/lazy-static/thumbnails/ecd72a32-5610-4323-971e-674eb50fe52b.png",
+        captionUrl: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:captions/67945760-6985-4810-b5a7-16059bf12936-en.vtt",
+        corsNote: "Geen crossorigin op <video> (voorkomt CORS-blokkade op objectstore.surf.nl)"
+      };
+
+      const state = {
+        theme: "light",
+        fullscreen: false,
+        leftWidth: 54,
+        activeVault: "media", // "media" | "solid" | "bewaar"
+        activeMediaId: SEED_MEDIA.id,
+        blobUrl: null,
+        lastErrorKey: "",
+        mediaKluis: [Object.assign({}, SEED_MEDIA)],
+        solidKluis: {
+          name: "Janna Goijarts",
+          handle: "@jannagoijarts@mastodon.social",
+          webId: "https://jannagoijarts.solid.local/profile/card#me",
+          typeIndex: "https://jannagoijarts.solid.local/profile/publicTypeIndex.ttl",
+          aclMode: "acl:Read, acl:Write, acl:Control"
+        },
+        bewaarKluis: []
+      };
+
+      function activeMedia() {
+        return state.mediaKluis.find(function (x) { return x.id === state.activeMediaId; }) || state.mediaKluis[0];
+      }
+
+      async function bewaarSnapshot(action, code, detail) {
+        const key = action + "|" + code + "|" + detail;
+        if (action === "ERROR" && key === state.lastErrorKey) return;
+        if (action === "ERROR") state.lastErrorKey = key;
+
+        const prevHash = state.bewaarKluis.length ? state.bewaarKluis[state.bewaarKluis.length - 1].hash : GENESIS;
         const entry = {
-          seq: state.chain.length + 1,
+          seq: state.bewaarKluis.length + 1,
           time: new Date().toISOString(),
           licence: PERSONAL_LICENCE,
-          kind: kind,
+          action: action,
           code: code,
           detail: detail,
+          webId: state.solidKluis.webId,
+          mediaId: activeMedia().id,
           prevHash: prevHash,
           hash: ""
         };
         entry.hash = await sha256(JSON.stringify(entry));
-        state.chain.push(entry);
-        renderChain();
+        state.bewaarKluis.push(entry);
+        render();
       }
 
-      function renderChain() {
-        const tbody = document.getElementById("chainBody");
-        tbody.textContent = "";
-        state.chain.slice().reverse().forEach(function (e) {
-          const tr = document.createElement("tr");
-          [String(e.seq), e.kind, e.code, e.detail, e.hash.slice(0, 20) + "…"].forEach(function (txt, idx) {
-            const td = document.createElement("td");
-            if (idx > 0) td.className = "mono";
-            td.textContent = txt;
-            tr.appendChild(td);
-          });
-          tbody.appendChild(tr);
+      function buildSolidTurtle() {
+        const s = state.solidKluis;
+        const m = activeMedia();
+        return [
+          "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+          "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
+          "@prefix schema: <https://schema.org/> .",
+          "",
+          "<" + esc(s.webId) + "> a foaf:Person, solid:Profile ;",
+          '  foaf:name "' + esc(s.name) + '"@nl ;',
+          '  foaf:nick "' + esc(s.handle) + '" ;',
+          "  solid:publicTypeIndex <" + esc(s.typeIndex) + "> .",
+          "",
+          "<#" + esc(m.id) + "> a schema:VideoObject ;",
+          '  schema:name "' + esc(m.title) + '" ;',
+          '  schema:encodingFormat "' + esc(detectMime(m.src, m.mime)) + '" ;',
+          "  schema:contentUrl <" + esc(m.src) + "> ."
+        ].join("\n");
+      }
+
+      function initSplitter(splitter) {
+        let dragging = false;
+        splitter.addEventListener("pointerdown", function () { dragging = true; });
+        window.addEventListener("pointermove", function (ev) {
+          if (!dragging) return;
+          state.leftWidth = Math.min(75, Math.max(30, (ev.clientX / window.innerWidth) * 100));
+          document.documentElement.style.setProperty("--left-width", state.leftWidth + "%");
         });
+        window.addEventListener("pointerup", function () { dragging = false; });
       }
 
-      document.getElementById("btnTest").addEventListener("click", async function () {
-        const raw = document.getElementById("urlInput").value;
-        const res = diagnoseAndSanitize(raw);
-        const pill = document.getElementById("diagPill");
-        pill.textContent = res.code;
-        pill.className = "pill" + (res.ok ? "" : " warn");
-        document.getElementById("diagOut").textContent = res.reason;
-        if (res.url) document.getElementById("urlInput").value = res.url;
-        await appendEntry(res.ok ? "SANITIZE" : "ERROR", res.code, res.reason);
+      function render() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.body.classList.toggle("vp1-fullscreen", state.fullscreen);
+        document.documentElement.style.setProperty("--left-width", state.leftWidth + "%");
+
+        const root = document.getElementById("app");
+        clearNode(root);
+
+        const media = activeMedia();
+        const mime = detectMime(media.src, media.mime);
+
+        const videoAttrs = {
+          className: "player",
+          controls: "controls",
+          preload: "metadata",
+          poster: media.poster || "",
+          "aria-label": media.title
+        };
+        if (media.isBlobUrl) videoAttrs.crossorigin = "anonymous";
+
+        const videoEl = el("video", videoAttrs, [
+          el("source", { src: media.src, type: mime })
+        ]);
+
+        videoEl.addEventListener("error", function () {
+          const err = videoEl.error;
+          const code = "MEDIA_ERR_" + (err ? err.code : 0);
+          bewaarSnapshot("ERROR", code, media.src);
+        });
+
+        /* VP1: Video speler */
+        const vp1 = el("section", { className: "vp1", "aria-label": "Videospeler" }, [
+          el("div", { className: "topbar" }, [
+            el("div", { className: "brand", id: "main-content", text: "VP1 · video.edu.nl (Zero Iframes)" }),
+            el("div", { className: "row" }, [
+              el("span", { className: "pill", text: mime }),
+              el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
+              el("button", { className: "btn btn-accent", type: "button", text: state.fullscreen ? "Splitsing (Esc)" : "Volledig", onClick: function () { state.fullscreen = !state.fullscreen; render(); } })
+            ])
+          ]),
+          el("div", { className: "vp1-body" }, [
+            el("div", { className: "card meekrap" }, [
+              el("div", { className: "row-between" }, [
+                el("strong", { text: media.title }),
+                el("span", { className: "mono muted", text: media.author || "Lokaal" })
+              ]),
+              videoEl,
+              el("div", { className: "mono muted", text: "Bron: " + media.src }),
+              media.canonicalUrl ? el("a", { className: "btn-link", href: media.canonicalUrl, target: "_blank", rel: "noopener noreferrer", text: "Open op video.edu.nl" }) : null
+            ]),
+            el("div", { className: "licence" }, [
+              el("strong", { text: "Personal Licence: " }),
+              "Uitsluitend voor persoonlijk privégebruik. Commercieel en overheidsgebruik verboden. Zero iframes."
+            ])
+          ])
+        ]);
+
+        const splitter = el("div", { className: "splitter", role: "separator", "aria-orientation": "vertical", tabindex: "0" });
+        initSplitter(splitter);
+
+        /* VP2: 3 Kluizen */
+        const urlInput = el("input", { type: "url", placeholder: "Plak URL (dubbele/gesplitste URL's worden hersteld)..." });
+        const fileInput = el("input", {
+          type: "file", accept: "video/webm,.webm,video/mp4,.mp4,video/ogg,.ogv", style: "display:none;",
+          onChange: async function (ev) {
+            const f = ev.target.files && ev.target.files[0];
+            if (!f || f.size === 0) { await bewaarSnapshot("ERROR", "EMPTY_FILE", "Leeg bestand"); return; }
+            const oldBlob = state.blobUrl;
+            const nextBlob = URL.createObjectURL(f);
+            state.blobUrl = nextBlob;
+            if (oldBlob) queueMicrotask(function () { try { URL.revokeObjectURL(oldBlob); } catch (e) {} });
+            const item = {
+              id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""),
+              author: state.solidKluis.name, canonicalUrl: "", src: nextBlob,
+              mime: f.type || detectMime(f.name, "video/webm"), isBlobUrl: true, poster: "", captionUrl: ""
+            };
+            state.mediaKluis.unshift(item);
+            state.activeMediaId = item.id;
+            state.lastErrorKey = "";
+            await bewaarSnapshot("MEDIA_UPLOAD", "BLOB_OK", f.name);
+          }
+        });
+
+        const vaultTabs = el("div", { className: "row" }, [
+          { id: "media", label: "1. Media Pod Kluis (" + state.mediaKluis.length + ")" },
+          { id: "solid", label: "2. Solid User ID Kluis" },
+          { id: "bewaar", label: "3. Bewaar Pod Kluis (" + state.bewaarKluis.length + ")" }
+        ].map(function (t) {
+          return el("button", {
+            className: "btn " + (state.activeVault === t.id ? "btn-primary" : ""),
+            type: "button", text: t.label,
+            onClick: function () { state.activeVault = t.id; render(); }
+          });
+        }));
+
+        let vaultContent;
+        if (state.activeVault === "media") {
+          vaultContent = el("div", { className: "card meekrap" }, [
+            el("h3", { text: "Media Pod Kluis" }),
+            el("div", { className: "row" }, [
+              fileInput,
+              el("div", { style: "flex:1;min-width:220px;" }, [urlInput]),
+              el("button", {
+                className: "btn btn-primary", type: "button", text: "Saneren & Laden",
+                onClick: async function () {
+                  const clean = sanitizeUrl(urlInput.value);
+                  if (!clean) { await bewaarSnapshot("ERROR", "INVALID_URL", "Geen geldige HTTP(S)-URL"); return; }
+                  if (isHtmlRoute(clean)) { await bewaarSnapshot("WARN", "PEERTUBE_HTML_ROUTE", clean); return; }
+                  const item = { id: "url-" + Date.now(), title: clean.split("/").pop() || "Stream", author: "", canonicalUrl: clean, src: clean, mime: detectMime(clean), poster: "", captionUrl: "" };
+                  state.mediaKluis.unshift(item);
+                  state.activeMediaId = item.id;
+                  state.lastErrorKey = "";
+                  await bewaarSnapshot("MEDIA_ADD", "URL_OK", clean);
+                }
+              }),
+              el("button", { className: "btn btn-ok", type: "button", text: "Upload .webm/.mp4", onClick: function () { fileInput.click(); } })
+            ]),
+            el("div", { style: "display:flex;flex-direction:column;gap:6px;" }, state.mediaKluis.map(function (m) {
+              return el("div", { className: "item-box " + (m.id === media.id ? "active" : ""), onClick: function () { state.activeMediaId = m.id; state.lastErrorKey = ""; render(); } }, [
+                el("div", { className: "row-between" }, [el("strong", { text: m.title }), el("span", { className: "pill", text: detectMime(m.src, m.mime) })]),
+                el("div", { className: "mono muted", text: m.src })
+              ]);
+            }))
+          ]);
+        } else if (state.activeVault === "solid") {
+          const s = state.solidKluis;
+          vaultContent = el("div", { className: "card" }, [
+            el("h3", { text: "Solid User ID Kluis (WebID)" }),
+            el("div", { className: "grid-2" }, [
+              el("label", { className: "field" }, ["Naam", el("input", { type: "text", value: s.name, onInput: function (e) { s.name = e.target.value; } })]),
+              el("label", { className: "field" }, ["Handle", el("input", { type: "text", value: s.handle, onInput: function (e) { s.handle = e.target.value; } })]),
+              el("label", { className: "field" }, ["WebID (#me)", el("input", { type: "url", value: s.webId, onInput: function (e) { s.webId = e.target.value; } })]),
+              el("label", { className: "field" }, ["Type Index", el("input", { type: "url", value: s.typeIndex, onInput: function (e) { s.typeIndex = e.target.value; } })])
+            ]),
+            el("textarea", { readonly: true, value: buildSolidTurtle() }),
+            el("div", { className: "row" }, [
+              el("button", { className: "btn btn-primary", type: "button", text: "Download card.ttl", onClick: function () { download("card.ttl", "text/turtle", buildSolidTurtle()); } }),
+              el("button", { className: "btn btn-ok", type: "button", text: "Bewaar ID in Pod", onClick: function () { bewaarSnapshot("SOLID_SAVE", "WEBID_OK", s.webId); } })
+            ])
+          ]);
+        } else {
+          vaultContent = el("div", { className: "card" }, [
+            el("div", { className: "row-between" }, [
+              el("h3", { text: "Bewaar Pod Kluis (SHA-256 Keten)" }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-primary", type: "button", text: "Export .jsonl", onClick: function () {
+                  const hdr = JSON.stringify({ licence: PERSONAL_LICENCE, iframes: 0, exportedAt: new Date().toISOString() });
+                  download("bewaar-pod-kluis.jsonl", "application/x-ndjson", [hdr].concat(state.bewaarKluis.map(function (x) { return JSON.stringify(x); })).join("\n"));
+                } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Reset RAM", onClick: function () { state.bewaarKluis = []; state.lastErrorKey = ""; bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src); } })
+              ])
+            ]),
+            el("div", { className: "table-wrap" }, [
+              el("table", {}, [
+                el("thead", {}, [el("tr", {}, [el("th", { text: "#" }), el("th", { text: "Actie" }), el("th", { text: "Code" }), el("th", { text: "SHA-256" })])]),
+                el("tbody", {}, state.bewaarKluis.slice().reverse().map(function (x) {
+                  return el("tr", {}, [
+                    el("td", { className: "mono", text: String(x.seq) }),
+                    el("td", { className: "mono", text: x.action }),
+                    el("td", { className: "mono", text: x.code }),
+                    el("td", { className: "mono", text: x.hash.slice(0, 20) + "…", title: x.hash })
+                  ]);
+                }))
+              ])
+            ])
+          ]);
+        }
+
+        const vp2 = el("main", { className: "vp2", "aria-label": "Kluizenbeheer" }, [
+          el("div", { className: "topbar" }, [
+            el("div", { className: "brand", text: "VP2 · Drie Kluizen (RAM)" }),
+            el("span", { className: "pill", text: "Personal Licence" })
+          ]),
+          el("div", { className: "vp2-body" }, [vaultTabs, vaultContent])
+        ]);
+
+        root.appendChild(el("div", { className: "shell" }, [vp1, splitter, vp2]));
+      }
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && state.fullscreen) { state.fullscreen = false; render(); }
       });
 
-      document.getElementById("btnSeedSurf").addEventListener("click", async function () {
-        const surf = "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4";
-        document.getElementById("urlInput").value = surf;
-        await appendEntry("INIT", "SEED_SURF", surf);
-      });
-
-      document.getElementById("btnTestEmpty").addEventListener("click", async function () {
-        const res = diagnoseAndSanitize("");
-        document.getElementById("diagPill").textContent = res.code;
-        document.getElementById("diagPill").className = "pill warn";
-        document.getElementById("diagOut").textContent = res.reason;
-        await appendEntry("ERROR", res.code, res.reason);
-      });
-
-      document.getElementById("btnTheme").addEventListener("click", function () {
-        document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-      });
-
-      document.getElementById("btnExportJsonl").addEventListener("click", function () {
-        const header = JSON.stringify({ licence: PERSONAL_LICENCE, iframes: 0, exportedAt: new Date().toISOString() });
-        const content = [header].concat(state.chain.map(function (c) { return JSON.stringify(c); })).join("\n");
-        const blob = new Blob([content], { type: "application/x-ndjson;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = "audit-chain-personal.jsonl"; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 800);
-      });
-
-      document.getElementById("btnReset").addEventListener("click", async function () {
-        state.chain = [];
-        await appendEntry("INIT", "SEED_SURF", "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4");
-      });
-
-      appendEntry("INIT", "SEED_SURF", "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4");
+      bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src);
     })();
   </script>
 </body>
