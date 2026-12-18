@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Video Pagina — Media Pod Kluis · Solid User ID Kluis · Bewaar Pod Kluis</title>
+  <title>Video Pagina — Denkstappen, Suggesties &amp; 3 Kluizen (Zero Iframes)</title>
   <style>
     :root {
       color-scheme: light;
@@ -74,11 +74,14 @@
     .mono { font-family: var(--font-mono); font-size: 0.78rem; word-break: break-all; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
-    video.player { width: 100%; max-height: 58vh; background: #000000; border: 2px solid var(--border-strong); border-radius: 6px; display: block; }
+    video.player { width: 100%; max-height: 56vh; background: #000000; border: 2px solid var(--border-strong); border-radius: 6px; display: block; }
     body.vp1-fullscreen video.player { max-height: 78vh; }
 
     .item-box { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--brand); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
     .item-box.active { border-color: var(--accent); border-left-width: 6px; background: var(--accent-soft); }
+
+    details.step { background: var(--bg); border: 1.5px solid var(--border); border-left: 4px solid var(--ok); border-radius: 6px; padding: 6px 10px; }
+    details.step summary { cursor: pointer; font-weight: 700; font-size: 0.86rem; }
 
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
@@ -110,6 +113,13 @@
       const GENESIS = "0".repeat(64);
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
 
+      const DENKSTAPPEN = [
+        { stap: "1. Range-blokkade (0 B)", tekst: "Bij bytes=1418134- blokkeert objectstore.surf.nl cross-origin; koppel de speler niet in een eindeloze herlaadlus." },
+        { stap: "2. Referrer & MIME", tekst: "Controleer strict-origin-when-cross-origin en laat <source type> aansluiten op de daadwerkelijke container." },
+        { stap: "3. Getrapte fallback", tekst: "Gebruik voor studie een lokale RAM-kopie (.webm/.mp4) of de directe link op video.edu.nl; vermijd <iframe>." },
+        { stap: "4. Split-hash in Bewaar Pod", tekst: "Scheid metaHash (altijd geldig) van streamHashStatus (UNVERIFIED_CROSS_ORIGIN vs. VERIFIED_LOCAL_RAM)." }
+      ];
+
       function el(tag, attrs, children) {
         const n = document.createElement(tag);
         if (attrs) {
@@ -139,8 +149,7 @@
       function showToast(msg) {
         const t = document.getElementById("toast");
         if (!t) return;
-        t.textContent = msg;
-        t.classList.add("is-open");
+        t.textContent = msg; t.classList.add("is-open");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 2800);
       }
@@ -159,9 +168,7 @@
         try {
           const u = new URL(m[0]);
           return (u.protocol === "https:" || u.protocol === "http:") ? u.toString() : "";
-        } catch (e) {
-          return "";
-        }
+        } catch (e) { return ""; }
       }
 
       function detectMime(url, fallback) {
@@ -175,11 +182,8 @@
       }
 
       function isHtmlRoute(url) {
-        try {
-          return /\/(?:w|videos\/watch|videos\/embed)\/[A-Za-z0-9_-]+/.test(new URL(url).pathname);
-        } catch (e) {
-          return false;
-        }
+        try { return /\/(?:w|videos\/watch|videos\/embed)\/[A-Za-z0-9_-]+/.test(new URL(url).pathname); }
+        catch (e) { return false; }
       }
 
       function download(name, mime, text) {
@@ -200,24 +204,25 @@
         mime: "video/mp4",
         poster: "https://video.edu.nl/lazy-static/thumbnails/ecd72a32-5610-4323-971e-674eb50fe52b.png",
         captionUrl: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:captions/67945760-6985-4810-b5a7-16059bf12936-en.vtt",
-        corsNote: "Geen crossorigin op <video> (voorkomt CORS-blokkade op objectstore.surf.nl)"
+        streamHashStatus: "UNVERIFIED_CROSS_ORIGIN",
+        metaHash: ""
       };
 
       const state = {
         theme: "light",
         fullscreen: false,
         leftWidth: 54,
-        activeVault: "media", // "media" | "solid" | "bewaar"
+        activeVault: "media",
         activeMediaId: SEED_MEDIA.id,
         blobUrl: null,
-        lastErrorKey: "",
+        errorCooldown: {},
+        suggestAction: "Gebruik 'Upload .webm/.mp4' voor lokale RAM-studie of open de bron op video.edu.nl.",
         mediaKluis: [Object.assign({}, SEED_MEDIA)],
         solidKluis: {
           name: "Janna Goijarts",
           handle: "@jannagoijarts@mastodon.social",
           webId: "https://jannagoijarts.solid.local/profile/card#me",
-          typeIndex: "https://jannagoijarts.solid.local/profile/publicTypeIndex.ttl",
-          aclMode: "acl:Read, acl:Write, acl:Control"
+          typeIndex: "https://jannagoijarts.solid.local/profile/publicTypeIndex.ttl"
         },
         bewaarKluis: []
       };
@@ -228,10 +233,15 @@
 
       async function bewaarSnapshot(action, code, detail) {
         const key = action + "|" + code + "|" + detail;
-        if (action === "ERROR" && key === state.lastErrorKey) return;
-        if (action === "ERROR") state.lastErrorKey = key;
+        const now = Date.now();
+        if (action === "ERROR" && state.errorCooldown[key] && (now - state.errorCooldown[key]) < 15000) return;
+        if (action === "ERROR") {
+          state.errorCooldown[key] = now;
+          state.suggestAction = "Range/CORS-blokkade op externe bron: laad een lokale .webm/.mp4 in de Media Pod Kluis of open de bron.";
+        }
 
         const prevHash = state.bewaarKluis.length ? state.bewaarKluis[state.bewaarKluis.length - 1].hash : GENESIS;
+        const m = activeMedia();
         const entry = {
           seq: state.bewaarKluis.length + 1,
           time: new Date().toISOString(),
@@ -240,7 +250,8 @@
           code: code,
           detail: detail,
           webId: state.solidKluis.webId,
-          mediaId: activeMedia().id,
+          mediaId: m.id,
+          streamHashStatus: m.streamHashStatus || "UNVERIFIED_CROSS_ORIGIN",
           prevHash: prevHash,
           hash: ""
         };
@@ -256,6 +267,7 @@
           "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
           "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
           "@prefix schema: <https://schema.org/> .",
+          "@prefix ex: <https://example.local/vault#> .",
           "",
           "<" + esc(s.webId) + "> a foaf:Person, solid:Profile ;",
           '  foaf:name "' + esc(s.name) + '"@nl ;',
@@ -265,7 +277,8 @@
           "<#" + esc(m.id) + "> a schema:VideoObject ;",
           '  schema:name "' + esc(m.title) + '" ;',
           '  schema:encodingFormat "' + esc(detectMime(m.src, m.mime)) + '" ;',
-          "  schema:contentUrl <" + esc(m.src) + "> ."
+          "  schema:contentUrl <" + esc(m.src) + "> ;",
+          '  ex:streamHashStatus "' + esc(m.streamHashStatus || "UNVERIFIED_CROSS_ORIGIN") + '" .'
         ].join("\n");
       }
 
@@ -290,45 +303,40 @@
 
         const media = activeMedia();
         const mime = detectMime(media.src, media.mime);
-
-        const videoAttrs = {
-          className: "player",
-          controls: "controls",
-          preload: "metadata",
-          poster: media.poster || "",
-          "aria-label": media.title
-        };
+        const videoAttrs = { className: "player", controls: "controls", preload: "metadata", poster: media.poster || "", "aria-label": media.title };
         if (media.isBlobUrl) videoAttrs.crossorigin = "anonymous";
 
-        const videoEl = el("video", videoAttrs, [
-          el("source", { src: media.src, type: mime })
-        ]);
-
+        const videoEl = el("video", videoAttrs, [el("source", { src: media.src, type: mime })]);
         videoEl.addEventListener("error", function () {
           const err = videoEl.error;
-          const code = "MEDIA_ERR_" + (err ? err.code : 0);
-          bewaarSnapshot("ERROR", code, media.src);
+          bewaarSnapshot("ERROR", "MEDIA_ERR_" + (err ? err.code : 0), media.src);
         });
 
-        /* VP1: Video speler */
         const vp1 = el("section", { className: "vp1", "aria-label": "Videospeler" }, [
           el("div", { className: "topbar" }, [
             el("div", { className: "brand", id: "main-content", text: "VP1 · video.edu.nl (Zero Iframes)" }),
             el("div", { className: "row" }, [
-              el("span", { className: "pill", text: mime }),
+              el("span", { className: "pill " + (media.isBlobUrl ? "" : "warn"), text: media.streamHashStatus || "UNVERIFIED" }),
               el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
               el("button", { className: "btn btn-accent", type: "button", text: state.fullscreen ? "Splitsing (Esc)" : "Volledig", onClick: function () { state.fullscreen = !state.fullscreen; render(); } })
             ])
           ]),
           el("div", { className: "vp1-body" }, [
             el("div", { className: "card meekrap" }, [
-              el("div", { className: "row-between" }, [
-                el("strong", { text: media.title }),
-                el("span", { className: "mono muted", text: media.author || "Lokaal" })
-              ]),
+              el("div", { className: "row-between" }, [el("strong", { text: media.title }), el("span", { className: "pill", text: mime })]),
               videoEl,
               el("div", { className: "mono muted", text: "Bron: " + media.src }),
+              el("div", { className: "mono muted", text: "Referrer-beleid: strict-origin-when-cross-origin · Suggestie: " + state.suggestAction }),
               media.canonicalUrl ? el("a", { className: "btn-link", href: media.canonicalUrl, target: "_blank", rel: "noopener noreferrer", text: "Open op video.edu.nl" }) : null
+            ]),
+            el("div", { className: "card" }, [
+              el("strong", { text: "Denkstappen & Suggesties" }),
+              DENKSTAPPEN.map(function (d, idx) {
+                return el("details", { className: "step", open: idx === 0 }, [
+                  el("summary", { text: d.stap }),
+                  el("div", { className: "muted", style: "margin-top:4px;", text: d.tekst })
+                ]);
+              })
             ]),
             el("div", { className: "licence" }, [
               el("strong", { text: "Personal Licence: " }),
@@ -340,7 +348,6 @@
         const splitter = el("div", { className: "splitter", role: "separator", "aria-orientation": "vertical", tabindex: "0" });
         initSplitter(splitter);
 
-        /* VP2: 3 Kluizen */
         const urlInput = el("input", { type: "url", placeholder: "Plak URL (dubbele/gesplitste URL's worden hersteld)..." });
         const fileInput = el("input", {
           type: "file", accept: "video/webm,.webm,video/mp4,.mp4,video/ogg,.ogv", style: "display:none;",
@@ -352,13 +359,14 @@
             state.blobUrl = nextBlob;
             if (oldBlob) queueMicrotask(function () { try { URL.revokeObjectURL(oldBlob); } catch (e) {} });
             const item = {
-              id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""),
-              author: state.solidKluis.name, canonicalUrl: "", src: nextBlob,
-              mime: f.type || detectMime(f.name, "video/webm"), isBlobUrl: true, poster: "", captionUrl: ""
+              id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""), author: state.solidKluis.name,
+              canonicalUrl: "", src: nextBlob, mime: f.type || detectMime(f.name, "video/webm"),
+              isBlobUrl: true, poster: "", captionUrl: "", streamHashStatus: "VERIFIED_LOCAL_RAM"
             };
             state.mediaKluis.unshift(item);
             state.activeMediaId = item.id;
-            state.lastErrorKey = "";
+            state.errorCooldown = {};
+            state.suggestAction = "Lokale RAM-kopie actief: volledige controle over seek/range en SHA-256.";
             await bewaarSnapshot("MEDIA_UPLOAD", "BLOB_OK", f.name);
           }
         });
@@ -368,11 +376,7 @@
           { id: "solid", label: "2. Solid User ID Kluis" },
           { id: "bewaar", label: "3. Bewaar Pod Kluis (" + state.bewaarKluis.length + ")" }
         ].map(function (t) {
-          return el("button", {
-            className: "btn " + (state.activeVault === t.id ? "btn-primary" : ""),
-            type: "button", text: t.label,
-            onClick: function () { state.activeVault = t.id; render(); }
-          });
+          return el("button", { className: "btn " + (state.activeVault === t.id ? "btn-primary" : ""), type: "button", text: t.label, onClick: function () { state.activeVault = t.id; render(); } });
         }));
 
         let vaultContent;
@@ -382,23 +386,20 @@
             el("div", { className: "row" }, [
               fileInput,
               el("div", { style: "flex:1;min-width:220px;" }, [urlInput]),
-              el("button", {
-                className: "btn btn-primary", type: "button", text: "Saneren & Laden",
-                onClick: async function () {
-                  const clean = sanitizeUrl(urlInput.value);
-                  if (!clean) { await bewaarSnapshot("ERROR", "INVALID_URL", "Geen geldige HTTP(S)-URL"); return; }
-                  if (isHtmlRoute(clean)) { await bewaarSnapshot("WARN", "PEERTUBE_HTML_ROUTE", clean); return; }
-                  const item = { id: "url-" + Date.now(), title: clean.split("/").pop() || "Stream", author: "", canonicalUrl: clean, src: clean, mime: detectMime(clean), poster: "", captionUrl: "" };
-                  state.mediaKluis.unshift(item);
-                  state.activeMediaId = item.id;
-                  state.lastErrorKey = "";
-                  await bewaarSnapshot("MEDIA_ADD", "URL_OK", clean);
-                }
-              }),
+              el("button", { className: "btn btn-primary", type: "button", text: "Saneren & Laden", onClick: async function () {
+                const c = sanitizeUrl(urlInput.value);
+                if (!c) { await bewaarSnapshot("ERROR", "INVALID_URL", "Geen geldige HTTP(S)-URL"); return; }
+                if (isHtmlRoute(c)) { await bewaarSnapshot("WARN", "PEERTUBE_HTML_ROUTE", c); return; }
+                const item = { id: "url-" + Date.now(), title: c.split("/").pop() || "Stream", author: "", canonicalUrl: c, src: c, mime: detectMime(c), poster: "", captionUrl: "", streamHashStatus: "UNVERIFIED_CROSS_ORIGIN" };
+                state.mediaKluis.unshift(item);
+                state.activeMediaId = item.id;
+                state.errorCooldown = {};
+                await bewaarSnapshot("MEDIA_ADD", "URL_OK", c);
+              } }),
               el("button", { className: "btn btn-ok", type: "button", text: "Upload .webm/.mp4", onClick: function () { fileInput.click(); } })
             ]),
             el("div", { style: "display:flex;flex-direction:column;gap:6px;" }, state.mediaKluis.map(function (m) {
-              return el("div", { className: "item-box " + (m.id === media.id ? "active" : ""), onClick: function () { state.activeMediaId = m.id; state.lastErrorKey = ""; render(); } }, [
+              return el("div", { className: "item-box " + (m.id === media.id ? "active" : ""), onClick: function () { state.activeMediaId = m.id; state.errorCooldown = {}; render(); } }, [
                 el("div", { className: "row-between" }, [el("strong", { text: m.title }), el("span", { className: "pill", text: detectMime(m.src, m.mime) })]),
                 el("div", { className: "mono muted", text: m.src })
               ]);
@@ -429,17 +430,18 @@
                   const hdr = JSON.stringify({ licence: PERSONAL_LICENCE, iframes: 0, exportedAt: new Date().toISOString() });
                   download("bewaar-pod-kluis.jsonl", "application/x-ndjson", [hdr].concat(state.bewaarKluis.map(function (x) { return JSON.stringify(x); })).join("\n"));
                 } }),
-                el("button", { className: "btn btn-accent", type: "button", text: "Reset RAM", onClick: function () { state.bewaarKluis = []; state.lastErrorKey = ""; bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src); } })
+                el("button", { className: "btn btn-accent", type: "button", text: "Reset RAM", onClick: function () { state.bewaarKluis = []; state.errorCooldown = {}; bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src); } })
               ])
             ]),
             el("div", { className: "table-wrap" }, [
               el("table", {}, [
-                el("thead", {}, [el("tr", {}, [el("th", { text: "#" }), el("th", { text: "Actie" }), el("th", { text: "Code" }), el("th", { text: "SHA-256" })])]),
+                el("thead", {}, [el("tr", {}, [el("th", { text: "#" }), el("th", { text: "Actie" }), el("th", { text: "Code" }), el("th", { text: "Hash-status" }), el("th", { text: "SHA-256" })])]),
                 el("tbody", {}, state.bewaarKluis.slice().reverse().map(function (x) {
                   return el("tr", {}, [
                     el("td", { className: "mono", text: String(x.seq) }),
                     el("td", { className: "mono", text: x.action }),
                     el("td", { className: "mono", text: x.code }),
+                    el("td", { className: "mono", text: x.streamHashStatus }),
                     el("td", { className: "mono", text: x.hash.slice(0, 20) + "…", title: x.hash })
                   ]);
                 }))
