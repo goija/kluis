@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl · PeerTube Studio — Zand Menu &amp; Zwarte Video-Achtergrond</title>
+  <title>PeerTube Studio · video.edu.nl — Zand &amp; Wit · Ondertiteling · RAM</title>
   <style>
     :root {
       color-scheme: light;
@@ -68,7 +68,6 @@
     }
     .skip-link:focus { top: 12px; }
 
-    /* Menu boven in zachte zandkleur */
     .topbar {
       position: sticky; top: 0; z-index: 350; width: 100%;
       background: var(--surface); border-bottom: 1.5px solid var(--border);
@@ -171,7 +170,6 @@
     .mono { font-family: var(--font-mono); font-size: 0.75rem; word-break: break-all; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
-    /* Zwarte video-achtergrond en juiste verhoudingen */
     .player-stage {
       position: relative; width: 100%; max-width: 100%;
       aspect-ratio: 16 / 9; max-height: 54dvh;
@@ -296,6 +294,20 @@
         return n;
       }
 
+      function svgEl(tag, attrs, children) {
+        const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (Array.isArray(children)) {
+          children.forEach(function (c) { if (c) n.appendChild(c); });
+        }
+        return n;
+      }
+
       function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
       function esc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"'); }
       function normalizeSearch(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
@@ -405,7 +417,7 @@
         filterText: "",
         sourceOrigin: DEFAULT_ORIGIN,
         loadingAll: false,
-        loadStatus: "Catalogus klaar — klik op Home in VP2 om de video te starten en het menu te openen.",
+        loadStatus: "Catalogus klaar — klik op Home om de video te starten en het menu te openen.",
         blobUrl: null,
         wakeSentinel: null,
         errorCooldown: {},
@@ -448,6 +460,25 @@
         }
       }
 
+      function startActiveVideoNow() {
+        const media = activeMedia();
+        if (!mainVideoRef || !media || !media.src) return;
+        if (mainVideoRef.readyState === 0) mainVideoRef.load();
+        const p = mainVideoRef.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {
+            mainVideoRef.muted = true;
+            mainVideoRef.play().catch(function () {});
+          });
+        }
+      }
+
+      function openHomeAndPlay() {
+        state.menuViewportOpen = true;
+        render();
+        requestAnimationFrame(startActiveVideoNow);
+      }
+
       async function toggleWakeLock(enable) {
         if (!("wakeLock" in navigator)) return;
         try {
@@ -480,14 +511,6 @@
         await toggleWakeLock(false);
         renderFullscreenViewport();
         if (mainVideoRef && t) mainVideoRef.currentTime = t;
-      }
-
-      function openHomeAndPlay() {
-        state.menuViewportOpen = true;
-        render();
-        if (mainVideoRef && activeMedia().src) {
-          mainVideoRef.play().catch(function () {});
-        }
       }
 
       function shareOnMastodon() {
@@ -696,15 +719,28 @@
           }));
         };
 
+        const peertubeLogo = el("span", { className: "row", style: "gap:5px;align-items:center;", "aria-label": "PeerTube" }, [
+          svgEl("svg", { width: "20", height: "20", viewBox: "0 0 24 24", "aria-hidden": "true", style: "display:block;flex-shrink:0;" }, [
+            svgEl("polygon", { points: "4,2 14,7 14,17 4,22", fill: "var(--accent)" }),
+            svgEl("polygon", { points: "14,7 22,12 14,17", fill: "var(--teal)" }),
+            svgEl("polygon", { points: "4,12 14,17 4,22", fill: "var(--ok)" })
+          ]),
+          el("span", { className: "brand", text: "PeerTube" })
+        ]);
+
         const topbar = el("header", { className: "topbar" }, [
-          el("button", {
-            className: "btn btn-primary", type: "button", "aria-expanded": String(state.menuViewportOpen),
-            onClick: function () {
-              state.menuViewportOpen = !state.menuViewportOpen;
-              render();
-              if (state.menuViewportOpen && mainVideoRef && media.src) mainVideoRef.play().catch(function () {});
-            }
-          }, [el("span", { text: state.menuViewportOpen ? "▾ Home" : "▸ Home" })]),
+          el("div", { className: "row", style: "gap:8px;" }, [
+            el("button", {
+              className: "btn btn-primary", type: "button", "aria-expanded": String(state.menuViewportOpen),
+              onClick: function () {
+                const next = !state.menuViewportOpen;
+                state.menuViewportOpen = next;
+                render();
+                if (next) requestAnimationFrame(startActiveVideoNow);
+              }
+            }, [el("span", { text: state.menuViewportOpen ? "▾ Home" : "▸ Home" })]),
+            peertubeLogo
+          ]),
           el("div", { className: "row desktop-actions" }, [
             makeLangSelect(),
             el("button", { className: "btn btn-ok", type: "button", text: "Delen op Mastodon", onClick: shareOnMastodon }),
@@ -846,7 +882,7 @@
                     state.errorCooldown = {};
                     if (m.uuid && !m.vttBlobUrl) await fetchCaptionsForItem(m, state.sourceOrigin || DEFAULT_ORIGIN);
                     render();
-                    if (mainVideoRef && m.src) mainVideoRef.play().catch(function () {});
+                    requestAnimationFrame(startActiveVideoNow);
                   }
                 }, [
                   el("div", { className: "row-between" }, [el("strong", { text: m.title }), el("span", { className: "pill", text: m.author || "video.edu.nl" })]),
