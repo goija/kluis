@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl · Studio — Meeschalende Players</title>
+  <title>video.edu.nl · Studio — Passende Players &amp; Stream Fix</title>
   <style>
     :root {
       color-scheme: light;
@@ -24,7 +24,6 @@
       --sidebar-w: 236px;
       --topbar-h: 58px;
       --video-scale: 1;
-      --video-aspect: 16 / 9;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -160,18 +159,17 @@
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .player-frame-wrap {
-      width: 100%; display: flex; justify-content: center; background: #000000;
-      border-radius: 8px; overflow: hidden; padding: 0;
+      width: 100%; height: min(56dvh, 560px);
+      display: flex; align-items: center; justify-content: center;
+      background: #000000; border-radius: 8px; overflow: hidden;
     }
     .player-stage {
       width: calc(var(--video-scale) * 100%);
-      max-width: 100%;
-      aspect-ratio: var(--video-aspect);
-      max-height: 54dvh;
-      background: #000000;
-      overflow: hidden;
+      height: calc(var(--video-scale) * 100%);
+      max-width: 100%; max-height: 100%;
+      background: #000000; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      transition: width 140ms ease;
+      transition: width 140ms ease, height 140ms ease;
     }
     .player-stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000000; }
 
@@ -193,7 +191,6 @@
       width: calc(var(--video-scale) * 100%);
       height: calc(var(--video-scale) * 100%);
       max-width: 100%; max-height: 100%;
-      aspect-ratio: var(--video-aspect);
       display: flex; align-items: center; justify-content: center;
       background: #000000;
     }
@@ -209,7 +206,7 @@
       .sidebar { display: none; }
       .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .main-col { padding: 14px; }
-      .player-stage { max-height: 40dvh; }
+      .player-frame-wrap { height: min(42dvh, 320px); }
     }
   </style>
 </head>
@@ -241,69 +238,9 @@
           canonicalUrl: "https://video.edu.nl/w/foymptPGZc4r9JQ6HZ4jGL",
           src: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4",
           poster: "https://video.edu.nl/lazy-static/thumbnails/ecd72a32-5610-4323-971e-674eb50fe52b.png",
-          ratio: "16 / 9",
+          diag: "",
           cues: SAMPLE_CUES.slice(),
           vttBlobUrl: null
-        },
-        {
-          id: "redactie-1",
-          title: "Redactie 1 dag 2 2026",
-          author: "redactie de media...",
-          platform: "video.rijnijssel...",
-          group: "today",
-          duration: "1:03:26",
-          views: "28 min geleden · 2 weergaven",
-          canonicalUrl: "https://video.edu.nl",
-          src: "", poster: "", ratio: "16 / 9",
-          cues: SAMPLE_CUES.slice(), vttBlobUrl: null
-        },
-        {
-          id: "redactie-2",
-          title: "Redactie 2 dag 2 2026",
-          author: "redactie de media...",
-          platform: "video.rijnijssel...",
-          group: "today",
-          duration: "1:01:27",
-          views: "45 min geleden · 0 weergaven",
-          canonicalUrl: "https://video.edu.nl",
-          src: "", poster: "", ratio: "16 / 9",
-          cues: SAMPLE_CUES.slice(), vttBlobUrl: null
-        },
-        {
-          id: "redactie-3",
-          title: "Redactie 3 dag 2 2026",
-          author: "redactie de media...",
-          platform: "video.rijnijssel...",
-          group: "today",
-          duration: "55:01",
-          views: "1 uur geleden · 2 weergaven",
-          canonicalUrl: "https://video.edu.nl",
-          src: "", poster: "", ratio: "16 / 9",
-          cues: SAMPLE_CUES.slice(), vttBlobUrl: null
-        },
-        {
-          id: "mudcell-iv",
-          title: "Mudcell Composition IV, Niels Gräber and Isaac van den Aker",
-          author: "zone2source",
-          platform: "publicvideo.nl",
-          group: "today",
-          duration: "24:19",
-          views: "5 uur geleden · 0 weergaven",
-          canonicalUrl: "https://video.edu.nl",
-          src: "", poster: "", ratio: "16 / 9",
-          cues: SAMPLE_CUES.slice(), vttBlobUrl: null
-        },
-        {
-          id: "archief-gisteren-1",
-          title: "Sessie archief — publieke colleges",
-          author: "SURF",
-          platform: "video.edu.nl",
-          group: "yesterday",
-          duration: "42:10",
-          views: "Gisteren · 12 weergaven",
-          canonicalUrl: "https://video.edu.nl",
-          src: "", poster: "", ratio: "16 / 9",
-          cues: SAMPLE_CUES.slice(), vttBlobUrl: null
         }
       ];
 
@@ -362,20 +299,71 @@
       function activeVideo() { return state.videos.find(function (v) { return v.id === state.activeId; }) || state.videos[0]; }
 
       function applyScaleVars() {
-        const v = activeVideo();
         document.documentElement.style.setProperty("--video-scale", String(state.videoScale));
-        document.documentElement.style.setProperty("--video-aspect", v && v.ratio ? v.ratio : "16 / 9");
       }
 
-      function playSelectedVideo(v) {
+      function extractStreamFromApiVideo(item, origin) {
+        const files = Array.isArray(item.files) ? item.files : [];
+        const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) || files.find(function (f) { return f.fileUrl; });
+        if (mp4 && mp4.fileUrl) return { src: mp4.fileUrl, kind: "mp4" };
+
+        const playlists = Array.isArray(item.streamingPlaylists) ? item.streamingPlaylists : [];
+        const hls = playlists.find(function (p) { return p.playlistUrl; });
+        if (hls && hls.playlistUrl) return { src: hls.playlistUrl, kind: "hls" };
+
+        if (item.uuid) return { src: "", kind: "uuid", uuid: item.uuid, origin: origin };
+        return { src: "", kind: "none" };
+      }
+
+      async function resolveVideoStream(v) {
+        if (v.src) return v.src;
+        if (!v.uuid) return "";
+        const origin = v.origin || DEFAULT_ORIGIN;
+        try {
+          const r = await fetch(origin + "/api/v1/videos/" + encodeURIComponent(v.uuid));
+          if (!r.ok) return "";
+          const detail = await r.json();
+          const info = extractStreamFromApiVideo(detail, origin);
+          if (info.src) {
+            v.src = info.src;
+            v.streamKind = info.kind;
+            return v.src;
+          }
+        } catch (e) {}
+        return "";
+      }
+
+      function playVidElement(vid, src) {
+        if (!vid || !src) return;
+        if (vid.getAttribute("src") !== src) {
+          vid.setAttribute("src", src);
+          vid.load();
+        }
+        const start = function () {
+          vid.play().catch(function () {
+            vid.muted = true;
+            vid.play().catch(function () {});
+          });
+        };
+        if (vid.readyState >= 2) start();
+        else vid.addEventListener("canplay", start, { once: true });
+      }
+
+      async function playSelectedVideo(v) {
         if (mainVideoRef && !mainVideoRef.paused) mainVideoRef.pause();
         state.activeId = v.id;
+        v.diag = "Stream ophalen...";
         render();
-        requestAnimationFrame(function () {
-          if (!mainVideoRef || !v.src) return;
-          if (mainVideoRef.readyState === 0) mainVideoRef.load();
-          mainVideoRef.play().catch(function () {});
-        });
+
+        const resolved = await resolveVideoStream(v);
+        if (!resolved) {
+          v.diag = "Geen directe browserstream beschikbaar voor dit item (CORS/HLS). Gebruik 'Lokale video (RAM)' of open de bron.";
+          render();
+          return;
+        }
+        v.diag = "";
+        render();
+        requestAnimationFrame(function () { playVidElement(mainVideoRef, resolved); });
       }
 
       function parseSubs(text) {
@@ -434,11 +422,11 @@
             const id = "edu-" + (item.uuid || idx);
             if (existing.has(id)) return;
             existing.add(id);
-            const files = Array.isArray(item.files) ? item.files : [];
-            const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) || files[0];
+            const streamInfo = extractStreamFromApiVideo(item, DEFAULT_ORIGIN);
             state.videos.push({
               id: id,
               uuid: item.uuid || "",
+              origin: DEFAULT_ORIGIN,
               title: item.name || "video.edu.nl item",
               author: (item.account && item.account.displayName) || "video.edu.nl",
               platform: "video.edu.nl",
@@ -446,31 +434,38 @@
               duration: item.duration ? (Math.floor(item.duration / 60) + ":" + String(item.duration % 60).padStart(2, "0")) : "—",
               views: (item.views || 0) + " weergaven",
               canonicalUrl: item.uuid ? (DEFAULT_ORIGIN + "/w/" + item.uuid) : DEFAULT_ORIGIN,
-              src: mp4 && mp4.fileUrl ? mp4.fileUrl : "",
+              src: streamInfo.src || "",
+              streamKind: streamInfo.kind,
               poster: item.thumbnailPath ? (DEFAULT_ORIGIN + item.thumbnailPath) : "",
-              ratio: "16 / 9",
+              diag: "",
               cues: SAMPLE_CUES.slice(),
               vttBlobUrl: null
             });
           });
           state.status = "video.edu.nl catalogus bijgewerkt (" + state.videos.length + " video's) · " + PERSONAL_LICENCE;
         } catch (e) {
-          state.status = "CORS/netwerk beperkt op video.edu.nl; seed-raster en lokale RAM-video actief.";
+          state.status = "CORS/netwerk beperkt op video.edu.nl; lokale RAM-video actief.";
         }
         render();
       }
 
       function buildVideo(v, isFs) {
-        const children = v.src ? [el("source", { src: v.src, type: "video/mp4" })] : [];
-        if (v.vttBlobUrl) children.push(el("track", { kind: "subtitles", srclang: "nl", label: "NL", src: v.vttBlobUrl, default: "default" }));
-        const vid = el("video", { controls: "controls", playsinline: "playsinline", preload: "metadata", poster: v.poster || "" }, children);
-        vid.addEventListener("loadedmetadata", function () {
-          if (vid.videoWidth && vid.videoHeight) {
-            v.ratio = vid.videoWidth + " / " + vid.videoHeight;
-            applyScaleVars();
-          }
-        });
+        const attrs = {
+          controls: "controls",
+          playsinline: "playsinline",
+          "webkit-playsinline": "true",
+          preload: "metadata",
+          poster: v.poster || ""
+        };
+        if (v.src) attrs.src = v.src;
+        const vid = el("video", attrs, v.vttBlobUrl ? [el("track", { kind: "subtitles", srclang: "nl", label: "NL", src: v.vttBlobUrl, default: "default" })] : []);
         vid.addEventListener("timeupdate", function () { updateSubBars(vid.currentTime); });
+        vid.addEventListener("error", function () {
+          const code = vid.error ? vid.error.code : 0;
+          v.diag = "Afspelen niet ondersteund of geblokkeerd (MEDIA_ERR_" + code + "). Kies 'Lokale video (RAM)' of open de bron.";
+          const msg = document.querySelector("[data-diag]");
+          if (msg) msg.textContent = v.diag;
+        });
         if (isFs) fsVideoRef = vid; else mainVideoRef = vid;
         return vid;
       }
@@ -493,6 +488,7 @@
         ]));
         fs.appendChild(el("div", { className: "fs-stage" }, [el("div", { className: "fs-box" }, [vid])]));
         fs.appendChild(el("div", { className: "subtitle-bar", "data-sub": "true", text: currentSub(0) }));
+        if (v.src) requestAnimationFrame(function () { playVidElement(vid, v.src); });
       }
 
       function renderTile(v, active) {
@@ -538,7 +534,7 @@
             const f = e.target.files && e.target.files[0]; if (!f) return;
             if (state.blobUrl) { const prev = state.blobUrl; queueMicrotask(function () { try { URL.revokeObjectURL(prev); } catch (err) {} }); }
             const u = URL.createObjectURL(f); state.blobUrl = u;
-            const item = { id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""), author: "Lokaal RAM", platform: "RAM", group: "today", duration: "RAM", views: "Zojuist geladen", canonicalUrl: "", src: u, poster: "", ratio: "16 / 9", cues: v.cues || SAMPLE_CUES.slice(), vttBlobUrl: v.vttBlobUrl || null };
+            const item = { id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""), author: "Lokaal RAM", platform: "RAM", group: "today", duration: "RAM", views: "Zojuist geladen", canonicalUrl: "", src: u, poster: "", diag: "", cues: v.cues || SAMPLE_CUES.slice(), vttBlobUrl: v.vttBlobUrl || null };
             state.videos.unshift(item);
             playSelectedVideo(item);
           }
@@ -598,8 +594,7 @@
               el("div", { className: "video-sub", style: "font-weight:700;", text: "Snelle toegang" }),
               el("button", {
                 className: "nav-item " + (state.homeDrawerOpen ? "active" : ""),
-                type: "button",
-                "aria-expanded": String(state.homeDrawerOpen),
+                type: "button", "aria-expanded": String(state.homeDrawerOpen),
                 text: (state.homeDrawerOpen ? "▾ " : "▸ ") + "Home",
                 onClick: function () { state.homeDrawerOpen = !state.homeDrawerOpen; render(); }
               }),
@@ -614,10 +609,7 @@
           ])
         ]);
 
-        const homeDrawer = el("section", {
-          className: "home-drawer " + (state.homeDrawerOpen ? "is-open" : ""),
-          "aria-label": "Home uitklapvak"
-        }, [
+        const homeDrawer = el("section", { className: "home-drawer " + (state.homeDrawerOpen ? "is-open" : ""), "aria-label": "Home uitklapvak" }, [
           el("div", { className: "filter-row" }, [
             el("strong", { text: "Home · Ingeladen lagen (klik om te starten)" }),
             el("button", { className: "btn btn-soft", type: "button", text: "▴ Sluit Home", onClick: function () { state.homeDrawerOpen = false; render(); } })
@@ -676,12 +668,14 @@
                     onInput: function (e) { state.videoScale = parseFloat(e.target.value) || 1; applyScaleVars(); render(); }
                   })
                 ]),
-                el("button", { className: "btn btn-soft", type: "button", text: "Passend", onClick: function () { state.videoScale = 1; applyScaleVars(); render(); } })
+                el("button", { className: "btn btn-soft", type: "button", text: "Passend", onClick: function () { state.videoScale = 1; applyScaleVars(); render(); } }),
+                v.canonicalUrl ? el("a", { className: "btn btn-soft", href: v.canonicalUrl, target: "_blank", rel: "noopener noreferrer", text: "Open bron" }) : null
               ])
             ]),
             el("div", { className: "player-frame-wrap" }, [
               el("div", { className: "player-stage" }, [buildVideo(v, false)])
             ]),
+            el("div", { className: "video-sub", "data-diag": "true", text: v.diag || "" }),
             el("div", { className: "subtitle-bar", "data-sub": "true", text: currentSub(0) })
           ]),
           el("h2", { className: "section-title", text: "Video's van vandaag" }),
