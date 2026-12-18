@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl · PeerTube Studio — SURF Layout</title>
+  <title>video.edu.nl · Studio — SURF Layout</title>
   <style>
     :root {
       color-scheme: light;
@@ -15,7 +15,6 @@
       --accent: #F26B1D;
       --accent-soft: #FFF2E8;
       --madder: #7A2424;
-      --madder-soft: #F6ECE9;
       --teal: #234B6E;
       --ok: #1E563D;
       --border: #DDD7CD;
@@ -38,7 +37,6 @@
       --accent: #FF8A47;
       --accent-soft: #332014;
       --madder: #D49A9A;
-      --madder-soft: #2E2020;
       --teal: #8FB2CE;
       --ok: #88BA9F;
       --border: #3B352C;
@@ -54,24 +52,21 @@
     }
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
 
-    /* Topbar zoals SURF / video.edu.nl */
     .topbar {
       position: sticky; top: 0; z-index: 350; height: var(--topbar-h);
-      background: var(--bg); border-bottom: 1px solid var(--border);
+      background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
     .brand-link {
       display: inline-flex; align-items: center; gap: 8px;
       background: none; border: none; color: var(--ink); cursor: pointer;
-      font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; padding: 6px;
+      font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; padding: 6px;
     }
-    .search-box {
-      flex: 1; max-width: 480px; position: relative; display: flex; align-items: center;
-    }
+    .search-box { flex: 1; max-width: 480px; position: relative; display: flex; align-items: center; }
     .search-box input {
       width: 100%; height: 36px; padding: 0 12px 0 34px;
       border: 1px solid var(--border); border-radius: 6px;
-      background: var(--surface-alt); color: var(--ink); font-size: 13.5px;
+      background: var(--bg); color: var(--ink); font-size: 13.5px;
     }
     .search-icon { position: absolute; left: 10px; color: var(--muted); pointer-events: none; font-size: 13px; }
 
@@ -87,7 +82,19 @@
     .btn-soft { background: var(--surface); border-color: var(--border); }
     .btn-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Hoofdframe met linkerzijbalk */
+    .home-drawer {
+      display: none; flex-direction: column; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .home-drawer.is-open { display: flex; }
+    .layer-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .layer-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .layer-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
     .layout { display: flex; min-height: calc(100dvh - var(--topbar-h)); }
     .sidebar {
       width: var(--sidebar-w); flex-shrink: 0;
@@ -114,7 +121,6 @@
 
     .main-col { flex: 1; min-width: 0; padding: 18px 24px 48px; display: flex; flex-direction: column; gap: 16px; }
 
-    /* Top tabs zoals video.edu.nl */
     .tabs-bar { display: flex; gap: 22px; border-bottom: 1px solid var(--border); }
     .tab-btn {
       background: none; border: none; border-bottom: 3px solid transparent;
@@ -125,10 +131,7 @@
     .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .section-title { margin: 8px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink); }
 
-    /* 5-koloms videoraster op desktop */
-    .video-grid {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px;
-    }
+    .video-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
     .video-tile { display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
     .thumb-wrap {
       position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
@@ -150,7 +153,6 @@
     .video-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
     .video-sub { font-size: 11.5px; color: var(--muted); }
 
-    /* Speler-lade (zwart kader + ondertiteling + beeldvullend) */
     .player-drawer {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
@@ -165,7 +167,6 @@
       background: var(--bg); border: 1px solid var(--border); text-align: center; font-weight: 600;
     }
 
-    /* Aparte beeldvullende viewport */
     .fs-layer {
       position: fixed; inset: 0; z-index: 600; display: none; flex-direction: column; gap: 10px;
       padding: 14px; background: #000000; color: #FFFFFF;
@@ -197,7 +198,7 @@
       const DEFAULT_ORIGIN = "https://video.edu.nl";
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
       const SAMPLE_CUES = [
-        { start: 0, end: 10, text: "video.edu.nl · SURF PeerTube-layout — live ondertiteling (RAM)." },
+        { start: 0, end: 10, text: "video.edu.nl · Studio — live ondertiteling (RAM)." },
         { start: 10, end: 25, text: "Gebruik 'Lokale video (RAM)' of '.vtt/.srt' voor lokale weergave." }
       ];
 
@@ -292,13 +293,14 @@
       const state = {
         theme: "light",
         sidebarCollapsed: false,
-        tab: "videos", // "home" | "discover" | "videos"
-        sort: "recent", // "recent" | "popular"
+        homeDrawerOpen: false,
+        tab: "videos",
+        sort: "recent",
         hideSensitive: true,
         query: "",
         activeId: SEED_VIDEOS[0].id,
         fullscreen: false,
-        status: "Persoonlijke PeerTube · SURF-layout (alleen persoonlijk gebruik).",
+        status: "Alleen voor persoonlijk gebruik.",
         blobUrl: null,
         videos: SEED_VIDEOS.slice()
       };
@@ -307,6 +309,7 @@
       let fsVideoRef = null;
       let videoInputRef = null;
       let subInputRef = null;
+      let searchInputRef = null;
 
       function el(tag, attrs, children) {
         const n = document.createElement(tag);
@@ -339,6 +342,16 @@
 
       function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
       function activeVideo() { return state.videos.find(function (v) { return v.id === state.activeId; }) || state.videos[0]; }
+
+      function playSelectedVideo(v) {
+        state.activeId = v.id;
+        render();
+        requestAnimationFrame(function () {
+          if (!mainVideoRef || !v.src) return;
+          if (mainVideoRef.readyState === 0) mainVideoRef.load();
+          mainVideoRef.play().catch(function () {});
+        });
+      }
 
       function parseSubs(text) {
         const blocks = String(text || "").replace(/\r\n/g, "\n").trim().split(/\n\s*\n/);
@@ -379,7 +392,7 @@
 
       function shareMastodon() {
         const v = activeVideo();
-        const url = v.canonicalUrl || DEFAULT_ORIGIN;
+        const url = v.src || v.canonicalUrl || DEFAULT_ORIGIN;
         window.open("https://mastodon.social/share?text=" + encodeURIComponent(v.title + "\n" + url + "\nLicentie: alleen voor persoonlijk gebruik."), "_blank", "noopener,noreferrer");
       }
 
@@ -414,7 +427,7 @@
               vttBlobUrl: null
             });
           });
-          state.status = "video.edu.nl catalogus bijgewerkt (" + state.videos.length + " video's).";
+          state.status = "video.edu.nl catalogus bijgewerkt (" + state.videos.length + " video's) · " + PERSONAL_LICENCE;
         } catch (e) {
           state.status = "CORS/netwerk beperkt op video.edu.nl; seed-raster en lokale RAM-video actief.";
         }
@@ -448,11 +461,7 @@
       function renderTile(v, active) {
         return el("div", {
           className: "video-tile " + (active ? "active" : ""),
-          onClick: function () {
-            state.activeId = v.id;
-            render();
-            if (mainVideoRef && v.src) mainVideoRef.play().catch(function () {});
-          }
+          onClick: function () { playSelectedVideo(v); }
         }, [
           el("div", { className: "thumb-wrap" }, [
             v.poster ? el("img", { src: v.poster, alt: v.title, loading: "lazy" }) : null,
@@ -492,7 +501,8 @@
             if (state.blobUrl) { const prev = state.blobUrl; queueMicrotask(function () { try { URL.revokeObjectURL(prev); } catch (err) {} }); }
             const u = URL.createObjectURL(f); state.blobUrl = u;
             const item = { id: "local-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""), author: "Lokaal RAM", platform: "RAM", group: "today", duration: "RAM", views: "Zojuist geladen", canonicalUrl: "", src: u, poster: "", cues: v.cues || SAMPLE_CUES.slice(), vttBlobUrl: v.vttBlobUrl || null };
-            state.videos.unshift(item); state.activeId = item.id; render();
+            state.videos.unshift(item);
+            playSelectedVideo(item);
           }
         });
 
@@ -502,37 +512,40 @@
             const f = e.target.files && e.target.files[0]; if (!f) return;
             const cues = parseSubs(await f.text());
             if (!cues.length) return;
+            if (v.vttBlobUrl) { const prev = v.vttBlobUrl; queueMicrotask(function () { try { URL.revokeObjectURL(prev); } catch (err) {} }); }
             v.cues = cues; v.vttBlobUrl = cuesToVttUrl(cues); render();
           }
         });
 
+        searchInputRef = el("input", {
+          type: "search", value: state.query, placeholder: "Zoek video's, kanalen...",
+          onInput: function (e) {
+            state.query = e.target.value;
+            render();
+            if (searchInputRef) {
+              searchInputRef.focus();
+              searchInputRef.setSelectionRange(searchInputRef.value.length, searchInputRef.value.length);
+            }
+          }
+        });
+
         const topbar = el("header", { className: "topbar" }, [
-          el("div", { className: "filter-row", style: "gap:6px;" }, [
-            el("button", { className: "brand-link", type: "button", onClick: function () { state.sidebarCollapsed = false; state.tab = "home"; render(); } }, [
+          el("div", { className: "filter-row", style: "gap:8px;" }, [
+            el("button", { className: "brand-link", type: "button", onClick: function () { state.sidebarCollapsed = false; state.tab = "videos"; render(); } }, [
               svgEl("svg", { width: "22", height: "22", viewBox: "0 0 24 24", "aria-hidden": "true" }, [
                 svgEl("polygon", { points: "4,2 14,7 14,17 4,22", fill: "#F26B1D" }),
                 svgEl("polygon", { points: "14,7 22,12 14,17", fill: "#234B6E" }),
                 svgEl("polygon", { points: "4,12 14,17 4,22", fill: "#1E563D" })
               ]),
-              el("span", { text: "video.edu.nl" })
+              el("span", { text: "video.edu.nl · Studio" })
             ]),
             state.sidebarCollapsed ? el("button", { className: "btn btn-soft", type: "button", text: "▸ Zijbalk", onClick: function () { state.sidebarCollapsed = false; render(); } }) : null
           ]),
           el("div", { className: "search-box" }, [
             el("span", { className: "search-icon", "aria-hidden": "true", text: "Q" }),
-            el("input", {
-              type: "search", value: state.query, placeholder: "Zoek video's, kanalen...",
-              onInput: function (e) {
-                state.query = e.target.value; render();
-                const s = document.querySelector('input[type="search"]');
-                if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
-              }
-            })
+            searchInputRef
           ]),
-          el("div", { className: "filter-row", style: "gap:8px;" }, [
-            el("button", { className: "btn btn-soft", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
-            el("button", { className: "btn btn-surf", type: "button", text: "Persoonlijk", onClick: function () { state.status = "Persoonlijke modus actief (" + PERSONAL_LICENCE + ")."; render(); } })
-          ])
+          el("button", { className: "btn btn-soft", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } })
         ]);
 
         const sidebar = el("aside", { className: "sidebar", "aria-label": "Platform info" }, [
@@ -545,7 +558,13 @@
             ]),
             el("div", { className: "info-card" }, [
               el("div", { className: "video-sub", style: "font-weight:700;", text: "Snelle toegang" }),
-              el("button", { className: "nav-item " + (state.tab === "home" ? "active" : ""), type: "button", text: "⌂ Home", onClick: function () { state.tab = "home"; render(); } }),
+              el("button", {
+                className: "nav-item " + (state.homeDrawerOpen ? "active" : ""),
+                type: "button",
+                "aria-expanded": String(state.homeDrawerOpen),
+                text: (state.homeDrawerOpen ? "▾ " : "▸ ") + "Home",
+                onClick: function () { state.homeDrawerOpen = !state.homeDrawerOpen; render(); }
+              }),
               el("button", { className: "nav-item", type: "button", text: "Lokale video (RAM)", onClick: function () { videoInputRef.click(); } }),
               el("button", { className: "nav-item", type: "button", text: "Ondertiteling (.vtt/.srt)", onClick: function () { subInputRef.click(); } })
             ])
@@ -557,16 +576,43 @@
           ])
         ]);
 
+        const homeDrawer = el("section", {
+          className: "home-drawer " + (state.homeDrawerOpen ? "is-open" : ""),
+          "aria-label": "Home uitklapvak"
+        }, [
+          el("div", { className: "filter-row" }, [
+            el("strong", { text: "Home · Ingeladen lagen (klik om te starten)" }),
+            el("button", { className: "btn btn-soft", type: "button", text: "▴ Sluit Home", onClick: function () { state.homeDrawerOpen = false; render(); } })
+          ]),
+          el("div", { className: "layer-list" }, state.videos.map(function (item) {
+            return el("button", {
+              className: "layer-item " + (item.id === v.id ? "active" : ""),
+              type: "button",
+              onClick: function () { playSelectedVideo(item); }
+            }, [
+              el("strong", { text: item.title }),
+              el("span", { className: "video-sub", text: (item.author || "") + " · " + (item.duration || "—") })
+            ]);
+          }))
+        ]);
+
         const todayList = filtered.filter(function (x) { return x.group === "today"; });
         const yesterdayList = filtered.filter(function (x) { return x.group !== "today"; });
 
         const mainCol = el("main", { className: "main-col" }, [
           videoInputRef, subInputRef,
           el("div", { className: "tabs-bar", role: "tablist" }, [
-            el("button", { className: "tab-btn " + (state.tab === "home" ? "active" : ""), type: "button", text: "Home", onClick: function () { state.tab = "home"; render(); } }),
+            el("button", {
+              className: "tab-btn " + (state.homeDrawerOpen ? "active" : ""),
+              type: "button",
+              "aria-expanded": String(state.homeDrawerOpen),
+              text: "Home",
+              onClick: function () { state.homeDrawerOpen = !state.homeDrawerOpen; render(); }
+            }),
             el("button", { className: "tab-btn " + (state.tab === "discover" ? "active" : ""), type: "button", text: "Ontdekken", onClick: function () { state.tab = "discover"; render(); } }),
             el("button", { className: "tab-btn " + (state.tab === "videos" ? "active" : ""), type: "button", text: "Bekijk video's", onClick: function () { state.tab = "videos"; render(); } })
           ]),
+          homeDrawer,
           el("div", { className: "filter-row" }, [
             el("div", { className: "filter-row", style: "gap:8px;" }, [
               el("button", { className: "btn btn-soft", type: "button", text: "+ Recent toegevoegd", onClick: loadVideoEduCatalog }),
@@ -602,7 +648,10 @@
       }
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && state.fullscreen) { state.fullscreen = false; renderFullscreen(); }
+        if (e.key === "Escape") {
+          if (state.fullscreen) { state.fullscreen = false; renderFullscreen(); }
+          else if (state.homeDrawerOpen) { state.homeDrawerOpen = false; render(); }
+        }
       });
 
       render();
