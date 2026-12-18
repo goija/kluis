@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl &amp; PeerTube — Footer VP1/VP2/Beide · Auto-Catalogus &amp; Zoekmachine</title>
+  <title>video.edu.nl &amp; PeerTube — 3-Staps Video-Vergroting · Footer VP1/VP2/Beide</title>
   <style>
     :root {
       color-scheme: light;
@@ -80,14 +80,6 @@
       background: var(--bg); border-right: 2px solid var(--border);
       display: flex; flex-direction: column; overflow: hidden; z-index: 20;
     }
-    body.vp1-fullscreen .vp1 {
-      position: fixed; top: var(--chrome-h); left: 0;
-      width: 100% !important; height: calc(100dvh - var(--chrome-h) - var(--footer-h)) !important;
-      border-right: none; z-index: 300;
-    }
-    body.vp1-fullscreen .splitter,
-    body.vp1-fullscreen .vp2 { display: none !important; }
-
     .vp1-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
 
     .splitter {
@@ -151,14 +143,36 @@
     .mono { font-family: var(--font-mono); font-size: 0.76rem; word-break: break-all; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
+    /* Driestaps video-vergroting (0 = basis, 1 = 1/3, 2 = 2/3, 3 = beeldvullend) */
     .player-stage {
       width: var(--video-w); height: var(--video-h); max-width: 100%;
       aspect-ratio: 16 / 9; background: #000000;
       border: 2px solid var(--border-strong); border-radius: 6px;
       overflow: hidden; display: flex; align-items: center; justify-content: center; margin: 0 auto;
+      transition: width 160ms ease, height 160ms ease;
     }
     video.player { width: 100%; height: 100%; display: block; object-fit: contain; background: #000000; }
-    body.vp1-fullscreen .player-stage { width: var(--video-w); height: var(--video-h); }
+
+    body[data-zoom-step="1"] .player-stage {
+      width: min(100%, 1080px);
+      height: min(64dvh, 620px);
+    }
+    body[data-zoom-step="2"] .player-stage {
+      width: min(100%, 1280px);
+      height: min(76dvh, 740px);
+    }
+    body[data-zoom-step="3"] .vp1 {
+      position: fixed; top: var(--chrome-h); left: 0;
+      width: 100% !important; height: calc(100dvh - var(--chrome-h) - var(--footer-h)) !important;
+      border-right: none; z-index: 300;
+    }
+    body[data-zoom-step="3"] .splitter,
+    body[data-zoom-step="3"] .vp2 { display: none !important; }
+    body[data-zoom-step="3"] .player-stage {
+      width: 100%;
+      height: calc(100dvh - var(--chrome-h) - var(--footer-h) - 150px);
+      max-height: none;
+    }
 
     .item-box {
       background: var(--bg); border: 1.5px solid var(--border);
@@ -208,10 +222,13 @@
       .grid-2 { grid-template-columns: 1fr; }
       body[data-view="vp1"] .vp2 { display: none; }
       body[data-view="vp2"] .vp1 { display: none; }
+      body[data-zoom-step="1"] .player-stage { height: min(46dvh, 340px); }
+      body[data-zoom-step="2"] .player-stage { height: min(58dvh, 440px); }
+      body[data-zoom-step="3"] .player-stage { height: min(72dvh, 580px); }
     }
   </style>
 </head>
-<body data-view="both">
+<body data-view="both" data-zoom-step="0">
   <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
   <div id="app"></div>
   <div id="deviceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle"></div>
@@ -226,6 +243,12 @@
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
       const DEFAULT_ORIGIN = "https://video.edu.nl";
       const CHANNEL_NAME = "goija-media-kluis-v1";
+      const ZOOM_LABELS = [
+        "Vergroot (1/3)",
+        "Vergroot (2/3)",
+        "Beeldvullend (3/3)",
+        "Normaal (0/3)"
+      ];
 
       function el(tag, attrs, children) {
         const n = document.createElement(tag);
@@ -257,11 +280,7 @@
       }
 
       function normalizeSearch(s) {
-        return String(s || "")
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .trim();
+        return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       }
 
       let toastTimer = null;
@@ -326,9 +345,9 @@
         theme: "light",
         menuViewportOpen: false,
         deviceModalOpen: false,
-        fullscreen: false,
+        zoomStep: 0, // 0 = normaal, 1 = 1/3, 2 = 2/3, 3 = beeldvullend
         wakeLockActive: false,
-        viewMode: "both", // "vp1" | "vp2" | "both"
+        viewMode: "both",
         leftWidth: 52,
         activeSection: "videos",
         activeMediaId: SEED_MEDIA.id,
@@ -411,11 +430,10 @@
         } catch (e) {}
       }
 
-      async function toggleBigScreen() {
-        const next = !state.fullscreen;
-        state.fullscreen = next;
-        await toggleWakeLock(next);
-        if (!next && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      async function cycleZoomStep() {
+        state.zoomStep = (state.zoomStep + 1) % 4;
+        await toggleWakeLock(state.zoomStep === 3);
+        showToast(ZOOM_LABELS[state.zoomStep]);
         render();
       }
 
@@ -625,7 +643,7 @@
       function render() {
         document.documentElement.setAttribute("data-theme", state.theme);
         document.body.setAttribute("data-view", state.viewMode);
-        document.body.classList.toggle("vp1-fullscreen", state.fullscreen);
+        document.body.setAttribute("data-zoom-step", String(state.zoomStep));
         document.documentElement.style.setProperty("--left-width", state.leftWidth + "%");
 
         const root = document.getElementById("app");
@@ -653,7 +671,6 @@
           });
         });
 
-        /* Alleen menu met uitklap- en inklapicoon in de bovenbalk */
         const fullBar = el("header", { className: "full-viewport-bar", "aria-label": "Menu-viewport balk" }, [
           el("button", {
             className: "btn btn-accent", type: "button",
@@ -729,12 +746,19 @@
             el("div", { className: "card meekrap" }, [
               el("div", { className: "row-between" }, [el("strong", { text: media.title }), el("span", { className: "pill", text: media.author || mime })]),
               stage,
-              el("div", { className: "row" }, [
-                el("button", { className: "btn", type: "button", text: "-15s", onClick: function () { if (videoElRef) videoElRef.currentTime = Math.max(0, videoElRef.currentTime - 15); } }),
-                el("button", { className: "btn", type: "button", text: "+15s", onClick: function () { if (videoElRef) videoElRef.currentTime = videoElRef.currentTime + 15; } }),
-                [1, 1.25, 1.5, 2].map(function (spd) {
-                  return el("button", { className: "btn " + (state.speed === spd ? "btn-primary" : ""), type: "button", text: spd + "×", onClick: function () { state.speed = spd; if (videoElRef) videoElRef.playbackRate = spd; render(); } });
-                })
+              el("div", { className: "row-between" }, [
+                el("button", {
+                  className: "btn btn-accent", type: "button",
+                  text: ZOOM_LABELS[state.zoomStep],
+                  onClick: cycleZoomStep
+                }),
+                el("div", { className: "row" }, [
+                  el("button", { className: "btn", type: "button", text: "-15s", onClick: function () { if (videoElRef) videoElRef.currentTime = Math.max(0, videoElRef.currentTime - 15); } }),
+                  el("button", { className: "btn", type: "button", text: "+15s", onClick: function () { if (videoElRef) videoElRef.currentTime = videoElRef.currentTime + 15; } }),
+                  [1, 1.25, 1.5, 2].map(function (spd) {
+                    return el("button", { className: "btn " + (state.speed === spd ? "btn-primary" : ""), type: "button", text: spd + "×", onClick: function () { state.speed = spd; if (videoElRef) videoElRef.playbackRate = spd; render(); } });
+                  })
+                ])
               ]),
               el("div", { className: "mono muted", text: "Bron: " + (media.src || media.canonicalUrl) }),
               media.canonicalUrl ? el("a", { className: "btn-link", href: media.canonicalUrl, target: "_blank", rel: "noopener noreferrer", text: "Open bronpagina" }) : null
@@ -903,8 +927,7 @@
           el("button", { className: "btn " + (state.viewMode === "vp2" ? "btn-primary" : ""), type: "button", text: "VP2", onClick: function () { state.viewMode = "vp2"; render(); } }),
           el("button", { className: "btn " + (state.viewMode === "both" ? "btn-primary" : ""), type: "button", text: "Beide", onClick: function () { state.viewMode = "both"; render(); } }),
           el("button", { className: "btn btn-ok", type: "button", text: "Stuur naar je andere apparaten", onClick: sendToOtherDevices }),
-          el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
-          el("button", { className: "btn btn-accent", type: "button", text: state.fullscreen ? "Sluit groot (Esc)" : "Groot beeldscherm", onClick: toggleBigScreen })
+          el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } })
         ]);
 
         root.appendChild(fullBar);
@@ -943,11 +966,8 @@
         if (ev.key === "Escape") {
           if (state.deviceModalOpen) { state.deviceModalOpen = false; renderModal(); }
           else if (state.menuViewportOpen) { state.menuViewportOpen = false; render(); }
-          else if (state.fullscreen) { state.fullscreen = false; toggleWakeLock(false); render(); }
+          else if (state.zoomStep !== 0) { state.zoomStep = 0; toggleWakeLock(false); render(); }
         }
-      });
-      document.addEventListener("fullscreenchange", function () {
-        if (!document.fullscreenElement && state.fullscreen) { state.fullscreen = false; toggleWakeLock(false); render(); }
       });
 
       bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src).then(function () {
