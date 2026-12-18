@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl — Groot Scherm Mobiel · PeerTube Maatjes Poort &amp; Werkbank</title>
+  <title>video.edu.nl — Inklapbaar Menu · Home · Maatjes Poort · Werkbank · Solid ID · Bewaar Pod</title>
   <style>
     :root {
       color-scheme: light;
@@ -78,15 +78,17 @@
     }
     .vp2-body { flex: 1; padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
 
-    .menu-bar {
-      background: var(--surface-alt); border: 2px solid var(--border-strong);
-      border-radius: var(--radius); padding: 8px; display: flex; flex-wrap: wrap;
-      gap: 6px; align-items: center; justify-content: space-between;
+    details.drawer-menu {
+      background: var(--surface); border: 2px solid var(--border-strong);
+      border-left: 6px solid var(--accent); border-radius: var(--radius); overflow: hidden;
     }
-    .poort-banner {
-      background: var(--bg); border: 2px solid var(--brand); border-left: 6px solid var(--accent);
-      border-radius: var(--radius); padding: 10px 12px; display: grid; gap: 8px;
+    details.drawer-menu > summary {
+      list-style: none; cursor: pointer; min-height: 48px; padding: 10px 12px;
+      background: var(--surface-alt); font-family: var(--font-serif); font-weight: 800;
+      color: var(--brand); display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .drawer-panel { padding: 10px; display: grid; gap: 8px; }
+    .menu-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
 
     .card {
       background: var(--surface); border: 2px solid var(--border);
@@ -99,7 +101,6 @@
     .row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 
     .btn, .btn-link {
       min-height: 44px; min-width: 44px; padding: 7px 12px;
@@ -279,18 +280,19 @@
 
       const state = {
         theme: "light",
+        menuOpen: true,
         fullscreen: false,
         wakeLockActive: false,
         mobileView: "both",
         leftWidth: 52,
-        activeVault: "poort", // "poort" | "werkbank" | "media" | "solid" | "bewaar"
+        activeSection: "poort", // "poort" | "werkbank" | "solid" | "bewaar" | "videos"
         activeMediaId: SEED_MEDIA.id,
         filterText: "",
         speed: 1,
         loopA: null,
         loopB: null,
         loadingAll: false,
-        loadStatus: "Klaar voor video.edu.nl catalogus, maatjesgereedschappen en werkbank.",
+        loadStatus: "Home — klaar voor Maatjes poort, Werkbank, Solid ID, Bewaar in de pod en de video's.",
         blobUrl: null,
         wakeSentinel: null,
         errorCooldown: {},
@@ -309,6 +311,23 @@
 
       function activeMedia() {
         return state.mediaKluis.find(function (x) { return x.id === state.activeMediaId; }) || state.mediaKluis[0];
+      }
+
+      async function goHome() {
+        state.fullscreen = false;
+        state.mobileView = "both";
+        state.activeSection = "poort";
+        state.activeMediaId = SEED_MEDIA.id;
+        state.filterText = "";
+        state.loopA = null;
+        state.loopB = null;
+        state.loadStatus = "Home — startweergave hersteld.";
+        await toggleWakeLock(false);
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        showToast("Home");
+        render();
       }
 
       async function toggleWakeLock(enable) {
@@ -335,14 +354,10 @@
         if (next) {
           await toggleWakeLock(true);
           const target = vp1StageRef || document.documentElement;
-          if (target && target.requestFullscreen) {
-            target.requestFullscreen().catch(function () {});
-          }
+          if (target && target.requestFullscreen) target.requestFullscreen().catch(function () {});
         } else {
           await toggleWakeLock(false);
-          if (document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(function () {});
-          }
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
         }
         render();
       }
@@ -529,7 +544,10 @@
 
         const vp1 = el("section", { className: "vp1", "aria-label": "Videospeler" }, [
           el("div", { className: "topbar" }, [
-            el("div", { className: "brand", id: "main-content", text: "VP1 · video.edu.nl" }),
+            el("div", { className: "row" }, [
+              el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
+              el("div", { className: "brand", id: "main-content", text: "VP1 · video.edu.nl" })
+            ]),
             el("div", { className: "row" }, [
               el("span", { className: "pill " + (media.isBlobUrl ? "" : "warn"), text: state.wakeLockActive ? "WAKE LOCK" : (media.streamHashStatus || "UNVERIFIED") }),
               el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
@@ -563,19 +581,31 @@
         const splitter = el("div", { className: "splitter", role: "separator", "aria-orientation": "vertical", tabindex: "0" });
         initSplitter(splitter);
 
-        const menuNav = el("nav", { className: "menu-bar", "aria-label": "PeerTube Maatjes Menu & Weergavepoort" }, [
-          { id: "poort", label: "Maatjes Poort" },
-          { id: "werkbank", label: "Werkbank" },
-          { id: "media", label: "Catalogus (" + state.mediaKluis.length + ")" },
-          { id: "solid", label: "Solid ID" },
-          { id: "bewaar", label: "Bewaar Pod (" + state.bewaarKluis.length + ")" }
-        ].map(function (tab) {
-          return el("button", {
-            className: "btn " + (state.activeVault === tab.id ? "btn-primary" : ""),
-            type: "button", text: tab.label,
-            onClick: function () { state.activeVault = tab.id; render(); }
-          });
-        }));
+        const menuNav = el("details", {
+          className: "drawer-menu",
+          open: state.menuOpen ? "open" : null,
+          onToggle: function (e) { state.menuOpen = Boolean(e.currentTarget.open); }
+        }, [
+          el("summary", { "aria-expanded": String(state.menuOpen) }, [
+            el("span", { text: "Menu (in- en uitklapbaar) · " + state.activeSection.toUpperCase() }),
+            el("span", { className: "pill", text: state.menuOpen ? "Uitgeklapt" : "Ingeklapt" })
+          ]),
+          el("div", { className: "drawer-panel" }, [
+            el("div", { className: "menu-items" }, [
+              { id: "poort", label: "Maatjes poort" },
+              { id: "werkbank", label: "Werkbank" },
+              { id: "solid", label: "Solid ID" },
+              { id: "bewaar", label: "Bewaar in de pod (" + state.bewaarKluis.length + ")" },
+              { id: "videos", label: "De video's (" + state.mediaKluis.length + ")" }
+            ].map(function (tab) {
+              return el("button", {
+                className: "btn " + (state.activeSection === tab.id ? "btn-primary" : ""),
+                type: "button", text: tab.label,
+                onClick: function () { state.activeSection = tab.id; render(); }
+              });
+            }))
+          ])
+        ]);
 
         const urlInput = el("input", { type: "url", inputmode: "url", placeholder: "Plak URL (dubbele/gesplitste URL's worden hersteld)..." });
         const pinInput = el("input", { type: "text", placeholder: "Tijdstempel-notitie voor de Werkbank..." });
@@ -610,7 +640,7 @@
         });
 
         let panel;
-        if (state.activeVault === "poort") {
+        if (state.activeSection === "poort") {
           const rtcEnvelope = JSON.stringify({
             type: "peertube_maatje_v1",
             iceServers: [],
@@ -619,35 +649,20 @@
             src: media.src || media.canonicalUrl
           }, null, 2);
 
-          panel = el("div", { className: "poort-banner" }, [
-            el("h3", { text: "Weergavepoort — Alle PeerTube Maatjes Gereedschappen" }),
-            el("div", { className: "tool-grid" }, [
-              el("div", { className: "item-box" }, [
-                el("strong", { text: "1. Catalogus & Paginering" }),
-                el("span", { className: "muted", text: "Alle video's van video.edu.nl ophalen via API + RSS." }),
-                el("button", { className: "btn btn-ok", type: "button", disabled: state.loadingAll, text: state.loadingAll ? "Laden..." : "Laad alle video's", onClick: fetchAllVideoEduNl })
-              ]),
-              el("div", { className: "item-box" }, [
-                el("strong", { text: "2. A-B Lus & Studie" }),
-                el("div", { className: "row" }, [
-                  el("button", { className: "btn", type: "button", text: state.loopA !== null ? "A: " + fmtTime(state.loopA) : "Zet A", onClick: function () { state.loopA = videoElRef ? videoElRef.currentTime : 0; render(); } }),
-                  el("button", { className: "btn", type: "button", text: state.loopB !== null ? "B: " + fmtTime(state.loopB) : "Zet B", onClick: function () { state.loopB = videoElRef ? videoElRef.currentTime : 0; render(); } }),
-                  el("button", { className: "btn", type: "button", text: "Wis lus", onClick: function () { state.loopA = null; state.loopB = null; render(); } })
-                ])
-              ]),
-              el("div", { className: "item-box" }, [
-                el("strong", { text: "3. Solid RDF & WebRTC" }),
-                el("div", { className: "row" }, [
-                  el("button", { className: "btn btn-primary", type: "button", text: "Export .ttl", onClick: function () { download("card.ttl", "text/turtle", buildSolidTurtle()); } }),
-                  el("button", { className: "btn", type: "button", text: "Export WebRTC JSON", onClick: function () { download("webrtc-maatje.json", "application/json", rtcEnvelope); } })
-                ])
-              ])
+          panel = el("div", { className: "card meekrap" }, [
+            el("h3", { text: "Maatjes poort" }),
+            el("div", { className: "row" }, [
+              el("button", { className: "btn", type: "button", text: state.loopA !== null ? "A: " + fmtTime(state.loopA) : "Zet A", onClick: function () { state.loopA = videoElRef ? videoElRef.currentTime : 0; render(); } }),
+              el("button", { className: "btn", type: "button", text: state.loopB !== null ? "B: " + fmtTime(state.loopB) : "Zet B", onClick: function () { state.loopB = videoElRef ? videoElRef.currentTime : 0; render(); } }),
+              el("button", { className: "btn", type: "button", text: "Wis lus", onClick: function () { state.loopA = null; state.loopB = null; render(); } }),
+              el("button", { className: "btn btn-ok", type: "button", disabled: state.loadingAll, text: state.loadingAll ? "Laden..." : "Laad alle video's", onClick: fetchAllVideoEduNl }),
+              el("button", { className: "btn btn-primary", type: "button", text: "Export WebRTC JSON", onClick: function () { download("webrtc-maatje.json", "application/json", rtcEnvelope); } })
             ]),
             el("textarea", { readonly: true, value: rtcEnvelope })
           ]);
-        } else if (state.activeVault === "werkbank") {
+        } else if (state.activeSection === "werkbank") {
           panel = el("div", { className: "card meekrap" }, [
-            el("h3", { text: "Werkbank — Saneren, Upload & Tijdstempels" }),
+            el("h3", { text: "Werkbank" }),
             el("div", { className: "row" }, [
               fileInput,
               el("div", { style: "flex:1;min-width:220px;" }, [urlInput]),
@@ -684,28 +699,10 @@
               ]);
             }))
           ]);
-        } else if (state.activeVault === "media") {
-          const q = state.filterText.trim().toLowerCase();
-          const filtered = state.mediaKluis.filter(function (m) {
-            return !q || (m.title || "").toLowerCase().includes(q) || (m.author || "").toLowerCase().includes(q);
-          });
-          panel = el("div", { className: "card" }, [
-            el("div", { className: "row-between" }, [
-              el("h3", { text: "Catalogus video.edu.nl (" + filtered.length + " / " + state.mediaKluis.length + ")" }),
-              el("button", { className: "btn btn-ok", type: "button", disabled: state.loadingAll, text: "Laad alle video's", onClick: fetchAllVideoEduNl })
-            ]),
-            el("input", { type: "text", value: state.filterText, placeholder: "Filter op titel of auteur...", onInput: function (e) { state.filterText = e.target.value; render(); } }),
-            el("div", { style: "display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow-y:auto;" }, filtered.map(function (m) {
-              return el("div", { className: "item-box " + (m.id === media.id ? "active" : ""), onClick: function () { state.activeMediaId = m.id; state.errorCooldown = {}; render(); } }, [
-                el("div", { className: "row-between" }, [el("strong", { text: m.title }), el("span", { className: "pill", text: m.author || "video.edu.nl" })]),
-                el("div", { className: "mono muted", text: m.canonicalUrl || m.src })
-              ]);
-            }))
-          ]);
-        } else if (state.activeVault === "solid") {
+        } else if (state.activeSection === "solid") {
           const s = state.solidKluis;
           panel = el("div", { className: "card" }, [
-            el("h3", { text: "Solid User ID Kluis (WebID)" }),
+            el("h3", { text: "Solid ID (WebID)" }),
             el("div", { className: "grid-2" }, [
               el("label", { className: "field" }, ["Naam", el("input", { type: "text", value: s.name, onInput: function (e) { s.name = e.target.value; } })]),
               el("label", { className: "field" }, ["Handle", el("input", { type: "text", value: s.handle, onInput: function (e) { s.handle = e.target.value; } })]),
@@ -713,13 +710,17 @@
               el("label", { className: "field" }, ["Type Index", el("input", { type: "url", value: s.typeIndex, onInput: function (e) { s.typeIndex = e.target.value; } })])
             ]),
             el("textarea", { readonly: true, value: buildSolidTurtle() }),
-            el("button", { className: "btn btn-ok", type: "button", text: "Bewaar ID in Pod", onClick: function () { bewaarSnapshot("SOLID_SAVE", "WEBID_OK", s.webId); } })
+            el("div", { className: "row" }, [
+              el("button", { className: "btn btn-primary", type: "button", text: "Download card.ttl", onClick: function () { download("card.ttl", "text/turtle", buildSolidTurtle()); } }),
+              el("button", { className: "btn btn-ok", type: "button", text: "Bewaar in de pod", onClick: function () { bewaarSnapshot("SOLID_SAVE", "WEBID_OK", s.webId); } })
+            ])
           ]);
-        } else {
+        } else if (state.activeSection === "bewaar") {
           panel = el("div", { className: "card" }, [
             el("div", { className: "row-between" }, [
-              el("h3", { text: "Bewaar Pod Kluis (SHA-256 Keten)" }),
+              el("h3", { text: "Bewaar in de pod (SHA-256 Keten)" }),
               el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok", type: "button", text: "Snapshot opslaan", onClick: function () { bewaarSnapshot("POD_SNAPSHOT", "MANUAL_OK", media.id); } }),
                 el("button", { className: "btn btn-primary", type: "button", text: "Export .jsonl", onClick: function () {
                   const hdr = JSON.stringify({ licence: PERSONAL_LICENCE, iframes: 0, exportedAt: new Date().toISOString() });
                   download("bewaar-pod-kluis.jsonl", "application/x-ndjson", [hdr].concat(state.bewaarKluis.map(function (x) { return JSON.stringify(x); })).join("\n"));
@@ -741,11 +742,29 @@
               ])
             ])
           ]);
+        } else {
+          const q = state.filterText.trim().toLowerCase();
+          const filtered = state.mediaKluis.filter(function (m) {
+            return !q || (m.title || "").toLowerCase().includes(q) || (m.author || "").toLowerCase().includes(q);
+          });
+          panel = el("div", { className: "card" }, [
+            el("div", { className: "row-between" }, [
+              el("h3", { text: "De video's (" + filtered.length + " / " + state.mediaKluis.length + ")" }),
+              el("button", { className: "btn btn-ok", type: "button", disabled: state.loadingAll, text: "Laad alle video's", onClick: fetchAllVideoEduNl })
+            ]),
+            el("input", { type: "text", value: state.filterText, placeholder: "Filter op titel of auteur...", onInput: function (e) { state.filterText = e.target.value; render(); } }),
+            el("div", { style: "display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow-y:auto;" }, filtered.map(function (m) {
+              return el("div", { className: "item-box " + (m.id === media.id ? "active" : ""), onClick: function () { state.activeMediaId = m.id; state.errorCooldown = {}; render(); } }, [
+                el("div", { className: "row-between" }, [el("strong", { text: m.title }), el("span", { className: "pill", text: m.author || "video.edu.nl" })]),
+                el("div", { className: "mono muted", text: m.canonicalUrl || m.src })
+              ]);
+            }))
+          ]);
         }
 
-        const vp2 = el("main", { className: "vp2", "aria-label": "Menu, poort en werkbank" }, [
+        const vp2 = el("main", { className: "vp2", "aria-label": "Menu en werkruimte" }, [
           el("div", { className: "topbar" }, [
-            el("div", { className: "brand", text: "VP2 · Maatjes Poort & Werkbank" }),
+            el("div", { className: "brand", text: "VP2 · Menu & Kluizen" }),
             el("span", { className: "pill", text: "Personal Licence" })
           ]),
           el("div", { className: "vp2-body" }, [
@@ -755,10 +774,10 @@
           ])
         ]);
 
-        const dock = el("nav", { className: "mobile-dock", "aria-label": "Mobiele weergavekeuze" }, [
+        const dock = el("nav", { className: "mobile-dock", "aria-label": "Mobiele navigatie" }, [
+          el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
           el("button", { className: "btn " + (state.mobileView === "vp1" ? "btn-accent" : ""), type: "button", text: "Speler", onClick: function () { state.mobileView = "vp1"; render(); } }),
-          el("button", { className: "btn " + (state.activeVault === "poort" && state.mobileView === "vp2" ? "btn-primary" : ""), type: "button", text: "Poort", onClick: function () { state.activeVault = "poort"; state.mobileView = "vp2"; render(); } }),
-          el("button", { className: "btn " + (state.activeVault === "werkbank" && state.mobileView === "vp2" ? "btn-ok" : ""), type: "button", text: "Werkbank", onClick: function () { state.activeVault = "werkbank"; state.mobileView = "vp2"; render(); } }),
+          el("button", { className: "btn " + (state.mobileView === "vp2" ? "btn-ok" : ""), type: "button", text: "Menu", onClick: function () { state.menuOpen = true; state.mobileView = "vp2"; render(); } }),
           el("button", { className: "btn", type: "button", text: "Groot", onClick: toggleBigScreen })
         ]);
 
