@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solid WebID &amp; URL Sanitizer Audit — INVALID_URL Fix</title>
+  <title>Solid WebID &amp; URL Sanitizer Audit — Zero Iframes · Personal Licence</title>
   <style>
     :root {
       color-scheme: light;
@@ -36,7 +36,7 @@
     .btn-accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
     .btn-ok { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
     [data-theme="dark"] .btn-primary, [data-theme="dark"] .btn-accent, [data-theme="dark"] .btn-ok { color: #000000; }
-    input, textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem; }
+    input { width: 100%; min-height: 44px; padding: 8px 10px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem; }
     .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); }
     .pill.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); }
@@ -44,11 +44,12 @@
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { background: var(--surface-alt); font-family: var(--font-mono); }
     .mono { font-family: var(--font-mono); word-break: break-all; }
+    .licence-box { background: var(--surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <strong>Solid WebID &amp; URL Sanitizer Audit</strong>
+    <strong>Solid WebID &amp; URL Sanitizer Audit · Zero Iframes</strong>
     <div class="row">
       <button type="button" class="btn" id="btnTheme">Donker / Licht</button>
       <button type="button" class="btn" id="btnExportJsonl">Export .jsonl</button>
@@ -59,7 +60,7 @@
   <main class="shell">
     <section class="card meekrap">
       <div class="row" style="justify-content:space-between;">
-        <strong>1. URL Sanitizer &amp; Diagnose (voorkomt onterechte INVALID_URL)</strong>
+        <strong>1. URL Sanitizer &amp; Diagnose (zero iframes · RAM-only)</strong>
         <span class="pill" id="diagPill">Gereed</span>
       </div>
       <div class="row">
@@ -74,7 +75,7 @@
     </section>
 
     <section class="card">
-      <strong>2. SHA-256 Auditketen (met reden &amp; gesaneerde URL)</strong>
+      <strong>2. SHA-256 Auditketen</strong>
       <div class="table-wrap">
         <table>
           <thead>
@@ -84,6 +85,10 @@
         </table>
       </div>
     </section>
+
+    <section class="licence-box" aria-label="Persoonlijke licentie">
+      <strong>Personal Licence:</strong> Uitsluitend voor persoonlijk, niet-commercieel privégebruik. Commercieel gebruik, doorverkoop en exploitatie door bedrijven of overheden zijn verboden. Zero iframes, zero trackers.
+    </section>
   </main>
 
   <script>
@@ -91,6 +96,7 @@
       "use strict";
       const enc = new TextEncoder();
       const GENESIS = "0".repeat(64);
+      const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
       const state = { chain: [] };
 
       async function sha256(str) {
@@ -124,7 +130,16 @@
 
       async function appendEntry(kind, code, detail) {
         const prevHash = state.chain.length ? state.chain[state.chain.length - 1].hash : GENESIS;
-        const entry = { seq: state.chain.length + 1, time: new Date().toISOString(), kind: kind, code: code, detail: detail, prevHash: prevHash, hash: "" };
+        const entry = {
+          seq: state.chain.length + 1,
+          time: new Date().toISOString(),
+          licence: PERSONAL_LICENCE,
+          kind: kind,
+          code: code,
+          detail: detail,
+          prevHash: prevHash,
+          hash: ""
+        };
         entry.hash = await sha256(JSON.stringify(entry));
         state.chain.push(entry);
         renderChain();
@@ -175,9 +190,11 @@
       });
 
       document.getElementById("btnExportJsonl").addEventListener("click", function () {
-        const blob = new Blob([state.chain.map(function (c) { return JSON.stringify(c); }).join("\n")], { type: "application/x-ndjson;charset=utf-8" });
+        const header = JSON.stringify({ licence: PERSONAL_LICENCE, iframes: 0, exportedAt: new Date().toISOString() });
+        const content = [header].concat(state.chain.map(function (c) { return JSON.stringify(c); })).join("\n");
+        const blob = new Blob([content], { type: "application/x-ndjson;charset=utf-8" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = "audit-chain.jsonl"; document.body.appendChild(a); a.click(); a.remove();
+        const a = document.createElement("a"); a.href = url; a.download = "audit-chain-personal.jsonl"; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 800);
       });
 
