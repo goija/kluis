@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl · Studio — Zoek Alle Peers · F11 · Projector &amp; Dia's</title>
+  <title>video.edu.nl · Studio — Auto-Fix MIME · Zwevend Home-Menu · 4:3 + Top Video's</title>
   <style>
     :root {
       color-scheme: light;
@@ -24,9 +24,9 @@
       --border-strong: #B4AC9E;
       --focus: 2.5px solid #F26B1D;
       --radius: 10px;
-      --sidebar-w: 236px;
+      --sidebar-w: 224px;
       --topbar-h: 58px;
-      --video-aspect: 16 / 9;
+      --video-aspect: 4 / 3;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -62,7 +62,7 @@
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
 
     .topbar {
-      position: sticky; top: 0; z-index: 350; min-height: var(--topbar-h);
+      position: sticky; top: 0; z-index: 460; min-height: var(--topbar-h);
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
@@ -105,16 +105,17 @@
     .chip:hover { border-color: var(--accent); background: var(--surface-alt); }
     .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
-    .layout { display: flex; min-height: calc(100dvh - var(--topbar-h)); }
+    .layout { display: flex; min-height: calc(100dvh - var(--topbar-h)); width: 100%; }
     .sidebar {
       width: var(--sidebar-w); flex-shrink: 0; background: var(--bg); border-right: 1px solid var(--border);
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
     }
     body.sidebar-collapsed .sidebar { display: none; }
 
     .info-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative;
+      overflow-wrap: break-word;
     }
     .collapse-btn {
       position: absolute; top: 10px; right: 10px; width: 26px; height: 26px;
@@ -128,7 +129,7 @@
     }
     .nav-item:hover, .nav-item.active { background: var(--surface-alt); color: var(--accent); }
 
-    .main-col { flex: 1; min-width: 0; padding: 16px 22px 48px; display: flex; flex-direction: column; gap: 14px; }
+    .main-col { flex: 1; min-width: 0; padding: 14px 18px 48px; display: flex; flex-direction: column; gap: 14px; }
 
     .tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
     .tab-btn {
@@ -137,41 +138,95 @@
     }
     .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-    .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .section-title { margin: 4px 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 
-    .drawer-panel {
-      display: none; flex-direction: column; gap: 12px;
-      background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: var(--radius); padding: 14px;
+    /* ===== Zwevend Home-menu (schuift de pagina NIET naar beneden) ===== */
+    .home-overlay-wrap {
+      position: fixed;
+      top: var(--topbar-h);
+      left: var(--sidebar-w);
+      right: 0;
+      z-index: 440;
+      display: none;
+      padding: 12px 18px;
+      max-height: calc(100dvh - var(--topbar-h) - 8px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      box-shadow: 0 18px 42px rgba(20, 18, 16, 0.22);
+      flex-direction: column;
+      gap: 12px;
     }
-    .drawer-panel.is-open { display: flex; }
+    .home-overlay-wrap.is-open { display: flex; }
+    body.sidebar-collapsed .home-overlay-wrap { left: 0; }
     .subtabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
-    /* Speler */
+    /* ===== 2-koloms Hero: Links 4:3 Grote Video, Rechts Top Video's ===== */
+    .player-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
     .player-card {
       scroll-margin-top: calc(var(--topbar-h) + 14px);
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
     }
     .player-title {
-      font-size: 1.06rem; font-weight: 800; color: var(--ink);
+      font-size: 1.04rem; font-weight: 800; color: var(--ink);
       line-height: 1.3; word-break: break-word;
     }
     .player-outer {
       width: 100%; background: #000000; border-radius: 8px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      min-height: 240px; max-height: 66dvh; position: relative;
+      display: flex; align-items: center; justify-content: center; position: relative;
     }
     .player-stage {
-      width: 100%; max-width: 100%; aspect-ratio: var(--video-aspect); max-height: 66dvh;
-      background: #000000; position: relative; display: flex; align-items: center; justify-content: center;
+      width: 100%; max-width: 100%;
+      aspect-ratio: var(--video-aspect);
+      max-height: 66dvh;
+      background: #000000; position: relative;
+      display: flex; align-items: center; justify-content: center;
     }
     .player-stage.portrait { width: auto; height: min(62dvh, 540px); }
     .player-stage video { width: 100%; height: 100%; display: block; background: #000000; object-fit: contain; }
     .player-stage.mode-cover { width: 100%; height: min(58dvh, 540px); aspect-ratio: auto; }
     .player-stage.mode-cover video { object-fit: cover; object-position: center bottom; }
+
+    /* Rechterkolom: Top Video's */
+    .top-videos-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      min-width: 0; max-height: 760px;
+    }
+    .top-videos-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .top-videos-head h3 { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--ink); }
+    .top-videos-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 4px; flex: 1; }
+    .top-video-row {
+      display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 9px; align-items: start;
+      padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; text-align: left;
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .top-video-row:hover, .top-video-row:focus-visible { border-color: var(--accent); background: var(--surface-alt); transform: translateX(2px); }
+    .top-video-row.active { border-color: var(--accent); background: var(--accent-soft); }
+    .top-thumb { position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden; background: #000000; flex-shrink: 0; }
+    .top-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rank-badge {
+      position: absolute; left: 4px; top: 4px; background: var(--accent); color: #FFFFFF;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    }
+    .top-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .top-title {
+      font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
 
     .slide-view {
       width: 100%; height: 100%; display: flex; flex-direction: column;
@@ -182,20 +237,10 @@
     .slide-view h2 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.8rem); color: #FFFFFF; line-height: 1.2; }
     .slide-view p { margin: 0; font-size: clamp(1rem, 1.8vw, 1.45rem); color: #E5E0D8; max-width: 780px; white-space: pre-wrap; }
 
-    .slide-strip {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
-      max-height: 210px; overflow-y: auto;
-    }
-    .slide-thumb {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 6px;
-      padding: 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left;
-    }
+    .slide-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 210px; overflow-y: auto; }
+    .slide-thumb { background: var(--bg); border: 1.5px solid var(--border); border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left; }
     .slide-thumb.active { border-color: var(--accent); background: var(--accent-soft); }
-    .slide-thumb-img {
-      width: 100%; aspect-ratio: 16 / 9; background: #141210; border-radius: 4px;
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
-      color: #FFFFFF; font-size: 11px; padding: 4px; text-align: center;
-    }
+    .slide-thumb-img { width: 100%; aspect-ratio: 16 / 9; background: #141210; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 11px; padding: 4px; text-align: center; }
     .slide-thumb-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .live-indicator {
@@ -214,23 +259,15 @@
     .overlay-title { font-size: 14px; font-weight: 800; line-height: 1.25; }
     .overlay-sub { font-size: 12px; color: #E5E0D8; }
 
-    .timeline-bar {
-      position: relative; height: 26px; background: var(--bg);
-      border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; cursor: pointer;
-    }
-    .timeline-range {
-      position: absolute; top: 0; bottom: 0; background: var(--accent-soft);
-      border-left: 3px solid var(--accent); border-right: 3px solid var(--accent);
-    }
+    .timeline-bar { position: relative; height: 26px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; cursor: pointer; }
+    .timeline-range { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border-left: 3px solid var(--accent); border-right: 3px solid var(--accent); }
     .timeline-playhead { position: absolute; top: 0; bottom: 0; width: 2.5px; background: var(--madder); z-index: 3; }
     .timeline-marker { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--teal); z-index: 2; }
-
     .vu-meter { width: 100%; height: 20px; border-radius: 5px; background: #141210; border: 1px solid var(--border-strong); display: block; }
 
     .upnext-banner {
       display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-radius: 8px;
-      background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--ink);
+      padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--ink);
     }
     .upnext-banner.is-open { display: flex; }
 
@@ -245,10 +282,7 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 
-    .tool-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .tool-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .tool-box h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--teal); }
 
     label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -264,13 +298,9 @@
     .search-filters-card {
       scroll-margin-top: calc(var(--topbar-h) + 14px);
       background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: var(--radius); padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 10px;
+      border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .sub-hits-panel {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-    }
+    .sub-hits-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 
     .video-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
     .video-tile {
@@ -280,92 +310,58 @@
     }
     .video-tile:hover, .video-tile:focus-visible { transform: translateY(-2px); background: var(--surface); border-color: var(--border-strong); }
     .video-tile.active { background: var(--accent-soft); border-color: var(--accent); }
-    .thumb-wrap {
-      position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
-      background: #000000; border: 1px solid var(--border);
-    }
+    .thumb-wrap { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #000000; border: 1px solid var(--border); }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 220ms ease; }
     .video-tile:hover .thumb-wrap img { transform: scale(1.04); }
-    .play-hover-badge {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: rgba(0, 0, 0, 0.28); opacity: 0; transition: opacity 150ms ease;
-      color: #FFFFFF; font-size: 26px; font-weight: 700; pointer-events: none;
-    }
+    .play-hover-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.28); opacity: 0; transition: opacity 150ms ease; color: #FFFFFF; font-size: 26px; font-weight: 700; pointer-events: none; }
     .video-tile:hover .play-hover-badge, .video-tile:focus-visible .play-hover-badge { opacity: 1; }
-    .now-playing-badge {
-      position: absolute; left: 6px; top: 6px; background: var(--accent); color: #FFFFFF;
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
-    }
-    .duration-badge {
-      position: absolute; right: 6px; bottom: 6px; background: rgba(0, 0, 0, 0.82); color: #FFFFFF;
-      font-family: var(--font-mono); font-size: 11px; padding: 1px 5px; border-radius: 4px;
-    }
+    .now-playing-badge { position: absolute; left: 6px; top: 6px; background: var(--accent); color: #FFFFFF; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .duration-badge { position: absolute; right: 6px; bottom: 6px; background: rgba(0, 0, 0, 0.82); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px; padding: 1px 5px; border-radius: 4px; }
     .video-meta-row { display: flex; gap: 8px; align-items: flex-start; }
-    .avatar-dot {
-      width: 24px; height: 24px; border-radius: 5px; flex-shrink: 0;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--madder);
-    }
+    .avatar-dot { width: 24px; height: 24px; border-radius: 5px; flex-shrink: 0; background: var(--surface-alt); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--madder); }
     .video-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.3; word-break: break-word; }
     .video-sub { font-size: 11.5px; color: var(--muted); }
-    .mono { font-family: var(--font-mono); font-size: 11.5px; word-break: break-all; }
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      border: 1px solid var(--ok); background: var(--ok-soft); color: var(--ok);
-    }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; border: 1px solid var(--ok); background: var(--ok-soft); color: var(--ok); }
     .pill.live { border-color: var(--madder); background: var(--madder-soft); color: var(--madder); }
 
-    .fs-layer {
-      position: fixed; inset: 0; z-index: 600; display: none; flex-direction: column; gap: 10px;
-      padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
-      background: #000000; color: #FFFFFF;
-    }
+    .fs-layer { position: fixed; inset: 0; z-index: 600; display: none; flex-direction: column; gap: 10px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: #000000; color: #FFFFFF; }
     .fs-layer.is-open { display: flex; }
-    .fs-header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 6px 10px; background: #121212; border: 1px solid #2E2E2E; border-radius: 8px;
-    }
-    .fs-title {
-      flex: 1; min-width: 180px; margin: 0;
-      font-size: 1.08rem; font-weight: 800; color: #FFFFFF;
-      line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
+    .fs-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; background: #121212; border: 1px solid #2E2E2E; border-radius: 8px; }
+    .fs-title { flex: 1; min-width: 180px; margin: 0; font-size: 1.08rem; font-weight: 800; color: #FFFFFF; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fs-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .fs-stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000000; }
     .fs-stage.mode-cover video { object-fit: cover; object-position: center bottom; }
-    .fs-layer .subtitle-bar {
-      background: #121212; color: #FFFFFF; border-color: #3A3A3A;
-      font-size: 1.12rem; font-weight: 700; padding: 10px 18px;
-    }
+    .fs-layer .subtitle-bar { background: #121212; color: #FFFFFF; border-color: #3A3A3A; font-size: 1.12rem; font-weight: 700; padding: 10px 18px; }
     .fs-layer .upnext-banner { background: #261910; color: #FFFFFF; border-color: var(--accent); }
 
     .sidebar-foot { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
     .sidebar-foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
-    .toast {
-      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 750;
-      background: var(--surface); color: var(--ink); border: 1.5px solid var(--accent);
-      border-radius: 8px; padding: 10px 14px; font-weight: 700; display: none;
-    }
+    .toast { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 750; background: var(--surface); color: var(--ink); border: 1.5px solid var(--accent); border-radius: 8px; padding: 10px 14px; font-weight: 700; display: none; }
     .toast.is-open { display: block; }
 
     @media (max-width: 1180px) {
       .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    @media (max-width: 1080px) {
+      .player-hero-grid { grid-template-columns: 1fr; }
+      .top-videos-panel { max-height: 340px; }
+    }
     @media (max-width: 820px) {
       .sidebar { display: none; }
+      .home-overlay-wrap { left: 0; padding: 10px 12px; }
       .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .main-col { padding: 12px; }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .player-outer, .player-stage { max-height: 46dvh; }
+      .player-stage { max-height: 46dvh; }
       .fs-title { white-space: normal; font-size: 0.98rem; }
     }
   </style>
 </head>
 <body>
   <div id="app"></div>
+  <div id="homeOverlay" class="home-overlay-wrap" role="region" aria-label="Home Studio Tools"></div>
   <div id="fsLayer" class="fs-layer" role="dialog" aria-modal="true" aria-label="Beeldvullende speler"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -375,6 +371,7 @@
 
       const DEFAULT_ORIGIN = "https://video.edu.nl";
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
+      const PROBE_VIDEO = document.createElement("video");
 
       const MIME_MAP = {
         mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm", ogv: "video/ogg", ogg: "video/ogg",
@@ -391,6 +388,7 @@
         punch: { label: "Hoog Contrast", brightness: 105, contrast: 132, saturate: 128, sepia: 0, hue: 0, grayscale: 0 }
       };
 
+      /* ===== Algoritme: Browser MIME/indeling-controle & herstel ===== */
       function detectMediaMime(urlOrName, declaredType) {
         const cleanDeclared = String(declaredType || "").split(";")[0].trim().toLowerCase();
         if (cleanDeclared && (cleanDeclared.startsWith("video/") || cleanDeclared.startsWith("audio/") || cleanDeclared === "application/vnd.apple.mpegurl" || cleanDeclared === "application/dash+xml")) {
@@ -402,13 +400,77 @@
         return "video/mp4";
       }
 
+      function canBrowserPlayMime(mime) {
+        const m = String(mime || "").split(";")[0].trim().toLowerCase();
+        if (!m || m === "application/dash+xml" || m === "video/x-matroska") return false;
+        try {
+          const support = PROBE_VIDEO.canPlayType(m);
+          return support === "probably" || support === "maybe";
+        } catch (e) {
+          return m === "video/mp4" || m === "video/webm" || m === "video/ogg";
+        }
+      }
+
+      function extractPlayableCandidates(apiObj) {
+        const raw = [];
+        const addUrl = function (url, resLabel) {
+          if (!url || typeof url !== "string") return;
+          const clean = url.trim();
+          if (!/^https?:\/\//i.test(clean)) return;
+          const mime = detectMediaMime(clean, "");
+          if (!canBrowserPlayMime(mime)) return;
+          raw.push({ url: clean, mime: mime, res: Number(resLabel || 0) });
+        };
+
+        const files = Array.isArray(apiObj && apiObj.files) ? apiObj.files : [];
+        files.forEach(function (f) {
+          const r = (f.resolution && f.resolution.id) || 0;
+          addUrl(f.fileUrl, r);
+          addUrl(f.fileDownloadUrl, r);
+        });
+
+        /* PeerTube HLS-playlists bevatten vaak alsnog directe .mp4-bestanden in playlist.files[] */
+        const playlists = Array.isArray(apiObj && apiObj.streamingPlaylists) ? apiObj.streamingPlaylists : [];
+        playlists.forEach(function (pl) {
+          const pFiles = Array.isArray(pl.files) ? pl.files : [];
+          pFiles.forEach(function (f) {
+            const r = (f.resolution && f.resolution.id) || 0;
+            addUrl(f.fileUrl, r);
+            addUrl(f.fileDownloadUrl, r);
+          });
+          if (pl.playlistUrl && canBrowserPlayMime("application/vnd.apple.mpegurl")) {
+            addUrl(pl.playlistUrl, 1);
+          }
+        });
+
+        const seen = new Set();
+        const unique = raw.filter(function (c) {
+          if (seen.has(c.url)) return false;
+          seen.add(c.url);
+          return true;
+        });
+
+        /* Prefereer MP4/WebM rond 720p-1080p boven losse playlists */
+        unique.sort(function (a, b) {
+          const score = function (c) {
+            let s = 0;
+            if (c.mime === "video/mp4") s += 100;
+            else if (c.mime === "video/webm") s += 90;
+            else if (c.mime === "video/ogg") s += 70;
+            if (c.res >= 720 && c.res <= 1080) s += 30;
+            else if (c.res >= 480) s += 20;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+        return unique;
+      }
+
       function extFromMime(mime) {
         const m = String(mime || "").split(";")[0].trim().toLowerCase();
         if (m === "video/webm") return ".webm";
         if (m === "video/ogg") return ".ogv";
         if (m === "video/quicktime") return ".mov";
-        if (m === "video/x-matroska") return ".mkv";
-        if (m === "application/vnd.apple.mpegurl") return ".m3u8";
         if (m === "audio/mpeg") return ".mp3";
         if (m === "audio/wav") return ".wav";
         return ".mp4";
@@ -418,10 +480,7 @@
         if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
           return { mimeType: "", baseMime: "video/webm" };
         }
-        const list = [
-          "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus",
-          "video/webm;codecs=vp9", "video/webm", "video/mp4"
-        ];
+        const list = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9", "video/webm", "video/mp4"];
         for (let i = 0; i < list.length; i++) {
           if (MediaRecorder.isTypeSupported(list[i])) return { mimeType: list[i], baseMime: list[i].split(";")[0] };
         }
@@ -429,8 +488,8 @@
       }
 
       const SAMPLE_CUES = [
-        { start: 0, end: 8, text: "video.edu.nl · Studio — druk op F11 voor echt volledig scherm." },
-        { start: 8, end: 20, text: "Gebruik 'Zoek alle peers' om door alle gekoppelde PeerTube-platforms te zoeken." }
+        { start: 0, end: 8, text: "video.edu.nl · Studio — automatische MIME-reparatie & filter actief." },
+        { start: 8, end: 20, text: "Het Home-menu zweeft boven de speler zonder de pagina naar beneden te drukken." }
       ];
 
       const SEED_VIDEOS = [
@@ -446,9 +505,12 @@
           description: "SURF Advanced Computing User Day 2026",
           canonicalUrl: "https://video.edu.nl/w/foymptPGZc4r9JQ6HZ4jGL",
           src: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4",
+          candidates: [{ url: "https://objectstore.surf.nl/cf09b3dd8a454e84aff76b325d8c4e4f:web-videos/15f6ca63-27c3-4b3c-bb7b-66e26e4496eb-720.mp4", mime: "video/mp4", res: 720 }],
+          candidateIndex: 0,
+          unsupported: false,
           poster: "https://video.edu.nl/lazy-static/thumbnails/ecd72a32-5610-4323-971e-674eb50fe52b.png",
           mime: "video/mp4", blob: null, sizeBytes: 0,
-          naturalRatio: "16 / 9", ratioLabel: "16:9 HD", isPortrait: false,
+          naturalRatio: "4 / 3", ratioLabel: "4:3", isPortrait: false,
           diag: "", cues: SAMPLE_CUES.slice(), vttBlobUrl: null
         }
       ];
@@ -459,6 +521,7 @@
         homeDrawerOpen: false,
         homeToolTab: "editor",
         filtersOpen: true,
+        hideUnsupported: true,
         sort: "relevance",
         query: "",
         searchOrigin: DEFAULT_ORIGIN,
@@ -474,7 +537,7 @@
         stageMode: "video",
         fullscreen: false,
         nativeFsActive: false,
-        aspectPreset: "auto",
+        aspectPreset: "4/3",
         showSubtitles: true,
         autoNext: true,
         upNextSec: 0,
@@ -488,28 +551,19 @@
           rotate: 0, flipH: false, flipV: false,
           overlayTitle: "", overlaySub: "", overlayPos: "pos-bl",
           gain: 1, eqLow: 0, eqMid: 0, eqHigh: 0, pan: 0,
-          markers: [],
-          renderingWebm: false
+          markers: [], renderingWebm: false
         },
         live: {
           active: false, mode: "none", recording: false,
-          micMuted: false, camPaused: false,
-          resolution: "720p",
-          selectedCamId: "", selectedMicId: "",
-          devicesCam: [], devicesMic: [],
-          startedAt: 0, elapsedText: "00:00",
-          lowerTitle: "", lowerSub: "",
+          micMuted: false, camPaused: false, resolution: "720p",
+          selectedCamId: "", selectedMicId: "", devicesCam: [], devicesMic: [],
+          startedAt: 0, elapsedText: "00:00", lowerTitle: "", lowerSub: "",
           sdpLocal: "", sdpRemote: "", webrtcStatus: "Stand-by (iceServers: [])",
           status: "Stand-by — kies Camera, Scherm of PiP (Scherm + Camera)."
         },
         projector: {
-          connected: false,
-          outputMode: "slides",
-          autoPlay: false,
-          intervalSec: 6,
-          activeIndex: 0,
-          newTitle: "",
-          newBody: "",
+          connected: false, outputMode: "slides", autoPlay: false, intervalSec: 6,
+          activeIndex: 0, newTitle: "", newBody: "",
           slides: [
             { id: "s-1", type: "text", title: "Welkom bij de presentatie", body: "Sleep het Projector-venster naar de beamer en klik erop voor volledig scherm (F11)." },
             { id: "s-2", type: "text", title: "video.edu.nl · Studio", body: "Upload eigen afbeeldingen of voeg nieuwe tekstdia's toe in Home → Projector & Dia's." }
@@ -567,7 +621,24 @@
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
         return (bytes / (1024 * 1024)).toFixed(2) + " MB";
       }
-      function activeVideo() { return state.videos.find(function (v) { return v.id === state.activeId; }) || state.videos[0]; }
+
+      function isVideoUsable(v) {
+        if (!v) return false;
+        if (v.unsupported) return false;
+        if (v.src && !v.uuid && !v.blob && !canBrowserPlayMime(v.mime)) return false;
+        return true;
+      }
+
+      function countUnsupportedVideos() {
+        return state.videos.filter(function (v) { return !isVideoUsable(v); }).length;
+      }
+
+      function activeVideo() {
+        const hit = state.videos.find(function (v) { return v.id === state.activeId; });
+        if (hit && (!state.hideUnsupported || isVideoUsable(hit))) return hit;
+        return state.videos.find(isVideoUsable) || state.videos[0];
+      }
+
       function activeSlide() {
         const list = state.projector.slides;
         if (!list.length) return null;
@@ -575,12 +646,20 @@
         return list[state.projector.activeIndex];
       }
 
+      function getTopVideos(limit) {
+        return state.videos.filter(function (v) {
+          return !state.hideUnsupported || isVideoUsable(v);
+        }).sort(function (a, b) {
+          return (b.viewsNum || 0) - (a.viewsNum || 0);
+        }).slice(0, limit || 14);
+      }
+
       function showToast(msg) {
         const t = document.getElementById("toast");
         if (!t) return;
         t.textContent = msg; t.classList.add("is-open");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 2800);
+        toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3000);
       }
 
       function downloadFile(name, mime, content) {
@@ -602,18 +681,49 @@
       }
       function scrollToPlayerTop() { scrollToElementById("mainPlayerCard"); }
 
+      function syncTopbarHeightVar() {
+        const bar = document.querySelector(".topbar");
+        if (bar) document.documentElement.style.setProperty("--topbar-h", Math.max(52, bar.offsetHeight) + "px");
+      }
+
+      function syncHomeButtonsUI() {
+        document.querySelectorAll("[data-home-toggle]").forEach(function (btn) {
+          btn.setAttribute("aria-expanded", String(state.homeDrawerOpen));
+          btn.classList.toggle("active", state.homeDrawerOpen);
+          btn.textContent = (state.homeDrawerOpen ? "▾ " : "▸ ") + "Home (Video · Live · Projector & Dia's)";
+        });
+        document.querySelectorAll("[data-side-tab]").forEach(function (btn) {
+          const tab = btn.getAttribute("data-side-tab");
+          btn.classList.toggle("active", state.homeDrawerOpen && state.homeToolTab === tab);
+        });
+      }
+
+      function toggleHomeOverlay(optionalTab) {
+        if (optionalTab) {
+          if (state.homeDrawerOpen && state.homeToolTab === optionalTab) {
+            state.homeDrawerOpen = false;
+          } else {
+            state.homeToolTab = optionalTab;
+            state.homeDrawerOpen = true;
+          }
+        } else {
+          state.homeDrawerOpen = !state.homeDrawerOpen;
+        }
+        syncTopbarHeightVar();
+        renderHomeOverlay();
+        syncHomeButtonsUI();
+      }
+
       /* ===== F11 Native Fullscreen API ===== */
       async function toggleNativeF11Fullscreen() {
         const fsLayer = document.getElementById("fsLayer");
         if (!document.fullscreenElement) {
-          if (!state.fullscreen) openFullscreen(true);
+          if (!state.fullscreen) openFullscreen();
           try {
             if (fsLayer && fsLayer.requestFullscreen) await fsLayer.requestFullscreen();
             else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
             state.nativeFsActive = true;
-          } catch (e) {
-            showToast("Beeldvullende modus geopend (F11).");
-          }
+          } catch (e) { showToast("Beeldvullende modus geopend (F11)."); }
         } else {
           try { await document.exitFullscreen(); } catch (e) {}
           state.nativeFsActive = false;
@@ -683,22 +793,24 @@
         projectorWin = window.open("", "VideoEduProjector", "width=1280,height=720,menubar=no,toolbar=no,location=no,status=no");
         if (!projectorWin) { showToast("Pop-up geblokkeerd — sta pop-ups toe voor het projector-venster."); return; }
         state.projector.connected = true;
-        projectorWin.addEventListener("beforeunload", function () { state.projector.connected = false; render(); });
+        projectorWin.addEventListener("beforeunload", function () { state.projector.connected = false; renderHomeOverlay(); });
         syncProjectorWindow();
         showToast("Projector-venster geopend — sleep naar je beamer en klik voor volledig scherm.");
-        render();
+        renderHomeOverlay();
       }
 
       function closeProjectorWindow() {
         if (projectorWin && !projectorWin.closed) projectorWin.close();
-        projectorWin = null; state.projector.connected = false; render();
+        projectorWin = null; state.projector.connected = false; renderHomeOverlay();
       }
 
       function stepSlide(delta) {
         const list = state.projector.slides;
         if (!list.length) return;
         state.projector.activeIndex = (state.projector.activeIndex + delta + list.length) % list.length;
-        syncProjectorWindow(); render();
+        syncProjectorWindow();
+        renderHomeOverlay();
+        if (state.stageMode === "slides") render();
         if (state.fullscreen && state.stageMode === "slides") renderFullscreen(0);
       }
 
@@ -709,7 +821,8 @@
           slideTimerInt = setInterval(function () { stepSlide(1); }, Math.max(2, state.projector.intervalSec) * 1000);
           showToast("Diapresentatie automatisch afspelen: AAN (" + state.projector.intervalSec + "s)");
         }
-        render();
+        renderHomeOverlay();
+        if (state.stageMode === "slides") render();
       }
 
       function buildSlideElement(sl) {
@@ -748,6 +861,7 @@
         const scored = [];
 
         state.videos.forEach(function (v) {
+          if (state.hideUnsupported && !isVideoUsable(v)) return;
           if (aFilter && !norm(v.author).includes(aFilter)) return;
           if (pFilter && !norm(v.platform).includes(pFilter)) return;
           if (state.searchOnlyStream && !v.src) return;
@@ -798,6 +912,7 @@
       function getTopFacets(field, maxCount) {
         const counts = {};
         state.videos.forEach(function (v) {
+          if (state.hideUnsupported && !isVideoUsable(v)) return;
           const val = String(v[field] || "").trim();
           if (val) counts[val] = (counts[val] || 0) + 1;
         });
@@ -843,10 +958,7 @@
 
         const peerTasks = peers.map(async function (origin) {
           const endpoint = q ? "/api/v1/search/videos" : "/api/v1/videos";
-          const params = new URLSearchParams({
-            start: "0", count: "25",
-            sort: state.sort === "popular" ? "-views" : "-publishedAt"
-          });
+          const params = new URLSearchParams({ start: "0", count: "25", sort: state.sort === "popular" ? "-views" : "-publishedAt" });
           if (q) params.set("search", q);
           const r = await fetch(origin + endpoint + "?" + params.toString());
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -961,7 +1073,7 @@
         const ed = state.editor;
         ed.preset = key; ed.brightness = p.brightness; ed.contrast = p.contrast;
         ed.saturate = p.saturate; ed.sepia = p.sepia; ed.hue = p.hue; ed.grayscale = p.grayscale;
-        applyEditorToVideo(mainVideoRef); render();
+        applyEditorToVideo(mainVideoRef); renderHomeOverlay();
       }
 
       function captureFramePng() {
@@ -982,7 +1094,7 @@
         if (ed.renderingWebm) {
           if (editRecorder && editRecorder.state !== "inactive") editRecorder.stop();
           if (editRafId) cancelAnimationFrame(editRafId);
-          ed.renderingWebm = false; render(); return;
+          ed.renderingWebm = false; renderHomeOverlay(); return;
         }
         const vid = mainVideoRef;
         if (!vid || !vid.videoWidth || typeof MediaRecorder === "undefined") { showToast("Laad eerst een lokale video voor .webm-render."); return; }
@@ -1011,7 +1123,7 @@
             editRafId = requestAnimationFrame(draw);
           };
           draw();
-          showToast("Renderen van bewerkte video gestart..."); render();
+          showToast("Renderen van bewerkte video gestart..."); renderHomeOverlay();
         } catch (e) { showToast("Render vereist een lokale video (RAM) wegens CORS."); }
       }
 
@@ -1022,7 +1134,7 @@
           const list = await navigator.mediaDevices.enumerateDevices();
           state.live.devicesCam = list.filter(function (d) { return d.kind === "videoinput"; });
           state.live.devicesMic = list.filter(function (d) { return d.kind === "audioinput"; });
-          render();
+          renderHomeOverlay();
         } catch (e) {}
       }
 
@@ -1090,7 +1202,7 @@
           refreshLiveDevices();
           syncProjectorWindow();
           render();
-          requestAnimationFrame(scrollToPlayerTop);
+          renderHomeOverlay();
           showToast("Livestream actief in het grote scherm.");
         } catch (e) { showToast("Geen toegang tot " + mode + "."); }
       }
@@ -1099,21 +1211,21 @@
         if (!liveStream) return;
         state.live.micMuted = !state.live.micMuted;
         liveStream.getAudioTracks().forEach(function (t) { t.enabled = !state.live.micMuted; });
-        render();
+        render(); renderHomeOverlay();
       }
 
       function toggleLiveCamPause() {
         if (!liveStream) return;
         state.live.camPaused = !state.live.camPaused;
         if (state.live.mode !== "pip") liveStream.getVideoTracks().forEach(function (t) { t.enabled = !state.live.camPaused; });
-        render();
+        renderHomeOverlay();
       }
 
       function toggleLiveRecording() {
         if (!liveStream) { showToast("Start eerst een livestream."); return; }
         if (state.live.recording) {
           if (liveRecorder && liveRecorder.state !== "inactive") liveRecorder.stop();
-          state.live.recording = false; render(); return;
+          state.live.recording = false; render(); renderHomeOverlay(); return;
         }
         liveChunks = [];
         const picked = pickRecorderMime();
@@ -1126,7 +1238,7 @@
         };
         liveRecorder.start(1000);
         state.live.recording = true;
-        showToast("Opname gestart (" + picked.baseMime + ")."); render();
+        showToast("Opname gestart (" + picked.baseMime + ")."); render(); renderHomeOverlay();
       }
 
       function stopLivestream(doRender) {
@@ -1138,7 +1250,7 @@
         state.live.active = false; state.live.mode = "none";
         if (state.stageMode === "live") state.stageMode = "video";
         state.live.status = "Stand-by — kies Camera, Scherm of PiP (Scherm + Camera).";
-        if (doRender !== false) render();
+        if (doRender !== false) { render(); renderHomeOverlay(); }
       }
 
       async function createServerlessOffer() {
@@ -1151,14 +1263,14 @@
             if (rtcPc && rtcPc.iceGatheringState === "complete") {
               state.live.sdpLocal = JSON.stringify(rtcPc.localDescription);
               state.live.webrtcStatus = "Offer gereed (iceServers: []) — kopieer naar ontvanger.";
-              render();
+              renderHomeOverlay();
             }
           };
           const offer = await rtcPc.createOffer();
           await rtcPc.setLocalDescription(offer);
           state.live.sdpLocal = JSON.stringify(rtcPc.localDescription);
           state.live.webrtcStatus = "Offer gegenereerd (iceServers: []).";
-          render();
+          renderHomeOverlay();
         } catch (e) { showToast("WebRTC Offer mislukt."); }
       }
 
@@ -1167,7 +1279,7 @@
         try {
           await rtcPc.setRemoteDescription(new RTCSessionDescription(JSON.parse(state.live.sdpRemote)));
           state.live.webrtcStatus = "Remote Answer gekoppeld (P2P).";
-          render();
+          renderHomeOverlay();
         } catch (e) { showToast("Ongeldige SDP Answer."); }
       }
 
@@ -1175,14 +1287,19 @@
       async function registerProcessedVideoBlob(blob, title, author, declaredMime) {
         cancelUpNext(false);
         const mime = detectMediaMime(title, declaredMime || blob.type);
+        if (!canBrowserPlayMime(mime)) {
+          showToast("Indeling (" + mime + ") wordt niet ondersteund door deze browser.");
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const item = {
           id: "ram-" + Date.now(), uuid: "", origin: "local-ram",
           title: title, author: author || "Lokaal RAM", platform: "RAM · " + mime,
           publishedAt: new Date().toISOString(), durationSec: 0, duration: fmtSize(blob.size),
           viewsNum: 0, views: "Lokaal in RAM", description: "Lokale video",
-          canonicalUrl: "", src: url, poster: "", mime: mime, blob: blob, sizeBytes: blob.size,
-          naturalRatio: "16 / 9", ratioLabel: "Auto", isPortrait: false,
+          canonicalUrl: "", src: url, candidates: [{ url: url, mime: mime, res: 720 }], candidateIndex: 0,
+          unsupported: false, poster: "", mime: mime, blob: blob, sizeBytes: blob.size,
+          naturalRatio: "4 / 3", ratioLabel: "Auto", isPortrait: false,
           diag: "Geladen in RAM (" + mime + " · " + fmtSize(blob.size) + ").",
           cues: SAMPLE_CUES.slice(), vttBlobUrl: null
         };
@@ -1250,7 +1367,7 @@
         }, 1000);
       }
 
-      /* ===== Beeldformaten, Ondertiteling & PeerTube API ===== */
+      /* ===== Beeldformaten, Ondertiteling & PeerTube Stream-Herstel ===== */
       function computeRatioLabel(w, h) {
         const r = w / h;
         if (r < 0.8) return "9:16 Verticaal";
@@ -1262,8 +1379,8 @@
 
       function applyAspectVars() {
         const v = activeVideo();
-        const aspect = state.aspectPreset === "auto" ? (v.naturalRatio || "16 / 9")
-          : state.aspectPreset === "cover" ? "16 / 9"
+        const aspect = state.aspectPreset === "auto" ? (v.naturalRatio || "4 / 3")
+          : state.aspectPreset === "cover" ? "4 / 3"
           : state.aspectPreset.replace("/", " / ");
         document.documentElement.style.setProperty("--video-aspect", aspect);
       }
@@ -1315,10 +1432,8 @@
           if ((item.uuid && seenUuid.has(item.uuid)) || (tKey && seenTitle.has(tKey))) return;
           if (item.uuid) seenUuid.add(item.uuid);
           if (tKey) seenTitle.add(tKey);
-          const files = Array.isArray(item.files) ? item.files : [];
-          const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) || files[0];
-          const pl = Array.isArray(item.streamingPlaylists) ? item.streamingPlaylists : [];
-          const src = (mp4 && mp4.fileUrl) ? mp4.fileUrl : (pl[0] && pl[0].playlistUrl ? pl[0].playlistUrl : "");
+          const candidates = extractPlayableCandidates(item);
+          const best = candidates[0] || null;
           const durSec = Number(item.duration || 0);
           const thumb = item.thumbnailUrl || (item.thumbnailPath ? (origin + item.thumbnailPath) : "");
           state.videos.push({
@@ -1332,9 +1447,13 @@
             viewsNum: Number(item.views || 0), views: (item.views || 0) + " weergaven",
             description: item.truncatedDescription || item.description || "",
             canonicalUrl: item.url || (item.uuid ? (origin + "/w/" + item.uuid) : origin),
-            src: src, poster: thumb,
-            mime: detectMediaMime(src, "video/mp4"), blob: null, sizeBytes: 0,
-            naturalRatio: "16 / 9", ratioLabel: "16:9 HD", isPortrait: false,
+            src: best ? best.url : "",
+            mime: best ? best.mime : "video/mp4",
+            candidates: candidates,
+            candidateIndex: 0,
+            unsupported: false,
+            poster: thumb, blob: null, sizeBytes: 0,
+            naturalRatio: "4 / 3", ratioLabel: "4:3", isPortrait: false,
             diag: "", cues: SAMPLE_CUES.slice(), vttBlobUrl: null
           });
           added++;
@@ -1343,20 +1462,57 @@
       }
 
       async function resolveVideoStream(v) {
-        if (v.src) { v.mime = detectMediaMime(v.src, v.mime); return v.src; }
+        if (v.src && canBrowserPlayMime(v.mime)) return v.src;
         if (!v.uuid) return "";
-        const origin = v.origin || DEFAULT_ORIGIN;
-        try {
-          const r = await fetch(origin + "/api/v1/videos/" + encodeURIComponent(v.uuid));
-          if (!r.ok) return "";
-          const d = await r.json();
-          const files = Array.isArray(d.files) ? d.files : [];
-          const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) || files[0];
-          if (mp4 && mp4.fileUrl) { v.src = mp4.fileUrl; v.mime = detectMediaMime(v.src, "video/mp4"); return v.src; }
-          const pl = Array.isArray(d.streamingPlaylists) ? d.streamingPlaylists : [];
-          if (pl[0] && pl[0].playlistUrl) { v.src = pl[0].playlistUrl; v.mime = detectMediaMime(v.src, "application/vnd.apple.mpegurl"); return v.src; }
-        } catch (e) {}
+        const originsToTry = [v.origin || DEFAULT_ORIGIN];
+        if (v.platform && !originsToTry.includes("https://" + v.platform)) originsToTry.push("https://" + v.platform);
+
+        for (let i = 0; i < originsToTry.length; i++) {
+          try {
+            const r = await fetch(originsToTry[i] + "/api/v1/videos/" + encodeURIComponent(v.uuid));
+            if (!r.ok) continue;
+            const detail = await r.json();
+            const candidates = extractPlayableCandidates(detail);
+            if (candidates.length) {
+              v.candidates = candidates;
+              v.candidateIndex = 0;
+              v.src = candidates[0].url;
+              v.mime = candidates[0].mime;
+              v.unsupported = false;
+              return v.src;
+            }
+          } catch (e) {}
+        }
         return "";
+      }
+
+      function markVideoUnsupportedAndRecover(v, reason) {
+        if (!v || v.unsupported) return;
+        /* Probeer eerst automatisch de volgende afspeelbare kandidaat-URL (Auto-Fix) */
+        if (Array.isArray(v.candidates) && (v.candidateIndex + 1) < v.candidates.length) {
+          v.candidateIndex += 1;
+          const nextCand = v.candidates[v.candidateIndex];
+          v.src = nextCand.url;
+          v.mime = nextCand.mime;
+          v.diag = "Auto-fix: alternatieve stream proberen (" + nextCand.mime + ")...";
+          const vid = state.fullscreen ? fsVideoRef : mainVideoRef;
+          if (vid) playVidElement(vid, v.src, 0);
+          return;
+        }
+
+        /* Geen ondersteunde indeling gevonden -> wegfilteren en doorschakelen */
+        v.unsupported = true;
+        v.diag = "Weggefilterd: " + (reason || "geen ondersteunde video-indeling of MIME-type.");
+        showToast("Niet-ondersteunde video weggefilterd: " + v.title);
+
+        if (state.hideUnsupported) {
+          const fallback = evaluateSearch().items.find(function (x) { return x.id !== v.id && isVideoUsable(x); });
+          if (fallback) {
+            playSelectedVideo(fallback, false, 0);
+            return;
+          }
+        }
+        render();
       }
 
       function playVidElement(vid, src, startSec) {
@@ -1378,11 +1534,15 @@
         if (fsVideoRef && !fsVideoRef.paused) fsVideoRef.pause();
         state.activeId = v.id;
         state.editor.inSec = 0; state.editor.outSec = null;
-        v.diag = "Video laden...";
+        v.diag = "Ondersteunde stream zoeken...";
         render();
         if (shouldScroll !== false && !state.fullscreen) requestAnimationFrame(scrollToPlayerTop);
+
         const src = await resolveVideoStream(v);
-        if (!src) { v.diag = "Geen directe stream beschikbaar (CORS/HLS). Open bron of upload een lokale video."; render(); return; }
+        if (!src) {
+          markVideoUnsupportedAndRecover(v, "geen browser-ondersteunde MP4/WebM gevonden");
+          return;
+        }
         v.diag = v.sizeBytes ? ("Lokaal in RAM (" + v.mime + " · " + fmtSize(v.sizeBytes) + ")") : "";
         syncProjectorWindow();
         render();
@@ -1414,7 +1574,7 @@
         else { attrs.poster = v.poster || ""; if (v.src) attrs.src = v.src; }
 
         const children = [];
-        if (!isLive && v.src) children.push(el("source", { src: v.src, type: mime }));
+        if (!isLive && v.src && canBrowserPlayMime(mime)) children.push(el("source", { src: v.src, type: mime }));
         if (!isLive && v.vttBlobUrl) children.push(el("track", { kind: "subtitles", srclang: "nl", label: "Ondertiteling", src: v.vttBlobUrl, default: "default" }));
 
         const vid = el("video", attrs, children);
@@ -1433,6 +1593,10 @@
             if (badge) badge.textContent = isLive ? "LIVE · " + state.live.resolution : v.ratioLabel;
           }
           applyEditorToVideo(vid);
+        });
+
+        vid.addEventListener("error", function () {
+          if (!isLive) markVideoUnsupportedAndRecover(v, "browser weigert indeling/MIME (" + mime + ")");
         });
 
         vid.addEventListener("timeupdate", function () {
@@ -1507,78 +1671,14 @@
         if (!isLive && !isSlides && v.src) requestAnimationFrame(function () { playVidElement(vid, v.src, typeof startTime === "number" && startTime > 0 ? startTime : 0); });
       }
 
-      /* ===== Zoekfilters-sectie (onder de grote video, boven de kleine beelden) ===== */
-      function buildSearchFiltersSection(searchRes) {
-        const topAuthors = getTopFacets("author", 8);
-        const topPlatforms = getTopFacets("platform", 6);
-        const activeChips = [];
-        if (state.query.trim()) activeChips.push(el("button", { className: "chip active", type: "button", text: 'Zoek: "' + state.query.trim() + '" ×', onClick: function () { state.query = ""; render(); } }));
-        if (state.searchAuthor) activeChips.push(el("button", { className: "chip active", type: "button", text: "Auteur: " + state.searchAuthor + " ×", onClick: function () { state.searchAuthor = ""; render(); } }));
-        if (state.searchPlatform) activeChips.push(el("button", { className: "chip active", type: "button", text: "Platform: " + state.searchPlatform + " ×", onClick: function () { state.searchPlatform = ""; render(); } }));
-        if (state.searchDurationPreset !== "all") activeChips.push(el("button", { className: "chip active", type: "button", text: "Duur: " + state.searchDurationPreset + " ×", onClick: function () { state.searchDurationPreset = "all"; render(); } }));
-        if (state.searchPeriod !== "all") activeChips.push(el("button", { className: "chip active", type: "button", text: "Periode: " + state.searchPeriod + " ×", onClick: function () { state.searchPeriod = "all"; render(); } }));
-        if (state.searchOnlyStream) activeChips.push(el("button", { className: "chip active", type: "button", text: "Directe stream ×", onClick: function () { state.searchOnlyStream = false; render(); } }));
+      /* ===== Zwevend Home-menu (eigen container #homeOverlay, schuift pagina niet) ===== */
+      function renderHomeOverlay() {
+        const wrap = document.getElementById("homeOverlay");
+        clearNode(wrap);
+        wrap.classList.toggle("is-open", state.homeDrawerOpen);
+        if (!state.homeDrawerOpen) return;
 
-        return el("section", { id: "searchFiltersCard", className: "search-filters-card", "aria-label": "Zoekfilters" }, [
-          el("div", { className: "filter-row" }, [
-            el("div", { className: "row" }, [
-              el("strong", { text: "Zoekfilters" }),
-              el("span", { className: "pill", text: searchRes.items.length + " / " + state.videos.length + " video's · " + state.peerHosts.length + " peers" }),
-              activeChips
-            ]),
-            el("div", { className: "row" }, [
-              el("button", { className: "btn btn-ok", type: "button", disabled: state.searchingApi, text: state.searchingApi ? "Bezig..." : "Zoek alle peers", onClick: runAllPeersSearch }),
-              el("button", { className: "btn btn-soft", type: "button", text: "Wis filters", onClick: resetAllSearchFilters }),
-              el("button", { className: "btn btn-soft", type: "button", text: state.filtersOpen ? "▴ Verberg filters" : "▾ Toon filters", onClick: function () { state.filtersOpen = !state.filtersOpen; render(); } })
-            ])
-          ]),
-          state.filtersOpen ? el("div", { style: "display:flex;flex-direction:column;gap:10px;" }, [
-            el("div", { className: "grid-4" }, [
-              el("label", { className: "field" }, ["Start-instantie (federatie)", el("input", { type: "url", value: state.searchOrigin, onInput: function (e) { state.searchOrigin = e.target.value; } })]),
-              el("label", { className: "field" }, ["Auteur / kanaal", el("input", { type: "text", "data-focus-id": "authorInp", value: state.searchAuthor, placeholder: "Filter direct...", onInput: function (e) { state.searchAuthor = e.target.value; renderAndKeepFocus("authorInp"); } })]),
-              el("label", { className: "field" }, ["Platform / peer", el("input", { type: "text", "data-focus-id": "platInp", value: state.searchPlatform, placeholder: "Bijv. video.edu.nl", onInput: function (e) { state.searchPlatform = e.target.value; renderAndKeepFocus("platInp"); } })]),
-              el("label", { className: "field" }, ["Sortering", el("select", { value: state.sort, onChange: function (e) { state.sort = e.target.value; render(); } }, [
-                el("option", { value: "relevance", selected: state.sort === "relevance" ? "selected" : null, text: "Relevantie" }),
-                el("option", { value: "recent", selected: state.sort === "recent" ? "selected" : null, text: "Nieuwste eerst" }),
-                el("option", { value: "popular", selected: state.sort === "popular" ? "selected" : null, text: "Meeste weergaven" }),
-                el("option", { value: "shortest", selected: state.sort === "shortest" ? "selected" : null, text: "Kortste eerst" }),
-                el("option", { value: "longest", selected: state.sort === "longest" ? "selected" : null, text: "Langste eerst" }),
-                el("option", { value: "az", selected: state.sort === "az" ? "selected" : null, text: "Titel A–Z" })
-              ])])
-            ]),
-            el("div", { className: "row" }, [
-              el("span", { className: "video-sub", style: "font-weight:700;", text: "Duur:" }),
-              [{ id: "all", lbl: "Alle" }, { id: "short", lbl: "< 5 min" }, { id: "medium", lbl: "5–30 min" }, { id: "long", lbl: "> 30 min" }].map(function (d) {
-                return el("button", { className: "chip " + (state.searchDurationPreset === d.id ? "active" : ""), type: "button", text: d.lbl, onClick: function () { state.searchDurationPreset = d.id; render(); } });
-              }),
-              el("span", { className: "video-sub", style: "font-weight:700;margin-left:6px;", text: "Periode:" }),
-              [{ id: "all", lbl: "Alles" }, { id: "today", lbl: "24u" }, { id: "week", lbl: "7 dagen" }, { id: "month", lbl: "31 dagen" }].map(function (p) {
-                return el("button", { className: "chip " + (state.searchPeriod === p.id ? "active" : ""), type: "button", text: p.lbl, onClick: function () { state.searchPeriod = p.id; render(); } });
-              }),
-              el("button", { className: "chip " + (state.searchInSubs ? "active" : ""), type: "button", text: "Zoek in ondertitels", onClick: function () { state.searchInSubs = !state.searchInSubs; render(); } }),
-              el("button", { className: "chip " + (state.searchOnlyStream ? "active" : ""), type: "button", text: "Alleen directe stream", onClick: function () { state.searchOnlyStream = !state.searchOnlyStream; render(); } })
-            ]),
-            topAuthors.length ? el("div", { className: "row" }, [el("span", { className: "video-sub", style: "font-weight:700;", text: "Auteur:" })].concat(topAuthors.map(function (a) {
-              return el("button", { className: "chip " + (norm(state.searchAuthor) === norm(a) ? "active" : ""), type: "button", text: a, onClick: function () { state.searchAuthor = norm(state.searchAuthor) === norm(a) ? "" : a; render(); } });
-            }))) : null,
-            topPlatforms.length ? el("div", { className: "row" }, [el("span", { className: "video-sub", style: "font-weight:700;", text: "Peer / Platform:" })].concat(topPlatforms.map(function (p) {
-              return el("button", { className: "chip " + (norm(state.searchPlatform) === norm(p) ? "active" : ""), type: "button", text: p, onClick: function () { state.searchPlatform = norm(state.searchPlatform) === norm(p) ? "" : p; render(); } });
-            }))) : null
-          ]) : null,
-          searchRes.subtitleHits.length ? el("div", { className: "sub-hits-panel" }, [
-            el("strong", { style: "font-size:12.5px;", text: "Gevonden in ondertitels (klik om direct naar tijdstip te springen):" }),
-            searchRes.subtitleHits.map(function (hit) {
-              return el("button", { className: "btn btn-soft", type: "button", style: "justify-content:flex-start;white-space:normal;text-align:left;", onClick: function () { playSelectedVideo(hit.video, true, hit.start); } }, [
-                el("span", { className: "pill", text: fmtTime(hit.start) }),
-                el("span", { text: hit.video.title + " — " + hit.text })
-              ]);
-            })
-          ]) : null
-        ]);
-      }
-
-      /* ===== HOME UITKLAPMENU ===== */
-      function buildHomeToolsDrawer(v) {
+        const v = activeVideo();
         const ed = state.editor;
         const lv = state.live;
         const pr = state.projector;
@@ -1604,18 +1704,18 @@
                 el("div", { className: "timeline-playhead", "data-playhead": "true", style: "left:0%;" })
               ]),
               el("div", { className: "row" }, [
-                el("button", { className: "btn btn-soft", type: "button", text: "Zet In (" + fmtTime(ed.inSec) + ")", onClick: function () { ed.inSec = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : 0; if (ed.outSec !== null && ed.outSec <= ed.inSec) ed.outSec = null; render(); } }),
-                el("button", { className: "btn btn-soft", type: "button", text: "Zet Out (" + (ed.outSec ? fmtTime(ed.outSec) : "einde") + ")", onClick: function () { const t = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : null; ed.outSec = (t !== null && t > ed.inSec) ? t : null; render(); } }),
-                el("button", { className: "btn " + (ed.loopAB ? "btn-active" : "btn-soft"), type: "button", text: ed.loopAB ? "A–B Lus: AAN" : "A–B Lus: UIT", onClick: function () { ed.loopAB = !ed.loopAB; render(); } }),
+                el("button", { className: "btn btn-soft", type: "button", text: "Zet In (" + fmtTime(ed.inSec) + ")", onClick: function () { ed.inSec = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : 0; if (ed.outSec !== null && ed.outSec <= ed.inSec) ed.outSec = null; renderHomeOverlay(); } }),
+                el("button", { className: "btn btn-soft", type: "button", text: "Zet Out (" + (ed.outSec ? fmtTime(ed.outSec) : "einde") + ")", onClick: function () { const t = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : null; ed.outSec = (t !== null && t > ed.inSec) ? t : null; renderHomeOverlay(); } }),
+                el("button", { className: "btn " + (ed.loopAB ? "btn-active" : "btn-soft"), type: "button", text: ed.loopAB ? "A–B Lus: AAN" : "A–B Lus: UIT", onClick: function () { ed.loopAB = !ed.loopAB; renderHomeOverlay(); } }),
                 el("button", { className: "btn btn-soft", type: "button", text: "-1 frame", onClick: function () { if (mainVideoRef) { mainVideoRef.pause(); mainVideoRef.currentTime = Math.max(0, mainVideoRef.currentTime - 1 / 25); } } }),
                 el("button", { className: "btn btn-soft", type: "button", text: "+1 frame", onClick: function () { if (mainVideoRef) { mainVideoRef.pause(); mainVideoRef.currentTime = mainVideoRef.currentTime + 1 / 25; } } }),
                 [0.25, 0.5, 1, 1.5, 2, 4].map(function (spd) {
-                  return el("button", { className: "btn " + (ed.speed === spd ? "btn-active" : "btn-soft"), type: "button", text: spd + "×", onClick: function () { ed.speed = spd; applyEditorToVideo(mainVideoRef); render(); } });
+                  return el("button", { className: "btn " + (ed.speed === spd ? "btn-active" : "btn-soft"), type: "button", text: spd + "×", onClick: function () { ed.speed = spd; applyEditorToVideo(mainVideoRef); renderHomeOverlay(); } });
                 })
               ]),
               el("div", { className: "row" }, [
                 el("div", { style: "flex:1;min-width:180px;" }, [markerInput]),
-                el("button", { className: "btn btn-ok", type: "button", text: "+ Markeer tijd", onClick: function () { const t = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : 0; ed.markers.push({ time: t, label: markerInput.value.trim() || "Marker " + (ed.markers.length + 1) }); markerInput.value = ""; render(); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "+ Markeer tijd", onClick: function () { const t = mainVideoRef ? Math.floor(mainVideoRef.currentTime) : 0; ed.markers.push({ time: t, label: markerInput.value.trim() || "Marker " + (ed.markers.length + 1) }); markerInput.value = ""; renderHomeOverlay(); } }),
                 ed.markers.map(function (mk) { return el("button", { className: "chip", type: "button", text: fmtTime(mk.time) + " " + mk.label, onClick: function () { if (mainVideoRef) mainVideoRef.currentTime = mk.time; } }); })
               ])
             ]),
@@ -1629,9 +1729,9 @@
                   el("label", { className: "field" }, [el("span", { "data-lbl-sat": "true", text: "Verzadiging " + ed.saturate + "%" }), el("input", { type: "range", min: "0", max: "220", value: String(ed.saturate), onInput: function (e) { ed.saturate = Number(e.target.value); applyEditorToVideo(mainVideoRef); const l = document.querySelector("[data-lbl-sat]"); if (l) l.textContent = "Verzadiging " + ed.saturate + "%"; } })])
                 ]),
                 el("div", { className: "row" }, [
-                  el("button", { className: "btn btn-soft", type: "button", text: "Roteer 90° (" + ed.rotate + "°)", onClick: function () { ed.rotate = (ed.rotate + 90) % 360; applyEditorToVideo(mainVideoRef); render(); } }),
-                  el("button", { className: "btn " + (ed.flipH ? "btn-active" : "btn-soft"), type: "button", text: "Spiegel H", onClick: function () { ed.flipH = !ed.flipH; applyEditorToVideo(mainVideoRef); render(); } }),
-                  el("button", { className: "btn " + (ed.flipV ? "btn-active" : "btn-soft"), type: "button", text: "Spiegel V", onClick: function () { ed.flipV = !ed.flipV; applyEditorToVideo(mainVideoRef); render(); } })
+                  el("button", { className: "btn btn-soft", type: "button", text: "Roteer 90° (" + ed.rotate + "°)", onClick: function () { ed.rotate = (ed.rotate + 90) % 360; applyEditorToVideo(mainVideoRef); renderHomeOverlay(); } }),
+                  el("button", { className: "btn " + (ed.flipH ? "btn-active" : "btn-soft"), type: "button", text: "Spiegel H", onClick: function () { ed.flipH = !ed.flipH; applyEditorToVideo(mainVideoRef); renderHomeOverlay(); } }),
+                  el("button", { className: "btn " + (ed.flipV ? "btn-active" : "btn-soft"), type: "button", text: "Spiegel V", onClick: function () { ed.flipV = !ed.flipV; applyEditorToVideo(mainVideoRef); renderHomeOverlay(); } })
                 ])
               ]),
               el("div", { className: "tool-box" }, [
@@ -1643,8 +1743,8 @@
                   el("label", { className: "field" }, [el("span", { "data-lbl-eh": "true", text: "Hoog " + ed.eqHigh + "dB" }), el("input", { type: "range", min: "-12", max: "12", value: String(ed.eqHigh), onInput: function (e) { ed.eqHigh = Number(e.target.value); ensureEditorAudioGraph(mainVideoRef); const l = document.querySelector("[data-lbl-eh]"); if (l) l.textContent = "Hoog " + ed.eqHigh + "dB"; } })])
                 ]),
                 el("div", { className: "grid-2" }, [
-                  el("label", { className: "field" }, ["Lower-third titel", el("input", { type: "text", value: ed.overlayTitle, placeholder: "Titel in beeld...", onInput: function (e) { ed.overlayTitle = e.target.value; render(); } })]),
-                  el("label", { className: "field" }, ["Subtitel", el("input", { type: "text", value: ed.overlaySub, placeholder: "Ondertitel...", onInput: function (e) { ed.overlaySub = e.target.value; render(); } })])
+                  el("label", { className: "field" }, ["Lower-third titel", el("input", { type: "text", value: ed.overlayTitle, placeholder: "Titel in beeld...", onInput: function (e) { ed.overlayTitle = e.target.value; updateOverlayBadgeInPlace(); } })]),
+                  el("label", { className: "field" }, ["Subtitel", el("input", { type: "text", value: ed.overlaySub, placeholder: "Ondertitel...", onInput: function (e) { ed.overlaySub = e.target.value; updateOverlayBadgeInPlace(); } })])
                 ])
               ])
             ]),
@@ -1685,8 +1785,8 @@
             el("div", { className: "tool-box" }, [
               el("h4", { text: "2. Live Lower-Third & Serverless WebRTC P2P (iceServers: [])" }),
               el("div", { className: "grid-2" }, [
-                el("label", { className: "field" }, ["Live titel in beeld", el("input", { type: "text", value: lv.lowerTitle, placeholder: "Bijv. Live vanuit Laren", onInput: function (e) { lv.lowerTitle = e.target.value; render(); } })]),
-                el("label", { className: "field" }, ["Live subtitel / ticker", el("input", { type: "text", value: lv.lowerSub, placeholder: "Onderwerp...", onInput: function (e) { lv.lowerSub = e.target.value; render(); } })])
+                el("label", { className: "field" }, ["Live titel in beeld", el("input", { type: "text", value: lv.lowerTitle, placeholder: "Bijv. Live vanuit Laren", onInput: function (e) { lv.lowerTitle = e.target.value; updateOverlayBadgeInPlace(); } })]),
+                el("label", { className: "field" }, ["Live subtitel / ticker", el("input", { type: "text", value: lv.lowerSub, placeholder: "Onderwerp...", onInput: function (e) { lv.lowerSub = e.target.value; updateOverlayBadgeInPlace(); } })])
               ]),
               el("div", { className: "video-sub", text: lv.webrtcStatus }),
               el("div", { className: "row" }, [
@@ -1734,12 +1834,12 @@
                 el("div", { className: "row" }, [
                   el("span", { className: "video-sub", style: "font-weight:700;", text: "Projector toont:" }),
                   [{ id: "slides", lbl: "Diapresentatie" }, { id: "video", lbl: "Actieve Video / Live" }, { id: "black", lbl: "Zwart scherm" }].map(function (m) {
-                    return el("button", { className: "btn " + (pr.outputMode === m.id ? "btn-active" : "btn-soft"), type: "button", text: m.lbl, onClick: function () { pr.outputMode = m.id; syncProjectorWindow(); render(); } });
+                    return el("button", { className: "btn " + (pr.outputMode === m.id ? "btn-active" : "btn-soft"), type: "button", text: m.lbl, onClick: function () { pr.outputMode = m.id; syncProjectorWindow(); renderHomeOverlay(); } });
                   })
                 ]),
                 el("div", { className: "row" }, [
-                  el("button", { className: "btn btn-ok", type: "button", text: "Toon Dia's in Groot Scherm", onClick: function () { state.stageMode = "slides"; state.homeDrawerOpen = false; render(); requestAnimationFrame(scrollToPlayerTop); } }),
-                  el("button", { className: "btn btn-active", type: "button", text: "Start Dia's op F11", onClick: function () { state.stageMode = "slides"; toggleNativeF11Fullscreen(); } })
+                  el("button", { className: "btn btn-ok", type: "button", text: "Toon Dia's in Groot Scherm", onClick: function () { state.stageMode = "slides"; state.homeDrawerOpen = false; render(); renderHomeOverlay(); } }),
+                  el("button", { className: "btn btn-active", type: "button", text: "Start Dia's op F11", onClick: function () { state.stageMode = "slides"; state.homeDrawerOpen = false; renderHomeOverlay(); toggleNativeF11Fullscreen(); } })
                 ])
               ]),
               el("div", { className: "tool-box" }, [
@@ -1755,7 +1855,7 @@
                     if (!pr.newTitle.trim() && !pr.newBody.trim()) return;
                     pr.slides.push({ id: "s-" + Date.now(), type: "text", title: pr.newTitle.trim() || "Dia " + (pr.slides.length + 1), body: pr.newBody.trim() });
                     pr.newTitle = ""; pr.newBody = ""; pr.activeIndex = pr.slides.length - 1;
-                    syncProjectorWindow(); render();
+                    syncProjectorWindow(); renderHomeOverlay();
                   } }),
                   el("button", { className: "btn btn-soft", type: "button", text: "⏮ Vorige dia", onClick: function () { stepSlide(-1); } }),
                   el("button", { className: "btn btn-soft", type: "button", text: "Volgende dia ⏭", onClick: function () { stepSlide(1); } })
@@ -1767,7 +1867,7 @@
               el("div", { className: "slide-strip" }, pr.slides.map(function (sl, idx) {
                 return el("div", {
                   className: "slide-thumb " + (idx === pr.activeIndex ? "active" : ""),
-                  onClick: function () { pr.activeIndex = idx; syncProjectorWindow(); render(); }
+                  onClick: function () { pr.activeIndex = idx; syncProjectorWindow(); renderHomeOverlay(); if (state.stageMode === "slides") render(); }
                 }, [
                   el("div", { className: "slide-thumb-img" }, sl.type === "image" ? [el("img", { src: sl.src, alt: sl.title })] : [el("span", { text: sl.title || ("Dia " + (idx + 1)) })]),
                   el("div", { className: "filter-row" }, [
@@ -1776,7 +1876,7 @@
                       ev.stopPropagation();
                       pr.slides.splice(idx, 1);
                       if (pr.activeIndex >= pr.slides.length) pr.activeIndex = Math.max(0, pr.slides.length - 1);
-                      syncProjectorWindow(); render();
+                      syncProjectorWindow(); renderHomeOverlay();
                     } })
                   ])
                 ]);
@@ -1785,19 +1885,133 @@
           ]);
         }
 
-        return el("section", { className: "drawer-panel " + (state.homeDrawerOpen ? "is-open" : ""), "aria-label": "Home Studio Tools" }, [
-          el("div", { className: "filter-row" }, [
-            el("div", { className: "subtabs" }, [
-              { id: "editor", label: "Video-editor Pro" },
-              { id: "live", label: "Livestream Pro" },
-              { id: "subs", label: "Ondertiteling" },
-              { id: "projector", label: "Projector & Dia's" }
-            ].map(function (t) {
-              return el("button", { className: "btn " + (state.homeToolTab === t.id ? "btn-active" : "btn-soft"), type: "button", text: t.label, onClick: function () { state.homeToolTab = t.id; render(); } });
-            })),
-            el("button", { className: "btn btn-soft", type: "button", text: "▴ Sluit Home", onClick: function () { state.homeDrawerOpen = false; render(); } })
+        wrap.appendChild(el("div", { className: "filter-row" }, [
+          el("div", { className: "subtabs" }, [
+            { id: "editor", label: "Video-editor Pro" },
+            { id: "live", label: "Livestream Pro" },
+            { id: "subs", label: "Ondertiteling" },
+            { id: "projector", label: "Projector & Dia's" }
+          ].map(function (t) {
+            return el("button", { className: "btn " + (state.homeToolTab === t.id ? "btn-active" : "btn-soft"), type: "button", text: t.label, onClick: function () { state.homeToolTab = t.id; renderHomeOverlay(); syncHomeButtonsUI(); } });
+          })),
+          el("button", { className: "btn btn-surf", type: "button", text: "▴ Sluit Home (Esc)", onClick: function () { state.homeDrawerOpen = false; renderHomeOverlay(); syncHomeButtonsUI(); } })
+        ]));
+        wrap.appendChild(body);
+      }
+
+      function updateOverlayBadgeInPlace() {
+        const box = document.querySelector("[data-live-overlay]");
+        const isLive = state.stageMode === "live" && liveStream;
+        const title = isLive ? state.live.lowerTitle : state.editor.overlayTitle;
+        const sub = isLive ? state.live.lowerSub : state.editor.overlaySub;
+        if (!box) return;
+        box.style.display = title ? "block" : "none";
+        const tEl = box.querySelector(".overlay-title");
+        const sEl = box.querySelector(".overlay-sub");
+        if (tEl) tEl.textContent = title || "";
+        if (sEl) sEl.textContent = sub || "";
+      }
+
+      /* ===== Rechterkolom: Top Video's ===== */
+      function buildTopVideosPanel(activeId) {
+        const topList = getTopVideos(14);
+        return el("aside", { className: "top-videos-panel", "aria-label": "Top video's" }, [
+          el("div", { className: "top-videos-head" }, [
+            el("h3", { text: "Top video's" }),
+            el("span", { className: "pill", text: topList.length + " populair" })
           ]),
-          body
+          el("div", { className: "top-videos-list" }, topList.map(function (item, idx) {
+            const isCurrent = item.id === activeId && state.stageMode === "video";
+            return el("button", {
+              className: "top-video-row " + (isCurrent ? "active" : ""),
+              type: "button",
+              onClick: function () { playSelectedVideo(item, false, 0); }
+            }, [
+              el("div", { className: "top-thumb" }, [
+                item.poster ? el("img", { src: item.poster, alt: item.title, loading: "lazy" }) : null,
+                el("span", { className: "rank-badge", text: "#" + (idx + 1) }),
+                el("span", { className: "duration-badge", text: item.duration || "—" })
+              ]),
+              el("div", { className: "top-meta" }, [
+                el("div", { className: "top-title", text: item.title }),
+                el("div", { className: "video-sub", text: (item.author || "") + " · " + (item.platform || "") }),
+                el("div", { className: "video-sub", text: item.views || "" })
+              ])
+            ]);
+          }))
+        ]);
+      }
+
+      /* ===== Zoekfilters-sectie ===== */
+      function buildSearchFiltersSection(searchRes) {
+        const topAuthors = getTopFacets("author", 8);
+        const topPlatforms = getTopFacets("platform", 6);
+        const hiddenCount = countUnsupportedVideos();
+        const activeChips = [];
+        if (state.query.trim()) activeChips.push(el("button", { className: "chip active", type: "button", text: 'Zoek: "' + state.query.trim() + '" ×', onClick: function () { state.query = ""; render(); } }));
+        if (state.searchAuthor) activeChips.push(el("button", { className: "chip active", type: "button", text: "Auteur: " + state.searchAuthor + " ×", onClick: function () { state.searchAuthor = ""; render(); } }));
+        if (state.searchPlatform) activeChips.push(el("button", { className: "chip active", type: "button", text: "Platform: " + state.searchPlatform + " ×", onClick: function () { state.searchPlatform = ""; render(); } }));
+        if (state.searchDurationPreset !== "all") activeChips.push(el("button", { className: "chip active", type: "button", text: "Duur: " + state.searchDurationPreset + " ×", onClick: function () { state.searchDurationPreset = "all"; render(); } }));
+        if (state.searchPeriod !== "all") activeChips.push(el("button", { className: "chip active", type: "button", text: "Periode: " + state.searchPeriod + " ×", onClick: function () { state.searchPeriod = "all"; render(); } }));
+        if (state.searchOnlyStream) activeChips.push(el("button", { className: "chip active", type: "button", text: "Directe stream ×", onClick: function () { state.searchOnlyStream = false; render(); } }));
+
+        return el("section", { id: "searchFiltersCard", className: "search-filters-card", "aria-label": "Zoekfilters" }, [
+          el("div", { className: "filter-row" }, [
+            el("div", { className: "row" }, [
+              el("strong", { text: "Zoekfilters" }),
+              el("span", { className: "pill", text: searchRes.items.length + " / " + state.videos.length + " video's · " + state.peerHosts.length + " peers" }),
+              hiddenCount ? el("span", { className: "pill live", text: hiddenCount + " ongeldig weggefilterd" }) : null,
+              activeChips
+            ]),
+            el("div", { className: "row" }, [
+              el("button", { className: "btn " + (state.hideUnsupported ? "btn-active" : "btn-soft"), type: "button", text: state.hideUnsupported ? "MIME-filter: AAN" : "MIME-filter: UIT", onClick: function () { state.hideUnsupported = !state.hideUnsupported; render(); } }),
+              el("button", { className: "btn btn-ok", type: "button", disabled: state.searchingApi, text: state.searchingApi ? "Bezig..." : "Zoek alle peers", onClick: runAllPeersSearch }),
+              el("button", { className: "btn btn-soft", type: "button", text: "Wis filters", onClick: resetAllSearchFilters }),
+              el("button", { className: "btn btn-soft", type: "button", text: state.filtersOpen ? "▴ Verberg" : "▾ Toon", onClick: function () { state.filtersOpen = !state.filtersOpen; render(); } })
+            ])
+          ]),
+          state.filtersOpen ? el("div", { style: "display:flex;flex-direction:column;gap:10px;" }, [
+            el("div", { className: "grid-4" }, [
+              el("label", { className: "field" }, ["Start-instantie (federatie)", el("input", { type: "url", value: state.searchOrigin, onInput: function (e) { state.searchOrigin = e.target.value; } })]),
+              el("label", { className: "field" }, ["Auteur / kanaal", el("input", { type: "text", "data-focus-id": "authorInp", value: state.searchAuthor, placeholder: "Filter direct...", onInput: function (e) { state.searchAuthor = e.target.value; renderAndKeepFocus("authorInp"); } })]),
+              el("label", { className: "field" }, ["Platform / peer", el("input", { type: "text", "data-focus-id": "platInp", value: state.searchPlatform, placeholder: "Bijv. video.edu.nl", onInput: function (e) { state.searchPlatform = e.target.value; renderAndKeepFocus("platInp"); } })]),
+              el("label", { className: "field" }, ["Sortering", el("select", { value: state.sort, onChange: function (e) { state.sort = e.target.value; render(); } }, [
+                el("option", { value: "relevance", selected: state.sort === "relevance" ? "selected" : null, text: "Relevantie" }),
+                el("option", { value: "recent", selected: state.sort === "recent" ? "selected" : null, text: "Nieuwste eerst" }),
+                el("option", { value: "popular", selected: state.sort === "popular" ? "selected" : null, text: "Meeste weergaven" }),
+                el("option", { value: "shortest", selected: state.sort === "shortest" ? "selected" : null, text: "Kortste eerst" }),
+                el("option", { value: "longest", selected: state.sort === "longest" ? "selected" : null, text: "Langste eerst" }),
+                el("option", { value: "az", selected: state.sort === "az" ? "selected" : null, text: "Titel A–Z" })
+              ])])
+            ]),
+            el("div", { className: "row" }, [
+              el("span", { className: "video-sub", style: "font-weight:700;", text: "Duur:" }),
+              [{ id: "all", lbl: "Alle" }, { id: "short", lbl: "< 5 min" }, { id: "medium", lbl: "5–30 min" }, { id: "long", lbl: "> 30 min" }].map(function (d) {
+                return el("button", { className: "chip " + (state.searchDurationPreset === d.id ? "active" : ""), type: "button", text: d.lbl, onClick: function () { state.searchDurationPreset = d.id; render(); } });
+              }),
+              el("span", { className: "video-sub", style: "font-weight:700;margin-left:6px;", text: "Periode:" }),
+              [{ id: "all", lbl: "Alles" }, { id: "today", lbl: "24u" }, { id: "week", lbl: "7 dagen" }, { id: "month", lbl: "31 dagen" }].map(function (p) {
+                return el("button", { className: "chip " + (state.searchPeriod === p.id ? "active" : ""), type: "button", text: p.lbl, onClick: function () { state.searchPeriod = p.id; render(); } });
+              }),
+              el("button", { className: "chip " + (state.searchInSubs ? "active" : ""), type: "button", text: "Zoek in ondertitels", onClick: function () { state.searchInSubs = !state.searchInSubs; render(); } }),
+              el("button", { className: "chip " + (state.searchOnlyStream ? "active" : ""), type: "button", text: "Alleen directe stream", onClick: function () { state.searchOnlyStream = !state.searchOnlyStream; render(); } })
+            ]),
+            topAuthors.length ? el("div", { className: "row" }, [el("span", { className: "video-sub", style: "font-weight:700;", text: "Auteur:" })].concat(topAuthors.map(function (a) {
+              return el("button", { className: "chip " + (norm(state.searchAuthor) === norm(a) ? "active" : ""), type: "button", text: a, onClick: function () { state.searchAuthor = norm(state.searchAuthor) === norm(a) ? "" : a; render(); } });
+            }))) : null,
+            topPlatforms.length ? el("div", { className: "row" }, [el("span", { className: "video-sub", style: "font-weight:700;", text: "Peer / Platform:" })].concat(topPlatforms.map(function (p) {
+              return el("button", { className: "chip " + (norm(state.searchPlatform) === norm(p) ? "active" : ""), type: "button", text: p, onClick: function () { state.searchPlatform = norm(state.searchPlatform) === norm(p) ? "" : p; render(); } });
+            }))) : null
+          ]) : null,
+          searchRes.subtitleHits.length ? el("div", { className: "sub-hits-panel" }, [
+            el("strong", { style: "font-size:12.5px;", text: "Gevonden in ondertitels (klik om direct naar tijdstip te springen):" }),
+            searchRes.subtitleHits.map(function (hit) {
+              return el("button", { className: "btn btn-soft", type: "button", style: "justify-content:flex-start;white-space:normal;text-align:left;", onClick: function () { playSelectedVideo(hit.video, true, hit.start); } }, [
+                el("span", { className: "pill", text: fmtTime(hit.start) }),
+                el("span", { text: hit.video.title + " — " + hit.text })
+              ]);
+            })
+          ]) : null
         ]);
       }
 
@@ -1853,7 +2067,7 @@
 
           videoInputRef = el("input", {
             type: "file",
-            accept: "video/mp4,.mp4,.m4v,video/webm,.webm,video/ogg,.ogv,.ogg,video/quicktime,.mov,video/x-matroska,.mkv,audio/mpeg,.mp3,audio/wav,.wav",
+            accept: "video/mp4,.mp4,.m4v,video/webm,.webm,video/ogg,.ogv,.ogg,video/quicktime,.mov,audio/mpeg,.mp3,audio/wav,.wav",
             style: "display:none;",
             onChange: async function (e) {
               const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -1883,7 +2097,7 @@
               state.projector.activeIndex = state.projector.slides.length - files.length;
               syncProjectorWindow();
               showToast(files.length + " dia('s) toegevoegd aan presentatie.");
-              render();
+              renderHomeOverlay();
             }
           });
 
@@ -1896,7 +2110,7 @@
                 if (proj.editor) Object.assign(state.editor, proj.editor);
                 if (Array.isArray(proj.cues)) v.cues = proj.cues;
                 applyEditorToVideo(mainVideoRef);
-                showToast("Project geïmporteerd."); render();
+                showToast("Project geïmporteerd."); renderHomeOverlay();
               } catch (err) { showToast("Ongeldig projectbestand."); }
             }
           });
@@ -1939,10 +2153,10 @@
               ]),
               el("div", { className: "info-card" }, [
                 el("div", { className: "video-sub", style: "font-weight:700;", text: "Home · Studio Tools" }),
-                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "editor" ? "active" : ""), type: "button", text: "▸ Video-editor Pro", onClick: function () { state.homeDrawerOpen = true; state.homeToolTab = "editor"; render(); scrollToPlayerTop(); } }),
-                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "live" ? "active" : ""), type: "button", text: "▸ Livestream Pro", onClick: function () { state.homeDrawerOpen = true; state.homeToolTab = "live"; render(); scrollToPlayerTop(); } }),
-                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "subs" ? "active" : ""), type: "button", text: "▸ Ondertiteling", onClick: function () { state.homeDrawerOpen = true; state.homeToolTab = "subs"; render(); scrollToPlayerTop(); } }),
-                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "projector" ? "active" : ""), type: "button", text: "▸ Projector & Dia's", onClick: function () { state.homeDrawerOpen = true; state.homeToolTab = "projector"; render(); scrollToPlayerTop(); } }),
+                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "editor" ? "active" : ""), "data-side-tab": "editor", type: "button", text: "▸ Video-editor Pro", onClick: function () { toggleHomeOverlay("editor"); } }),
+                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "live" ? "active" : ""), "data-side-tab": "live", type: "button", text: "▸ Livestream Pro", onClick: function () { toggleHomeOverlay("live"); } }),
+                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "subs" ? "active" : ""), "data-side-tab": "subs", type: "button", text: "▸ Ondertiteling", onClick: function () { toggleHomeOverlay("subs"); } }),
+                el("button", { className: "nav-item " + (state.homeDrawerOpen && state.homeToolTab === "projector" ? "active" : ""), "data-side-tab": "projector", type: "button", text: "▸ Projector & Dia's", onClick: function () { toggleHomeOverlay("projector"); } }),
                 el("button", { className: "nav-item " + (state.filtersOpen ? "active" : ""), type: "button", text: "▸ Zoekfilters", onClick: function () { state.filtersOpen = true; render(); requestAnimationFrame(function () { scrollToElementById("searchFiltersCard"); }); } })
               ])
             ]),
@@ -1958,81 +2172,86 @@
             (state.aspectPreset === "cover" ? " mode-cover" : "") +
             ((state.aspectPreset === "9/16" || (!isLive && !isSlides && state.aspectPreset === "auto" && v.isPortrait)) ? " portrait" : "");
 
+          const playerCard = el("section", { id: "mainPlayerCard", className: "player-card", "aria-label": "Grote 4:3 videospeler" }, [
+            el("div", { className: "filter-row" }, [
+              el("div", { className: "row" }, [
+                el("span", { className: "player-title", text: isSlides ? ("Diapresentatie · Dia " + (state.projector.activeIndex + 1) + "/" + state.projector.slides.length) : (isLive ? "LIVE · " + state.live.mode.toUpperCase() : v.title) }),
+                el("span", { className: "pill " + (isLive ? "live" : ""), "data-ratio-badge": "true", text: isSlides ? "DIA" : (isLive ? (state.live.recording ? "REC LIVE" : "LIVE") : (v.ratioLabel || "4:3")) })
+              ]),
+              el("div", { className: "row" }, [
+                !isSlides ? ["4/3", "16/9", "auto", "9/16", "cover"].map(function (p) {
+                  const lbl = p === "auto" ? "Auto" : p === "cover" ? "Vullend" : p.replace("/", ":");
+                  return el("button", { className: "btn " + (state.aspectPreset === p ? "btn-active" : "btn-soft"), type: "button", text: lbl, onClick: function () { state.aspectPreset = p; applyAspectVars(); render(); } });
+                }) : null,
+                el("button", { className: "btn btn-ok", type: "button", text: "F11", onClick: toggleNativeF11Fullscreen }),
+                el("button", { className: "btn btn-surf", type: "button", text: "Beeldvullend", onClick: openFullscreen })
+              ])
+            ]),
+            el("div", { className: "player-outer" }, [
+              el("div", { className: stageClass }, [
+                isSlides ? buildSlideElement(sl) : buildVideo(v, false),
+                isLive ? el("span", { className: "live-indicator" }, [state.live.recording ? "● REC " : "● LIVE ", el("span", { "data-live-timer": "true", text: state.live.elapsedText })]) : null,
+                !isSlides ? el("div", { className: "video-overlay-box " + state.editor.overlayPos, "data-live-overlay": "true", style: overlayTitle ? "" : "display:none;" }, [
+                  el("div", { className: "overlay-title", text: overlayTitle || "" }),
+                  el("div", { className: "overlay-sub", text: overlaySub || "" })
+                ]) : null
+              ])
+            ]),
+            !isSlides ? buildUpNextBanner() : null,
+            el("div", { className: "filter-row" }, [
+              isSlides
+                ? el("div", { className: "row" }, [
+                    el("button", { className: "btn btn-soft", type: "button", text: "⏮ Vorige dia", onClick: function () { stepSlide(-1); } }),
+                    el("button", { className: "btn btn-soft", type: "button", text: "Volgende dia ⏭", onClick: function () { stepSlide(1); } }),
+                    el("button", { className: "btn " + (state.projector.autoPlay ? "btn-active" : "btn-soft"), type: "button", text: state.projector.autoPlay ? "Auto-dia: AAN" : "Auto-dia: UIT", onClick: toggleSlideAutoPlay }),
+                    el("button", { className: "btn btn-soft", type: "button", text: "Terug naar video", onClick: function () { state.stageMode = "video"; render(); } })
+                  ])
+                : isLive
+                ? el("div", { className: "row" }, [
+                    el("button", { className: "btn " + (state.live.micMuted ? "btn-madder" : "btn-soft"), type: "button", text: state.live.micMuted ? "Mic: UIT" : "Mic: AAN", onClick: toggleLiveMicMute }),
+                    el("button", { className: "btn " + (state.live.recording ? "btn-madder" : "btn-ok"), type: "button", text: state.live.recording ? "Stop Opname" : "Neem op", onClick: toggleLiveRecording }),
+                    el("button", { className: "btn btn-madder", type: "button", text: "Stop Livestream", onClick: function () { stopLivestream(true); } })
+                  ])
+                : el("div", { className: "row" }, [
+                    el("button", { className: "btn btn-soft", type: "button", text: "⏮ Vorige", onClick: function () { playAdjacentVideo(-1); } }),
+                    el("button", { className: "btn btn-soft", type: "button", text: "-10s", onClick: function () { if (mainVideoRef) mainVideoRef.currentTime = Math.max(0, mainVideoRef.currentTime - 10); } }),
+                    el("button", { className: "btn btn-soft", type: "button", text: "+10s", onClick: function () { if (mainVideoRef) mainVideoRef.currentTime = mainVideoRef.currentTime + 10; } }),
+                    el("button", { className: "btn btn-soft", type: "button", text: "Volgende ⏭", onClick: function () { playAdjacentVideo(1); } }),
+                    el("button", { className: "btn " + (state.autoNext ? "btn-active" : "btn-soft"), type: "button", text: state.autoNext ? "Doorrollen: AAN" : "Doorrollen: UIT", onClick: function () { state.autoNext = !state.autoNext; render(); } })
+                  ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok", type: "button", text: "Upload video", onClick: function () { videoInputRef.click(); } }),
+                el("button", { className: "btn btn-soft", type: "button", text: "Download video", onClick: downloadActiveVideo }),
+                !isLive && !isSlides ? el("button", { className: "btn " + (state.showSubtitles ? "btn-active" : "btn-soft"), type: "button", text: state.showSubtitles ? "Ondertitels: AAN" : "Ondertitels: UIT", onClick: function () { state.showSubtitles = !state.showSubtitles; render(); } }) : null
+              ])
+            ]),
+            v.diag && !isLive && !isSlides ? el("div", { className: "video-sub", text: v.diag }) : null,
+            state.showSubtitles && !isLive && !isSlides ? el("div", { className: "subtitle-bar", "data-sub": "true", text: currentSub(0) }) : null,
+            el("div", { className: "kbd-hint" }, [
+              el("span", { text: "Sneltoetsen:" }),
+              el("span", { text: "[F11] Echt volledig scherm" }),
+              el("span", { text: "[Spatie/K] Speel/Pauze" }),
+              el("span", { text: "[←/→] ±10s of Dia" }),
+              el("span", { text: "[N/P] Volgende/Vorige" }),
+              el("span", { text: "[M] Dempen" })
+            ])
+          ]);
+
           const mainCol = el("main", { className: "main-col" }, [
             videoInputRef, subInputRef, slideImgInputRef, projectImportRef,
             el("div", { className: "tabs-bar", role: "tablist" }, [
               el("button", {
                 className: "tab-btn " + (state.homeDrawerOpen ? "active" : ""),
+                "data-home-toggle": "true",
                 type: "button", "aria-expanded": String(state.homeDrawerOpen),
                 text: (state.homeDrawerOpen ? "▾ " : "▸ ") + "Home (Video · Live · Projector & Dia's)",
-                onClick: function () { state.homeDrawerOpen = !state.homeDrawerOpen; render(); }
+                onClick: function () { toggleHomeOverlay(); }
               }),
               el("span", { className: "video-sub", text: state.status })
             ]),
-            buildHomeToolsDrawer(v),
-            el("section", { id: "mainPlayerCard", className: "player-card", "aria-label": "Grote videospeler" }, [
-              el("div", { className: "filter-row" }, [
-                el("div", { className: "row" }, [
-                  el("span", { className: "player-title", text: isSlides ? ("Diapresentatie · Dia " + (state.projector.activeIndex + 1) + "/" + state.projector.slides.length) : (isLive ? "LIVE · " + state.live.mode.toUpperCase() : v.title) }),
-                  el("span", { className: "pill " + (isLive ? "live" : ""), "data-ratio-badge": "true", text: isSlides ? "DIA" : (isLive ? (state.live.recording ? "REC LIVE" : "LIVE") : (v.ratioLabel || "16:9 HD")) })
-                ]),
-                el("div", { className: "row" }, [
-                  !isSlides ? ["auto", "16/9", "4/3", "9/16", "cover"].map(function (p) {
-                    const lbl = p === "auto" ? "Auto" : p === "cover" ? "Vullend" : p.replace("/", ":");
-                    return el("button", { className: "btn " + (state.aspectPreset === p ? "btn-active" : "btn-soft"), type: "button", text: lbl, onClick: function () { state.aspectPreset = p; applyAspectVars(); render(); } });
-                  }) : null,
-                  el("button", { className: "btn btn-ok", type: "button", text: "F11 Beeldvullend", onClick: toggleNativeF11Fullscreen }),
-                  el("button", { className: "btn btn-surf", type: "button", text: "Beeldvullend", onClick: openFullscreen })
-                ])
-              ]),
-              el("div", { className: "player-outer" }, [
-                el("div", { className: stageClass }, [
-                  isSlides ? buildSlideElement(sl) : buildVideo(v, false),
-                  isLive ? el("span", { className: "live-indicator" }, [state.live.recording ? "● REC " : "● LIVE ", el("span", { "data-live-timer": "true", text: state.live.elapsedText })]) : null,
-                  !isSlides && overlayTitle ? el("div", { className: "video-overlay-box " + state.editor.overlayPos }, [
-                    el("div", { className: "overlay-title", text: overlayTitle }),
-                    overlaySub ? el("div", { className: "overlay-sub", text: overlaySub }) : null
-                  ]) : null
-                ])
-              ]),
-              !isSlides ? buildUpNextBanner() : null,
-              el("div", { className: "filter-row" }, [
-                isSlides
-                  ? el("div", { className: "row" }, [
-                      el("button", { className: "btn btn-soft", type: "button", text: "⏮ Vorige dia", onClick: function () { stepSlide(-1); } }),
-                      el("button", { className: "btn btn-soft", type: "button", text: "Volgende dia ⏭", onClick: function () { stepSlide(1); } }),
-                      el("button", { className: "btn " + (state.projector.autoPlay ? "btn-active" : "btn-soft"), type: "button", text: state.projector.autoPlay ? "Auto-dia: AAN" : "Auto-dia: UIT", onClick: toggleSlideAutoPlay }),
-                      el("button", { className: "btn btn-soft", type: "button", text: "Terug naar video", onClick: function () { state.stageMode = "video"; render(); } })
-                    ])
-                  : isLive
-                  ? el("div", { className: "row" }, [
-                      el("button", { className: "btn " + (state.live.micMuted ? "btn-madder" : "btn-soft"), type: "button", text: state.live.micMuted ? "Mic: UIT" : "Mic: AAN", onClick: toggleLiveMicMute }),
-                      el("button", { className: "btn " + (state.live.recording ? "btn-madder" : "btn-ok"), type: "button", text: state.live.recording ? "Stop Opname" : "Neem op", onClick: toggleLiveRecording }),
-                      el("button", { className: "btn btn-madder", type: "button", text: "Stop Livestream", onClick: function () { stopLivestream(true); } })
-                    ])
-                  : el("div", { className: "row" }, [
-                      el("button", { className: "btn btn-soft", type: "button", text: "⏮ Vorige", onClick: function () { playAdjacentVideo(-1); } }),
-                      el("button", { className: "btn btn-soft", type: "button", text: "-10s", onClick: function () { if (mainVideoRef) mainVideoRef.currentTime = Math.max(0, mainVideoRef.currentTime - 10); } }),
-                      el("button", { className: "btn btn-soft", type: "button", text: "+10s", onClick: function () { if (mainVideoRef) mainVideoRef.currentTime = mainVideoRef.currentTime + 10; } }),
-                      el("button", { className: "btn btn-soft", type: "button", text: "Volgende ⏭", onClick: function () { playAdjacentVideo(1); } }),
-                      el("button", { className: "btn " + (state.autoNext ? "btn-active" : "btn-soft"), type: "button", text: state.autoNext ? "Doorrollen: AAN" : "Doorrollen: UIT", onClick: function () { state.autoNext = !state.autoNext; render(); } })
-                    ]),
-                el("div", { className: "row" }, [
-                  el("button", { className: "btn btn-ok", type: "button", text: "Upload video", onClick: function () { videoInputRef.click(); } }),
-                  el("button", { className: "btn btn-soft", type: "button", text: "Download video", onClick: downloadActiveVideo }),
-                  !isLive && !isSlides ? el("button", { className: "btn " + (state.showSubtitles ? "btn-active" : "btn-soft"), type: "button", text: state.showSubtitles ? "Ondertitels: AAN" : "Ondertitels: UIT", onClick: function () { state.showSubtitles = !state.showSubtitles; render(); } }) : null
-                ])
-              ]),
-              v.diag && !isLive && !isSlides ? el("div", { className: "video-sub", text: v.diag }) : null,
-              state.showSubtitles && !isLive && !isSlides ? el("div", { className: "subtitle-bar", "data-sub": "true", text: currentSub(0) }) : null,
-              el("div", { className: "kbd-hint" }, [
-                el("span", { text: "Sneltoetsen:" }),
-                el("span", { text: "[F11] Echt volledig scherm" }),
-                el("span", { text: "[Spatie/K] Speel/Pauze" }),
-                el("span", { text: "[←/→] ±10s of Dia" }),
-                el("span", { text: "[N/P] Volgende/Vorige" }),
-                el("span", { text: "[M] Dempen" })
-              ])
+            el("div", { className: "player-hero-grid" }, [
+              playerCard,
+              buildTopVideosPanel(v.id)
             ]),
             buildSearchFiltersSection(searchRes),
             el("div", { className: "filter-row" }, [
@@ -2052,12 +2271,14 @@
 
           root.appendChild(topbar);
           root.appendChild(el("div", { className: "layout" }, [sidebar, mainCol]));
+          requestAnimationFrame(syncTopbarHeightVar);
         } catch (err) {
           const root = document.getElementById("app");
           if (root) root.textContent = "Renderfout: " + String(err && err.message ? err.message : err);
         }
       }
 
+      window.addEventListener("resize", syncTopbarHeightVar);
       document.addEventListener("keydown", function (e) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
         const typing = tag === "input" || tag === "textarea" || tag === "select";
@@ -2070,7 +2291,7 @@
         if (e.key === "Escape") {
           if (state.upNextVideo) { cancelUpNext(true); return; }
           if (state.fullscreen) { closeFullscreen(); return; }
-          if (state.homeDrawerOpen) { state.homeDrawerOpen = false; render(); return; }
+          if (state.homeDrawerOpen) { state.homeDrawerOpen = false; renderHomeOverlay(); syncHomeButtonsUI(); return; }
         }
         if (typing) return;
 
