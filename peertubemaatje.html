@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>video.edu.nl — Inklapbaar Menu · Home · Maatjes Poort · Werkbank · Solid ID · Bewaar Pod</title>
+  <title>video.edu.nl — Volledige Pagina Viewport &amp; Uitklapmenu (Zero Iframes)</title>
   <style>
     :root {
       color-scheme: light;
@@ -29,7 +29,7 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; min-height: 100%;
+      margin: 0; padding: 0; min-height: 100%; width: 100%;
       background: var(--bg); color: var(--ink);
       font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
       touch-action: manipulation;
@@ -44,51 +44,53 @@
     [data-theme="dark"] .skip-link { color: #000000; }
     .skip-link:focus { top: 12px; }
 
-    .shell { display: flex; min-height: 100vh; width: 100%; }
+    /* Volledige pagina viewport-balk + uitklapmenu over 100% breedte */
+    .full-viewport-bar {
+      position: sticky; top: 0; z-index: 350; width: 100vw;
+      background: var(--surface); border-bottom: 4px solid var(--accent);
+      padding: 8px 12px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .full-drawer {
+      width: 100vw; background: var(--surface-alt);
+      border-bottom: 3px solid var(--brand); padding: 10px 12px;
+      display: none; flex-direction: column; gap: 8px; z-index: 340;
+    }
+    .full-drawer.is-open { display: flex; }
+
+    .brand { font-family: var(--font-serif); font-weight: 800; font-size: 1rem; color: var(--brand); }
+
+    .shell { display: flex; min-height: calc(100dvh - 64px); width: 100%; }
     .vp1 {
-      position: fixed; top: 0; left: 0; width: var(--left-width); height: 100vh;
+      position: fixed; top: var(--chrome-h, 64px); left: 0;
+      width: var(--left-width); height: calc(100dvh - var(--chrome-h, 64px));
       background: var(--bg); border-right: 2px solid var(--border);
       display: flex; flex-direction: column; overflow: hidden; z-index: 20;
     }
     body.vp1-fullscreen .vp1 {
-      position: fixed; inset: 0; width: 100vw !important; height: 100dvh !important;
-      border-right: none; z-index: 400;
+      position: fixed; top: var(--chrome-h, 64px); left: 0;
+      width: 100vw !important; height: calc(100dvh - var(--chrome-h, 64px)) !important;
+      border-right: none; z-index: 300;
     }
     body.vp1-fullscreen .splitter,
     body.vp1-fullscreen .vp2,
     body.vp1-fullscreen .mobile-dock { display: none !important; }
 
-    .topbar {
-      background: var(--surface); border-bottom: 3px solid var(--accent);
-      padding: 8px 12px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
-    }
-    .brand { font-family: var(--font-serif); font-weight: 800; font-size: 1rem; color: var(--brand); }
     .vp1-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
 
     .splitter {
-      position: fixed; top: 0; left: var(--left-width); width: 8px; height: 100vh;
+      position: fixed; top: var(--chrome-h, 64px); left: var(--left-width);
+      width: 8px; height: calc(100dvh - var(--chrome-h, 64px));
       background: var(--surface-alt); cursor: col-resize; transform: translateX(-50%); z-index: 30;
     }
     .splitter:hover, .splitter:focus-visible { background: var(--accent); }
 
     .vp2 {
       margin-left: var(--left-width); width: calc(100% - var(--left-width));
-      min-height: 100vh; display: flex; flex-direction: column; background: var(--bg);
+      min-height: calc(100dvh - var(--chrome-h, 64px));
+      display: flex; flex-direction: column; background: var(--bg);
     }
     .vp2-body { flex: 1; padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 12px; }
-
-    details.drawer-menu {
-      background: var(--surface); border: 2px solid var(--border-strong);
-      border-left: 6px solid var(--accent); border-radius: var(--radius); overflow: hidden;
-    }
-    details.drawer-menu > summary {
-      list-style: none; cursor: pointer; min-height: 48px; padding: 10px 12px;
-      background: var(--surface-alt); font-family: var(--font-serif); font-weight: 800;
-      color: var(--brand); display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .drawer-panel { padding: 10px; display: grid; gap: 8px; }
-    .menu-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
 
     .card {
       background: var(--surface); border: 2px solid var(--border);
@@ -120,7 +122,7 @@
       border: 2px solid var(--border-strong); border-radius: 6px;
       background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 12.5px;
     }
-    textarea { min-height: 110px; }
+    textarea { min-height: 120px; }
 
     .pill {
       display: inline-block; padding: 2px 9px; border-radius: 999px;
@@ -135,7 +137,7 @@
     video.player { width: 100%; max-height: 54vh; display: block; background: #000000; }
     body.vp1-fullscreen .vp1-body { padding: 8px; }
     body.vp1-fullscreen .player-stage { flex: 1; display: flex; align-items: center; justify-content: center; }
-    body.vp1-fullscreen video.player { width: 100%; height: 100%; max-height: calc(100dvh - 130px); object-fit: contain; }
+    body.vp1-fullscreen video.player { width: 100%; height: 100%; max-height: calc(100dvh - 190px); object-fit: contain; }
 
     .item-box {
       background: var(--bg); border: 1.5px solid var(--border);
@@ -144,6 +146,18 @@
     }
     .item-box.active { border-color: var(--accent); border-left-width: 6px; background: var(--accent-soft); }
 
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 600;
+      background: rgba(17, 25, 33, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%); max-height: 90dvh; overflow-y: auto;
+      background: var(--bg); color: var(--ink); border: 3px solid var(--accent);
+      border-radius: var(--radius); padding: 16px; display: grid; gap: 10px;
+    }
+
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
@@ -151,7 +165,7 @@
 
     .licence { background: var(--surface-alt); border: 2px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; font-size: 0.84rem; }
     .toast {
-      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 500;
+      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 700;
       background: var(--accent); color: #FFFFFF; padding: 10px 16px; border-radius: var(--radius); font-weight: 800; display: none;
     }
     .mobile-dock { display: none; }
@@ -180,6 +194,7 @@
 <body data-mobile-view="both">
   <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
   <div id="app"></div>
+  <div id="deviceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -190,6 +205,7 @@
       const GENESIS = "0".repeat(64);
       const PERSONAL_LICENCE = "PERSONAL-USE-ONLY-NO-COMMERCIAL-NO-GOVERNMENT";
       const EDU_ORIGIN = "https://video.edu.nl";
+      const CHANNEL_NAME = "goija-media-kluis-v1";
 
       function el(tag, attrs, children) {
         const n = document.createElement(tag);
@@ -281,18 +297,19 @@
       const state = {
         theme: "light",
         menuOpen: true,
+        deviceModalOpen: false,
         fullscreen: false,
         wakeLockActive: false,
         mobileView: "both",
         leftWidth: 52,
-        activeSection: "poort", // "poort" | "werkbank" | "solid" | "bewaar" | "videos"
+        activeSection: "poort",
         activeMediaId: SEED_MEDIA.id,
         filterText: "",
         speed: 1,
         loopA: null,
         loopB: null,
         loadingAll: false,
-        loadStatus: "Home — klaar voor Maatjes poort, Werkbank, Solid ID, Bewaar in de pod en de video's.",
+        loadStatus: "Volledige pagina-viewport actief — uitklapmenu bevat Home, Maatjes poort, Werkbank, Solid ID, Bewaar in de pod en De video's.",
         blobUrl: null,
         wakeSentinel: null,
         errorCooldown: {},
@@ -308,13 +325,49 @@
 
       let vp1StageRef = null;
       let videoElRef = null;
+      let bc = null;
 
       function activeMedia() {
         return state.mediaKluis.find(function (x) { return x.id === state.activeMediaId; }) || state.mediaKluis[0];
       }
 
+      function syncChromeHeight() {
+        const bar = document.querySelector(".full-viewport-bar");
+        const drawer = document.querySelector(".full-drawer");
+        const h = (bar ? bar.offsetHeight : 0) + (drawer && drawer.classList.contains("is-open") ? drawer.offsetHeight : 0);
+        document.documentElement.style.setProperty("--chrome-h", Math.max(56, h) + "px");
+      }
+
+      function buildDeviceEnvelope() {
+        const m = activeMedia();
+        const latestHash = state.bewaarKluis.length ? state.bewaarKluis[state.bewaarKluis.length - 1].hash : GENESIS;
+        return JSON.stringify({
+          type: "webrtc_device_handoff_v1",
+          licence: PERSONAL_LICENCE,
+          iceServers: [],
+          sentAt: new Date().toISOString(),
+          webId: state.solidKluis.webId,
+          loop: { a: state.loopA, b: state.loopB, speed: state.speed },
+          chainHeadHash: latestHash,
+          media: m.isBlobUrl ? { id: m.id, title: m.title, mime: detectMime(m.src, m.mime), localRamOnly: true }
+            : { id: m.id, title: m.title, mime: detectMime(m.src, m.mime), canonicalUrl: m.canonicalUrl || "", src: m.src || "" }
+        }, null, 2);
+      }
+
+      async function sendToOtherDevices() {
+        const envelope = buildDeviceEnvelope();
+        if (bc) { try { bc.postMessage(JSON.parse(envelope)); } catch (e) {} }
+        if (navigator.share) {
+          try { await navigator.share({ title: "Media Kluis — " + activeMedia().title, text: envelope }); } catch (e) {}
+        }
+        state.deviceModalOpen = true;
+        await bewaarSnapshot("DEVICE_SEND", "HANDOFF_READY", activeMedia().id);
+        showToast("Overdrachtspakket klaar voor andere apparaten");
+      }
+
       async function goHome() {
         state.fullscreen = false;
+        state.deviceModalOpen = false;
         state.mobileView = "both";
         state.activeSection = "poort";
         state.activeMediaId = SEED_MEDIA.id;
@@ -323,9 +376,7 @@
         state.loopB = null;
         state.loadStatus = "Home — startweergave hersteld.";
         await toggleWakeLock(false);
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
-        }
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
         showToast("Home");
         render();
       }
@@ -336,14 +387,10 @@
           if (enable && !state.wakeSentinel) {
             state.wakeSentinel = await navigator.wakeLock.request("screen");
             state.wakeLockActive = true;
-            state.wakeSentinel.addEventListener("release", function () {
-              state.wakeSentinel = null;
-              state.wakeLockActive = false;
-            });
+            state.wakeSentinel.addEventListener("release", function () { state.wakeSentinel = null; state.wakeLockActive = false; });
           } else if (!enable && state.wakeSentinel) {
             await state.wakeSentinel.release();
-            state.wakeSentinel = null;
-            state.wakeLockActive = false;
+            state.wakeSentinel = null; state.wakeLockActive = false;
           }
         } catch (e) {}
       }
@@ -374,14 +421,10 @@
           seq: state.bewaarKluis.length + 1,
           time: new Date().toISOString(),
           licence: PERSONAL_LICENCE,
-          action: action,
-          code: code,
-          detail: detail,
-          webId: state.solidKluis.webId,
-          mediaId: m.id,
+          action: action, code: code, detail: detail,
+          webId: state.solidKluis.webId, mediaId: m.id,
           streamHashStatus: m.streamHashStatus || "UNVERIFIED_CROSS_ORIGIN",
-          prevHash: prevHash,
-          hash: ""
+          prevHash: prevHash, hash: ""
         };
         entry.hash = await sha256(JSON.stringify(entry));
         state.bewaarKluis.push(entry);
@@ -390,20 +433,16 @@
 
       function mapApiVideo(v) {
         const files = Array.isArray(v.files) ? v.files : [];
-        const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) ||
-                    files.find(function (f) { return f.fileUrl; });
+        const mp4 = files.find(function (f) { return f.fileUrl && /\.mp4/i.test(f.fileUrl); }) || files.find(function (f) { return f.fileUrl; });
         const src = (mp4 && mp4.fileUrl) ? sanitizeUrl(mp4.fileUrl) : "";
         return {
           id: "edu-" + (v.uuid || v.id || Math.random().toString(36).slice(2, 8)),
-          uuid: v.uuid || "",
-          title: v.name || "video.edu.nl item",
+          uuid: v.uuid || "", title: v.name || "video.edu.nl item",
           author: (v.account && v.account.displayName) || (v.channel && v.channel.displayName) || "video.edu.nl",
           canonicalUrl: v.uuid ? (EDU_ORIGIN + "/w/" + v.uuid) : (v.url || EDU_ORIGIN),
-          src: src,
-          mime: detectMime(src, "video/mp4"),
+          src: src, mime: detectMime(src, "video/mp4"),
           poster: v.thumbnailPath ? (EDU_ORIGIN + v.thumbnailPath) : "",
-          streamHashStatus: "UNVERIFIED_CROSS_ORIGIN",
-          pins: []
+          streamHashStatus: "UNVERIFIED_CROSS_ORIGIN", pins: []
         };
       }
 
@@ -417,15 +456,10 @@
           const canonical = linkNode ? sanitizeUrl(linkNode.textContent || "") : EDU_ORIGIN;
           return {
             id: "rss-" + idx + "-" + (titleNode ? titleNode.textContent.slice(0, 12) : "item"),
-            uuid: "",
-            title: titleNode ? titleNode.textContent.trim() : "RSS-video " + (idx + 1),
-            author: "video.edu.nl RSS",
-            canonicalUrl: canonical,
-            src: src,
+            uuid: "", title: titleNode ? titleNode.textContent.trim() : "RSS-video " + (idx + 1),
+            author: "video.edu.nl RSS", canonicalUrl: canonical, src: src,
             mime: (encNode && encNode.getAttribute("type")) || detectMime(src, "video/mp4"),
-            poster: "",
-            streamHashStatus: "UNVERIFIED_CROSS_ORIGIN",
-            pins: []
+            poster: "", streamHashStatus: "UNVERIFIED_CROSS_ORIGIN", pins: []
           };
         });
       }
@@ -436,10 +470,7 @@
         render();
 
         const collected = [];
-        let start = 0;
-        let total = Infinity;
-        let apiOk = false;
-
+        let start = 0, total = Infinity, apiOk = false;
         try {
           while (start < total && start < 1000) {
             const res = await fetch(EDU_ORIGIN + "/api/v1/videos?start=" + start + "&count=50&sort=-publishedAt");
@@ -475,8 +506,7 @@
       }
 
       function buildSolidTurtle() {
-        const s = state.solidKluis;
-        const m = activeMedia();
+        const s = state.solidKluis, m = activeMedia();
         return [
           "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
           "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
@@ -502,6 +532,47 @@
         window.addEventListener("pointerup", function () { dragging = false; });
       }
 
+      function renderModal() {
+        const modal = document.getElementById("deviceModal");
+        clearNode(modal);
+        modal.classList.toggle("is-open", state.deviceModalOpen);
+        if (!state.deviceModalOpen) return;
+
+        const envText = buildDeviceEnvelope();
+        const pasteInput = el("textarea", { placeholder: "Plak ontvangen webrtc_device_handoff_v1 JSON..." });
+
+        modal.appendChild(el("div", { className: "modal-card" }, [
+          el("div", { className: "row-between" }, [
+            el("h3", { id: "deviceModalTitle", text: "Stuur naar je andere apparaten" }),
+            el("button", { className: "btn btn-accent", type: "button", text: "Sluiten", onClick: function () { state.deviceModalOpen = false; renderModal(); } })
+          ]),
+          el("textarea", { readonly: true, value: envText }),
+          el("div", { className: "row" }, [
+            el("button", { className: "btn btn-primary", type: "button", text: "Kopieer pakket", onClick: function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(envText).then(function () { showToast("Gekopieerd"); });
+            } }),
+            el("button", { className: "btn btn-ok", type: "button", text: "Download .json", onClick: function () { download("device-handoff.json", "application/json", envText); } })
+          ]),
+          el("label", { className: "field" }, ["Ontvangen pakket laden (RAM)", pasteInput]),
+          el("button", { className: "btn", type: "button", text: "Laad pakket", onClick: async function () {
+            try {
+              const parsed = JSON.parse(pasteInput.value);
+              if (parsed && parsed.webId) state.solidKluis.webId = sanitizeUrl(parsed.webId) || state.solidKluis.webId;
+              if (parsed && parsed.media && parsed.media.src) {
+                const cleanSrc = sanitizeUrl(parsed.media.src);
+                if (cleanSrc) {
+                  const item = { id: parsed.media.id || ("rx-" + Date.now()), title: parsed.media.title || "Ontvangen stream", author: "Ander apparaat", canonicalUrl: sanitizeUrl(parsed.media.canonicalUrl || "") || cleanSrc, src: cleanSrc, mime: detectMime(cleanSrc, parsed.media.mime), poster: "", streamHashStatus: "UNVERIFIED_CROSS_ORIGIN", pins: [] };
+                  state.mediaKluis.unshift(item); state.activeMediaId = item.id;
+                }
+              }
+              state.deviceModalOpen = false;
+              await bewaarSnapshot("DEVICE_RECEIVE", "HANDOFF_OK", state.activeMediaId);
+              showToast("Pakket geladen");
+            } catch (e) { showToast("Ongeldig JSON-pakket"); }
+          } })
+        ]));
+      }
+
       function render() {
         document.documentElement.setAttribute("data-theme", state.theme);
         document.body.setAttribute("data-mobile-view", state.mobileView);
@@ -515,45 +586,73 @@
         if (!Array.isArray(media.pins)) media.pins = [];
         const mime = detectMime(media.src, media.mime);
 
+        const sectionButtons = [
+          { id: "poort", label: "Maatjes poort" },
+          { id: "werkbank", label: "Werkbank" },
+          { id: "solid", label: "Solid ID" },
+          { id: "bewaar", label: "Bewaar in de pod (" + state.bewaarKluis.length + ")" },
+          { id: "videos", label: "De video's (" + state.mediaKluis.length + ")" }
+        ].map(function (tab) {
+          return el("button", {
+            className: "btn " + (state.activeSection === tab.id ? "btn-primary" : ""),
+            type: "button", text: tab.label,
+            onClick: function () { state.activeSection = tab.id; state.mobileView = "both"; render(); }
+          });
+        });
+
+        /* Volledige pagina viewport-balk met Home & Uitklapmenu */
+        const fullBar = el("header", { className: "full-viewport-bar", "aria-label": "Volledige pagina viewport" }, [
+          el("div", { className: "row" }, [
+            el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
+            el("button", {
+              className: "btn btn-accent", type: "button",
+              "aria-expanded": String(state.menuOpen),
+              text: state.menuOpen ? "Sluit menu" : "Uitklapmenu",
+              onClick: function () { state.menuOpen = !state.menuOpen; render(); }
+            }),
+            el("span", { className: "brand", id: "main-content", text: "Viewport · video.edu.nl" })
+          ]),
+          el("div", { className: "row" }, [
+            el("button", { className: "btn btn-ok", type: "button", text: "Stuur naar je andere apparaten", onClick: sendToOtherDevices }),
+            el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
+            el("button", { className: "btn", type: "button", text: state.fullscreen ? "Sluit groot (Esc)" : "Groot scherm", onClick: toggleBigScreen })
+          ])
+        ]);
+
+        /* Uitklapmenu over volledige breedte */
+        const fullDrawer = el("nav", {
+          className: "full-drawer " + (state.menuOpen ? "is-open" : ""),
+          "aria-label": "Uitklapmenu met alle knoppen"
+        }, [
+          el("div", { className: "row-between" }, [
+            el("div", { className: "row" }, [
+              el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
+              sectionButtons
+            ]),
+            el("span", { className: "pill", text: "Personal Licence · Zero Iframes" })
+          ])
+        ]);
+
+        /* VP1: Speler */
         const videoAttrs = {
-          className: "player",
-          controls: "controls",
-          playsinline: "playsinline",
-          "webkit-playsinline": "true",
-          preload: "metadata",
-          poster: media.poster || "",
-          "aria-label": media.title
+          className: "player", controls: "controls", playsinline: "playsinline",
+          "webkit-playsinline": "true", preload: "metadata", poster: media.poster || "", "aria-label": media.title
         };
         if (media.isBlobUrl) videoAttrs.crossorigin = "anonymous";
-
         const videoEl = el("video", videoAttrs, media.src ? [el("source", { src: media.src, type: mime })] : []);
         videoElRef = videoEl;
         videoEl.addEventListener("loadedmetadata", function () { videoEl.playbackRate = state.speed; });
         videoEl.addEventListener("timeupdate", function () {
-          if (state.loopA !== null && state.loopB !== null && state.loopB > state.loopA && videoEl.currentTime >= state.loopB) {
-            videoEl.currentTime = state.loopA;
-          }
+          if (state.loopA !== null && state.loopB !== null && state.loopB > state.loopA && videoEl.currentTime >= state.loopB) videoEl.currentTime = state.loopA;
         });
         videoEl.addEventListener("error", function () {
           const err = videoEl.error;
           bewaarSnapshot("ERROR", "MEDIA_ERR_" + (err ? err.code : 0), media.src || media.canonicalUrl);
         });
-
         const stage = el("div", { className: "player-stage" }, [videoEl]);
         vp1StageRef = stage;
 
         const vp1 = el("section", { className: "vp1", "aria-label": "Videospeler" }, [
-          el("div", { className: "topbar" }, [
-            el("div", { className: "row" }, [
-              el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
-              el("div", { className: "brand", id: "main-content", text: "VP1 · video.edu.nl" })
-            ]),
-            el("div", { className: "row" }, [
-              el("span", { className: "pill " + (media.isBlobUrl ? "" : "warn"), text: state.wakeLockActive ? "WAKE LOCK" : (media.streamHashStatus || "UNVERIFIED") }),
-              el("button", { className: "btn", type: "button", text: state.theme === "dark" ? "Licht" : "Donker", onClick: function () { state.theme = state.theme === "dark" ? "light" : "dark"; render(); } }),
-              el("button", { className: "btn btn-accent", type: "button", text: state.fullscreen ? "Sluit groot (Esc)" : "Groot scherm", onClick: toggleBigScreen })
-            ])
-          ]),
           el("div", { className: "vp1-body" }, [
             el("div", { className: "card meekrap" }, [
               el("div", { className: "row-between" }, [el("strong", { text: media.title }), el("span", { className: "pill", text: mime })]),
@@ -562,10 +661,7 @@
                 el("button", { className: "btn", type: "button", text: "-15s", onClick: function () { if (videoElRef) videoElRef.currentTime = Math.max(0, videoElRef.currentTime - 15); } }),
                 el("button", { className: "btn", type: "button", text: "+15s", onClick: function () { if (videoElRef) videoElRef.currentTime = videoElRef.currentTime + 15; } }),
                 [1, 1.25, 1.5, 2].map(function (spd) {
-                  return el("button", {
-                    className: "btn " + (state.speed === spd ? "btn-primary" : ""), type: "button", text: spd + "×",
-                    onClick: function () { state.speed = spd; if (videoElRef) videoElRef.playbackRate = spd; render(); }
-                  });
+                  return el("button", { className: "btn " + (state.speed === spd ? "btn-primary" : ""), type: "button", text: spd + "×", onClick: function () { state.speed = spd; if (videoElRef) videoElRef.playbackRate = spd; render(); } });
                 })
               ]),
               el("div", { className: "mono muted", text: "Bron: " + (media.src || media.canonicalUrl) }),
@@ -581,84 +677,41 @@
         const splitter = el("div", { className: "splitter", role: "separator", "aria-orientation": "vertical", tabindex: "0" });
         initSplitter(splitter);
 
-        const menuNav = el("details", {
-          className: "drawer-menu",
-          open: state.menuOpen ? "open" : null,
-          onToggle: function (e) { state.menuOpen = Boolean(e.currentTarget.open); }
-        }, [
-          el("summary", { "aria-expanded": String(state.menuOpen) }, [
-            el("span", { text: "Menu (in- en uitklapbaar) · " + state.activeSection.toUpperCase() }),
-            el("span", { className: "pill", text: state.menuOpen ? "Uitgeklapt" : "Ingeklapt" })
-          ]),
-          el("div", { className: "drawer-panel" }, [
-            el("div", { className: "menu-items" }, [
-              { id: "poort", label: "Maatjes poort" },
-              { id: "werkbank", label: "Werkbank" },
-              { id: "solid", label: "Solid ID" },
-              { id: "bewaar", label: "Bewaar in de pod (" + state.bewaarKluis.length + ")" },
-              { id: "videos", label: "De video's (" + state.mediaKluis.length + ")" }
-            ].map(function (tab) {
-              return el("button", {
-                className: "btn " + (state.activeSection === tab.id ? "btn-primary" : ""),
-                type: "button", text: tab.label,
-                onClick: function () { state.activeSection = tab.id; render(); }
-              });
-            }))
-          ])
-        ]);
-
+        /* VP2: Actieve sectie */
         const urlInput = el("input", { type: "url", inputmode: "url", placeholder: "Plak URL (dubbele/gesplitste URL's worden hersteld)..." });
         const pinInput = el("input", { type: "text", placeholder: "Tijdstempel-notitie voor de Werkbank..." });
         const fileInput = el("input", {
           type: "file", accept: "video/webm,.webm,video/mp4,.mp4,video/ogg,.ogv,.xml,.rss", style: "display:none;",
           onChange: async function (ev) {
-            const f = ev.target.files && ev.target.files[0];
-            if (!f) return;
+            const f = ev.target.files && ev.target.files[0]; if (!f) return;
             if (/\.(xml|rss)$/i.test(f.name)) {
               const parsed = parseRssVideos(await f.text());
               const existing = new Set(state.mediaKluis.map(function (x) { return x.id; }));
               parsed.forEach(function (item) { if (!existing.has(item.id)) state.mediaKluis.push(item); });
               state.loadStatus = "XML/RSS geladen: " + parsed.length + " item(s).";
-              await bewaarSnapshot("XML_IMPORT", "RSS_OK", f.name);
-              return;
+              await bewaarSnapshot("XML_IMPORT", "RSS_OK", f.name); return;
             }
-            const oldBlob = state.blobUrl;
-            const nextBlob = URL.createObjectURL(f);
+            const oldBlob = state.blobUrl, nextBlob = URL.createObjectURL(f);
             state.blobUrl = nextBlob;
             if (oldBlob) queueMicrotask(function () { try { URL.revokeObjectURL(oldBlob); } catch (e) {} });
-            const item = {
-              id: "local-" + Date.now(), uuid: "", title: f.name.replace(/\.[^.]+$/, ""),
-              author: state.solidKluis.name, canonicalUrl: "", src: nextBlob,
-              mime: f.type || detectMime(f.name, "video/webm"), isBlobUrl: true, poster: "", streamHashStatus: "VERIFIED_LOCAL_RAM", pins: []
-            };
-            state.mediaKluis.unshift(item);
-            state.activeMediaId = item.id;
-            state.errorCooldown = {};
-            state.mobileView = "vp1";
+            const item = { id: "local-" + Date.now(), uuid: "", title: f.name.replace(/\.[^.]+$/, ""), author: state.solidKluis.name, canonicalUrl: "", src: nextBlob, mime: f.type || detectMime(f.name, "video/webm"), isBlobUrl: true, poster: "", streamHashStatus: "VERIFIED_LOCAL_RAM", pins: [] };
+            state.mediaKluis.unshift(item); state.activeMediaId = item.id; state.errorCooldown = {}; state.mobileView = "vp1";
             await bewaarSnapshot("MEDIA_UPLOAD", "BLOB_OK", f.name);
           }
         });
 
         let panel;
         if (state.activeSection === "poort") {
-          const rtcEnvelope = JSON.stringify({
-            type: "peertube_maatje_v1",
-            iceServers: [],
-            mediaId: media.id,
-            mime: mime,
-            src: media.src || media.canonicalUrl
-          }, null, 2);
-
           panel = el("div", { className: "card meekrap" }, [
             el("h3", { text: "Maatjes poort" }),
             el("div", { className: "row" }, [
+              el("button", { className: "btn btn-ok", type: "button", text: "Stuur naar je andere apparaten", onClick: sendToOtherDevices }),
               el("button", { className: "btn", type: "button", text: state.loopA !== null ? "A: " + fmtTime(state.loopA) : "Zet A", onClick: function () { state.loopA = videoElRef ? videoElRef.currentTime : 0; render(); } }),
               el("button", { className: "btn", type: "button", text: state.loopB !== null ? "B: " + fmtTime(state.loopB) : "Zet B", onClick: function () { state.loopB = videoElRef ? videoElRef.currentTime : 0; render(); } }),
               el("button", { className: "btn", type: "button", text: "Wis lus", onClick: function () { state.loopA = null; state.loopB = null; render(); } }),
-              el("button", { className: "btn btn-ok", type: "button", disabled: state.loadingAll, text: state.loadingAll ? "Laden..." : "Laad alle video's", onClick: fetchAllVideoEduNl }),
-              el("button", { className: "btn btn-primary", type: "button", text: "Export WebRTC JSON", onClick: function () { download("webrtc-maatje.json", "application/json", rtcEnvelope); } })
+              el("button", { className: "btn btn-primary", type: "button", disabled: state.loadingAll, text: state.loadingAll ? "Laden..." : "Laad alle video's", onClick: fetchAllVideoEduNl })
             ]),
-            el("textarea", { readonly: true, value: rtcEnvelope })
+            el("textarea", { readonly: true, value: buildDeviceEnvelope() })
           ]);
         } else if (state.activeSection === "werkbank") {
           panel = el("div", { className: "card meekrap" }, [
@@ -680,24 +733,12 @@
               el("button", { className: "btn btn-accent", type: "button", text: "Pin tijd", onClick: function () {
                 const t = videoElRef ? Math.floor(videoElRef.currentTime) : 0;
                 media.pins.push({ time: t, text: pinInput.value.trim() || "Gepind fragment" });
-                pinInput.value = "";
-                showToast("Gepind op " + fmtTime(t));
-                render();
+                pinInput.value = ""; showToast("Gepind op " + fmtTime(t)); render();
               } }),
               el("button", { className: "btn", type: "button", text: "Export .md", onClick: function () {
-                const lines = ["# " + media.title, "", media.pins.map(function (p) { return "- **" + fmtTime(p.time) + "** — " + p.text; }).join("\n")];
-                download("werkbank-studie.md", "text/markdown", lines.join("\n"));
+                download("werkbank-studie.md", "text/markdown", ["# " + media.title, "", media.pins.map(function (p) { return "- **" + fmtTime(p.time) + "** — " + p.text; }).join("\n")].join("\n"));
               } })
-            ]),
-            el("div", { style: "display:flex;flex-direction:column;gap:6px;" }, media.pins.map(function (p, i) {
-              return el("div", { className: "item-box" }, [
-                el("div", { className: "row-between" }, [
-                  el("button", { className: "btn", type: "button", text: "Spring naar " + fmtTime(p.time), onClick: function () { if (videoElRef) { videoElRef.currentTime = p.time; videoElRef.play().catch(function () {}); } } }),
-                  el("button", { className: "btn", type: "button", text: "Wis", onClick: function () { media.pins.splice(i, 1); render(); } })
-                ]),
-                el("div", { text: p.text })
-              ]);
-            }))
+            ])
           ]);
         } else if (state.activeSection === "solid") {
           const s = state.solidKluis;
@@ -744,9 +785,7 @@
           ]);
         } else {
           const q = state.filterText.trim().toLowerCase();
-          const filtered = state.mediaKluis.filter(function (m) {
-            return !q || (m.title || "").toLowerCase().includes(q) || (m.author || "").toLowerCase().includes(q);
-          });
+          const filtered = state.mediaKluis.filter(function (m) { return !q || (m.title || "").toLowerCase().includes(q) || (m.author || "").toLowerCase().includes(q); });
           panel = el("div", { className: "card" }, [
             el("div", { className: "row-between" }, [
               el("h3", { text: "De video's (" + filtered.length + " / " + state.mediaKluis.length + ")" }),
@@ -762,13 +801,8 @@
           ]);
         }
 
-        const vp2 = el("main", { className: "vp2", "aria-label": "Menu en werkruimte" }, [
-          el("div", { className: "topbar" }, [
-            el("div", { className: "brand", text: "VP2 · Menu & Kluizen" }),
-            el("span", { className: "pill", text: "Personal Licence" })
-          ]),
+        const vp2 = el("main", { className: "vp2", "aria-label": "Werkruimte" }, [
           el("div", { className: "vp2-body" }, [
-            menuNav,
             el("div", { className: "mono muted", text: state.loadStatus }),
             panel
           ])
@@ -777,28 +811,51 @@
         const dock = el("nav", { className: "mobile-dock", "aria-label": "Mobiele navigatie" }, [
           el("button", { className: "btn btn-primary", type: "button", text: "Home", onClick: goHome }),
           el("button", { className: "btn " + (state.mobileView === "vp1" ? "btn-accent" : ""), type: "button", text: "Speler", onClick: function () { state.mobileView = "vp1"; render(); } }),
-          el("button", { className: "btn " + (state.mobileView === "vp2" ? "btn-ok" : ""), type: "button", text: "Menu", onClick: function () { state.menuOpen = true; state.mobileView = "vp2"; render(); } }),
-          el("button", { className: "btn", type: "button", text: "Groot", onClick: toggleBigScreen })
+          el("button", { className: "btn btn-ok", type: "button", text: "Apparaten", onClick: sendToOtherDevices }),
+          el("button", { className: "btn", type: "button", text: "Menu", onClick: function () { state.menuOpen = !state.menuOpen; state.mobileView = "vp2"; render(); } })
         ]);
 
+        root.appendChild(fullBar);
+        root.appendChild(fullDrawer);
         root.appendChild(el("div", { className: "shell" }, [vp1, splitter, vp2]));
         root.appendChild(dock);
+        renderModal();
+        requestAnimationFrame(syncChromeHeight);
       }
 
+      if ("BroadcastChannel" in window) {
+        try {
+          bc = new BroadcastChannel(CHANNEL_NAME);
+          bc.onmessage = function (ev) {
+            const msg = ev.data;
+            if (!msg || msg.type !== "webrtc_device_handoff_v1") return;
+            if (msg.webId) state.solidKluis.webId = sanitizeUrl(msg.webId) || state.solidKluis.webId;
+            if (msg.media && msg.media.src) {
+              const cleanSrc = sanitizeUrl(msg.media.src);
+              if (cleanSrc) {
+                const existing = state.mediaKluis.find(function (x) { return x.src === cleanSrc; });
+                if (existing) state.activeMediaId = existing.id;
+                else {
+                  const item = { id: msg.media.id || ("bc-" + Date.now()), title: msg.media.title || "Gesynchroniseerde stream", author: "Ander tabblad", canonicalUrl: sanitizeUrl(msg.media.canonicalUrl || "") || cleanSrc, src: cleanSrc, mime: detectMime(cleanSrc, msg.media.mime), poster: "", streamHashStatus: "UNVERIFIED_CROSS_ORIGIN", pins: [] };
+                  state.mediaKluis.unshift(item); state.activeMediaId = item.id;
+                }
+                showToast("Ontvangen via BroadcastChannel"); render();
+              }
+            }
+          };
+        } catch (e) {}
+      }
+
+      window.addEventListener("resize", syncChromeHeight);
       document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape" && state.fullscreen) {
-          state.fullscreen = false;
-          toggleWakeLock(false);
-          render();
+        if (ev.key === "Escape") {
+          if (state.deviceModalOpen) { state.deviceModalOpen = false; renderModal(); }
+          else if (state.fullscreen) { state.fullscreen = false; toggleWakeLock(false); render(); }
+          else if (state.menuOpen) { state.menuOpen = false; render(); }
         }
       });
-
       document.addEventListener("fullscreenchange", function () {
-        if (!document.fullscreenElement && state.fullscreen) {
-          state.fullscreen = false;
-          toggleWakeLock(false);
-          render();
-        }
+        if (!document.fullscreenElement && state.fullscreen) { state.fullscreen = false; toggleWakeLock(false); render(); }
       });
 
       bewaarSnapshot("INIT", "SEED_SURF", SEED_MEDIA.src);
