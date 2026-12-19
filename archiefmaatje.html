@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
+  <title>Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
   <style>
     /* =========================================================================
        1. WCAG 2.2 LEVEL AAA DESIGN TOKENS (ZERO EXTERNALS, CONTRAST >= 7:1)
@@ -4610,10 +4610,26 @@
         solidToken: "",
         solidStatus: "Lokale W3C Solid POD Database (IndexedDB) actief.",
 
-        // Globaal Notitieboard
+        // Globaal Notitieboard & Onderzoeksmappen
         globalNotes: DEFAULT_NOTES.slice(),
+        noteFolders: ["Algemeen", "Podcast Transcripties", "Archiefonderzoek"],
+        activeNoteFolder: "Podcast Transcripties",
+        noteFilterFolder: "ALL",
+        newNoteFolderName: "",
         noteTitle: "",
         noteBody: "",
+        podcastTranscript: "",
+        podcastLang: "nl-NL",
+        whisperEndpoint: "http://127.0.0.1:8000/v1/audio/transcriptions",
+        whisperModel: "whisper-1",
+        whisperBusy: false,
+        whisperStatus: "Kies een audio/videobestand voor W3C Browser-API of Google Speech/Gemini API transcriptie.",
+        googleSpeechApiKey: "",
+        googleSpeechEngine: "google_stt",
+        liveSpeechActive: false,
+        liveSpeechInterim: "",
+        vocVoyCustomPeriod: "1605-1608",
+        vocVoyCustomArchive: "NA 1.04.02 VOC",
 
         // M1 Overkoepelend & Dynamische Zoeksporen
         topics: cloneArr(DEFAULT_TOPICS),
@@ -4978,6 +4994,22 @@
         mapShowFoldersOnMap: false,
         mapShowSchakerloo: false,
         mapShowEstates: false,
+        mapShowCountries241: false,
+        mapShowVocRoute: true,
+        mapShip3dEnabled: false,
+        mapShip3dRotateMap: true,
+        mapShip3dMouseSteer: true,
+        mapShip3dSpeak: false,
+        mapShip3dPaused: false,
+        mapShip3dModelId: "hoogaars",
+        mapShip3dCustomName: "",
+        mapShip3dCustomMesh: null,
+        mapShip3dLat: 51.5335,
+        mapShip3dLon: 4.1985,
+        mapShip3dHeading: 45,
+        mapShip3dSpeedKn: 6,
+        mapShip3dDistNm: 0,
+        mapShip3dTrail: [],
         mapSelectedPin: null,
         customArchiveMaps: [],
         mapCustomUrl: "",
@@ -5028,7 +5060,7 @@
         customLogoName: "",
         customLogoSize: 32,
         customLogoRadius: 4,
-        customBrandTitle: "Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum)",
+        customBrandTitle: "Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen)",
 
         // Default Solid Profile Card (/profile/card#me) met Default Pincode (1609)
         solidProfile: {
@@ -5191,6 +5223,98 @@
         model3dPanY: 0,
         model3dMode: "solid",
         model3dAutoRotate: false,
+        // 3D VOC-Schip -> Land & Reis Koppeling, Archiefzoektocht & Coördinatenlog
+        vocVoyages: [
+          {
+            id: "voy-malakka",
+            name: "Matelieff VOC-Expeditie (1605-1608)",
+            shipId: "shp-oranje",
+            country: "Indonesia",
+            period: "1605-1608",
+            archiveQuery: "Matelieff Malakka Ternate VOC 1.04.02",
+            waypoints: [
+              { label: "Rotterdam (Kamer VOC)", lat: 51.9244, lon: 4.4777 },
+              { label: "Kaap de Goede Hoop", lat: -34.3568, lon: 18.4740 },
+              { label: "Malakka (Kaap Rachado)", lat: 2.1896, lon: 102.2501 },
+              { label: "Johor (Singapurabaai)", lat: 1.4927, lon: 103.7414 },
+              { label: "Bantam (West-Java)", lat: -6.0170, lon: 106.1536 },
+              { label: "Ternate (Fort Oranje)", lat: 0.7893, lon: 127.3770 }
+            ]
+          },
+          {
+            id: "voy-batavia",
+            name: "VOC Retourroute Nederland - Batavia (1619-1795)",
+            shipId: "shp-oranje",
+            country: "Indonesia",
+            period: "1619-1795",
+            archiveQuery: "VOC Batavia retourvloot 1.04.02",
+            waypoints: [
+              { label: "Hellevoetsluis / Goeree", lat: 51.8250, lon: 4.1300 },
+              { label: "Kaapverdië (Santiago)", lat: 14.9167, lon: -23.5167 },
+              { label: "Kaap de Goede Hoop", lat: -33.9249, lon: 18.4241 },
+              { label: "Sint-Paulus (Indische Oceaan)", lat: -38.7167, lon: 77.5167 },
+              { label: "Straat Soenda", lat: -6.0000, lon: 105.8000 },
+              { label: "Batavia (Rede)", lat: -6.1200, lon: 106.8100 }
+            ]
+          },
+          {
+            id: "voy-deshima",
+            name: "VOC Japan-vaart: Batavia - Formosa - Deshima",
+            shipId: "shp-oranje",
+            country: "Japan",
+            period: "1609-1795",
+            archiveQuery: "VOC Deshima Nagasaki Formosa Japan 1.04.02",
+            waypoints: [
+              { label: "Batavia", lat: -6.1200, lon: 106.8100 },
+              { label: "Formosa (Fort Zeelandia)", lat: 23.0014, lon: 120.1606 },
+              { label: "Nagasaki (Deshima)", lat: 32.7435, lon: 129.8730 }
+            ]
+          },
+          {
+            id: "voy-suratte",
+            name: "Westerkwartieren: Suratte, Aden & Mocha",
+            shipId: "shp-oranje",
+            country: "India",
+            period: "1616-1640",
+            archiveQuery: "VOC Suratte Aden Mocha Willem de Milde",
+            waypoints: [
+              { label: "Batavia", lat: -6.1200, lon: 106.8100 },
+              { label: "Ceylon (Colombo)", lat: 6.9271, lon: 79.8612 },
+              { label: "Suratte (Gujarat)", lat: 21.1702, lon: 72.8311 },
+              { label: "Aden (Rode Zee)", lat: 12.7855, lon: 45.0187 },
+              { label: "Mocha (Jemen)", lat: 13.3170, lon: 43.2500 }
+            ]
+          },
+          {
+            id: "voy-kaap",
+            name: "Kaapvaart & Verversing Kaap de Goede Hoop",
+            shipId: "shp-oranje",
+            country: "South Africa",
+            period: "1652-1795",
+            archiveQuery: "VOC Kaap de Goede Hoop Tafelbaai",
+            waypoints: [
+              { label: "Texel (Rede)", lat: 53.0000, lon: 4.8000 },
+              { label: "Madeira", lat: 32.6669, lon: -16.9241 },
+              { label: "Sint-Helena", lat: -15.9650, lon: -5.7089 },
+              { label: "Kaap de Goede Hoop (Tafelbaai)", lat: -33.9189, lon: 18.4233 }
+            ]
+          }
+        ],
+        vocVoySelId: "voy-malakka",
+        vocVoyCountry: "Indonesia",
+        vocVoyRunning: false,
+        vocVoyProgress: 0,
+        vocVoySegIdx: 0,
+        vocVoyCurLat: 51.9244,
+        vocVoyCurLon: 4.4777,
+        vocVoyHeading: 0,
+        vocVoyDistKm: 0,
+        vocVoyCustomName: "",
+        vocVoyCustomWp: "",
+        vocCoordLog: [],
+        vocArchHits: [],
+        vocArchStatus: "Klik op 'Zoek reizen in archieven' om lokale & live archiefbronnen voor dit schip, land en reis op te halen.",
+        vocArchBusy: false,
         model3dGrid: true,
         model3dStatus: "Kies een ingebouwd 3D-schip of upload een eigen .OBJ, .STL of .PLY 3D-model.",
 
@@ -5200,7 +5324,7 @@
             id: "deck-1609",
             name: "Tholen, 1609 & Maritiem Archief",
             slides: [
-              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
+              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
               { id: "sl-2", title: "Scharnierjaar 1609 — Twaalfjarig Bestand", subtitle: "Antwerpen (9 april 1609) & Mare Liberum", body: "• 38 artikelen + geheim artikel over de overzeese vaart\n• Vooroverleg in het Markiezenhof te Bergen op Zoom (maart 1609)\n• Cornelis Matelieff schrijft zijn Discoursen aan de Heren XVII", source: "NL-HaNA 1.01.02 inv. 12588.20", theme: "brand", notes: "Benoem het verband tussen Mare Liberum en het geheime artikel.", photoIdx: -1 },
               { id: "sl-3", title: "Schepen, Meekrap & Beurtvaart op Tholen", subtitle: "RAZE 5179–5186 & Weeskamer Tholen", body: "• Meekrapnijverheid en beurtvaart op Rotterdam en Zierikzee\n• Hoogaarsen en hengsten op de Oosterschelde (TH 2, TH 72, TH 5)\n• Boedel- en weesrekeningen Corvincx–Musch (> f 20.000)", source: "Gemeentearchief Tholen / RAZE 5183", theme: "light", notes: "Toon eventueel het 3D-model van de Hoogaars op het externe scherm.", photoIdx: -1 },
               { id: "sl-4", title: "Geodesie, Cartografie & Veldverificatie", subtitle: "Rijksdriehoeksstelsel (EPSG:28992) & Planimetrie", body: "• Directe RD-coördinaten en Haversine-afstandsmetingen\n• Koppeling met 241 landen en historische scheepsjournaals\n• Volledig offline inzetbaar tijdens archief- en veldonderzoek", source: "Geodesie Kaartstudio (Module 13)", theme: "dark", notes: "Afsluiting en vragenronde.", photoIdx: -1 }
@@ -5356,7 +5480,7 @@
 
       const SOLID_PERSIST_KEYS = [
         "activeMod","dark","extraSpacing","visionProfile","fontSize","viewMode","leftWidth","solidUrl",
-        "topics","globalNotes","customStatuses","notes",
+        "topics","globalNotes","noteFolders","vocVoyages","vocVoySelId","vocVoyCountry","vocCoordLog","mapShowVocRoute","activeNoteFolder","noteFilterFolder","podcastTranscript","podcastLang","whisperEndpoint","whisperModel","customStatuses","notes",
         "apiQuery",
         "vsLang","vsTarget","vsInput","vsLayerC",
         "photoFolders","activePhotoFolder","photoNote","photoOcrLang","photoBright","photoContrast","photoGray","photoSepia","photoInvert","photoOtsu","photoGrid","photoRot",
@@ -5366,7 +5490,7 @@
         "qbChannel","qbMode","qbTerms","qbArchive","qbPresets","savedQueries","verifStatus","verifNotes",
         "methRecords","marPersons","specEstates","specCasembroot","m7MapProvider","m7HistOverlay","m7HistOpacity","m7MapLat","m7MapLon","m7MapZoom","m7FocusTitle","m7FocusDetail","m7SelEstateName",
         "scharnierJaren","m8Year","m8Notes","m8SelIdx",
-        "mapProvider","mapOverlayProvider","mapOverlayOpacity","mapGraticule","mapSeaGrid","mapSeaGridStepNm","mapSeaGridLabels","mapSeaGridCompass","mapShowArchiveMaps","mapShowFoldersOnMap","mapShowSchakerloo","mapShowEstates","customArchiveMaps","geoPoints","geoLat1","geoLon1","geoLat2","geoLon2","rdInputLat","rdInputLon","m9SelCountry","countryJournals",
+        "mapProvider","mapOverlayProvider","mapOverlayOpacity","mapGraticule","mapSeaGrid","mapSeaGridStepNm","mapSeaGridLabels","mapSeaGridCompass","mapShowArchiveMaps","mapShowFoldersOnMap","mapShowSchakerloo","mapShowEstates","mapShowCountries241","mapShip3dEnabled","mapShip3dRotateMap","mapShip3dMouseSteer","mapShip3dSpeak","mapShip3dModelId","mapShip3dHeading","mapShip3dSpeedKn","customArchiveMaps","geoPoints","geoLat1","geoLon1","geoLat2","geoLon2","rdInputLat","rdInputLon","m9SelCountry","countryJournals",
         "callNumber","callLog","tickets","confRoomName","confPeers",
         "customLogoDataUrl","customLogoName","customLogoSize","customLogoRadius","customBrandTitle","solidProfile","solidPin","layoutStructure","layoutPaletteId","layoutColors","layoutFontFamily","layoutLineHeight","layoutRadius","layoutDensity","btnStyle","btnHeight","btnRadius","btnBorderW","btnFontSize","btnFontWeight","btnUppercase","btnShadow","btnConfig","cmsPptxName","cmsPptxSlides","cmsPptxIdx","cmsPptxTheme","savedLayouts","activeLayoutId","grampsUrl","grampsEndpoint","grampsRecords","genPrivacyMask","aiProvider","aiEndpoint","aiModel","aiSystemPrompt","aiLocalRegistry","modConnUrl","externalModules","ships","model3dPreset","model3dMode","model3dGrid","slideDecks","activeDeckId","activeSlideIdx","mediaStudyNotes","apHeaderTitle","apHeaderIntro","apPosts","bookCatalog","libraryLoans","discountPasses","discountStackMode","workbench","checklistItems","checklist"
       ];
@@ -5553,7 +5677,7 @@
           "@prefix schema: <https://schema.org/> .",
           "",
           "<#podRoot> a ldp:BasicContainer ;",
-          '  dcterms:title "Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum) — Volledige Solid POD"@nl ;',
+          '  dcterms:title "Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen) — Volledige Solid POD"@nl ;',
           '  ldp:contains </archief/>, </zoeksporen/>, </notities/>, </verhalen/>, </fotoalbum/>, </geodesie/>, </klantenservice/>, </werkbank/> ;',
           '  dcterms:modified "' + new Date().toISOString() + '" ;',
           '  dcterms:rights "Alleen voor persoonlijk archiefonderzoek — verboden voor commerciële bedrijven en overheid."@nl .'
@@ -5767,12 +5891,26 @@
         saveIdb(); showToast(added + " verificatiecheck(s) geïmporteerd!"); render();
       }
 
-      function addGlobalNote(title, body, toolLabel) {
+      let podcastRecog = null;
+      let podcastTranscribing = false;
+      function ensureNoteFolders() {
+        if (!Array.isArray(state.noteFolders) || !state.noteFolders.length) {
+          state.noteFolders = ["Algemeen", "Podcast Transcripties", "Archiefonderzoek"];
+        }
+        if (state.noteFolders.indexOf("Podcast Transcripties") === -1) {
+          state.noteFolders.push("Podcast Transcripties");
+        }
+        if (!state.activeNoteFolder) state.activeNoteFolder = "Podcast Transcripties";
+      }
+      function addGlobalNote(title, body, toolLabel, folderName) {
+        ensureNoteFolders();
         const t = clean(title) || "Archiefnotitie", b = String(body || "").trim();
         if (!b) { showToast("Notitietekst is leeg."); return; }
+        const fld = clean(folderName) || state.activeNoteFolder || "Algemeen";
+        if (state.noteFolders.indexOf(fld) === -1) state.noteFolders.push(fld);
         const curMod = findModule(state.activeMod);
-        state.globalNotes.unshift({ id: "N" + Date.now().toString().slice(-5), tool: toolLabel || (curMod.num + ". " + curMod.name), date: new Date().toISOString().slice(0, 10), title: t, body: b });
-        saveIdb(); showToast("Opgeslagen in Notities & Solid POD!"); render();
+        state.globalNotes.unshift({ id: "N" + Date.now().toString().slice(-5), folder: fld, tool: toolLabel || (curMod.num + ". " + curMod.name), date: new Date().toISOString().slice(0, 10), title: t, body: b });
+        saveIdb(); showToast("Opgeslagen in map '" + fld + "' & Solid POD!"); render();
       }
 
       function addWorkbenchItem(id, archive, inv, note) {
@@ -6710,6 +6848,314 @@
             lon: mk.lon + Math.cos(angle) * r
           });
         });
+      }
+
+      const COUNTRY_CENTROID_CACHE = {};
+      function getCountryCentroid(c) {
+        if (!c || !c.name) return { lat: 51.535, lon: 4.185 };
+        if (COUNTRY_CENTROID_CACHE[c.name]) return COUNTRY_CENTROID_CACHE[c.name];
+        const fixed = {
+          "Netherlands": { lat: 52.1326, lon: 5.2913 },
+          "Belgium": { lat: 50.8503, lon: 4.3517 },
+          "Indonesia": { lat: -2.5489, lon: 118.0149 },
+          "Suriname": { lat: 3.9193, lon: -56.0278 },
+          "Curaçao": { lat: 12.1696, lon: -68.9900 },
+          "Aruba": { lat: 12.5211, lon: -69.9683 },
+          "South Africa": { lat: -30.5595, lon: 22.9375 },
+          "Japan": { lat: 36.2048, lon: 138.2529 },
+          "India": { lat: 20.5937, lon: 78.9629 },
+          "United Kingdom": { lat: 54.0000, lon: -2.0000 },
+          "France": { lat: 46.2276, lon: 2.2137 },
+          "Germany": { lat: 51.1657, lon: 10.4515 },
+          "Spain": { lat: 40.4637, lon: -3.7492 },
+          "Portugal": { lat: 39.3999, lon: -8.2245 },
+          "United States of America": { lat: 39.8283, lon: -98.5795 }
+        };
+        if (fixed[c.name]) { COUNTRY_CENTROID_CACHE[c.name] = fixed[c.name]; return fixed[c.name]; }
+        const dStr = String(c.d || "");
+        const nums = dStr.match(/-?\d+(?:\.\d+)?/g);
+        if (nums && nums.length >= 2) {
+          let sx = 0, sy = 0, cnt = 0;
+          for (let i = 0; i + 1 < nums.length; i += 2) {
+            const x = parseFloat(nums[i]), y = parseFloat(nums[i + 1]);
+            if (!isNaN(x) && !isNaN(y)) { sx += x; sy += y; cnt++; }
+          }
+          if (cnt > 0) {
+            const avgX = sx / cnt, avgY = sy / cnt;
+            const res = {
+              lat: Math.max(-75, Math.min(80, 90 - (avgY / 450) * 180)),
+              lon: Math.max(-179, Math.min(179, (avgX / 900) * 360 - 180))
+            };
+            COUNTRY_CENTROID_CACHE[c.name] = res;
+            return res;
+          }
+        }
+        const fallback = { lat: 15.0, lon: 0.0 };
+        COUNTRY_CENTROID_CACHE[c.name] = fallback;
+        return fallback;
+      }
+
+      function focusCountryOnMap(countryName) {
+        const cObj = COUNTRIES_241.find(function (x) { return x.name === countryName; });
+        state.m9SelCountry = countryName;
+        const pt = getCountryCentroid(cObj);
+        const noteObj = WL_COUNTRY_NOTES[countryName];
+        const jCnt = ((state.countryJournals && state.countryJournals[countryName]) || []).length;
+        state.mapCenterLat = Number(pt.lat.toFixed(4));
+        state.mapCenterLon = Number(pt.lon.toFixed(4));
+        state.mapTileZoom = (countryName === "Netherlands" || countryName === "Belgium") ? 8 : 5;
+        state.rdInputLat = pt.lat.toFixed(4);
+        state.rdInputLon = pt.lon.toFixed(4);
+        state.mapSelectedPin = {
+          id: "cnt-" + countryName,
+          kind: "land",
+          archive: noteObj ? ("Land · " + noteObj.scope) : "Wereldland (241)",
+          access: jCnt + " scheepsjournaal(s) gekoppeld",
+          title: countryName + (noteObj ? (" — " + noteObj.label) : ""),
+          year: "241 Landen Atlas",
+          lat: pt.lat,
+          lon: pt.lon,
+          url: "",
+          desc: noteObj ? noteObj.note : ("Gekoppeld land uit de 241-landen wereldatlas. Voeg in sectie 14B direct een reis- of scheepsjournaal toe voor " + countryName + ".")
+        };
+        if (state.mapProvider === "vector") state.mapProvider = "osm";
+        scheduleSaveIdb();
+        showToast("Kaart gecentreerd op land: " + countryName);
+        render();
+      }
+
+      let ship3dRafId = null;
+      let ship3dLastTs = 0;
+      let ship3dLastSpokenTs = 0;
+      let ship3dTargetHeading = null;
+
+      function stopShip3dLoop() {
+        if (ship3dRafId) { cancelAnimationFrame(ship3dRafId); ship3dRafId = null; }
+      }
+
+      function normalize3dMesh(verts, faces) {
+        if (!verts.length) return { verts: [], faces: [] };
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        verts.forEach(function (v) {
+          if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+          if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+          if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+        });
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+        const scale = Math.max(0.0001, Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 2);
+        const normV = verts.map(function (v) { return [(v[0] - cx) / scale, (v[1] - cy) / scale, (v[2] - cz) / scale]; });
+        return { verts: normV, faces: faces.slice(0, 1400) };
+      }
+
+      function parseObj3dShip(text) {
+        const verts = [], faces = [];
+        String(text || "").split(/\r?\n/).forEach(function (ln) {
+          const t = ln.trim();
+          if (t.startsWith("v ")) {
+            const p = t.split(/\s+/);
+            if (p.length >= 4) verts.push([parseFloat(p[1]) || 0, parseFloat(p[2]) || 0, parseFloat(p[3]) || 0]);
+          } else if (t.startsWith("f ")) {
+            const p = t.split(/\s+/).slice(1).map(function (tok) { return parseInt(tok.split("/")[0], 10) - 1; }).filter(function (n) { return !isNaN(n) && n >= 0; });
+            for (let i = 1; i + 1 < p.length; i++) faces.push({ idx: [p[0], p[i], p[i + 1]], color: "#8B4513" });
+          }
+        });
+        return normalize3dMesh(verts, faces);
+      }
+
+      function parseStl3dShip(buf) {
+        const dv = new DataView(buf);
+        const verts = [], faces = [];
+        const txtHead = new TextDecoder("ascii").decode(new Uint8Array(buf, 0, Math.min(256, buf.byteLength)));
+        if (txtHead.trim().startsWith("solid") && buf.byteLength < 800000) {
+          const str = new TextDecoder("utf-8").decode(new Uint8Array(buf));
+          const re = /vertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g;
+          let m, cur = [];
+          while ((m = re.exec(str)) !== null && faces.length < 1400) {
+            verts.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+            cur.push(verts.length - 1);
+            if (cur.length === 3) { faces.push({ idx: cur.slice(), color: "#1E563D" }); cur = []; }
+          }
+          if (faces.length) return normalize3dMesh(verts, faces);
+        }
+        if (buf.byteLength >= 84) {
+          const triCount = Math.min(1400, dv.getUint32(80, true));
+          let off = 84;
+          for (let i = 0; i < triCount && off + 50 <= buf.byteLength; i++) {
+            off += 12; // normal
+            const base = verts.length;
+            for (let k = 0; k < 3; k++) {
+              verts.push([dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true)]);
+              off += 12;
+            }
+            faces.push({ idx: [base, base + 1, base + 2], color: "#0B4F6C" });
+            off += 2;
+          }
+        }
+        return normalize3dMesh(verts, faces);
+      }
+
+      function getBuiltInShip3dMesh(modelId) {
+        if (modelId === "custom" && state.mapShip3dCustomMesh && state.mapShip3dCustomMesh.verts.length) {
+          return state.mapShip3dCustomMesh;
+        }
+        // Coordinate convention: +Y = Bow (forward), +X = Starboard, +Z = Up
+        const verts = [
+          // Hull bottom & deck
+          [0, 1.05, 0.12],    // 0: bow tip
+          [0.34, 0.35, 0.10], // 1: stbd bow
+          [0.36, -0.55, 0.10],// 2: stbd stern
+          [0, -0.92, 0.14],   // 3: stern tip
+          [-0.36, -0.55, 0.10],// 4: port stern
+          [-0.34, 0.35, 0.10],// 5: port bow
+          [0, 0.72, -0.18],   // 6: keel front
+          [0, -0.68, -0.18],  // 7: keel back
+          // Main mast & sail
+          [0, 0.12, 0.10],    // 8: mast base
+          [0, 0.12, 1.15],    // 9: mast top
+          [0.14, -0.45, 0.25],// 10: sail clew
+          [0.10, -0.35, 0.92],// 11: sail peak
+          // Foresail (fok)
+          [0, 0.95, 0.20],    // 12: bowsprit/stay
+          [-0.08, 0.48, 0.28],// 13: jib clew
+          // Flag
+          [0, 0.12, 1.24],    // 14: flag top
+          [0, -0.18, 1.19]    // 15: flag tip
+        ];
+        const hullCol = modelId === "voc_retour" ? "#7C3F1D" : (modelId === "hengst" ? "#5C3A21" : (modelId === "sloep" ? "#1E563D" : "#8B4513"));
+        const deckCol = modelId === "sloep" ? "#D4A373" : "#C68B59";
+        const sailCol = modelId === "hoogaars" ? "#C24E0E" : (modelId === "voc_retour" ? "#FAF3E0" : (modelId === "hengst" ? "#A31C1C" : "#FFFFFF"));
+        const faces = [
+          // Deck
+          { idx: [0, 1, 5], color: deckCol },
+          { idx: [1, 2, 4], color: deckCol },
+          { idx: [1, 4, 5], color: deckCol },
+          { idx: [2, 3, 4], color: deckCol },
+          // Starboard hull
+          { idx: [0, 6, 1], color: hullCol },
+          { idx: [1, 6, 7], color: hullCol },
+          { idx: [1, 7, 2], color: hullCol },
+          { idx: [2, 7, 3], color: hullCol },
+          // Port hull
+          { idx: [0, 5, 6], color: hullCol },
+          { idx: [5, 4, 7], color: hullCol },
+          { idx: [5, 7, 6], color: hullCol },
+          { idx: [4, 3, 7], color: hullCol },
+          // Main sail
+          { idx: [8, 9, 10], color: sailCol },
+          { idx: [9, 11, 10], color: sailCol },
+          // Foresail
+          { idx: [12, 9, 13], color: "#FFF8EB" },
+          // Mast flag
+          { idx: [9, 14, 15], color: "#F26B1D" }
+        ];
+        if (modelId === "voc_retour") {
+          // Add extra square topsail & high stern castle
+          verts.push([-0.32, 0.22, 0.72], [0.32, 0.22, 0.72], [0.28, 0.22, 1.05], [-0.28, 0.22, 1.05]);
+          faces.push({ idx: [16, 17, 18], color: "#FFFDF8" }, { idx: [16, 18, 19], color: "#FFFDF8" });
+        }
+        return { verts: verts, faces: faces };
+      }
+
+      function renderShip3dOnCanvas(cv, modelId, yawDeg, wavePhase) {
+        if (!cv) return;
+        const ctx = cv.getContext("2d");
+        const w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Water wake ripple under ship
+        const yawRad = (yawDeg * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(yawRad);
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, 18); ctx.lineTo(-16, 42 + Math.sin(wavePhase) * 3);
+        ctx.moveTo(6, 18); ctx.lineTo(16, 42 + Math.cos(wavePhase) * 3);
+        ctx.stroke();
+        ctx.restore();
+
+        const mesh = getBuiltInShip3dMesh(modelId);
+        const pitch = 0.72 + Math.sin(wavePhase * 1.1) * 0.05; // ~41 deg isometric tilt
+        const roll = Math.sin(wavePhase * 1.6) * 0.07;
+        const cy = Math.cos(-yawRad), sy = Math.sin(-yawRad);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const cr = Math.cos(roll), sr = Math.sin(roll);
+
+        const proj = mesh.verts.map(function (v) {
+          // Roll around Y
+          const rx = v[0] * cr - v[2] * sr;
+          const ry = v[1];
+          const rz = v[0] * sr + v[2] * cr;
+          // Yaw around Z (heading)
+          const yx = rx * cy - ry * sy;
+          const yy = rx * sy + ry * cy;
+          const yz = rz;
+          // Pitch around X (tilt camera)
+          const px = yx;
+          const py = yy * cp - yz * sp;
+          const pz = yy * sp + yz * cp;
+          const persp = 3.2 / (3.2 - pz * 0.35);
+          return {
+            x: w / 2 + px * 28 * persp,
+            y: h / 2 - py * 28 * persp,
+            z: pz
+          };
+        });
+
+        const sorted = mesh.faces.map(function (f) {
+          const a = proj[f.idx[0]], b = proj[f.idx[1]], c = proj[f.idx[2]];
+          if (!a || !b || !c) return null;
+          return { a: a, b: b, c: c, z: (a.z + b.z + c.z) / 3, color: f.color || "#8B4513" };
+        }).filter(Boolean).sort(function (u, v) { return u.z - v.z; });
+
+        sorted.forEach(function (t) {
+          ctx.beginPath();
+          ctx.moveTo(t.a.x, t.a.y);
+          ctx.lineTo(t.b.x, t.b.y);
+          ctx.lineTo(t.c.x, t.c.y);
+          ctx.closePath();
+          ctx.fillStyle = t.color;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(28,35,42,0.55)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        });
+      }
+
+      function getShipGeodeticSummary() {
+        const la = Number(state.mapShip3dLat) || 51.5335;
+        const lo = Number(state.mapShip3dLon) || 4.1985;
+        const rd = wgs84ToRd(la, lo);
+        const hdg = ((Math.round(state.mapShip3dHeading) % 360) + 360) % 360;
+        const dirs = ["Noord", "Noordoost", "Oost", "Zuidoost", "Zuid", "Zuidwest", "West", "Noordwest"];
+        const wind = dirs[Math.round(hdg / 45) % 8];
+        // Find nearest archive map
+        let nearest = null, minKm = Infinity;
+        getAllArchiveMaps().forEach(function (m) {
+          const d = haversineGeo(la, lo, Number(m.lat), Number(m.lon)).km;
+          if (d < minKm) { minKm = d; nearest = m; }
+        });
+        const dmsTxt = fmtDmsShort(la, true) + " " + fmtDmsShort(lo, false);
+        const nearTxt = nearest ? (nearest.title.slice(0, 42) + " (" + minKm.toFixed(1) + " km)") : "Oosterschelde";
+        const speechTxt = "Positie " + la.toFixed(3) + " graden noord, " + lo.toFixed(3) + " graden oost. " +
+          "Rijksdriehoek X " + rd.x + ", Y " + rd.y + ". Koers " + hdg + " graden " + wind + ", snelheid " + (state.mapShip3dSpeedKn || 0) + " knopen. " +
+          "Dichtstbijzijnde kaart: " + (nearest ? nearest.title : "Zeeland") + " op " + minKm.toFixed(1) + " kilometer.";
+        return { la: la, lo: lo, rd: rd, hdg: hdg, wind: wind, dmsTxt: dmsTxt, nearTxt: nearTxt, speechTxt: speechTxt };
+      }
+
+      function speakShipGeodesy(force) {
+        if (typeof window.speechSynthesis === "undefined") return;
+        const now = Date.now();
+        if (!force && now - ship3dLastSpokenTs < 7500) return;
+        ship3dLastSpokenTs = now;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(getShipGeodeticSummary().speechTxt);
+          u.lang = "nl-NL";
+          u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
       }
 
       function fmtDmsShort(deg, isLat) {
@@ -8928,11 +9374,12 @@
          ======================================================================= */
       const MAP_PROVIDERS = [
         { id: "osm", name: "OpenStreetMap Standard (Standaard)", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png" },
-        { id: "pdok_brt", name: "PDOK BRT Achtergrondkaart (NL)", url: "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png" },
-        { id: "hist_1815", name: "Oude Kaart 1815 (Kadaster / TopoTijdreis)", url: "https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_1815/MapServer/tile/{z}/{y}/{x}" },
-        { id: "hist_1850", name: "Oude Kaart 1850 — TMK (Kadaster / TopoTijdreis)", url: "https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_1850/MapServer/tile/{z}/{y}/{x}" },
-        { id: "hist_1875", name: "Oude Kaart 1875 — Bonneblad (Kadaster)", url: "https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_1875/MapServer/tile/{z}/{y}/{x}" },
-        { id: "hist_1900", name: "Oude Kaart 1900 — Bonneblad (Kadaster)", url: "https://tiles.arcgis.com/tiles/nSZVuSZjHpEZZbRo/arcgis/rest/services/Historische_tijdreis_1900/MapServer/tile/{z}/{y}/{x}" },
+        { id: "pdok_brt", name: "PDOK BRT Achtergrondkaart (NL · EPSG:3857)", url: "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png" },
+        { id: "hist_1815", name: "Historische Kaart-Overlay 1815 (Sepia Topografie · EPSG:3857)", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", cssFilter: "sepia(0.88) contrast(1.12) brightness(0.94)" },
+        { id: "hist_1850", name: "Historische Kaart-Overlay 1850 — TMK Stijl (PDOK BRT · EPSG:3857)", url: "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png", cssFilter: "sepia(0.92) contrast(1.18) brightness(0.92)" },
+        { id: "hist_1875", name: "Historische Kaart-Overlay 1875 — Bonneblad Stijl (Reliëf · EPSG:3857)", url: "https://a.tile.opentopomap.org/{z}/{x}/{y}.png", cssFilter: "sepia(0.78) contrast(1.10) saturate(0.85)" },
+        { id: "hist_1900", name: "Historische Kaart-Overlay 1900 — Kadaster Stijl (PDOK Pastel · EPSG:3857)", url: "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/{z}/{x}/{y}.png", cssFilter: "sepia(0.68) contrast(1.14)" },
+        { id: "openseamap", name: "OpenSeaMap — Nautische Betonning & Vaarwegen (EPSG:3857)", url: "https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png" },
         { id: "pdok_bgt", name: "PDOK BGT Achtergrondkaart (Detail NL)", url: "https://service.pdok.nl/lv/bgt/wmts/v1_0/standaardvisualisatie/EPSG:3857/{z}/{x}/{y}.png" },
         { id: "pdok_lucht", name: "PDOK Actuele Luchtfoto (NL)", url: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg" },
         { id: "carto", name: "CartoDB Positron (Licht)", url: "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png" },
@@ -9263,6 +9710,100 @@
             s.appendChild(svgEl("line", { x1: 0, y1: gy, x2: 900, y2: gy, stroke: "#0B4F6C", "stroke-width": (0.55 / Math.sqrt(state.mapZoom)).toFixed(2), "stroke-dasharray": "4 3", opacity: "0.55" }));
           }
         }
+        if (state.mapShowVocRoute) {
+          const zScale = Math.sqrt(Math.max(1, state.mapZoom || 1));
+          const activeVoy = getActiveVocVoyage();
+          if (activeVoy && Array.isArray(activeVoy.waypoints) && activeVoy.waypoints.length >= 2) {
+            const wpPts = activeVoy.waypoints.map(function (w) {
+              const wx = ((Number(w.lon) + 180) / 360) * 900;
+              const wy = ((90 - Number(w.lat)) / 180) * 450;
+              return wx.toFixed(1) + "," + wy.toFixed(1);
+            }).join(" ");
+            s.appendChild(svgEl("polyline", {
+              points: wpPts, fill: "none", stroke: "#7C3F1D",
+              "stroke-width": (1.4 / zScale).toFixed(2), "stroke-dasharray": "4 3", opacity: "0.75"
+            }));
+            activeVoy.waypoints.forEach(function (w, wi) {
+              const wx = ((Number(w.lon) + 180) / 360) * 900;
+              const wy = ((90 - Number(w.lat)) / 180) * 450;
+              s.appendChild(svgEl("circle", {
+                cx: wx.toFixed(1), cy: wy.toFixed(1), r: (3.6 / zScale).toFixed(2),
+                fill: "#FFFFFF", stroke: "#A31C1C", "stroke-width": (1.4 / zScale).toFixed(2),
+                style: "cursor:pointer;",
+                onClick: function (ev) {
+                  ev.stopPropagation();
+                  state.mapSelectedPin = {
+                    id: "voc-wp-" + wi, kind: "voc", archive: "3D VOC-Reis (Module 20C)",
+                    access: activeVoy.period || "VOC", title: "Haven #" + (wi + 1) + ": " + w.label,
+                    year: activeVoy.name, lat: Number(w.lat), lon: Number(w.lon), url: "",
+                    desc: "Etappe van " + activeVoy.name + " (" + activeVoy.country + "). Bron: " + (activeVoy.archiveQuery || "NA 1.04.02 VOC")
+                  };
+                  render();
+                }
+              }, [svgEl("title", { text: "VOC Haven #" + (wi + 1) + ": " + w.label + " (" + Number(w.lat).toFixed(2) + ", " + Number(w.lon).toFixed(2) + ")" })]));
+            });
+          }
+          const cLog = Array.isArray(state.vocCoordLog) ? state.vocCoordLog : [];
+          if (cLog.length >= 2) {
+            const logPts = cLog.map(function (c) {
+              const cx = ((Number(c.lon) + 180) / 360) * 900;
+              const cy = ((90 - Number(c.lat)) / 180) * 450;
+              return cx.toFixed(1) + "," + cy.toFixed(1);
+            }).join(" ");
+            s.appendChild(svgEl("polyline", {
+              points: logPts, fill: "none", stroke: "#A31C1C",
+              "stroke-width": (2.6 / zScale).toFixed(2), "stroke-linecap": "round", "stroke-linejoin": "round"
+            }));
+          }
+          cLog.forEach(function (c, ci) {
+            const cx = ((Number(c.lon) + 180) / 360) * 900;
+            const cy = ((90 - Number(c.lat)) / 180) * 450;
+            s.appendChild(svgEl("circle", {
+              cx: cx.toFixed(1), cy: cy.toFixed(1), r: (2.8 / zScale).toFixed(2),
+              fill: "#A31C1C", stroke: "#FFFFFF", "stroke-width": (0.8 / zScale).toFixed(2),
+              style: "cursor:pointer;",
+              onClick: function (ev) {
+                ev.stopPropagation();
+                state.mapSelectedPin = {
+                  id: c.id || ("voc-c-" + ci), kind: "voc", archive: "Opgeslagen 3D VOC-Coördinaat #" + (ci + 1),
+                  access: c.ship + " · " + c.country, title: c.stage,
+                  year: c.ts, lat: Number(c.lat), lon: Number(c.lon), url: "",
+                  desc: "Koers: " + c.heading + "° · Afstand: " + c.distKm + " km (" + c.distNm + " NM) · Bron: " + c.source
+                };
+                render();
+              }
+            }, [svgEl("title", { text: "#" + (ci + 1) + " " + c.ship + " · " + c.stage + " (" + c.lat + ", " + c.lon + ")" })]));
+          });
+          if (typeof state.vocVoyCurLat === "number" && typeof state.vocVoyCurLon === "number") {
+            const curX = ((state.vocVoyCurLon + 180) / 360) * 900;
+            const curY = ((90 - state.vocVoyCurLat) / 180) * 450;
+            const hdg = Number(state.vocVoyHeading || 0);
+            const gCur = svgEl("g", {
+              transform: "translate(" + curX.toFixed(1) + "," + curY.toFixed(1) + ") rotate(" + hdg.toFixed(1) + ")",
+              style: "cursor:pointer;",
+              onClick: function (ev) {
+                ev.stopPropagation();
+                const selS = state.ships.find(function (x) { return x.id === state.shipSelId; }) || state.ships[0];
+                state.mapSelectedPin = {
+                  id: "voc-live-ship", kind: "voc", archive: state.vocVoyRunning ? "LIVE VAREND 3D VOC-SCHIP" : "3D VOC-SCHIP POSITIE",
+                  access: (selS ? selS.name : "VOC-schip") + " -> " + (state.vocVoyCountry || "-"),
+                  title: (activeVoy ? activeVoy.name : "VOC-Reis") + " (" + Math.round((state.vocVoyProgress || 0) * 100) + "%)",
+                  year: Math.round(state.vocVoyDistKm || 0) + " km", lat: state.vocVoyCurLat, lon: state.vocVoyCurLon, url: "",
+                  desc: "Koers: " + Math.round(hdg) + "° · " + cLog.length + " opgeslagen coördinaten."
+                };
+                render();
+              }
+            }, [
+              svgEl("circle", { cx: 0, cy: 0, r: (6.5 / zScale).toFixed(2), fill: "rgba(163,28,28,0.28)", stroke: "#A31C1C", "stroke-width": (1.2 / zScale).toFixed(2) }),
+              svgEl("polygon", {
+                points: "0," + (-6.5 / zScale).toFixed(2) + " " + (4.2 / zScale).toFixed(2) + "," + (4.5 / zScale).toFixed(2) + " 0," + (2.0 / zScale).toFixed(2) + " " + (-4.2 / zScale).toFixed(2) + "," + (4.5 / zScale).toFixed(2),
+                fill: "#A31C1C", stroke: "#FFFFFF", "stroke-width": (1.0 / zScale).toFixed(2)
+              }),
+              svgEl("title", { text: "Live 3D VOC-schip (" + state.vocVoyCurLat.toFixed(2) + ", " + state.vocVoyCurLon.toFixed(2) + ") · Koers " + Math.round(hdg) + "°" })
+            ]);
+            s.appendChild(gCur);
+          }
+        }
         if (state.geoPoints.length) {
           const ptsStr = state.geoPoints.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
           if (state.geoMode === "planimeter" && state.geoPoints.length >= 3) {
@@ -9393,17 +9934,27 @@
             const tx = ((cx + dx) % n + n) % n;
             const ty = Math.max(0, Math.min(n - 1, cy + dy));
             const url = prov.url.replace("{z}", z).replace("{x}", tx).replace("{y}", ty);
+            const baseFilt = prov.cssFilter ? ("filter:" + prov.cssFilter + ";") : "";
             layer.appendChild(el("img", {
               src: url, alt: prov.name, draggable: "false",
-              style: "position:absolute;left:" + ((dx + rx) * 256) + "px;top:" + ((dy + ry) * 256) + "px;width:256px;height:256px;display:block;pointer-events:none;background:#E2E8F0;",
-              onError: function (ev) { ev.target.style.opacity = "0.2"; }
+              style: "position:absolute;left:" + ((dx + rx) * 256) + "px;top:" + ((dy + ry) * 256) + "px;width:256px;height:256px;display:block;pointer-events:none;background:#E2E8F0;" + baseFilt,
+              onError: function (ev) { ev.target.style.opacity = "0.25"; }
             }));
             if (ovProv && ovOp > 0) {
               const ovUrl = ovProv.url.replace("{z}", z).replace("{x}", tx).replace("{y}", ty);
+              const ovFilt = ovProv.cssFilter ? ("filter:" + ovProv.cssFilter + ";") : "";
               layer.appendChild(el("img", {
                 src: ovUrl, alt: ovProv.name, draggable: "false",
-                style: "position:absolute;left:" + ((dx + rx) * 256) + "px;top:" + ((dy + ry) * 256) + "px;width:256px;height:256px;display:block;pointer-events:none;opacity:" + ovOp + ";",
-                onError: function (ev) { ev.target.style.display = "none"; }
+                style: "position:absolute;left:" + ((dx + rx) * 256) + "px;top:" + ((dy + ry) * 256) + "px;width:256px;height:256px;display:block;pointer-events:none;opacity:" + ovOp + ";" + ovFilt,
+                onError: function (ev) {
+                  // Automatic fallback to Esri World Topo with sepia if PDOK tile is outside NL bounds
+                  if (!ev.target.dataset.fb) {
+                    ev.target.dataset.fb = "1";
+                    ev.target.src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/" + z + "/" + ty + "/" + tx;
+                  } else {
+                    ev.target.style.display = "none";
+                  }
+                }
               }));
             }
           }
@@ -9447,6 +9998,42 @@
             gSvg.appendChild(svgEl("polyline", { points: ptsPx, fill: "none", stroke: "#F26B1D", "stroke-width": "3", "stroke-dasharray": "8 5" }));
           }
           layer.appendChild(gSvg);
+        }
+        if (extraOpts && extraOpts.vocRoute) {
+          const vr = extraOpts.vocRoute;
+          function toTilePx(latVal, lonVal) {
+            const pLatRad = (Math.max(-85, Math.min(85, Number(latVal))) * Math.PI) / 180;
+            const pFx = ((Number(lonVal) + 180) / 360) * n;
+            const pFy = ((1 - Math.log(Math.tan(pLatRad) + 1 / Math.cos(pLatRad)) / Math.PI) / 2) * n;
+            return { x: (pFx - (cx - rx)) * 256, y: (pFy - (cy - ry)) * 256 };
+          }
+          const vSvg = svgEl("svg", {
+            viewBox: "0 0 " + lw + " " + lh,
+            style: "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;"
+          });
+          if (Array.isArray(vr.waypoints) && vr.waypoints.length >= 2) {
+            const wpStr = vr.waypoints.map(function (w) { const p = toTilePx(w.lat, w.lon); return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+            vSvg.appendChild(svgEl("polyline", { points: wpStr, fill: "none", stroke: "#7C3F1D", "stroke-width": "2.4", "stroke-dasharray": "7 5", opacity: "0.8" }));
+          }
+          if (Array.isArray(vr.coords) && vr.coords.length >= 2) {
+            const logStr = vr.coords.map(function (c) { const p = toTilePx(c.lat, c.lon); return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+            vSvg.appendChild(svgEl("polyline", { points: logStr, fill: "none", stroke: "#A31C1C", "stroke-width": "4", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+          }
+          if (Array.isArray(vr.coords)) {
+            vr.coords.forEach(function (c) {
+              const p = toTilePx(c.lat, c.lon);
+              vSvg.appendChild(svgEl("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: "4", fill: "#A31C1C", stroke: "#FFFFFF", "stroke-width": "1.5" }));
+            });
+          }
+          if (typeof vr.curLat === "number" && typeof vr.curLon === "number") {
+            const cp = toTilePx(vr.curLat, vr.curLon);
+            const gShip = svgEl("g", { transform: "translate(" + cp.x.toFixed(1) + "," + cp.y.toFixed(1) + ") rotate(" + Number(vr.heading || 0).toFixed(1) + ")" }, [
+              svgEl("circle", { cx: 0, cy: 0, r: "11", fill: "rgba(163,28,28,0.26)", stroke: "#A31C1C", "stroke-width": "2" }),
+              svgEl("polygon", { points: "0,-11 7,8 0,4 -7,8", fill: "#A31C1C", stroke: "#FFFFFF", "stroke-width": "1.8" })
+            ]);
+            vSvg.appendChild(gShip);
+          }
+          layer.appendChild(vSvg);
         }
         container.appendChild(layer);
         if (extraOpts && extraOpts.customUrl) {
@@ -9585,6 +10172,123 @@
         container.appendChild(el("div", {
           style: "position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #FFFFFF;background:rgba(163,28,28,0.65);pointer-events:none;z-index:15;"
         }));
+        // 3D Ship Sailing Overlay + Map Rotation + Mouse Steering + Geodetic HUD
+        stopShip3dLoop();
+        if (extraOpts && extraOpts.ship3d && extraOpts.ship3d.enabled) {
+          const rotWrap = function () {
+            const rotDeg = state.mapShip3dRotateMap ? (-state.mapShip3dHeading) : 0;
+            layer.style.transformOrigin = (rx * 256 + offX) + "px " + (ry * 256 + offY) + "px";
+            layer.style.transform = "translate(" + baseTx + "px," + baseTy + "px) rotate(" + rotDeg.toFixed(1) + "deg)";
+          };
+          rotWrap();
+
+          const shipCv = el("canvas", {
+            width: "112", height: "112",
+            style: "position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;pointer-events:none;z-index:17;"
+          });
+          container.appendChild(shipCv);
+
+          const shipHud = el("div", {
+            className: "mono",
+            style: "position:absolute;right:8px;bottom:34px;max-width:340px;background:rgba(11,79,108,0.94);color:#FFFFFF;padding:6px 10px;border-radius:6px;font-size:0.72rem;line-height:1.38;pointer-events:none;z-index:18;border:1.5px solid #FFD400;"
+          });
+          container.appendChild(shipHud);
+
+          const updateHudText = function () {
+            const g = getShipGeodeticSummary();
+            shipHud.textContent =
+              "3D SCHIP (" + (state.mapShip3dModelId === "custom" ? (state.mapShip3dCustomName || "Eigen 3D") : state.mapShip3dModelId.toUpperCase()) + ")\n" +
+              "WGS84: " + g.la.toFixed(4) + "°N, " + g.lo.toFixed(4) + "°E (" + g.dmsTxt + ")\n" +
+              "RD: X " + g.rd.x + " · Y " + g.rd.y + " | Koers: " + g.hdg + "° (" + g.wind + ")\n" +
+              "Snelheid: " + state.mapShip3dSpeedKn + " kn · Gevaren: " + (state.mapShip3dDistNm || 0).toFixed(2) + " NM\n" +
+              "Nabij: " + g.nearTxt;
+          };
+          updateHudText();
+
+          // Mouse Steering: move mouse over map to steer the 3D ship!
+          container.addEventListener("mouseleave", function () { ship3dTargetHeading = null; });
+          container.addEventListener("mousemove", function (ev) {
+            if (!state.mapShip3dEnabled || !state.mapShip3dMouseSteer) return;
+            const rect = container.getBoundingClientRect();
+            const mx = ev.clientX - (rect.left + rect.width / 2);
+            const my = ev.clientY - (rect.top + rect.height / 2);
+            if (Math.hypot(mx, my) < 16) return;
+            // Screen bearing (0=up, 90=right)
+            let screenBrg = (Math.atan2(mx, -my) * 180) / Math.PI;
+            if (state.mapShip3dRotateMap) {
+              // Relative steering when map rotates with ship
+              ship3dTargetHeading = (state.mapShip3dHeading + screenBrg * 0.25 + 360) % 360;
+            } else {
+              ship3dTargetHeading = (screenBrg + 360) % 360;
+            }
+          });
+
+          let wavePhase = 0;
+          ship3dLastTs = performance.now();
+          let lastIdbSaveTs = performance.now();
+          function tickShip3d(ts) {
+            if (!state.mapShip3dEnabled || state.activeMod !== "m9" || !document.body.contains(shipCv)) {
+              stopShip3dLoop();
+              return;
+            }
+            const dt = Math.min(0.1, Math.max(0.008, (ts - ship3dLastTs) / 1000));
+            ship3dLastTs = ts;
+            wavePhase += dt * 3.2;
+
+            // Smooth turn toward mouse target heading
+            if (ship3dTargetHeading !== null && state.mapShip3dMouseSteer) {
+              const diff = ((ship3dTargetHeading - state.mapShip3dHeading + 540) % 360) - 180;
+              state.mapShip3dHeading = (state.mapShip3dHeading + diff * Math.min(1, dt * 3.8) + 360) % 360;
+            }
+
+            if (!state.mapShip3dPaused && (state.mapShip3dSpeedKn || 0) > 0) {
+              // Visual sailing speed scaled cleanly by zoom level
+              const nmPerSec = (state.mapShip3dSpeedKn / 3600) * 95;
+              const dNm = nmPerSec * dt;
+              state.mapShip3dDistNm = (state.mapShip3dDistNm || 0) + dNm;
+              const hRad = (state.mapShip3dHeading * Math.PI) / 180;
+              const dLat = (dNm / 60) * Math.cos(hRad);
+              const dLon = (dNm / (60 * Math.max(0.2, Math.cos((state.mapShip3dLat * Math.PI) / 180)))) * Math.sin(hRad);
+              state.mapShip3dLat = Math.max(-80, Math.min(80, state.mapShip3dLat + dLat));
+              state.mapShip3dLon = ((((state.mapShip3dLon + dLon) + 180) % 360) + 360) % 360 - 180;
+              state.mapCenterLat = Number(state.mapShip3dLat.toFixed(5));
+              state.mapCenterLon = Number(state.mapShip3dLon.toFixed(5));
+              state.rdInputLat = state.mapShip3dLat.toFixed(4);
+              state.rdInputLon = state.mapShip3dLon.toFixed(4);
+
+              // Smoothly translate & rotate tile layer between redraws
+              const sLatRad = (state.mapShip3dLat * Math.PI) / 180;
+              const sFx = ((state.mapShip3dLon + 180) / 360) * n;
+              const sFy = ((1 - Math.log(Math.tan(sLatRad) + 1 / Math.cos(sLatRad)) / Math.PI) / 2) * n;
+              const curOffX = (sFx - cx) * 256, curOffY = (sFy - cy) * 256;
+              const curTx = Math.round(-(rx * 256 + curOffX));
+              const curTy = Math.round(-(ry * 256 + curOffY));
+              const rotDeg = state.mapShip3dRotateMap ? (-state.mapShip3dHeading) : 0;
+              layer.style.transformOrigin = (rx * 256 + curOffX) + "px " + (ry * 256 + curOffY) + "px";
+              layer.style.transform = "translate(" + curTx + "px," + curTy + "px) rotate(" + rotDeg.toFixed(1) + "deg)";
+
+              if (ts - lastIdbSaveTs > 12000) {
+                lastIdbSaveTs = ts;
+                scheduleSaveIdb();
+              }
+              // Re-center tile grid seamlessly if ship sailed > 1.2 tiles away
+              if (Math.abs(sFx - fx) > 1.2 || Math.abs(sFy - fy) > 1.2) {
+                stopShip3dLoop();
+                updateVp1Only();
+                return;
+              }
+            } else {
+              rotWrap();
+            }
+
+            const shipDrawYaw = state.mapShip3dRotateMap ? 0 : state.mapShip3dHeading;
+            renderShip3dOnCanvas(shipCv, state.mapShip3dModelId, shipDrawYaw, wavePhase);
+            updateHudText();
+            if (state.mapShip3dSpeak) speakShipGeodesy(false);
+            ship3dRafId = requestAnimationFrame(tickShip3d);
+          }
+          ship3dRafId = requestAnimationFrame(tickShip3d);
+        }
         container.appendChild(el("div", {
           className: "mono",
           style: "position:absolute;left:8px;bottom:8px;background:rgba(7,40,71,0.92);color:#FFFFFF;padding:4px 10px;border-radius:4px;font-size:0.74rem;pointer-events:none;z-index:16;",
@@ -9707,34 +10411,80 @@
         }
 
         if (ov === "notes") {
+          ensureNoteFolders();
+          const allNotes = Array.isArray(state.globalNotes) ? state.globalNotes : [];
+          const fltFolder = state.noteFilterFolder || "ALL";
+          const visNotes = fltFolder === "ALL" ? allNotes : allNotes.filter(function (n) { return (n.folder || "Algemeen") === fltFolder; });
+          const saveTargetFolder = state.activeNoteFolder || "Podcast Transcripties";
           const wrap = el("div", { className: "vp1-scroll" }, [
             el("div", { className: "vp1-banner" }, [
               el("div", { className: "row-between" }, [
-                el("span", { className: "pill pill-accent", text: "GLOBAAL NOTITIEBOARD (" + state.globalNotes.length + ")" }),
-                el("button", { className: "btn btn-accent", style: "min-height:38px;padding:4px 10px;", type: "button", text: "✕ Sluit Notes", onClick: function () { state.vp1Overlay = null; state.vp1NotesOpen = false; render(); } })
+                el("span", { className: "pill pill-accent", text: "GLOBAAL NOTITIEBOARD (" + visNotes.length + " / " + allNotes.length + ")" }),
+                el("button", { className: "btn btn-accent", style: "min-height:38px;padding:4px 10px;", type: "button", text: "Sluit Notes", onClick: function () { state.vp1Overlay = null; state.vp1NotesOpen = false; render(); } })
               ]),
-              el("strong", { text: "Gekoppeld aan alle 24 Pro Modules & Solid POD" })
+              el("strong", { text: "Onderzoeks-Notitiemappen · Gekoppeld aan alle Modules & Solid POD" })
             ]),
             el("div", { className: "card", style: "margin:0;" }, [
-              el("input", { type: "text", "data-focus-id": "vp1-nt-t", value: state.noteTitle, placeholder: "Titel van notitie...", onInput: function (e) { state.noteTitle = e.target.value; } }),
+              el("div", { className: "folder-bar" }, [
+                el("button", { className: "folder-chip" + (fltFolder === "ALL" ? " is-active" : ""), type: "button", text: "Alle mappen (" + allNotes.length + ")", onClick: function () { state.noteFilterFolder = "ALL"; render(); } })
+              ].concat((state.noteFolders || []).map(function (f) {
+                const cnt = allNotes.filter(function (n) { return (n.folder || "Algemeen") === f; }).length;
+                return el("button", { className: "folder-chip" + (fltFolder === f ? " is-active" : ""), type: "button", text: f + " (" + cnt + ")", onClick: function () { state.noteFilterFolder = f; state.activeNoteFolder = f; render(); } });
+              }))),
+              el("div", { className: "row" }, [
+                el("input", { type: "text", style: "flex:1;min-width:160px;", "data-focus-id": "vp1-nt-nf", value: state.newNoteFolderName || "", placeholder: "Nieuwe onderzoeksmap...", onInput: function (e) { state.newNoteFolderName = e.target.value; } }),
+                el("button", { className: "btn", type: "button", text: "+ Map Aanmaken", onClick: function () {
+                  const nm = clean(state.newNoteFolderName);
+                  if (!nm) { showToast("Vul een mapnaam in."); return; }
+                  if (state.noteFolders.indexOf(nm) === -1) state.noteFolders.push(nm);
+                  state.activeNoteFolder = nm;
+                  state.noteFilterFolder = nm;
+                  state.newNoteFolderName = "";
+                  saveIdb();
+                  showToast("Map aangemaakt: " + nm);
+                  render();
+                } })
+              ]),
+              el("div", { className: "row" }, [
+                el("input", { type: "text", style: "flex:2;min-width:160px;", "data-focus-id": "vp1-nt-t", value: state.noteTitle, placeholder: "Titel van notitie...", onInput: function (e) { state.noteTitle = e.target.value; } }),
+                el("select", { style: "flex:1;min-width:140px;", value: saveTargetFolder, onChange: function (e) { state.activeNoteFolder = e.target.value; } }, (state.noteFolders || []).map(function (f) {
+                  return el("option", { value: f, text: "Map: " + f });
+                }))
+              ]),
               el("textarea", { rows: "3", "data-focus-id": "vp1-nt-b", value: state.noteBody, placeholder: "Schrijf uw onderzoeksnotitie...", onInput: function (e) { state.noteBody = e.target.value; } }),
               el("div", { className: "row" }, [
-                el("button", { className: "btn btn-primary", type: "button", text: "+ Bewaar Notitie (Solid POD)", onClick: function () { if (!state.noteBody.trim()) return; addGlobalNote(state.noteTitle || "Notitie", state.noteBody); state.noteTitle = ""; state.noteBody = ""; render(); } }),
-                el("button", { className: "btn", type: "button", text: "Export .md", onClick: function () { downloadBlob(state.globalNotes.map(function (n) { return "## " + n.title + " (" + n.date + " | " + n.tool + ")\n" + n.body; }).join("\n\n"), "text/markdown", "notitieboard.md"); } }),
-                el("button", { className: "btn btn-accent", type: "button", text: "🗑 Wis alle notities", onClick: function () { state.globalNotes = []; saveIdb(); showToast("Alle notities gewist."); render(); } })
+                el("button", { className: "btn btn-primary", type: "button", text: "+ Bewaar in '" + saveTargetFolder + "'", onClick: function () { if (!state.noteBody.trim()) return; addGlobalNote(state.noteTitle || "Notitie", state.noteBody, null, saveTargetFolder); state.noteTitle = ""; state.noteBody = ""; render(); } }),
+                el("button", { className: "btn", type: "button", text: "Export Selectie (.md)", onClick: function () {
+                  const hdr = "# Notitieboard (" + (fltFolder === "ALL" ? "Alle mappen" : fltFolder) + ")\n\n";
+                  downloadBlob(hdr + visNotes.map(function (n) { return "## " + n.title + " (" + n.date + " | " + (n.folder || "Algemeen") + " | " + n.tool + ")\n" + n.body; }).join("\n\n"), "text/markdown", safeFile("notities_" + fltFolder) + ".md");
+                } }),
+                el("button", { className: "btn btn-accent", type: "button", text: fltFolder === "ALL" ? "Wis alle notities" : ("Wis map '" + fltFolder + "'"), onClick: function () {
+                  if (fltFolder === "ALL") state.globalNotes = [];
+                  else state.globalNotes = allNotes.filter(function (n) { return (n.folder || "Algemeen") !== fltFolder; });
+                  saveIdb(); showToast("Notities gewist."); render();
+                } })
               ])
             ]),
-            state.globalNotes.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px;" }, state.globalNotes.map(function (n, idx) {
+            visNotes.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px;" }, visNotes.map(function (n) {
               return el("div", { className: "subcard" }, [
-                el("div", { className: "row-between" }, [el("strong", { text: n.title }), el("span", { className: "pill", text: n.date })]),
+                el("div", { className: "row-between" }, [
+                  el("strong", { text: n.title }),
+                  el("div", { className: "row" }, [
+                    el("span", { className: "pill pill-ok", text: n.folder || "Algemeen" }),
+                    el("span", { className: "pill", text: n.date })
+                  ])
+                ]),
                 el("div", { className: "mono muted", text: n.tool }),
                 el("p", { style: "margin:0;white-space:pre-wrap;", text: n.body }),
                 el("div", { className: "row" }, [
-                  el("button", { className: "btn", type: "button", text: "🔊 Lees", onClick: function () { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(n.title + ". " + n.body); u.lang = "nl-NL"; speechSynthesis.speak(u); } } }),
-                  el("button", { className: "btn", type: "button", text: "✕ Wis", onClick: function () { state.globalNotes.splice(idx, 1); saveIdb(); render(); } })
+                  el("select", { style: "width:auto;min-width:140px;min-height:34px;", value: n.folder || "Algemeen", onChange: function (e) { n.folder = e.target.value; saveIdb(); render(); } }, (state.noteFolders || []).map(function (f) {
+                    return el("option", { value: f, text: "Verplaats: " + f });
+                  })),
+                  el("button", { className: "btn", type: "button", text: "Lees", onClick: function () { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(n.title + ". " + n.body); u.lang = "nl-NL"; speechSynthesis.speak(u); } } }),
+                  el("button", { className: "btn", type: "button", text: "Wis", onClick: function () { state.globalNotes = allNotes.filter(function (x) { return x.id !== n.id; }); saveIdb(); render(); } })
                 ])
               ]);
-            })) : el("div", { className: "subcard muted", text: "Geen notities aanwezig." })
+            })) : el("div", { className: "subcard muted", text: "Geen notities aanwezig in deze map." })
           ]);
           stage.appendChild(wrap); return;
         }
@@ -10799,10 +11549,72 @@
             { id: "sch-reim", prefix: "[ZEEGRID]", name: "Verdronken Land v. Reimerswaal", lat: 51.4980, lon: 4.1800, color: "#0E7490", active: false, onClick: function () { state.mapCenterLat = 51.4980; state.mapCenterLon = 4.1800; state.mapTileZoom = 12; render(); } }
           ] : [];
 
+          const country241Markers = state.mapShowCountries241 ? COUNTRIES_241.map(function (c) {
+            const pt = getCountryCentroid(c);
+            const hasNote = !!WL_COUNTRY_NOTES[c.name];
+            const jCnt = ((state.countryJournals && state.countryJournals[c.name]) || []).length;
+            return {
+              id: "cnt-" + c.name,
+              prefix: hasNote ? "[VOC/EUR]" : "[LAND]",
+              name: c.name + (jCnt ? " (" + jCnt + ")" : ""),
+              sub: hasNote ? WL_COUNTRY_NOTES[c.name].label : "Wereldland",
+              lat: pt.lat,
+              lon: pt.lon,
+              color: hasNote ? "#C24E0E" : "#3F3F46",
+              active: state.m9SelCountry === c.name,
+              onClick: function () { focusCountryOnMap(c.name); }
+            };
+          }) : [];
+
+          const activeVocVoy = getActiveVocVoyage();
+          const vocRouteMarkers = state.mapShowVocRoute ? (function () {
+            const out = [];
+            if (activeVocVoy && Array.isArray(activeVocVoy.waypoints)) {
+              activeVocVoy.waypoints.forEach(function (w, wi) {
+                out.push({
+                  id: "voc-m-wp-" + wi, prefix: "[VOC]", name: w.label,
+                  sub: activeVocVoy.name, lat: Number(w.lat), lon: Number(w.lon), color: "#A31C1C",
+                  active: state.mapSelectedPin && state.mapSelectedPin.id === ("voc-m-wp-" + wi),
+                  onClick: function () {
+                    state.mapSelectedPin = {
+                      id: "voc-m-wp-" + wi, kind: "voc", archive: "3D VOC-Reis (Module 20C)",
+                      access: activeVocVoy.period || "VOC", title: "Haven #" + (wi + 1) + ": " + w.label,
+                      year: activeVocVoy.name, lat: Number(w.lat), lon: Number(w.lon), url: "",
+                      desc: "Etappe van " + activeVocVoy.name + " (" + activeVocVoy.country + ")."
+                    };
+                    render();
+                  }
+                });
+              });
+            }
+            if (typeof state.vocVoyCurLat === "number" && typeof state.vocVoyCurLon === "number") {
+              const selS = state.ships.find(function (x) { return x.id === state.shipSelId; }) || state.ships[0];
+              out.push({
+                id: "voc-m-live", prefix: state.vocVoyRunning ? "[LIVE VOC]" : "[VOC SCHIP]",
+                name: (selS ? selS.name : "VOC-schip") + " (" + Math.round((state.vocVoyProgress || 0) * 100) + "%)",
+                sub: "Koers " + Math.round(state.vocVoyHeading || 0) + "° · " + (state.vocCoordLog || []).length + " punten",
+                lat: state.vocVoyCurLat, lon: state.vocVoyCurLon, color: "#A31C1C", active: true,
+                onClick: function () {
+                  state.mapSelectedPin = {
+                    id: "voc-m-live", kind: "voc", archive: "Live 3D VOC-Schip (Module 20C)",
+                    access: (selS ? selS.name : "VOC-schip") + " -> " + (state.vocVoyCountry || "-"),
+                    title: (activeVocVoy ? activeVocVoy.name : "VOC-Reis") + " (" + Math.round((state.vocVoyProgress || 0) * 100) + "%)",
+                    year: Math.round(state.vocVoyDistKm || 0) + " km", lat: state.vocVoyCurLat, lon: state.vocVoyCurLon, url: "",
+                    desc: "Opgeslagen coördinaten: " + (state.vocCoordLog || []).length + ". Start/pauzeer of exporteer CSV/MD in Module 13 of 20C."
+                  };
+                  render();
+                }
+              });
+            }
+            return out;
+          })() : [];
+
           const rawCombinedMarkers = (state.mapShowEstates ? estateMarkers : [])
             .concat(archiveMapMarkers)
             .concat(folderMarkers)
             .concat(schakerlooMarkers)
+            .concat(country241Markers)
+            .concat(vocRouteMarkers)
             .concat((state.geoPoints || []).map(function (pt, idx) {
               return { name: "Pt " + (idx + 1), lat: pt.lat, lon: pt.lon, active: true };
             }));
@@ -10838,7 +11650,7 @@
                   render();
                 } : null,
                 true,
-                { customUrl: state.mapCustomUrl, customOpacity: state.mapCustomOpacity, graticule: state.mapGraticule, seaGrid: state.mapSeaGrid, seaGridStepNm: state.mapSeaGridStepNm, seaGridLabels: state.mapSeaGridLabels, seaGridCompass: state.mapSeaGridCompass, geoPoints: state.geoPoints, geoMode: state.geoMode }
+                { customUrl: state.mapCustomUrl, customOpacity: state.mapCustomOpacity, graticule: state.mapGraticule, seaGrid: state.mapSeaGrid, seaGridStepNm: state.mapSeaGridStepNm, seaGridLabels: state.mapSeaGridLabels, seaGridCompass: state.mapSeaGridCompass, ship3d: { enabled: state.mapShip3dEnabled }, geoPoints: state.geoPoints, geoMode: state.geoMode, vocRoute: state.mapShowVocRoute ? { waypoints: activeVocVoy ? activeVocVoy.waypoints : [], coords: state.vocCoordLog || [], curLat: state.vocVoyCurLat, curLon: state.vocVoyCurLon, heading: state.vocVoyHeading, running: state.vocVoyRunning } : null }
               );
 
           const geoWrap = el("div", { className: "vp1-beeldlab-wrap" }, [
@@ -10869,7 +11681,13 @@
                 el("div", { className: "row" }, [
                   sp.url ? el("a", { className: "btn-link btn-primary", href: sp.url, target: "_blank", rel: "noopener noreferrer", text: "Open bij Archief" }) : null,
                   sp.raw ? el("button", { className: "btn btn-ok", type: "button", text: "+ Map 'Kaarten & Plannen'", onClick: function () { addArchiveMapCardToFolder(sp.raw); } }) : null,
-                  sp.kind === "albumfolder" ? el("button", { className: "btn btn-primary", type: "button", text: "Open Map in Beeldlab", onClick: function () { state.activePhotoFolder = sp.folderName || "ALL"; state.activeMod = "m11"; render(); } }) : null
+                  sp.kind === "albumfolder" ? el("button", { className: "btn btn-primary", type: "button", text: "Open Map in Beeldlab", onClick: function () { state.activePhotoFolder = sp.folderName || "ALL"; state.activeMod = "m11"; render(); } }) : null,
+                  el("button", { className: "btn", type: "button", text: "Ga naar Vertaalmodule", onClick: function () {
+                    state.vsInput = (sp.title || "") + (sp.desc ? ("\n" + sp.desc) : "");
+                    state.activeMod = "m3";
+                    showToast("Kaarttekst geladen in Vertaalmodule.");
+                    render();
+                  } })
                 ])
               ]);
             })() : el("div", { className: "vp1-beeldlab-bar", style: "border-top:1.5px solid var(--border);font-size:0.78rem;" }, [
@@ -11113,7 +11931,8 @@
 
           const bar = el("div", { className: "vp1-beeldlab-bar" }, [
             el("div", { className: "row" }, [
-              el("strong", { style: "font-size:0.82rem;", text: "⛵ 3D VP1: " + (state.model3dPreset === "custom" ? (state.model3dCustomName || "Eigen 3D") : (selShip ? selShip.name : state.model3dPreset)) }),
+              el("strong", { style: "font-size:0.82rem;", text: "3D VOC VP1: " + (state.model3dPreset === "custom" ? (state.model3dCustomName || "Eigen 3D") : (selShip ? selShip.name : state.model3dPreset)) + " -> " + (state.vocVoyCountry || "Indonesia") + " | " + Number(state.vocVoyCurLat || 0).toFixed(2) + ", " + Number(state.vocVoyCurLon || 0).toFixed(2) + " (" + Math.round((state.vocVoyProgress || 0) * 100) + "%)" }),
+              el("button", { className: "vp1-top-btn" + (state.vocVoyRunning ? " is-active" : ""), style: "min-height:36px;", type: "button", text: state.vocVoyRunning ? "Pauzeer Reis" : "Start Reis", onClick: function () { if (state.vocVoyRunning) { stopVocVoyage(); render(); } else { startVocVoyage(); } } }),
               el("button", { className: "vp1-top-btn", style: "min-height:36px;", type: "button", text: "＋", onClick: function () { state.model3dZoom = Math.min(3.5, state.model3dZoom * 1.15); draw3dCanvas(canvas); } }),
               el("button", { className: "vp1-top-btn", style: "min-height:36px;", type: "button", text: "−", onClick: function () { state.model3dZoom = Math.max(0.35, state.model3dZoom * 0.85); draw3dCanvas(canvas); } }),
               el("button", { className: "vp1-top-btn" + (state.model3dMode === "wireframe" ? " is-active" : ""), style: "min-height:36px;", type: "button", text: "Draad", onClick: function () { state.model3dMode = state.model3dMode === "wireframe" ? "solid" : "wireframe"; draw3dCanvas(canvas); updateVp1Only(); } }),
@@ -11647,7 +12466,7 @@
             ]),
             el("div", { className: "subcard", style: "flex-direction:row;align-items:center;gap:12px;" }, [
               renderBrandLogo(state.customLogoSize),
-              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum)" })
+              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen)" })
             ])
           ]));
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
@@ -14210,6 +15029,29 @@
                 el("h2", { text: "Historische Kaartenmap & Mappen op de Kaart (Zeeuws, Nationaal, West-Brabants & RCE)" }),
                 el("span", { className: "pill pill-ok", text: getAllArchiveMaps().length + " kaarten + " + (4 + (state.photoFolders || []).length) + " mappen op kaart" })
               ]),
+              el("div", { className: "row", style: "padding:6px 8px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:6px;" }, [
+                el("strong", { className: "mono", style: "margin-right:4px;", text: "Snelkoppelingen:" }),
+                el("button", { className: "btn btn-primary", type: "button", text: "Ga naar Fotoalbum", onClick: function () {
+                  state.activePhotoFolder = "Kaarten & Plannen";
+                  state.activeMod = "m12";
+                  showToast("Fotoalbum geopend (map: Kaarten & Plannen).");
+                  render();
+                } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Ga naar Beeldlab", onClick: function () {
+                  state.activePhotoFolder = "Kaarten & Plannen";
+                  state.activeMod = "m11";
+                  showToast("Beeldlab Pro geopend.");
+                  render();
+                } }),
+                el("button", { className: "btn", type: "button", text: "Ga naar Vertaalmodule", onClick: function () {
+                  if (state.mapSelectedPin) {
+                    state.vsInput = (state.mapSelectedPin.title || "") + (state.mapSelectedPin.desc ? ("\n" + state.mapSelectedPin.desc) : "");
+                  }
+                  state.activeMod = "m3";
+                  showToast("Historische Vertaalmodule geopend.");
+                  render();
+                } })
+              ]),
               (function () {
                 const layerItems = [
                   { key: "mapSeaGrid", title: "Nautisch Zeegrid (" + (state.mapSeaGridStepNm || 1) + " NM)", desc: "Mercator zeemijl-raster, DMS-labels, schaalbalk & kompasroos", active: !!state.mapSeaGrid, toggle: function () { state.mapSeaGrid = !state.mapSeaGrid; if (state.mapSeaGrid && state.mapProvider === "vector") state.mapProvider = "osm"; scheduleSaveIdb(); render(); } },
@@ -14218,7 +15060,10 @@
                   { key: "mapShowFoldersOnMap", title: "Archief- & Albummappen (" + (4 + (state.photoFolders || []).length) + ")", desc: "Klikbare [MAP] en [ALBUM] ankers op de kaart", active: !!state.mapShowFoldersOnMap, toggle: function () { state.mapShowFoldersOnMap = !state.mapShowFoldersOnMap; scheduleSaveIdb(); render(); } },
                   { key: "mapShowSchakerloo", title: "Polder Schakerloo & Oosterschelde", desc: "Zeegrid-dossier (13 bronnen) & Dijkdoorbraak Tholen 1894", active: !!state.mapShowSchakerloo, toggle: function () { state.mapShowSchakerloo = !state.mapShowSchakerloo; scheduleSaveIdb(); render(); } },
                   { key: "mapShowEstates", title: "Buitenplaatsen & Locaties", desc: "Historische buitenplaatsen en referentiepunten", active: !!state.mapShowEstates, toggle: function () { state.mapShowEstates = !state.mapShowEstates; scheduleSaveIdb(); render(); } },
-                  { key: "mapOverlayProvider", title: "Historische Kaart-Overlay (1815–1900)", desc: state.mapOverlayProvider ? ("Actief: " + state.mapOverlayProvider + " (" + Math.round((state.mapOverlayOpacity || 0.45) * 100) + "%)") : "TopoTijdreis 1815/1850/1875/1900 of PDOK Luchtfoto", active: !!state.mapOverlayProvider, toggle: function () { state.mapOverlayProvider = state.mapOverlayProvider ? "" : "hist_1850"; scheduleSaveIdb(); render(); } }
+                  { key: "mapShowCountries241", title: "Alle 241 Landen (Wereldkaart-pins)", desc: "Alle 241 landen + VOC/EUR/ATL archiefnotities op de kaart", active: !!state.mapShowCountries241, toggle: function () { state.mapShowCountries241 = !state.mapShowCountries241; if (state.mapShowCountries241 && state.mapTileZoom > 5) state.mapTileZoom = 4; scheduleSaveIdb(); render(); } },
+                  { key: "mapShowVocRoute", title: "Live 3D VOC-Vaarroute (Module 20C)", desc: "Teken opgeslagen 3D VOC-coördinaten (" + ((state.vocCoordLog || []).length) + " punten) & live scheepspositie als rode route op de 2D-kaart", active: !!state.mapShowVocRoute, toggle: function () { state.mapShowVocRoute = !state.mapShowVocRoute; scheduleSaveIdb(); render(); } },
+                  { key: "mapShip3dEnabled", title: "3D Scheepje op de Kaart (Muisbesturing & Geodesie)", desc: "Vaar met 3D-schip, kaart draait mee, spraak-uitlezing & .OBJ/.STL laden", active: !!state.mapShip3dEnabled, toggle: function () { state.mapShip3dEnabled = !state.mapShip3dEnabled; if (state.mapShip3dEnabled) { state.mapShip3dLat = state.mapCenterLat || 51.5335; state.mapShip3dLon = state.mapCenterLon || 4.1985; if (state.mapProvider === "vector") state.mapProvider = "osm"; } else { stopShip3dLoop(); } scheduleSaveIdb(); render(); } },
+                  { key: "mapOverlayProvider", title: "Historische Kaart-Overlay (1815–1900 / Nautisch)", desc: state.mapOverlayProvider ? ("Actief: " + state.mapOverlayProvider + " (" + Math.round((state.mapOverlayOpacity || 0.45) * 100) + "%)") : "1815/1850/1875/1900 (EPSG:3857), OpenSeaMap of PDOK Luchtfoto", active: !!state.mapOverlayProvider, toggle: function () { state.mapOverlayProvider = state.mapOverlayProvider ? "" : "hist_1850"; scheduleSaveIdb(); render(); } }
                 ];
                 const activeCnt = layerItems.filter(function (x) { return x.active; }).length;
                 return el("div", { className: "subcard", style: "border-left:5px solid var(--brand);" }, [
@@ -14231,13 +15076,13 @@
                       el("button", { className: "btn btn-ok", type: "button", text: "Alles AAN", onClick: function () {
                         state.mapProvider = "osm"; state.mapCenterLat = 51.535; state.mapCenterLon = 4.185; state.mapTileZoom = 11;
                         state.mapSeaGrid = true; state.mapSeaGridLabels = true; state.mapSeaGridCompass = true; state.mapGraticule = true;
-                        state.mapShowArchiveMaps = true; state.mapShowFoldersOnMap = true; state.mapShowSchakerloo = true; state.mapShowEstates = true;
+                        state.mapShowArchiveMaps = true; state.mapShowFoldersOnMap = true; state.mapShowSchakerloo = true; state.mapShowEstates = true; state.mapShowCountries241 = true; state.mapShowVocRoute = true;
                         state.mapOverlayProvider = state.mapOverlayProvider || "hist_1850";
                         scheduleSaveIdb(); showToast("Alle 7 kaartlagen ingeschakeld."); render();
                       } }),
                       el("button", { className: "btn", type: "button", text: "Alles UIT", onClick: function () {
                         state.mapSeaGrid = false; state.mapGraticule = false; state.mapShowArchiveMaps = false;
-                        state.mapShowFoldersOnMap = false; state.mapShowSchakerloo = false; state.mapShowEstates = false;
+                        state.mapShowFoldersOnMap = false; state.mapShowSchakerloo = false; state.mapShowEstates = false; state.mapShowCountries241 = false; state.mapShowVocRoute = false;
                         state.mapOverlayProvider = ""; state.mapSelectedPin = null;
                         scheduleSaveIdb(); showToast("Alle kaartlagen uitgeschakeld."); render();
                       } })
@@ -14262,6 +15107,7 @@
                       el("option", { value: "hist_1850", text: "Overlay: Oude Kaart 1850 — TMK (Kadaster)" }),
                       el("option", { value: "hist_1875", text: "Overlay: Oude Kaart 1875 — Bonneblad" }),
                       el("option", { value: "hist_1900", text: "Overlay: Oude Kaart 1900 — Bonneblad" }),
+                      el("option", { value: "openseamap", text: "Overlay: OpenSeaMap Nautische Betonning (EPSG:3857)" }),
                       el("option", { value: "pdok_lucht", text: "Overlay: PDOK Actuele Luchtfoto" })
                     ]),
                     el("label", { className: "mono", style: "display:inline-flex;align-items:center;gap:6px;" }, [
@@ -14271,6 +15117,88 @@
                   ]) : null
                 ]);
               })(),
+              (function () {
+                const vObj = getActiveVocVoyage();
+                const vShip = state.ships.find(function (s) { return s.id === state.shipSelId; }) || state.ships[0];
+                const vCnt = (state.vocCoordLog || []).length;
+                return el("div", { className: "subcard", style: "border-left:5px solid #A31C1C;" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "Live 3D VOC-Vaarroute op 2D-Wereldkaart: " + (vShip ? vShip.name : "VOC-schip") + " -> " + (state.vocVoyCountry || "-") }),
+                    el("span", { className: "pill " + (state.vocVoyRunning ? "pill-accent" : "pill-ok"), text: state.vocVoyRunning ? ("LIVE " + Math.round((state.vocVoyProgress || 0) * 100) + "%") : (vCnt + " coördinaten") })
+                  ]),
+                  el("div", { className: "mono muted", text: (vObj ? vObj.name : "VOC-reis") + " · Positie: " + Number(state.vocVoyCurLat || 0).toFixed(3) + ", " + Number(state.vocVoyCurLon || 0).toFixed(3) + " · Koers " + Math.round(state.vocVoyHeading || 0) + "° · " + Math.round(state.vocVoyDistKm || 0) + " km" }),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn btn-primary", type: "button", text: state.vocVoyRunning ? "Pauzeer Live VOC-Reis" : "Start Live VOC-Reis op 2D-Kaart", onClick: function () { state.mapShowVocRoute = true; if (state.vocVoyRunning) { stopVocVoyage(); render(); } else { startVocVoyage(); } } }),
+                    el("button", { className: "btn", type: "button", text: "Toon Volledige 2D-Wereldkaart", onClick: function () { state.mapShowVocRoute = true; state.mapProvider = "vector"; state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0; scheduleSaveIdb(); render(); } }),
+                    el("button", { className: "btn", type: "button", text: "Centreer op VOC-Schip", onClick: function () { state.mapShowVocRoute = true; state.mapCenterLat = Number(state.vocVoyCurLat || 51.92); state.mapCenterLon = Number(state.vocVoyCurLon || 4.47); state.mapTileZoom = Math.min(state.mapTileZoom || 5, 5); scheduleSaveIdb(); render(); } }),
+                    el("button", { className: "btn btn-ok", type: "button", text: "Export CSV", onClick: exportVocCoordsCsv }),
+                    el("button", { className: "btn btn-ok", type: "button", text: "Export MD", onClick: exportVocCoordsMd }),
+                    el("button", { className: "btn btn-accent", type: "button", text: "Wis Route", onClick: function () { state.vocCoordLog = []; saveIdb(); showToast("VOC-coördinaten gewist."); render(); } }),
+                    el("button", { className: "btn", type: "button", text: "Open 3D VOC Studio (Module 20)", onClick: function () { state.activeMod = "m21"; render(); } })
+                  ])
+                ]);
+              })(),
+              el("div", { className: "subcard", style: "border-left:5px solid var(--accent);" }, [
+                el("div", { className: "row-between" }, [
+                  el("div", { className: "row" }, [
+                    el("strong", { text: "3D Scheepje Navigatie Studio (Muisbesturing · Kaart Meedraaien · Geodesie Spraak · .OBJ/.STL)" }),
+                    el("span", { className: "pill" + (state.mapShip3dEnabled ? " pill-ok" : ""), text: state.mapShip3dEnabled ? "VAART (AAN)" : "UIT" })
+                  ]),
+                  el("button", { className: "btn" + (state.mapShip3dEnabled ? " btn-active" : " btn-primary"), type: "button", text: state.mapShip3dEnabled ? "Zet 3D Scheepje UIT" : "Zet 3D Scheepje AAN", onClick: function () {
+                    state.mapShip3dEnabled = !state.mapShip3dEnabled;
+                    if (state.mapShip3dEnabled) {
+                      state.mapShip3dLat = state.mapCenterLat || 51.5335;
+                      state.mapShip3dLon = state.mapCenterLon || 4.1985;
+                      if (state.mapProvider === "vector") state.mapProvider = "osm";
+                      showToast("3D Scheepje geactiveerd! Beweeg de muis over de kaart om te sturen.");
+                    } else { stopShip3dLoop(); showToast("3D Scheepje uitgeschakeld."); }
+                    scheduleSaveIdb(); render();
+                  } })
+                ]),
+                el("div", { className: "row" }, [
+                  el("button", { className: "btn" + (state.mapShip3dRotateMap ? " btn-active" : ""), type: "button", text: state.mapShip3dRotateMap ? "Kaart Meedraaien: AAN" : "Kaart Meedraaien: UIT", onClick: function () { state.mapShip3dRotateMap = !state.mapShip3dRotateMap; scheduleSaveIdb(); render(); } }),
+                  el("button", { className: "btn" + (state.mapShip3dMouseSteer ? " btn-active" : ""), type: "button", text: state.mapShip3dMouseSteer ? "Muisbesturing: AAN" : "Muisbesturing: UIT", onClick: function () { state.mapShip3dMouseSteer = !state.mapShip3dMouseSteer; scheduleSaveIdb(); render(); } }),
+                  el("button", { className: "btn" + (state.mapShip3dSpeak ? " btn-active" : ""), type: "button", text: state.mapShip3dSpeak ? "Geodesie Spraak: AAN" : "Geodesie Spraak: UIT", onClick: function () { state.mapShip3dSpeak = !state.mapShip3dSpeak; if (state.mapShip3dSpeak) speakShipGeodesy(true); else if (window.speechSynthesis) window.speechSynthesis.cancel(); scheduleSaveIdb(); render(); } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Lees Geodesie Nu Voor", onClick: function () { speakShipGeodesy(true); showToast("Geografische & geodetische gegevens worden voorgelezen."); } }),
+                  el("button", { className: "btn", type: "button", text: state.mapShip3dPaused ? "Hervat Varen" : "Pauzeer", onClick: function () { state.mapShip3dPaused = !state.mapShip3dPaused; render(); } })
+                ]),
+                el("div", { className: "row" }, [
+                  el("select", { style: "width:auto;min-width:230px;", value: state.mapShip3dModelId || "hoogaars", onChange: function (e) { state.mapShip3dModelId = e.target.value; scheduleSaveIdb(); render(); } }, [
+                    el("option", { value: "hoogaars", text: "3D Schip: Thoolse Hoogaars (TH 5)" }),
+                    el("option", { value: "voc_retour", text: "3D Schip: VOC-Retourschip (1605)" }),
+                    el("option", { value: "hengst", text: "3D Schip: Zeeuwse Hengst" }),
+                    el("option", { value: "sloep", text: "3D Schip: Geodetische Meetsloep" }),
+                    state.mapShip3dCustomMesh ? el("option", { value: "custom", text: "Eigen 3D Model: " + (state.mapShip3dCustomName || "Ingelezen schip") }) : null
+                  ]),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Laad Ander 3D Schip (.OBJ / .STL)", onClick: function () {
+                    const fInp = el("input", { type: "file", accept: ".obj,.stl", onChange: async function (ev) {
+                      const f = (ev.target.files || [])[0];
+                      if (!f) return;
+                      let parsed = null;
+                      if (f.name.toLowerCase().endsWith(".obj")) {
+                        parsed = parseObj3dShip(await f.text());
+                      } else {
+                        parsed = parseStl3dShip(await f.arrayBuffer());
+                      }
+                      if (parsed && parsed.verts.length && parsed.faces.length) {
+                        state.mapShip3dCustomMesh = parsed;
+                        state.mapShip3dCustomName = f.name;
+                        state.mapShip3dModelId = "custom";
+                        state.mapShip3dEnabled = true;
+                        showToast("3D-schip ingeladen: " + f.name + " (" + parsed.faces.length + " vlakken).");
+                        render();
+                      } else {
+                        showToast("Kon geen geldig 3D-mesh vinden in " + f.name);
+                      }
+                    } });
+                    fInp.click();
+                  } }),
+                  el("label", { className: "mono", style: "display:inline-flex;align-items:center;gap:6px;" }, [
+                    el("span", { text: "Snelheid " + (state.mapShip3dSpeedKn || 6) + " kn:" }),
+                    el("input", { type: "range", style: "width:120px;", min: "0", max: "20", step: "1", value: String(state.mapShip3dSpeedKn || 6), onInput: function (e) { state.mapShip3dSpeedKn = Number(e.target.value); render(); } })
+                  ])
+                ])
+              ]),
               el("div", { className: "row" }, [
                 ["ALL", "Alle Archieven (" + getAllArchiveMaps().length + ")"],
                 ["Zeeuws Archief", "Zeeuws Archief"],
@@ -14375,7 +15303,7 @@
                     } }),
                     el("a", { className: "btn-link", href: sc.url, target: "_blank", rel: "noopener noreferrer", text: "Open Bron" }),
                     el("button", { className: "btn", type: "button", text: "+ Noteer", onClick: function () {
-                      state.notes.unshift({ id: "sch-" + Date.now(), date: new Date().toISOString().slice(0, 10), source: sc.type, title: sc.title, text: "Gekoppeld aan Zeegrid (" + sc.lat + ", " + sc.lon + "): " + sc.url });
+                      if (!Array.isArray(state.globalNotes)) state.globalNotes = []; state.globalNotes.unshift({ id: "sch-" + Date.now(), date: new Date().toISOString().slice(0, 10), source: sc.type, title: sc.title, text: "Gekoppeld aan Zeegrid (" + sc.lat + ", " + sc.lon + "): " + sc.url });
                       scheduleSaveIdb(); showToast("Genoteerd in Veldnotities: " + sc.title); render();
                     } })
                   ])
@@ -14510,7 +15438,7 @@
               el("input", { type: "search", "data-focus-id": "m9-q", value: state.m9Query, placeholder: "Zoek land (bijv. Netherlands, Indonesia, Belgium, Suriname)...", onInput: function (e) { state.m9Query = e.target.value; render(); } }),
               el("div", { className: "grid-3", style: "max-height:42vh;overflow-y:auto;" }, list.map(function (c) {
                 const cnt = ((state.countryJournals && state.countryJournals[c.name]) || []).length;
-                return el("div", { className: "subcard" + (state.m9SelCountry === c.name ? " selected" : ""), style: "cursor:pointer;", onClick: function () { state.m9SelCountry = c.name; render(); } }, [
+                return el("div", { className: "subcard" + (state.m9SelCountry === c.name ? " selected" : ""), style: "cursor:pointer;", onClick: function () { focusCountryOnMap(c.name); } }, [
                   el("div", { className: "row-between" }, [el("strong", { text: c.name }), cnt ? el("span", { className: "pill pill-accent", text: String(cnt) }) : null])
                 ]);
               }))
@@ -15206,7 +16134,195 @@
                   }))
                 ])
               ])
-            ])
+            ]),
+            (function () {
+              const voy = getActiveVocVoyage();
+              const selShip = state.ships.find(function (s) { return s.id === state.shipSelId; }) || state.ships[0];
+              const coords = Array.isArray(state.vocCoordLog) ? state.vocCoordLog : [];
+              const cNames = COUNTRIES_241.map(function (c) { return c.name; }).sort();
+              return el("div", { className: "card meekrap" }, [
+                el("div", { className: "row-between" }, [
+                  el("h3", { text: "20C. 3D VOC-Schip Koppelen aan Land & Reis · Archiefzoektocht · Coördinatenlog (CSV / MD)" }),
+                  el("span", { className: "pill " + (state.vocVoyRunning ? "pill-accent" : "pill-ok"), text: state.vocVoyRunning ? ("VAREND " + Math.round((state.vocVoyProgress || 0) * 100) + "%") : (coords.length + " coördinaten") })
+                ]),
+                el("div", { className: "grid-3" }, [
+                  el("label", {}, [
+                    el("strong", { text: "1. 3D VOC-Schip" }),
+                    el("select", { value: state.shipSelId || "", onChange: function (e) { state.shipSelId = e.target.value; state.model3dPreset = "voc"; saveIdb(); render(); } }, state.ships.map(function (s) {
+                      return el("option", { value: s.id, text: s.name + " (" + s.year + ")" });
+                    }))
+                  ]),
+                  el("label", {}, [
+                    el("strong", { text: "2. Gekoppeld Land (241 Landen)" }),
+                    el("select", { value: state.vocVoyCountry || "Indonesia", onChange: function (e) { state.vocVoyCountry = e.target.value; if (voy) voy.country = e.target.value; saveIdb(); render(); } }, cNames.map(function (cn) {
+                      return el("option", { value: cn, text: cn });
+                    }))
+                  ]),
+                  el("label", {}, [
+                    el("strong", { text: "3. VOC-Reis / Route" }),
+                    el("select", { value: state.vocVoySelId || "", onChange: function (e) {
+                      stopVocVoyage();
+                      state.vocVoySelId = e.target.value;
+                      const nv = getActiveVocVoyage();
+                      if (nv) {
+                        state.vocVoyCountry = nv.country;
+                        state.vocVoyProgress = 0;
+                        state.vocVoyDistKm = 0;
+                        if (nv.waypoints && nv.waypoints[0]) {
+                          state.vocVoyCurLat = nv.waypoints[0].lat;
+                          state.vocVoyCurLon = nv.waypoints[0].lon;
+                        }
+                      }
+                      saveIdb();
+                      render();
+                    } }, (state.vocVoyages || []).map(function (v) {
+                      return el("option", { value: v.id, text: v.name + " [" + v.country + "]" });
+                    }))
+                  ])
+                ]),
+                el("div", { className: "row" }, [
+                  el("button", { className: "btn btn-primary", type: "button", text: state.vocVoyRunning ? "Pauzeer Reis" : "Start Reis (3D + Coördinaten)", onClick: function () { if (state.vocVoyRunning) { stopVocVoyage(); render(); } else { startVocVoyage(); } } }),
+                  el("button", { className: "btn", type: "button", text: "Herstart Reis", onClick: function () { stopVocVoyage(); state.vocVoyProgress = 0; state.vocVoyDistKm = 0; startVocVoyage(); } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "+ Huidige Coördinaat Vastleggen", onClick: function () {
+                    logVocCoordinate("Handmatig ijkpunt (" + Math.round((state.vocVoyProgress || 0) * 100) + "%)", state.vocVoyCurLat || 0, state.vocVoyCurLon || 0, state.vocVoyHeading || 0, state.vocVoyDistKm || 0, voy ? voy.archiveQuery : "Handmatig");
+                    showToast("Coördinaat opgeslagen (" + Number(state.vocVoyCurLat || 0).toFixed(4) + ", " + Number(state.vocVoyCurLon || 0).toFixed(4) + ")");
+                    render();
+                  } }),
+                  el("button", { className: "btn btn-primary", type: "button", text: state.vocArchBusy ? "Zoeken in archieven..." : "Zoek deze reizen in de Archieven", onClick: function () { searchVocVoyageArchives(); } }),
+                  el("button", { className: "btn", type: "button", text: "Bewaar in Solid POD", onClick: function () { saveIdb(); showToast("Reis & " + coords.length + " coördinaten bewaard in Solid POD."); render(); } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Bekijk Live Route op 2D-Wereldkaart (Module 13)", onClick: function () { state.mapShowVocRoute = true; state.mapProvider = "vector"; state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0; state.activeMod = "m9"; saveIdb(); render(); } })
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "Live Reisstatus: " + (selShip ? selShip.name : "VOC-schip") + " -> " + (state.vocVoyCountry || "-") }),
+                    el("span", { className: "mono", text: "Lat " + Number(state.vocVoyCurLat || 0).toFixed(4) + " | Lon " + Number(state.vocVoyCurLon || 0).toFixed(4) + " | Koers " + Math.round(state.vocVoyHeading || 0) + "° | " + Math.round(state.vocVoyDistKm || 0) + " km (" + Math.round((state.vocVoyDistKm || 0) / 1.852) + " NM)" })
+                  ]),
+                  el("div", { className: "prog-track" }, [
+                    el("div", { className: "prog-fill", style: "width:" + Math.round((state.vocVoyProgress || 0) * 100) + "%;" })
+                  ]),
+                  voy && voy.waypoints ? el("div", { className: "mono muted", text: "Etappes: " + voy.waypoints.map(function (w) { return w.label + " (" + w.lat.toFixed(2) + ", " + w.lon.toFixed(2) + ")"; }).join(" -> ") }) : null
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "Eigen VOC-Reis met Havens & Coördinaten Toevoegen" }),
+                    el("button", { className: "btn btn-accent", style: "min-height:32px;padding:3px 9px;", type: "button", text: "Wis Geselecteerde Reis", onClick: function () {
+                      if (!voy || (state.vocVoyages || []).length <= 1) { showToast("Minstens 1 reis vereist."); return; }
+                      stopVocVoyage();
+                      state.vocVoyages = state.vocVoyages.filter(function (v) { return v.id !== voy.id; });
+                      state.vocVoySelId = state.vocVoyages[0].id;
+                      state.vocVoyProgress = 0;
+                      saveIdb();
+                      showToast("Reis gewist: " + voy.name);
+                      render();
+                    } })
+                  ]),
+                  el("div", { className: "grid-3" }, [
+                    el("input", { type: "text", "data-focus-id": "m21-vn", value: state.vocVoyCustomName || "", placeholder: "Reisnaam (bijv. Retourreis Tholen - Batavia)", onInput: function (e) { state.vocVoyCustomName = e.target.value; } }),
+                    el("input", { type: "text", "data-focus-id": "m21-vp", value: state.vocVoyCustomPeriod || "1605-1608", placeholder: "Periode (bijv. 1724-1725)", onInput: function (e) { state.vocVoyCustomPeriod = e.target.value; } }),
+                    el("input", { type: "text", "data-focus-id": "m21-va", value: state.vocVoyCustomArchive || "NA 1.04.02 VOC", placeholder: "Archiefzoekterm (bijv. Meijenburg VOC 1.04.02)", onInput: function (e) { state.vocVoyCustomArchive = e.target.value; } })
+                  ]),
+                  el("textarea", { rows: "3", "data-focus-id": "m21-vw", value: state.vocVoyCustomWp || "", placeholder: "Etappes (1 per regel: Haven, lat, lon)\nTholen, 51.5316, 4.2205\nKaap de Goede Hoop, -33.9249, 18.4241\nBatavia, -6.1200, 106.8100", onInput: function (e) { state.vocVoyCustomWp = e.target.value; } }),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn btn-primary", type: "button", text: "+ Eigen VOC-Reis Toevoegen & Koppelen", onClick: function () {
+                      const nm = clean(state.vocVoyCustomName);
+                      if (!nm) { showToast("Vul een reisnaam in."); return; }
+                      const wps = String(state.vocVoyCustomWp || "").split(/\r?\n/).map(function (ln) {
+                        const p = ln.split(",").map(function (x) { return x.trim(); });
+                        if (p.length < 3) return null;
+                        const lat = parseFloat(p[1]), lon = parseFloat(p[2]);
+                        if (isNaN(lat) || isNaN(lon)) return null;
+                        return { label: p[0], lat: lat, lon: lon };
+                      }).filter(Boolean);
+                      if (wps.length < 2) { showToast("Geef minimaal 2 etappes op in formaat: Haven, lat, lon"); return; }
+                      const nv = {
+                        id: "voy-" + Date.now(),
+                        name: nm,
+                        shipId: state.shipSelId || "shp-oranje",
+                        country: state.vocVoyCountry || "Indonesia",
+                        period: clean(state.vocVoyCustomPeriod) || "VOC",
+                        archiveQuery: clean(state.vocVoyCustomArchive) || (nm + " VOC"),
+                        waypoints: wps
+                      };
+                      state.vocVoyages.unshift(nv);
+                      state.vocVoySelId = nv.id;
+                      state.vocVoyProgress = 0;
+                      state.vocVoyDistKm = 0;
+                      state.vocVoyCurLat = wps[0].lat;
+                      state.vocVoyCurLon = wps[0].lon;
+                      state.vocVoyCustomName = "";
+                      state.vocVoyCustomWp = "";
+                      saveIdb();
+                      showToast("Eigen VOC-reis toegevoegd en gekoppeld: " + nv.name);
+                      render();
+                    } })
+                  ])
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "Archiefzoektocht voor deze VOC-Reis (" + (state.vocArchHits || []).length + " treffers)" }),
+                    el("div", { className: "row" }, [
+                      el("a", { className: "btn-link", target: "_blank", rel: "noopener noreferrer", href: "https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm=" + encodeURIComponent((selShip ? selShip.name : "VOC") + " " + (state.vocVoyCountry || "")), text: "Nationaal Archief" }),
+                      el("a", { className: "btn-link", target: "_blank", rel: "noopener noreferrer", href: "https://www.delpher.nl/nl/kranten/results?query=" + encodeURIComponent((selShip ? selShip.name : "VOC") + " " + (state.vocVoyCountry || "")), text: "Delpher" })
+                    ])
+                  ]),
+                  el("div", { className: "mono muted", text: state.vocArchStatus || "" }),
+                  (state.vocArchHits || []).length ? el("div", { style: "max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;" }, state.vocArchHits.map(function (h) {
+                    return el("div", { className: "subcard", style: "padding:6px 9px;" }, [
+                      el("div", { className: "row-between" }, [
+                        el("strong", { text: h.titel }),
+                        el("span", { className: "pill", text: h.bron })
+                      ]),
+                      el("div", { className: "muted", text: h.detail }),
+                      h.url ? el("a", { className: "mono", target: "_blank", rel: "noopener noreferrer", href: h.url, text: h.url }) : null
+                    ]);
+                  })) : null
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "Opgeslagen Coördinaten (" + coords.length + ") — Wissen & Exporteren (CSV / MD)" }),
+                    el("div", { className: "row" }, [
+                      el("button", { className: "btn btn-primary", type: "button", text: "Sla op als CSV (.csv)", onClick: exportVocCoordsCsv }),
+                      el("button", { className: "btn btn-ok", type: "button", text: "Sla op als Markdown (.md)", onClick: exportVocCoordsMd }),
+                      el("button", { className: "btn btn-accent", type: "button", text: "Wis alle coördinaten", onClick: function () {
+                        state.vocCoordLog = [];
+                        saveIdb();
+                        showToast("Alle opgeslagen coördinaten gewist.");
+                        render();
+                      } })
+                    ])
+                  ]),
+                  coords.length ? el("div", { className: "table-wrap", style: "max-height:220px;overflow-y:auto;" }, [
+                    el("table", {}, [
+                      el("thead", {}, [el("tr", {}, [
+                        el("th", { text: "#" }),
+                        el("th", { text: "Schip & Land" }),
+                        el("th", { text: "Etappe" }),
+                        el("th", { text: "Lat / Lon" }),
+                        el("th", { text: "Koers / Afstand" }),
+                        el("th", { text: "Actie" })
+                      ])]),
+                      el("tbody", {}, coords.slice().reverse().map(function (c, rIdx) {
+                        const realNr = coords.length - rIdx;
+                        return el("tr", {}, [
+                          el("td", { className: "mono", text: String(realNr) }),
+                          el("td", {}, [el("strong", { text: c.ship }), el("div", { className: "muted", text: c.country + " · " + c.ts })]),
+                          el("td", { text: c.stage }),
+                          el("td", { className: "mono", text: c.lat + ", " + c.lon }),
+                          el("td", { className: "mono", text: c.heading + "° · " + c.distKm + " km (" + c.distNm + " NM)" }),
+                          el("td", {}, [
+                            el("button", { className: "btn btn-accent", style: "min-height:30px;padding:2px 8px;", type: "button", text: "Wis", onClick: function () {
+                              state.vocCoordLog = state.vocCoordLog.filter(function (x) { return x.id !== c.id; });
+                              saveIdb();
+                              render();
+                            } })
+                          ])
+                        ]);
+                      }))
+                    ])
+                  ]) : el("div", { className: "muted", text: "Nog geen coördinaten opgeslagen. Klik op 'Start Reis (3D + Coördinaten)' of '+ Huidige Coördinaat Vastleggen'." })
+                ])
+              ]);
+            })()
           ]);
         }
 
@@ -15483,6 +16599,286 @@
               el("textarea", { rows: "4", "data-focus-id": "m23-sn", value: item.notes, placeholder: "Uitgebreide studie-aantekeningen, samenvatting of transcriptie bij deze video/podcast...", onInput: function (e) { item.notes = e.target.value; } })
             ]) : null,
 
+            (function () {
+              ensureNoteFolders();
+              const trLang = state.podcastLang || "nl-NL";
+              const curFolder = state.activeNoteFolder || "Podcast Transcripties";
+              const folderNotes = (state.globalNotes || []).filter(function (n) { return (n.folder || "Algemeen") === curFolder; });
+              return el("section", { className: "card meekrap" }, [
+                el("div", { className: "row-between" }, [
+                  el("h2", { text: "22D. Podcast Transcriberen -> Tekst & Opslaan in Onderzoeksmap" }),
+                  el("span", { className: "pill " + (podcastTranscribing ? "pill-accent" : "pill-ok"), text: podcastTranscribing ? "TRANSCRIPTIE ACTIEF" : ("Map: " + curFolder + " (" + folderNotes.length + ")") })
+                ]),
+                el("div", { className: "muted", text: "Speel de podcast links in Viewport 1 af en start Live Transcriptie (Web Speech API) om spraak met tijdstempels naar tekst om te zetten. Sla het resultaat daarna direct op in een eigen onderzoeksmap." }),
+                el("div", { className: "row" }, [
+                  el("select", { style: "width:auto;min-width:140px;", value: trLang, onChange: function (e) { state.podcastLang = e.target.value; } }, [
+                    el("option", { value: "nl-NL", text: "Nederlands (nl-NL)" }),
+                    el("option", { value: "en-US", text: "Engels (en-US)" }),
+                    el("option", { value: "de-DE", text: "Duits (de-DE)" }),
+                    el("option", { value: "fr-FR", text: "Frans (fr-FR)" })
+                  ]),
+                  el("button", { className: "btn " + (podcastTranscribing ? "btn-accent" : "btn-primary"), type: "button", text: podcastTranscribing ? "Stop Transcriptie" : "Start Podcast Transcriptie", onClick: function () {
+                    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    if (!SR) { showToast("Web Speech API niet beschikbaar in deze browser (gebruik Chrome/Edge of plak tekst)."); return; }
+                    if (podcastTranscribing && podcastRecog) {
+                      try { podcastRecog.stop(); } catch (e) {}
+                      podcastTranscribing = false;
+                      showToast("Transcriptie gestopt.");
+                      render();
+                      return;
+                    }
+                    const rec = new SR();
+                    rec.lang = state.podcastLang || "nl-NL";
+                    rec.continuous = true;
+                    rec.interimResults = true;
+                    rec.onresult = function (ev) {
+                      let finalTxt = "";
+                      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                        if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript.trim() + " ";
+                      }
+                      if (finalTxt.trim()) {
+                        const sec = activeMediaEl ? Math.floor(activeMediaEl.currentTime || 0) : 0;
+                        const stamp = "[" + fmtSec(sec) + "] ";
+                        state.podcastTranscript = (state.podcastTranscript ? (state.podcastTranscript + "\n") : "") + stamp + finalTxt.trim();
+                        if (item) {
+                          item.notes = (item.notes ? (item.notes + "\n") : "") + stamp + finalTxt.trim();
+                        }
+                        scheduleSaveIdb();
+                        render();
+                      }
+                    };
+                    rec.onerror = function (ev) {
+                      podcastTranscribing = false;
+                      showToast("Spraakherkenning melding: " + (ev && ev.error ? ev.error : "onbekend"));
+                      render();
+                    };
+                    rec.onend = function () {
+                      if (podcastTranscribing) {
+                        try { rec.start(); } catch (e) { podcastTranscribing = false; render(); }
+                      }
+                    };
+                    podcastRecog = rec;
+                    podcastTranscribing = true;
+                    try { rec.start(); showToast("Live podcast-transcriptie gestart (" + rec.lang + ")."); } catch (e) { podcastTranscribing = false; showToast("Kon microfoon/transcriptie niet starten."); }
+                    render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "Wis Transcript", onClick: function () { state.podcastTranscript = ""; render(); } }),
+                  el("button", { className: "btn", type: "button", text: "Export Transcript (.txt)", onClick: function () {
+                    const txt = state.podcastTranscript || (item ? item.notes : "") || "";
+                    if (!txt.trim()) { showToast("Geen transcript om te exporteren."); return; }
+                    downloadBlob(txt, "text/plain", safeFile((item ? item.title : "podcast") + "_transcript") + ".txt");
+                  } })
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: "100% Browser-API Audio/Video Transcriptie (W3C Web Audio 1.1 + W3C Web Speech MediaStreamTrack)" }),
+                    el("span", { className: "pill " + (state.whisperBusy ? "pill-accent" : "pill-ok"), text: state.whisperBusy ? "BEZIG..." : "W3C BROWSER-API" })
+                  ]),
+                  el("div", { className: "mono muted", text: "Standaarden: W3C Web Audio API 1.1 (decodeAudioData + MediaStreamAudioDestinationNode), W3C Media Capture & Streams, W3C Web Speech API (start(audioTrack) + processLocally) & IETF RFC 5646 (BCP 47) / RFC 6716 (Opus). Geen lokale server nodig." }),
+                  el("div", { className: "row" }, [
+                    el("label", { className: "btn btn-primary", style: "cursor:pointer;" }, [
+                      "Upload Audio/Video -> Browser-API Transcribeer",
+                      el("input", { type: "file", accept: "audio/*,video/*,.mp3,.wav,.m4a,.ogg,.webm,.mp4", style: "display:none;", onChange: async function (e) {
+                        const f = e.target.files && e.target.files[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        state.whisperBusy = true;
+                        state.whisperStatus = "Decoderen via W3C Web Audio API (decodeAudioData): " + f.name + "...";
+                        render();
+                        try {
+                          const AC = window.AudioContext || window.webkitAudioContext;
+                          if (!AC) throw new Error("W3C Web Audio API (AudioContext) niet beschikbaar in deze browser.");
+                          const ctx = new AC();
+                          const ab = await f.arrayBuffer();
+                          const audioBuf = await ctx.decodeAudioData(ab.slice(0));
+                          const dur = audioBuf.duration || 0;
+                          const sr = audioBuf.sampleRate || 44100;
+                          const ch = audioBuf.numberOfChannels || 1;
+                          const pcm = audioBuf.getChannelData(0);
+
+                          // Lokale W3C Web Audio RMS-spraaksegmentatie (VAD) in blokken van 0.5s
+                          const winSize = Math.max(1, Math.floor(sr * 0.5));
+                          const segs = [];
+                          let inSpeech = false;
+                          let segStart = 0;
+                          let maxRms = 0;
+                          for (let off = 0; off < pcm.length; off += winSize) {
+                            let sumSq = 0;
+                            const end = Math.min(pcm.length, off + winSize);
+                            for (let k = off; k < end; k++) sumSq += pcm[k] * pcm[k];
+                            const rms = Math.sqrt(sumSq / Math.max(1, end - off));
+                            if (rms > maxRms) maxRms = rms;
+                            const tSec = off / sr;
+                            if (rms > 0.018 && !inSpeech) {
+                              inSpeech = true;
+                              segStart = tSec;
+                            } else if (rms <= 0.018 && inSpeech) {
+                              if (tSec - segStart >= 0.8) segs.push({ start: segStart, end: tSec });
+                              inSpeech = false;
+                            }
+                          }
+                          if (inSpeech && (dur - segStart) >= 0.8) segs.push({ start: segStart, end: dur });
+
+                          // Poging 1: W3C Web Speech API met MediaStreamTrack (start(audioTrack) + processLocally)
+                          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                          let liveSpoken = "";
+                          let usedTrackApi = false;
+                          if (SR && typeof ctx.createMediaStreamDestination === "function") {
+                            try {
+                              const dest = ctx.createMediaStreamDestination();
+                              const srcNode = ctx.createBufferSource();
+                              srcNode.buffer = audioBuf;
+                              srcNode.connect(dest);
+                              const audioTrack = dest.stream.getAudioTracks()[0];
+                              if (audioTrack) {
+                                const rec = new SR();
+                                rec.lang = state.podcastLang || "nl-NL";
+                                rec.continuous = true;
+                                rec.interimResults = false;
+                                if ("processLocally" in rec) rec.processLocally = true;
+                                const recPromise = new Promise(function (resolve) {
+                                  const lines = [];
+                                  const t0 = Date.now();
+                                  rec.onresult = function (ev) {
+                                    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                                      if (ev.results[i].isFinal) {
+                                        const txt = clean(ev.results[i][0].transcript);
+                                        if (txt) lines.push("[" + fmtSec((Date.now() - t0) / 1000) + "] " + txt);
+                                      }
+                                    }
+                                  };
+                                  rec.onerror = function () { resolve(lines.join("\n")); };
+                                  rec.onend = function () { resolve(lines.join("\n")); };
+                                  srcNode.onended = function () { try { rec.stop(); } catch (err) {} };
+                                  try {
+                                    rec.start(audioTrack);
+                                    usedTrackApi = true;
+                                    srcNode.start(0);
+                                  } catch (err) {
+                                    resolve("");
+                                  }
+                                });
+                                if (usedTrackApi) {
+                                  state.whisperStatus = "W3C Web Speech API (MediaStreamTrack) transcribeert " + f.name + " (" + fmtSec(dur) + ")...";
+                                  render();
+                                  liveSpoken = await recPromise;
+                                }
+                              }
+                            } catch (e2) {}
+                          }
+                          try { await ctx.close(); } catch (e3) {}
+
+                          const header = "=== W3C BROWSER-API AUDIO-ANALYSE: " + f.name + " (" + fmtSec(dur) + " | " + sr + " Hz | " + ch + " ch | Piek RMS " + maxRms.toFixed(3) + ") ===";
+                          let outTxt = "";
+                          if (liveSpoken && liveSpoken.trim()) {
+                            outTxt = header + "\n" + liveSpoken.trim();
+                            state.whisperStatus = "W3C Web Speech (MediaStreamTrack) transcriptie voltooid voor " + f.name + ".";
+                          } else {
+                            const segLines = segs.length
+                              ? segs.map(function (sg, idx) { return "[" + fmtSec(sg.start) + " - " + fmtSec(sg.end) + "] Spraaksegment #" + (idx + 1) + " (vul transcript in of gebruik Live Spraak-naar-Tekst)"; })
+                              : ["[00:00 - " + fmtSec(dur) + "] Volledig audiosegment gedecodeerd via W3C Web Audio API."];
+                            outTxt = header + "\n" + segLines.join("\n");
+                            state.whisperStatus = "Gedecodeerd via W3C Web Audio API (" + segs.length + " spraaksegmenten gevonden). Uw browser ondersteunt nog geen directe SpeechRecognition.start(MediaStreamTrack); segment-tijdlijn is klaar voor invulling of Live Dicteer-modus.";
+                          }
+                          state.podcastTranscript = (state.podcastTranscript ? (state.podcastTranscript + "\n\n") : "") + outTxt;
+                          if (item) item.notes = (item.notes ? (item.notes + "\n\n") : "") + outTxt;
+                          saveIdb();
+                          showToast("W3C Browser-API verwerking gereed (" + f.name + ")");
+                        } catch (err) {
+                          state.whisperStatus = "Fout bij W3C Browser-API decodering: " + (err && err.message ? err.message : "onbekend");
+                          showToast("Browser-API fout: " + (err && err.message ? err.message : "onbekend"));
+                        } finally {
+                          state.whisperBusy = false;
+                          render();
+                        }
+                      } })
+                    ]),
+                    el("button", { className: "btn", type: "button", text: "Controleer W3C API-Ondersteuning", onClick: function () {
+                      const hasAudio = !!(window.AudioContext || window.webkitAudioContext);
+                      const hasCodecs = typeof window.AudioDecoder === "function";
+                      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                      const hasSR = !!SR;
+                      const hasTrack = hasSR && SR.prototype && SR.prototype.start && SR.prototype.start.length >= 1;
+                      state.whisperStatus = "W3C Check -> Web Audio API: " + (hasAudio ? "JA" : "NEE") + " | WebCodecs AudioDecoder: " + (hasCodecs ? "JA" : "NEE") + " | Web Speech API: " + (hasSR ? "JA" : "NEE") + " | MediaStreamTrack-input: " + (hasTrack ? "JA" : "Fallback (VAD-segmenten)");
+                      render();
+                    } })
+                  ]),
+                  el("div", { className: "row" }, [
+                    el("button", {
+                      className: "btn " + (state.liveSpeechActive ? "btn-accent" : "btn-ok"),
+                      type: "button",
+                      text: state.liveSpeechActive ? "Stop Live Spraak-naar-Tekst (W3C)" : "Start Live Spraak-naar-Tekst (W3C Web Speech API)",
+                      onClick: function () { if (state.liveSpeechActive) { stopLiveW3cSpeech(); render(); } else { startLiveW3cSpeech(); } }
+                    }),
+                    el("select", { style: "width:auto;min-width:210px;", value: state.googleSpeechEngine || "google_stt", onChange: function (e) { state.googleSpeechEngine = e.target.value; render(); } }, [
+                      el("option", { value: "google_stt", text: "Google Cloud Speech-to-Text API (v1)" }),
+                      el("option", { value: "google_gemini", text: "Google Gemini 2.5 Flash Audio API" })
+                    ]),
+                    el("input", { type: "password", style: "flex:1;min-width:170px;", "data-focus-id": "m23-g-key", value: state.googleSpeechApiKey || "", placeholder: "Google API-sleutel (alleen RAM)", onInput: function (e) { state.googleSpeechApiKey = e.target.value; } }),
+                    el("label", { className: "btn btn-primary", style: "cursor:pointer;" }, [
+                      "Transcribeer Bestand (Google API)",
+                      el("input", { type: "file", accept: "audio/*,video/*,.mp3,.wav,.m4a,.ogg,.webm,.mp4", style: "display:none;", onChange: function (e) {
+                        const f = e.target.files && e.target.files[0];
+                        e.target.value = "";
+                        if (f) transcribeFileWithGoogleApi(f, item);
+                      } })
+                    ])
+                  ]),
+                  state.liveSpeechInterim ? el("div", { className: "subcard", style: "padding:6px 10px;border-left-color:var(--accent);" }, [
+                    el("strong", { text: "Live W3C Herkenning:" }),
+                    el("div", { className: "mono", text: state.liveSpeechInterim })
+                  ]) : null,
+                  el("div", { className: "mono muted", text: state.whisperStatus || "" })
+                ]),
+                el("textarea", { rows: "5", "data-focus-id": "m23-transcript", value: state.podcastTranscript || "", placeholder: "Hier verschijnt de getranscribeerde podcasttekst met tijdstempels ([00:05] ...). Je kunt tekst hier ook handmatig bewerken of aanvullen...", onInput: function (e) { state.podcastTranscript = e.target.value; } }),
+                el("div", { className: "subcard" }, [
+                  el("strong", { text: "Map voor Onderzoeks-Notes" }),
+                  el("div", { className: "row" }, [
+                    el("select", { style: "flex:1;min-width:180px;", value: curFolder, onChange: function (e) { state.activeNoteFolder = e.target.value; render(); } }, (state.noteFolders || []).map(function (f) {
+                      const cnt = (state.globalNotes || []).filter(function (n) { return (n.folder || "Algemeen") === f; }).length;
+                      return el("option", { value: f, text: f + " (" + cnt + ")" });
+                    })),
+                    el("input", { type: "text", style: "flex:1;min-width:170px;", "data-focus-id": "m23-new-folder", value: state.newNoteFolderName || "", placeholder: "Nieuwe mapnaam (bijv. Onderzoek 1609)...", onInput: function (e) { state.newNoteFolderName = e.target.value; } }),
+                    el("button", { className: "btn", type: "button", text: "+ Map Aanmaken", onClick: function () {
+                      const nm = clean(state.newNoteFolderName);
+                      if (!nm) { showToast("Vul eerst een mapnaam in."); return; }
+                      if (state.noteFolders.indexOf(nm) === -1) state.noteFolders.push(nm);
+                      state.activeNoteFolder = nm;
+                      state.newNoteFolderName = "";
+                      saveIdb();
+                      showToast("Onderzoeksmap aangemaakt: " + nm);
+                      render();
+                    } })
+                  ]),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn btn-ok", type: "button", text: "Sla Transcript op naar Notes in '" + curFolder + "'", onClick: function () {
+                      const body = (state.podcastTranscript || (item ? item.notes : "") || "").trim();
+                      if (!body) { showToast("Transcript is leeg. Start eerst transcriptie of typ tekst."); return; }
+                      const title = "Podcast Transcript: " + (item ? item.title : "Audio-opname");
+                      addGlobalNote(title, body, "22. Podcast Transcriptie", curFolder);
+                    } }),
+                    el("button", { className: "btn", type: "button", text: "Export Map '" + curFolder + "' (.md)", onClick: function () {
+                      if (!folderNotes.length) { showToast("Geen notities in deze map."); return; }
+                      const md = "# Onderzoeksmap: " + curFolder + "\n\n" + folderNotes.map(function (n) { return "## " + n.title + " (" + n.date + ")\n\n" + n.body; }).join("\n\n---\n\n");
+                      downloadBlob(md, "text/markdown", safeFile("map_" + curFolder) + ".md");
+                    } })
+                  ]),
+                  folderNotes.length ? el("div", { style: "display:flex;flex-direction:column;gap:6px;margin-top:6px;" }, folderNotes.slice(0, 8).map(function (n) {
+                    return el("div", { className: "subcard" }, [
+                      el("div", { className: "row-between" }, [
+                        el("strong", { text: n.title }),
+                        el("span", { className: "pill", text: (n.folder || "Algemeen") + " · " + n.date })
+                      ]),
+                      el("div", { className: "muted", style: "white-space:pre-wrap;max-height:90px;overflow:auto;", text: n.body }),
+                      el("div", { className: "row" }, [
+                        el("button", { className: "btn", style: "min-height:30px;padding:2px 8px;", type: "button", text: "Laad in Transcript-vak", onClick: function () { state.podcastTranscript = n.body; render(); } }),
+                        el("button", { className: "btn", style: "min-height:30px;padding:2px 8px;", type: "button", text: "Wis", onClick: function () { state.globalNotes = state.globalNotes.filter(function (x) { return x.id !== n.id; }); saveIdb(); render(); } })
+                      ])
+                    ]);
+                  })) : el("div", { className: "muted", text: "Nog geen opgeslagen onderzoeksnotities in map '" + curFolder + "'." })
+                ])
+              ]);
+            })(),
             el("div", { className: "card meekrap" }, [
               el("div", { className: "row-between" }, [
                 el("h2", { text: "22C. Media-Bibliotheek (" + visMedia.length + ")" }),
@@ -17466,7 +18862,440 @@
       }
 
       let model3dRaf = null;
-      function draw3dCanvas(canvas) {
+            let liveSpeechRec = null;
+      let liveSpeechStartMs = 0;
+
+      function appendRecognizedLine(txt, secOverride) {
+        const cleanTxt = clean(txt);
+        if (!cleanTxt) return;
+        let curSec = typeof secOverride === "number" ? secOverride : ((Date.now() - liveSpeechStartMs) / 1000);
+        const mediaEl = document.querySelector("video, audio");
+        if (typeof secOverride !== "number" && mediaEl && !mediaEl.paused && typeof mediaEl.currentTime === "number") {
+          curSec = mediaEl.currentTime;
+        }
+        const phRe = /Spraaksegment #(\d+) \(vul transcript in of gebruik Live Spraak-naar-Tekst\)/;
+        if (state.podcastTranscript && phRe.test(state.podcastTranscript)) {
+          state.podcastTranscript = state.podcastTranscript.replace(phRe, cleanTxt);
+        } else {
+          const line = "[" + fmtSec(curSec) + "] " + cleanTxt;
+          state.podcastTranscript = state.podcastTranscript ? (state.podcastTranscript + "\n" + line) : line;
+        }
+        scheduleSaveIdb();
+      }
+
+      function stopLiveW3cSpeech() {
+        state.liveSpeechActive = false;
+        state.liveSpeechInterim = "";
+        if (liveSpeechRec) {
+          try { liveSpeechRec.onend = null; liveSpeechRec.stop(); } catch (e) {}
+          liveSpeechRec = null;
+        }
+      }
+
+      function startLiveW3cSpeech() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          state.whisperStatus = "W3C Web Speech API (SpeechRecognition) wordt niet ondersteund in deze browser. Gebruik Chrome/Edge/Vivaldi of de Google Speech/Gemini API hieronder.";
+          showToast("Web Speech API niet ondersteund in deze browser.");
+          render();
+          return;
+        }
+        stopLiveW3cSpeech();
+        const rec = new SR();
+        rec.lang = state.podcastLang || "nl-NL";
+        rec.continuous = true;
+        rec.interimResults = true;
+        state.liveSpeechActive = true;
+        state.liveSpeechInterim = "Luisteren via W3C Web Speech API (" + rec.lang + ")...";
+        liveSpeechStartMs = Date.now();
+        rec.onresult = function (ev) {
+          let interim = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            const t = res && res[0] ? res[0].transcript : "";
+            if (res.isFinal) {
+              appendRecognizedLine(t);
+            } else {
+              interim += t;
+            }
+          }
+          state.liveSpeechInterim = interim ? ("Herkenning: " + interim) : "Luisteren via W3C Web Speech API...";
+          render();
+        };
+        rec.onerror = function (ev) {
+          const code = ev && ev.error ? ev.error : "onbekend";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            state.whisperStatus = "Microfoon/Spraak-toestemming geweigerd (" + code + "). Sta toegang toe in uw browser.";
+            stopLiveW3cSpeech();
+            render();
+          } else {
+            state.liveSpeechInterim = "W3C Web Speech melding: " + code + " (herstart automatisch...)";
+            render();
+          }
+        };
+        rec.onend = function () {
+          if (state.liveSpeechActive) {
+            try { rec.start(); } catch (e) { stopLiveW3cSpeech(); render(); }
+          }
+        };
+        liveSpeechRec = rec;
+        try {
+          rec.start();
+          state.whisperStatus = "Live W3C Spraak-naar-Tekst actief (" + rec.lang + "). Speel uw podcast/video af of spreek in; tekst vult automatisch het transcript en eventuele Spraaksegmenten in.";
+          showToast("Live W3C Spraak-naar-Tekst gestart!");
+        } catch (err) {
+          stopLiveW3cSpeech();
+          state.whisperStatus = "Kon W3C Web Speech API niet starten: " + (err && err.message ? err.message : "fout");
+        }
+        render();
+      }
+
+      function encodePcm16Base64(float32Arr) {
+        const buf = new ArrayBuffer(float32Arr.length * 2);
+        const view = new DataView(buf);
+        for (let i = 0; i < float32Arr.length; i++) {
+          let s = Math.max(-1, Math.min(1, float32Arr[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function arrayBufferToBase64(ab) {
+        const bytes = new Uint8Array(ab);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      async function transcribeFileWithGoogleApi(file, item) {
+        const apiKey = (state.googleSpeechApiKey || "").trim();
+        if (!apiKey) {
+          state.whisperStatus = "Vul eerst uw Google API-sleutel in (blijft alleen in browser-RAM) of gebruik de W3C Live Spraak-naar-Tekst knop.";
+          showToast("Google API-sleutel ontbreekt.");
+          render();
+          return;
+        }
+        state.whisperBusy = true;
+        const eng = state.googleSpeechEngine || "google_stt";
+        state.whisperStatus = "Bezig met transcriberen via " + (eng === "google_gemini" ? "Google Gemini Audio API" : "Google Cloud Speech-to-Text API v1") + ": " + file.name + "...";
+        render();
+        try {
+          let outLines = [];
+          if (eng === "google_gemini") {
+            const ab = await file.arrayBuffer();
+            if (ab.byteLength > 18 * 1024 * 1024) {
+              throw new Error("Bestand is groter dan 18 MB voor directe inline Gemini API. Kies Google Cloud Speech-to-Text (chunked 16kHz) of een korter fragment.");
+            }
+            const b64 = arrayBufferToBase64(ab);
+            const mime = file.type || "audio/mp4";
+            const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+            const resp = await fetchTimeout(url, 120000, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: "Transcribeer alle gesproken tekst in dit audio/videobestand nauwkeurig in taal " + (state.podcastLang || "nl-NL") + ". Geef per alinea een tijdstempel in het formaat [mm:ss] gevolgd door de gesproken tekst." },
+                    { inline_data: { mime_type: mime, data: b64 } }
+                  ]
+                }]
+              })
+            });
+            if (!resp.ok) throw new Error("Google Gemini API HTTP " + resp.status);
+            const j = await resp.json();
+            const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
+              ? j.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("\n").trim()
+              : "";
+            if (!txt) throw new Error("Leeg antwoord van Google Gemini API.");
+            outLines.push("=== GOOGLE GEMINI AUDIO TRANSCRIPTIE: " + file.name + " ===");
+            outLines.push(txt);
+          } else {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            if (!AC || !OAC) throw new Error("W3C Web Audio API (OfflineAudioContext) niet beschikbaar.");
+            const ctx = new AC();
+            const ab = await file.arrayBuffer();
+            const decoded = await ctx.decodeAudioData(ab.slice(0));
+            try { await ctx.close(); } catch (e0) {}
+            const targetSr = 16000;
+            const totalSamples = Math.ceil(decoded.duration * targetSr);
+            const offCtx = new OAC(1, totalSamples, targetSr);
+            const srcNode = offCtx.createBufferSource();
+            srcNode.buffer = decoded;
+            srcNode.connect(offCtx.destination);
+            srcNode.start(0);
+            const rendered = await offCtx.startRendering();
+            const mono = rendered.getChannelData(0);
+            const chunkSec = 45;
+            const chunkSamples = chunkSec * targetSr;
+            const totalChunks = Math.ceil(mono.length / chunkSamples);
+            outLines.push("=== GOOGLE CLOUD SPEECH-TO-TEXT (v1 · 16kHz LINEAR16): " + file.name + " (" + fmtSec(decoded.duration) + ") ===");
+            for (let c = 0; c < totalChunks; c++) {
+              state.whisperStatus = "Google Cloud Speech-to-Text: deel " + (c + 1) + " / " + totalChunks + "...";
+              render();
+              const slice = mono.subarray(c * chunkSamples, Math.min(mono.length, (c + 1) * chunkSamples));
+              const b64 = encodePcm16Base64(slice);
+              const resp = await fetchTimeout("https://speech.googleapis.com/v1/speech:recognize?key=" + encodeURIComponent(apiKey), 90000, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  config: {
+                    encoding: "LINEAR16",
+                    sampleRateHertz: targetSr,
+                    languageCode: state.podcastLang || "nl-NL",
+                    enableAutomaticPunctuation: true
+                  },
+                  audio: { content: b64 }
+                })
+              });
+              if (!resp.ok) throw new Error("Google Speech-to-Text HTTP " + resp.status);
+              const j = await resp.json();
+              const segTxt = (j.results || []).map(function (r) {
+                return (r.alternatives && r.alternatives[0] && r.alternatives[0].transcript) ? r.alternatives[0].transcript.trim() : "";
+              }).filter(Boolean).join(" ");
+              if (segTxt) outLines.push("[" + fmtSec(c * chunkSec) + "] " + segTxt);
+            }
+          }
+          const finalTxt = outLines.join("\n");
+          state.podcastTranscript = (state.podcastTranscript ? (state.podcastTranscript + "\n\n") : "") + finalTxt;
+          if (item) item.notes = (item.notes ? (item.notes + "\n\n") : "") + finalTxt;
+          state.whisperStatus = "Google API transcriptie voltooid voor " + file.name + "!";
+          saveIdb();
+          showToast("Google API transcriptie voltooid!");
+        } catch (err) {
+          state.whisperStatus = "Google API fout: " + (err && err.message ? err.message : "onbekend") + ". Controleer uw API-sleutel of gebruik W3C Live Spraak-naar-Tekst.";
+          showToast("Google API fout: " + (err && err.message ? err.message : "onbekend"));
+        } finally {
+          state.whisperBusy = false;
+          render();
+        }
+      }
+
+      let vocVoyTimer = null;
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function bearingDeg(lat1, lon1, lat2, lon2) {
+        const f1 = lat1 * Math.PI / 180, f2 = lat2 * Math.PI / 180;
+        const dl = (lon2 - lon1) * Math.PI / 180;
+        const y = Math.sin(dl) * Math.cos(f2);
+        const x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
+        return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+      }
+
+      function getActiveVocVoyage() {
+        const list = Array.isArray(state.vocVoyages) ? state.vocVoyages : [];
+        return list.find(function (v) { return v.id === state.vocVoySelId; }) || list[0] || null;
+      }
+
+      function logVocCoordinate(stageLabel, lat, lon, heading, distKm, sourceNote) {
+        const voy = getActiveVocVoyage();
+        const ship = state.ships.find(function (s) { return s.id === state.shipSelId; }) || state.ships[0];
+        if (!Array.isArray(state.vocCoordLog)) state.vocCoordLog = [];
+        state.vocCoordLog.push({
+          id: "vc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          ts: new Date().toISOString().replace("T", " ").slice(0, 19),
+          ship: ship ? ship.name : "VOC-schip",
+          country: state.vocVoyCountry || (voy ? voy.country : "Indonesia"),
+          voyage: voy ? voy.name : "VOC-reis",
+          stage: stageLabel || "Etappe",
+          lat: Number(lat).toFixed(4),
+          lon: Number(lon).toFixed(4),
+          heading: Math.round(heading || 0),
+          distKm: Math.round(distKm || 0),
+          distNm: Math.round((distKm || 0) / 1.852),
+          source: sourceNote || (voy ? voy.archiveQuery : "NA 1.04.02 VOC")
+        });
+        scheduleSaveIdb();
+      }
+
+      function stopVocVoyage() {
+        state.vocVoyRunning = false;
+        if (vocVoyTimer) { clearInterval(vocVoyTimer); vocVoyTimer = null; }
+      }
+
+      function startVocVoyage() {
+        const voy = getActiveVocVoyage();
+        if (!voy || !Array.isArray(voy.waypoints) || voy.waypoints.length < 2) {
+          showToast("Kies eerst een reis met minimaal 2 etappes.");
+          return;
+        }
+        stopVocVoyage();
+        state.model3dPreset = "voc";
+        state.vocVoyRunning = true;
+        if (state.vocVoyProgress >= 1) {
+          state.vocVoyProgress = 0;
+          state.vocVoySegIdx = 0;
+          state.vocVoyDistKm = 0;
+        }
+        const wps = voy.waypoints;
+        if (state.vocVoyProgress === 0) {
+          state.vocVoyCurLat = wps[0].lat;
+          state.vocVoyCurLon = wps[0].lon;
+          logVocCoordinate("Vertrek: " + wps[0].label, wps[0].lat, wps[0].lon, 0, 0, voy.archiveQuery);
+        }
+        vocVoyTimer = setInterval(function () {
+          if (!state.vocVoyRunning) { stopVocVoyage(); return; }
+          const totalSegs = wps.length - 1;
+          const step = 0.04;
+          const prevLat = state.vocVoyCurLat;
+          const prevLon = state.vocVoyCurLon;
+          state.vocVoyProgress = Math.min(1, state.vocVoyProgress + step);
+          const scaled = state.vocVoyProgress * totalSegs;
+          const segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
+          const frac = scaled - segIdx;
+          const pA = wps[segIdx];
+          const pB = wps[segIdx + 1];
+          const curLat = pA.lat + (pB.lat - pA.lat) * frac;
+          const curLon = pA.lon + (pB.lon - pA.lon) * frac;
+          const hdg = bearingDeg(pA.lat, pA.lon, pB.lat, pB.lon);
+          const segKm = haversineKm(prevLat, prevLon, curLat, curLon);
+          state.vocVoySegIdx = segIdx;
+          state.vocVoyCurLat = curLat;
+          state.vocVoyCurLon = curLon;
+          state.vocVoyHeading = hdg;
+          state.vocVoyDistKm = (state.vocVoyDistKm || 0) + segKm;
+          state.model3dRotY = (hdg * Math.PI / 180) * 0.4 - 0.65;
+          const stageTxt = pA.label + " -> " + pB.label + " (" + Math.round(state.vocVoyProgress * 100) + "%)";
+          logVocCoordinate(stageTxt, curLat, curLon, hdg, state.vocVoyDistKm, voy.archiveQuery);
+          if (state.vocVoyProgress >= 1) {
+            stopVocVoyage();
+            showToast("Reis voltooid: " + voy.name + " (" + state.vocCoordLog.length + " coördinaten opgeslagen)");
+          }
+          render();
+        }, 700);
+        showToast("3D VOC-reis gestart: " + voy.name);
+        render();
+      }
+
+      async function searchVocVoyageArchives() {
+        const voy = getActiveVocVoyage();
+        const ship = state.ships.find(function (s) { return s.id === state.shipSelId; }) || state.ships[0];
+        const country = state.vocVoyCountry || (voy ? voy.country : "Indonesia");
+        const terms = [
+          ship ? ship.name : "",
+          country,
+          voy ? voy.name : "",
+          voy ? voy.archiveQuery : ""
+        ].join(" ").toLowerCase().split(/[\s,()/-]+/).filter(function (w) { return w.length > 2; });
+
+        const hits = [];
+        function scoreText(txt) {
+          const low = String(txt || "").toLowerCase();
+          let sc = 0;
+          terms.forEach(function (t) { if (low.indexOf(t) !== -1) sc++; });
+          return sc;
+        }
+        INVENTORY_DATA.forEach(function (r) {
+          const sc = scoreText(r.archive + " " + r.code + " " + r.subject + " " + r.links + " " + r.region);
+          if (sc >= 1) hits.push({ bron: "Inventaris: " + r.archive, titel: r.code + " — " + r.subject, detail: r.verificationNote || r.links, url: "", score: sc });
+        });
+        MAR_BATTLES.forEach(function (b) {
+          const sc = scoreText(b.title + " " + b.theater + " " + b.ships + " " + b.summary + " " + b.archive);
+          if (sc >= 1) hits.push({ bron: "Zeeslag / Expeditie (" + b.year + ")", titel: b.title, detail: b.summary + " | Bron: " + b.archive, url: "", score: sc + 1 });
+        });
+        WL_ARCHIVE_FONDS.forEach(function (f) {
+          const sc = scoreText(f.title + " " + f.signature + " " + f.region + " " + f.desc);
+          if (sc >= 1) hits.push({ bron: "Archieffonds: " + f.region, titel: f.title + " (" + f.signature + ")", detail: f.desc, url: "", score: sc });
+        });
+        const cNote = WL_COUNTRY_NOTES[country];
+        if (cNote) {
+          hits.push({ bron: "Landendossier (" + country + ")", titel: cNote.label, detail: cNote.note, url: "", score: 5 });
+        }
+        hits.sort(function (a, b) { return b.score - a.score; });
+        state.vocArchHits = hits.slice(0, 14);
+        state.vocArchBusy = true;
+        state.vocArchStatus = "Lokale archieven doorzocht (" + state.vocArchHits.length + " treffers). Live OpenArchieven & Wikidata bevragen...";
+        render();
+
+        const liveQ = clean((ship ? ship.name : "VOC") + " " + (voy ? voy.country : country));
+        try {
+          const oaResp = await fetchTimeout("https://api.openarch.nl/1.0/records/search.json?name=" + encodeURIComponent(ship ? ship.name : "Matelieff") + "&number_show=4", 6000);
+          if (oaResp.ok) {
+            const j = await oaResp.json();
+            const docs = (j && j.response && j.response.docs) ? j.response.docs : [];
+            docs.forEach(function (d) {
+              state.vocArchHits.unshift({
+                bron: "Live OpenArchieven",
+                titel: clean(d.eventtype || "Akte") + " — " + clean(d.personname || ship.name),
+                detail: clean((d.archive || "") + " | " + (d.eventplace || "") + " (" + (d.eventdate || "") + ")"),
+                url: d.url || "https://www.openarchieven.nl/",
+                score: 9
+              });
+            });
+          }
+        } catch (e) {}
+        try {
+          const wdResp = await fetchTimeout("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=" + encodeURIComponent(liveQ) + "&language=nl&uselang=nl&limit=3&format=json&origin=*", 6000);
+          if (wdResp.ok) {
+            const j = await wdResp.json();
+            (j.search || []).forEach(function (it) {
+              state.vocArchHits.push({
+                bron: "Live Wikidata",
+                titel: clean(it.label || it.id) + " (" + it.id + ")",
+                detail: clean(it.description || ""),
+                url: it.concepturi || ("https://www.wikidata.org/wiki/" + it.id),
+                score: 4
+              });
+            });
+          }
+        } catch (e) {}
+
+        state.vocArchBusy = false;
+        state.vocArchStatus = "Archiefzoektocht voltooid: " + state.vocArchHits.length + " treffers voor " + (ship ? ship.name : "VOC-schip") + " -> " + country + ".";
+        render();
+      }
+
+      function exportVocCoordsCsv() {
+        const log = Array.isArray(state.vocCoordLog) ? state.vocCoordLog : [];
+        if (!log.length) { showToast("Geen coördinaten om te exporteren."); return; }
+        exportCsv(
+          safeFile("voc_3d_reis_coordinaten_" + (state.vocVoyCountry || "reis")) + ".csv",
+          ["Nr", "Tijdstip", "3D_VOC_Schip", "Land", "Reis", "Etappe", "Breedtegraad_Lat", "Lengtegraad_Lon", "Koers_Graden", "Afstand_km", "Afstand_NM", "Archiefbron"],
+          log.map(function (c, i) { return [i + 1, c.ts, c.ship, c.country, c.voyage, c.stage, c.lat, c.lon, c.heading, c.distKm, c.distNm, c.source]; })
+        );
+      }
+
+      function exportVocCoordsMd() {
+        const log = Array.isArray(state.vocCoordLog) ? state.vocCoordLog : [];
+        if (!log.length) { showToast("Geen coördinaten om te exporteren."); return; }
+        const voy = getActiveVocVoyage();
+        const ship = state.ships.find(function (s) { return s.id === state.shipSelId; }) || state.ships[0];
+        const lines = [
+          "# 3D VOC-Schip Reis & Coördinatenlog",
+          "",
+          "- **3D VOC-schip:** " + (ship ? ship.name : "-"),
+          "- **Gekoppeld land:** " + (state.vocVoyCountry || "-"),
+          "- **Reis:** " + (voy ? voy.name : "-"),
+          "- **Aantal opgeslagen coördinaten:** " + log.length,
+          "",
+          "| # | Tijdstip | Schip | Land | Etappe | Lat | Lon | Koers | Afstand (km) | Afstand (NM) | Archiefbron |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"
+        ];
+        log.forEach(function (c, i) {
+          lines.push("| " + (i + 1) + " | " + c.ts + " | " + c.ship + " | " + c.country + " | " + c.stage + " | " + c.lat + " | " + c.lon + " | " + c.heading + "° | " + c.distKm + " | " + c.distNm + " | " + c.source + " |");
+        });
+        downloadBlob(lines.join("\n"), "text/markdown", safeFile("voc_3d_reis_coordinaten_" + (state.vocVoyCountry || "reis")) + ".md");
+      }
+
+function draw3dCanvas(canvas) {
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
         const w = canvas.width = Math.max(320, canvas.clientWidth || 540);
@@ -17682,7 +19511,7 @@
           render();
           return;
         }
-        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum)";
+        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen)";
         state.extScreenStatus = "Extern presentatiescherm actief! Sleep dit venster naar uw externe monitor of beamer en klik op Volledig Scherm.";
         syncCurrentSlideToExternal();
         showToast("Extern scherm geopend!");
@@ -19822,7 +21651,7 @@
 
         const vp1 = el("aside", { className: "vp1", "aria-label": "Viewport 1 Live Preview" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v63 (Kaartlaagbeheer Standaard UIT · Zelf Inschakelen · Extraheer Kaarten -> Fotoalbum)" })]),
+            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v73 (Live 3D VOC-Vaarroute op 2D-Wereldkaart Module 13 · Live W3C/Google Speech · Eigen VOC-Reizen)" })]),
             el("div", { className: "row" }, [
               isBtnOn("vp1_home") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_home", type: "button", text: btnTxt("vp1_home", "Home (Verhalen)"), onClick: goHomeVerhalen }) : null,
               isBtnOn("vp1_peertube") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m26" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_peertube", type: "button", text: btnTxt("vp1_peertube", "PeerTube"), onClick: function () { state.activeMod = "m26"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
