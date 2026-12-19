@@ -836,6 +836,125 @@
       .quick-jump-input { width: 100% !important; }
     }
 
+  
+    /* =========================================================================
+       8. RECHTER SUBMENU IN MODULES (VP2 BODY GRID + STICKY SUBMENU RAIL)
+       ========================================================================= */
+    .vp2-body-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 248px;
+      align-items: start;
+      width: 100%;
+      min-width: 0;
+    }
+    .vp2-body-grid.submenu-hidden {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vp2-body-grid.submenu-hidden .module-submenu-rail {
+      display: none;
+    }
+    .module-submenu-rail {
+      position: sticky;
+      top: 56px;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 2px solid var(--border);
+      padding: 12px 11px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-self: stretch;
+    }
+    .submenu-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .submenu-block-head {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand);
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .submenu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .submenu-btn {
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid transparent;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.28;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .submenu-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+      border-left-color: var(--accent);
+    }
+    .submenu-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-left: 4px solid var(--accent);
+      color: var(--accent);
+    }
+    .submenu-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .submenu-btn.is-active .submenu-num {
+      color: var(--accent);
+    }
+    .submenu-sec-highlight {
+      outline: 3px solid var(--accent) !important;
+      outline-offset: 2px;
+    }
+    @media (max-width: 1120px) {
+      .vp2-body-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .module-submenu-rail {
+        position: relative;
+        top: 0;
+        max-height: none;
+        border-left: none;
+        border-top: 2px solid var(--border);
+        border-bottom: 2px solid var(--border);
+        order: -1;
+      }
+      .submenu-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 6px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -23577,6 +23696,55 @@ function draw3dCanvas(canvas) {
         render();
       }
 
+      function populateModuleToc(mainEl, tocHost) {
+        if (!mainEl || !tocHost) return;
+        clearNode(tocHost);
+        const cards = Array.from(mainEl.querySelectorAll(".card"));
+        const headings = [];
+        cards.forEach(function (card, idx) {
+          const h = card.querySelector("h2, h3");
+          if (!h) return;
+          const label = clean(h.textContent || "").replace(/\s+/g, " ").trim();
+          if (!label) return;
+          const secId = "mod-sec-" + idx;
+          card.setAttribute("id", secId);
+          headings.push({ id: secId, label: label, node: card });
+        });
+
+        if (!headings.length) {
+          tocHost.appendChild(el("div", { className: "muted", style: "font-size:0.78rem;padding:2px 4px;", text: "Deze module heeft één hoofdscherm." }));
+          return;
+        }
+
+        headings.forEach(function (item, i) {
+          tocHost.appendChild(el("button", {
+            className: "submenu-btn",
+            type: "button",
+            title: "Ga naar: " + item.label,
+            onClick: function () {
+              item.node.scrollIntoView({ behavior: "smooth", block: "start" });
+              item.node.classList.add("submenu-sec-highlight");
+              setTimeout(function () { item.node.classList.remove("submenu-sec-highlight"); }, 1400);
+            }
+          }, [
+            el("span", { className: "submenu-num", text: String(i + 1) + "." }),
+            el("span", { text: item.label.length > 36 ? (item.label.slice(0, 35) + "…") : item.label })
+          ]));
+        });
+
+        if (headings.length > 2) {
+          tocHost.appendChild(el("button", {
+            className: "submenu-btn",
+            type: "button",
+            style: "margin-top:4px;background:var(--surface-alt);",
+            onClick: function () { window.scrollTo({ top: 0, behavior: "smooth" }); }
+          }, [
+            el("span", { className: "submenu-num", text: "Top" }),
+            el("span", { text: "Terug naar boven" })
+          ]));
+        }
+      }
+
       function render() {
         const snap = captureUi();
         applyPrefs();
@@ -23588,7 +23756,114 @@ function draw3dCanvas(canvas) {
         const curMod = findModule(state.activeMod);
         const curGrp = findModuleGroup(state.activeMod);
         const allMods = getAllModulesFlat();
+        if (state.submenuOpen === undefined) state.submenuOpen = true;
         const vp1Stage = el("div", { className: "vp1-stage" });
+        const mainEl = el("main", { id: "hoofdinhoud", className: "content-main" }, [renderModule()]);
+        const tocListEl = el("div", { className: "submenu-list" });
+        const rightSubmenu = el("aside", { className: "module-submenu-rail", "aria-label": "Submenu rechterzijde" }, [
+          el("div", { className: "submenu-block" }, [
+            el("div", { className: "submenu-block-head" }, [
+              el("span", { text: "1. In deze module" }),
+              el("button", {
+                className: "btn",
+                style: "min-height:24px;padding:1px 7px;font-size:0.7rem;",
+                type: "button",
+                text: "Verberg",
+                title: "Submenu aan rechterzijde inklappen",
+                onClick: function () { state.submenuOpen = false; render(); }
+              })
+            ]),
+            tocListEl
+          ]),
+          el("div", { className: "submenu-block" }, [
+            el("div", { className: "submenu-block-head" }, [
+              el("span", { text: "2. " + curGrp.short }),
+              el("span", { className: "mono", text: curGrp.tools.length + "x" })
+            ]),
+            el("div", { className: "submenu-list" }, curGrp.tools.map(function (tl) {
+              const isAct = state.activeMod === tl.id;
+              return el("button", {
+                className: "submenu-btn" + (isAct ? " is-active" : ""),
+                type: "button",
+                title: tl.sub,
+                onClick: function () {
+                  state.activeMod = tl.id;
+                  state.vp1Overlay = null;
+                  state.vp1NotesOpen = false;
+                  state.vp1Fullscreen = false;
+                  state.mobPane = "vp2";
+                  if (tl.id === "m3") computeVsOffline();
+                  if (tl.id === "m4") computeQueryBuilder();
+                  render();
+                }
+              }, [
+                el("span", { className: "submenu-num", text: String(tl.num).padStart(2, "0") }),
+                el("span", { text: tl.name })
+              ]);
+            }))
+          ]),
+          el("div", { className: "submenu-block" }, [
+            el("div", { className: "submenu-block-head" }, [
+              el("span", { text: "3. Alle werkruimtes" })
+            ]),
+            el("div", { className: "submenu-list" }, MENU_GROUPS.map(function (gr) {
+              const isCurG = gr.id === curGrp.id;
+              return el("button", {
+                className: "submenu-btn" + (isCurG ? " is-active" : ""),
+                type: "button",
+                onClick: function () {
+                  if (isCurG) {
+                    state.menuGroupFilter = gr.id;
+                    state.menuOpen = true;
+                    render();
+                  } else if (gr.tools && gr.tools.length) {
+                    const first = gr.tools[0];
+                    state.activeMod = first.id;
+                    state.vp1Overlay = null;
+                    state.vp1NotesOpen = false;
+                    if (first.id === "m3") computeVsOffline();
+                    if (first.id === "m4") computeQueryBuilder();
+                    render();
+                  }
+                }
+              }, [
+                el("span", { text: gr.short }),
+                el("span", { className: "submenu-num", style: "margin-left:auto;", text: "(" + gr.tools.length + ")" })
+              ]);
+            }))
+          ]),
+          el("div", { className: "submenu-block" }, [
+            el("div", { className: "submenu-block-head" }, [
+              el("span", { text: "4. Snelle acties" })
+            ]),
+            el("div", { className: "submenu-list" }, [
+              el("button", {
+                className: "submenu-btn" + (state.vp1Overlay === "notes" ? " is-active" : ""),
+                type: "button",
+                onClick: function () {
+                  if (state.vp1Overlay === "notes") closeNotesView();
+                  else openNotesView();
+                }
+              }, [
+                el("span", { text: state.vp1Overlay === "notes" ? "Sluit notities" : ("Notities (" + state.globalNotes.length + ")") })
+              ]),
+              el("button", {
+                className: "submenu-btn",
+                type: "button",
+                onClick: async function () { await saveIdb(); showToast("Alles opgeslagen in Solid POD DB."); render(); }
+              }, [
+                el("span", { text: "Bewaar in Solid POD" })
+              ]),
+              el("button", {
+                className: "submenu-btn",
+                type: "button",
+                onClick: function () { state.menuGroupFilter = "ALL"; state.menuOpen = true; render(); }
+              }, [
+                el("span", { text: "Overzicht alle 27 modules" })
+              ])
+            ])
+          ])
+        ]);
 
         /* --- VP1: DE KIJKTAFEL (Alleen weergave- & overlay-acties) --- */
         const vp1 = el("aside", { className: "vp1", "aria-label": "Kijktafel (Viewport 1)" }, [
@@ -23771,6 +24046,13 @@ function draw3dCanvas(canvas) {
               el("button", { className: "btn", type: "button", text: "Vorige", title: "Vorige module", onClick: function () { stepModule(-1); } }),
               el("button", { className: "btn", type: "button", text: "Volgende", title: "Volgende module", onClick: function () { stepModule(1); } }),
               el("button", {
+                className: "btn" + (state.submenuOpen ? " btn-active" : ""),
+                type: "button",
+                text: state.submenuOpen ? "Submenu uit" : "Submenu aan",
+                title: "Toon of verberg het submenu aan de rechterzijde",
+                onClick: function () { state.submenuOpen = !state.submenuOpen; render(); }
+              }),
+              el("button", {
                 className: "btn btn-ok",
                 type: "button",
                 text: "Bewaar lokaal",
@@ -23779,7 +24061,7 @@ function draw3dCanvas(canvas) {
             ])
           ]),
 
-          el("main", { id: "hoofdinhoud", className: "content-main" }, [renderModule()]),
+          el("div", { className: "vp2-body-grid" + (state.submenuOpen ? "" : " submenu-hidden") }, [mainEl, rightSubmenu]),
 
           el("div", { className: "w3c-bar" }, [
             el("span", { text: "Solid POD: " + state.podDbCount + " LDP | Zoeksporen: " + state.topics.length + " | Kapiteins: " + state.marPersons.length + " | Bronposten: " + state.methRecords.length + " | Verhalen: " + state.stories.length }),
@@ -23882,6 +24164,7 @@ function draw3dCanvas(canvas) {
         ]);
 
         root.appendChild(el("div", { className: "app-shell" }, [vp1, splitter, vp2, menu, mobDock]));
+        populateModuleToc(mainEl, tocListEl);
         mountVp1(vp1Stage);
         restoreUi(snap);
         if (root) requestAnimationFrame(function () { root.style.minHeight = ""; });
