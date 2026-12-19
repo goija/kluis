@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expert Archief Pro v79 (Alle 27 Modules · 2D/3D/6D Kaart + Kompas + Luchtschip↔Koopvaardijschip) (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
+  <title>Expert Archief Pro v81 (Alle 27 Modules · 2D/3D/6D Kaart + Kompas + Luchtschip↔Koopvaardijschip) (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
   <style>
     /* =========================================================================
        1. WCAG 2.2 LEVEL AAA DESIGN TOKENS (ZERO EXTERNALS, CONTRAST >= 7:1)
@@ -885,6 +885,544 @@
         if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(u)) return "https://" + u;
         return "";
       }
+
+      const ARCHIVE_DOMAIN_MAP = [
+        { host: "nationaalarchief.nl", name: "Nationaal Archief" },
+        { host: "archieftholen.nl", name: "Gemeentearchief Tholen" },
+        { host: "zeeuwsarchief.nl", name: "Zeeuws Archief" },
+        { host: "westbrabantsarchief.nl", name: "West-Brabants Archief" },
+        { host: "bhic.nl", name: "BHIC ('s-Hertogenbosch)" },
+        { host: "archief.amsterdam", name: "Stadsarchief Amsterdam" },
+        { host: "stadsarchief.rotterdam.nl", name: "Stadsarchief Rotterdam" },
+        { host: "haagsgemeentearchief.nl", name: "Haags Gemeentearchief" },
+        { host: "stadsarchiefdelft.nl", name: "Erfgoed Delft" },
+        { host: "delpher.nl", name: "Delpher (KB)" },
+        { host: "openarch.nl", name: "OpenArchieven" },
+        { host: "openarchieven.nl", name: "OpenArchieven" },
+        { host: "wiewaswie.nl", name: "WieWasWie" },
+        { host: "krantenbankzeeland.nl", name: "Krantenbank Zeeland" },
+        { host: "europeana.eu", name: "Europeana" },
+        { host: "archive.org", name: "Internet Archive" },
+        { host: "wikidata.org", name: "Wikidata" },
+        { host: "pdok.nl", name: "PDOK Geodata" },
+        { host: "catullus.nl", name: "Catullus (Boeken)" },
+        { host: "archieven.nl", name: "Archieven.nl" }
+      ];
+
+      function detectArchiveNameFromUrl(url) {
+        const u = String(url || "").toLowerCase();
+        for (let i = 0; i < ARCHIVE_DOMAIN_MAP.length; i++) {
+          if (u.indexOf(ARCHIVE_DOMAIN_MAP[i].host) !== -1) return ARCHIVE_DOMAIN_MAP[i].name;
+        }
+        try {
+          const parsed = new URL(url);
+          return parsed.hostname.replace(/^www\./, "");
+        } catch (e) {
+          return "Archief / Link";
+        }
+      }
+
+      function resolveInputToArchiveLink(rawInput, customLabel) {
+        const s = String(rawInput || "").trim();
+        if (!s) return null;
+        // 1. Direct URL or domain
+        const href = safeExternalHref(s);
+        if (href && (s.indexOf(".") !== -1 || /^https?:\/\//i.test(s))) {
+          const archName = detectArchiveNameFromUrl(href);
+          return { url: href, archiveName: archName, label: clean(customLabel) || ("Ga naar " + archName), raw: s, isExplicit: true };
+        }
+        // 2. Known Dutch archive codes -> exact archive search URL
+        const rules = [
+          { re: /\b(NL-HaNA|NA\s*\d\.\d{2}|1\.04\.02|1\.01\.02|3\.01\.17|3\.01\.18|3\.20\.55)\b/i, name: "Nationaal Archief", tpl: "https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm={q}" },
+          { re: /\b(NL-TlnGAT|GAT[_\s-]?\d+|Weeskamer\s+Tholen|Tholen)\b/i, name: "Gemeentearchief Tholen", tpl: "https://www.archieftholen.nl/?s={q}" },
+          { re: /\b(RAZE\s*\d*|Zeeuws\s+Archief|NL-MdbMZ)\b/i, name: "Zeeuws Archief", tpl: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q={q}" },
+          { re: /\b(NL-BozWBA|WBA|boz-\d+|OgaS)\b/i, name: "West-Brabants Archief", tpl: "https://westbrabantsarchief.nl/collectie/archieven/?q={q}" },
+          { re: /\b(BHIC\s*\d*)\b/i, name: "BHIC", tpl: "https://www.bhic.nl/zoeken?q={q}" },
+          { re: /\b(SAR|ONA\s*\d+|Stadsarchief\s+Rotterdam)\b/i, name: "Stadsarchief Rotterdam", tpl: "https://stadsarchief.rotterdam.nl/zoek-en-ontdek/?q={q}" },
+          { re: /\b(SAA|Stadsarchief\s+Amsterdam|5001|5075)\b/i, name: "Stadsarchief Amsterdam", tpl: "https://archief.amsterdam/indexen?q={q}" },
+          { re: /\b(HGA|0172-01|0377-01|Haags\s+Gemeentearchief)\b/i, name: "Haags Gemeentearchief", tpl: "https://haagsgemeentearchief.nl/zoeken?q={q}" },
+          { re: /\b(Delft|Oude\s+Kerk|Erfgoed\s+Delft)\b/i, name: "Erfgoed Delft", tpl: "https://www.stadsarchiefdelft.nl/zoeken/?q={q}" },
+          { re: /\b(Delpher)\b/i, name: "Delpher", tpl: "https://www.delpher.nl/nl/kranten/results?query={q}" }
+        ];
+        for (let i = 0; i < rules.length; i++) {
+          if (rules[i].re.test(s)) {
+            const url = rules[i].tpl.replace("{q}", encodeURIComponent(s));
+            return { url: url, archiveName: rules[i].name, label: clean(customLabel) || ("Ga naar " + rules[i].name + " (" + s.slice(0, 26) + ")"), raw: s, isExplicit: false };
+          }
+        }
+        // Fallback: OpenArchieven
+        const fallbackUrl = "https://www.openarchieven.nl/search.php?name=" + encodeURIComponent(s);
+        return { url: fallbackUrl, archiveName: "OpenArchieven", label: clean(customLabel) || ("Zoek in OpenArchieven: " + s.slice(0, 26)), raw: s, isExplicit: false };
+      }
+
+      function extractArchiveHyperlinks(text) {
+        const str = String(text || "");
+        const results = [];
+        const seen = {};
+        function pushUnique(item) {
+          if (!item || !item.url || seen[item.url]) return;
+          seen[item.url] = true;
+          results.push(item);
+        }
+        // 1. Markdown links [label](url)
+        const mdRe = /\[([^\]\n]+)\]\(([^)\s\n]+)\)/g;
+        let m;
+        while ((m = mdRe.exec(str)) !== null) {
+          const href = safeExternalHref(m[2]);
+          if (href) {
+            const an = detectArchiveNameFromUrl(href);
+            pushUnique({ url: href, archiveName: an, label: m[1].trim() || ("Ga naar " + an), isExplicit: true });
+          }
+        }
+        // 2. Bare URLs (http(s)://... or www....)
+        const urlRe = /(https?:\/\/[^\s<>()]+|\bwww\.[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>()]*)?)/gi;
+        while ((m = urlRe.exec(str)) !== null) {
+          const rawU = m[0].replace(/[.,;:!?]+$/, "");
+          const href = safeExternalHref(rawU);
+          if (href) {
+            const an = detectArchiveNameFromUrl(href);
+            pushUnique({ url: href, archiveName: an, label: "Ga naar " + an, isExplicit: true });
+          }
+        }
+        // 3. Archive codes in text (max 4 automatic archive links)
+        const codePatterns = [
+          { re: /\b(?:NL-HaNA\s*[\d.]+|NA\s+\d\.\d{2}(?:\.\d{2})?(?:\s+inv\.?\s*\d+)?)\b/gi, name: "Nationaal Archief", tpl: "https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm={q}" },
+          { re: /\b(?:NL-TlnGAT-[\w-]+|GAT[_\s-]\d+|Weeskamer\s+Tholen)\b/gi, name: "Gemeentearchief Tholen", tpl: "https://www.archieftholen.nl/?s={q}" },
+          { re: /\b(?:RAZE\s*\d+(?:[–-]\d+)?|NL-MdbMZ\s*\d+)\b/gi, name: "Zeeuws Archief", tpl: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q={q}" },
+          { re: /\b(?:NL-BozWBA-[\w-]+|WBA\s+[\w-]+|OgaS\s+inv\.?\s*\d+)\b/gi, name: "West-Brabants Archief", tpl: "https://westbrabantsarchief.nl/collectie/archieven/?q={q}" },
+          { re: /\bBHIC\s+\d+\b/gi, name: "BHIC", tpl: "https://www.bhic.nl/zoeken?q={q}" },
+          { re: /\b(?:SAR\s+ONA\s*\d+|ONA\s+\d+(?:,\s*inv\.?nr\.?\s*\d+)?)\b/gi, name: "Stadsarchief Rotterdam", tpl: "https://stadsarchief.rotterdam.nl/zoek-en-ontdek/?q={q}" },
+          { re: /\b(?:SAA\s+\d+|HGA\s+\d{4}-\d{2})\b/gi, name: "Stadsarchief / HGA", tpl: "" }
+        ];
+        let autoAdded = 0;
+        for (let i = 0; i < codePatterns.length && autoAdded < 4; i++) {
+          const cp = codePatterns[i];
+          const hits = str.match(cp.re) || [];
+          for (let j = 0; j < hits.length && autoAdded < 4; j++) {
+            const code = hits[j].trim();
+            let tpl = cp.tpl;
+            let an = cp.name;
+            if (!tpl) {
+              if (/^SAA/i.test(code)) { an = "Stadsarchief Amsterdam"; tpl = "https://archief.amsterdam/indexen?q={q}"; }
+              else { an = "Haags Gemeentearchief"; tpl = "https://haagsgemeentearchief.nl/zoeken?q={q}"; }
+            }
+            const url = tpl.replace("{q}", encodeURIComponent(code));
+            if (!seen[url]) {
+              pushUnique({ url: url, archiveName: an, label: "Ga naar " + an + " (" + code + ")", isExplicit: false });
+              autoAdded++;
+            }
+          }
+        }
+        return results;
+      }
+
+      function renderTextWithHyperlinks(rawText) {
+        const wrap = el("div", { style: "margin:0;white-space:pre-wrap;line-height:1.55;word-break:break-word;" });
+        const str = String(rawText || "");
+        const tokenRe = /(\[[^\]\n]+\]\([^)\s\n]+\)|https?:\/\/[^\s<>()]+|\bwww\.[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>()]*)?)/gi;
+        const parts = str.split(tokenRe);
+        parts.forEach(function (part) {
+          if (!part) return;
+          const md = part.match(/^\[([^\]\n]+)\]\(([^)\s\n]+)\)$/);
+          if (md) {
+            const href = safeExternalHref(md[2]);
+            if (href) {
+              wrap.appendChild(el("a", {
+                href: href, target: "_blank", rel: "noopener noreferrer",
+                title: "Open " + detectArchiveNameFromUrl(href) + " in nieuw tabblad",
+                style: "color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:2px;"
+              }, md[1]));
+              return;
+            }
+          }
+          if (/^(https?:\/\/|www\.)/i.test(part)) {
+            const trailing = part.match(/[.,;:!?]+$/);
+            const cleanUrl = trailing ? part.slice(0, -trailing[0].length) : part;
+            const href = safeExternalHref(cleanUrl);
+            if (href) {
+              wrap.appendChild(el("a", {
+                href: href, target: "_blank", rel: "noopener noreferrer",
+                title: "Ga naar " + detectArchiveNameFromUrl(href),
+                style: "color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:2px;"
+              }, cleanUrl));
+              if (trailing) wrap.appendChild(document.createTextNode(trailing[0]));
+              return;
+            }
+          }
+          wrap.appendChild(document.createTextNode(part));
+        });
+        return wrap;
+      }
+
+      function openNotesView() {
+        state.vp1Overlay = "notes";
+        state.vp1NotesOpen = true;
+        state.vp1Fullscreen = false;
+        state.menuOpen = false;
+        if (state.viewMode === "mobile") state.mobPane = "vp1";
+        render();
+      }
+
+      async function importNotesFromFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        ensureNoteFolders();
+        let added = 0;
+        const targetFolder = state.activeNoteFolder || "Algemeen";
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const text = await extractTextFromAnyFile(f);
+          const nameLow = (f.name || "").toLowerCase();
+          if (nameLow.endsWith(".json")) {
+            try {
+              const parsed = JSON.parse(text);
+              const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.globalNotes) ? parsed.globalNotes : (Array.isArray(parsed.notes) ? parsed.notes : [parsed]));
+              arr.forEach(function (item, idx) {
+                const body = String((item && (item.body || item.text || item.content)) || (typeof item === "string" ? item : JSON.stringify(item))).trim();
+                if (!body) return;
+                const title = clean((item && (item.title || item.name)) || (f.name + " #" + (idx + 1)));
+                const fld = clean(item && item.folder) || targetFolder;
+                if (state.noteFolders.indexOf(fld) === -1) state.noteFolders.push(fld);
+                state.globalNotes.unshift({
+                  id: "N" + Date.now().toString().slice(-5) + "_" + added,
+                  folder: fld,
+                  tool: (item && item.tool) || ("Ingelezen: " + f.name),
+                  date: (item && item.date) || new Date().toISOString().slice(0, 10),
+                  title: title,
+                  body: body
+                });
+                added++;
+              });
+              continue;
+            } catch (e) {}
+          }
+          // Markdown secties (## Titel) of volledig bestand
+          const sections = String(text || "").split(/\n(?=##\s+)/).map(function (s) { return s.trim(); }).filter(Boolean);
+          if (sections.length > 1) {
+            sections.forEach(function (sec, idx) {
+              const lines = sec.split(/\r?\n/);
+              const hdr = lines[0].replace(/^#+\s*/, "").trim() || (f.name + " #" + (idx + 1));
+              const body = lines.slice(1).join("\n").trim() || sec;
+              state.globalNotes.unshift({
+                id: "N" + Date.now().toString().slice(-5) + "_" + added,
+                folder: targetFolder,
+                tool: "Ingelezen: " + f.name,
+                date: new Date().toISOString().slice(0, 10),
+                title: hdr,
+                body: body
+              });
+              added++;
+            });
+          } else if (String(text || "").trim()) {
+            state.globalNotes.unshift({
+              id: "N" + Date.now().toString().slice(-5) + "_" + added,
+              folder: targetFolder,
+              tool: "Ingelezen: " + f.name,
+              date: new Date().toISOString().slice(0, 10),
+              title: f.name.replace(/\.[^.]+$/, ""),
+              body: String(text || "").trim()
+            });
+            added++;
+          }
+        }
+        saveIdb();
+        state.vp1Overlay = "notes";
+        state.vp1NotesOpen = true;
+        showToast(added + " notitie(s) ingelezen en opgeslagen.");
+        render();
+      }
+
+      async function importVerhalenFromFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        if (!Array.isArray(state.stories)) state.stories = [];
+        let added = 0;
+        let firstImported = null;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const text = await extractTextFromAnyFile(f);
+          const nameLow = (f.name || "").toLowerCase();
+          if (nameLow.endsWith(".json")) {
+            try {
+              const parsed = JSON.parse(text);
+              const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.stories) ? parsed.stories : [parsed]);
+              arr.forEach(function (item, idx) {
+                const body = String((item && (item.body || item.text || item.content)) || "").trim();
+                if (!body) return;
+                const st = {
+                  id: "st-imp-" + Date.now() + "-" + added,
+                  title: clean((item && item.title) || (f.name.replace(/\.[^.]+$/, "") + " #" + (idx + 1))),
+                  subtitle: clean((item && item.subtitle) || ("Ingelezen uit " + f.name)),
+                  author: clean((item && item.author) || (state.solidProfile && state.solidProfile.name) || "R. Goijarts"),
+                  date: (item && item.date) || new Date().toISOString().slice(0, 10),
+                  status: (item && item.status) || "actief",
+                  coverTheme: (item && item.coverTheme) || "meekrap",
+                  coverImg: (item && item.coverImg) || "",
+                  body: body
+                };
+                state.stories.unshift(st);
+                if (!firstImported) firstImported = st;
+                added++;
+              });
+              continue;
+            } catch (e) {}
+          }
+          const cleanBody = String(text || "").trim();
+          if (!cleanBody) continue;
+          const firstLine = cleanBody.split(/\r?\n/)[0].replace(/^#+\s*/, "").trim();
+          const st = {
+            id: "st-imp-" + Date.now() + "-" + added,
+            title: (firstLine && firstLine.length <= 90) ? firstLine : f.name.replace(/\.[^.]+$/, ""),
+            subtitle: "Ingelezen uit " + f.name,
+            author: (state.solidProfile && state.solidProfile.name) || "R. Goijarts",
+            date: new Date().toISOString().slice(0, 10),
+            status: "actief",
+            coverTheme: "meekrap",
+            coverImg: "",
+            body: cleanBody
+          };
+          state.stories.unshift(st);
+          if (!firstImported) firstImported = st;
+          added++;
+        }
+        if (firstImported) {
+          state.activeStoryIdx = 0;
+          state.cmsStoryId = firstImported.id;
+          state.cmsTitle = firstImported.title;
+          state.cmsSubtitle = firstImported.subtitle;
+          state.cmsAuthor = firstImported.author;
+          state.cmsStatus = firstImported.status;
+          state.cmsCoverTheme = firstImported.coverTheme;
+          state.cmsCoverImg = firstImported.coverImg || "";
+          state.cmsBody = firstImported.body;
+          state.cmsSavedSnapshot = firstImported.body;
+        }
+        saveIdb();
+        state.activeMod = "m14";
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        showToast(added + " verhaal/verhalen ingelezen in Verhalen Studio.");
+        render();
+      }
+
+      function exportSingleNoteToMd(n) {
+        if (!n) return;
+        const archLinks = extractArchiveHyperlinks((n.title || "") + " " + (n.body || ""));
+        const lines = [
+          "# " + (n.title || "Notitie"),
+          "",
+          "- **Datum:** " + (n.date || new Date().toISOString().slice(0, 10)),
+          "- **Map:** " + (n.folder || "Algemeen"),
+          "- **Module:** " + (n.tool || "Notitieboard"),
+          "",
+          String(n.body || "")
+        ];
+        if (archLinks.length) {
+          lines.push("", "## Gekoppelde Archief-Hyperlinks");
+          archLinks.forEach(function (al) {
+            lines.push("- [" + al.label + "](" + al.url + ")");
+          });
+        }
+        downloadBlob(lines.join("\n"), "text/markdown", safeFile(n.title || "notitie") + ".md");
+      }
+
+      function exportNotesSelectionToMd(folderFilter) {
+        const allNotes = Array.isArray(state.globalNotes) ? state.globalNotes : [];
+        const flt = folderFilter || state.noteFilterFolder || "ALL";
+        const vis = flt === "ALL" ? allNotes : allNotes.filter(function (n) { return (n.folder || "Algemeen") === flt; });
+        if (!vis.length) {
+          if (state.noteBody && state.noteBody.trim()) {
+            exportSingleNoteToMd({ title: state.noteTitle || "Concept-Notitie", date: new Date().toISOString().slice(0, 10), folder: state.activeNoteFolder || "Algemeen", tool: "Notitieboard", body: state.noteBody });
+            return;
+          }
+          showToast("Geen notities om te exporteren naar .md.");
+          return;
+        }
+        const hdr = "# Archief Notities (" + (flt === "ALL" ? "Alle mappen" : flt) + ")\n\n";
+        const body = vis.map(function (n) {
+          return "## " + (n.title || "Notitie") + "\n- **Datum:** " + (n.date || "-") + " | **Map:** " + (n.folder || "Algemeen") + " | **Module:** " + (n.tool || "-") + "\n\n" + String(n.body || "");
+        }).join("\n\n---\n\n");
+        downloadBlob(hdr + body, "text/markdown", safeFile("notes_" + flt) + ".md");
+      }
+
+      function closeNotesView() {
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        showToast("Notes gesloten.");
+        render();
+      }
+
+      function closeVerhalenView(fallbackMod) {
+        if (state.activeMod === "m14") {
+          const target = fallbackMod || (state.lastNonVerhalenMod && state.lastNonVerhalenMod !== "m14" ? state.lastNonVerhalenMod : "m9");
+          state.activeMod = target;
+        }
+        state.vp1Fullscreen = false;
+        showToast("Verhalen gesloten.");
+        render();
+      }
+
+      function closeVerhalenAndNotes(targetModParam) {
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        state.vp1Fullscreen = false;
+        state.menuOpen = false;
+        if (targetModParam && String(targetModParam).trim()) {
+          openModuleByParam(targetModParam, { silentClose: true });
+          return;
+        }
+        if (state.activeMod === "m14") {
+          state.activeMod = (state.lastNonVerhalenMod && state.lastNonVerhalenMod !== "m14") ? state.lastNonVerhalenMod : "m9";
+        }
+        showToast("Verhalen en Notes gesloten.");
+        render();
+      }
+
+      function getAllModulesFlat() {
+        const list = [];
+        for (let i = 0; i < MENU_GROUPS.length; i++) {
+          const tools = MENU_GROUPS[i].tools || [];
+          for (let j = 0; j < tools.length; j++) list.push(tools[j]);
+        }
+        return list;
+      }
+
+      function resolveModuleParam(rawParam) {
+        const q = String(rawParam || "").trim().toLowerCase();
+        if (!q) return null;
+        const all = getAllModulesFlat();
+        // 1. Exact ID match (e.g. m9, m14, m26)
+        let hit = all.find(function (t) { return t.id.toLowerCase() === q; });
+        if (hit) return hit;
+        // 2. Numeric match (e.g. 13, #13, module 13)
+        const numMatch = q.match(/^(?:module\s*|mod\s*|m|#)?(\d{1,2})$/);
+        if (numMatch) {
+          const n = parseInt(numMatch[1], 10);
+          hit = all.find(function (t) { return t.num === n; }) || all.find(function (t) { return t.id.toLowerCase() === "m" + n; });
+          if (hit) return hit;
+        }
+        // 3. Name / sub / keyword match
+        hit = all.find(function (t) {
+          return t.name.toLowerCase().indexOf(q) !== -1 ||
+                 (t.sub && t.sub.toLowerCase().indexOf(q) !== -1) ||
+                 (t.kw && t.kw.toLowerCase().indexOf(q) !== -1);
+        });
+        return hit || null;
+      }
+
+      function openModuleByParam(rawParam, opts) {
+        const mod = resolveModuleParam(rawParam);
+        if (!mod) {
+          showToast("Onbekende module-parameter: '" + String(rawParam || "") + "'. Gebruik bijv. m9, 13, kaart, peertube of xerte.");
+          return false;
+        }
+        if (mod.id !== "m14") state.lastNonVerhalenMod = mod.id;
+        state.activeMod = mod.id;
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        state.vp1Fullscreen = false;
+        state.menuOpen = false;
+        state.moduleParamInput = mod.id;
+        saveIdb();
+        showToast("Module geopend: " + mod.num + ". " + mod.name + " (" + mod.id + ")");
+        render();
+        return true;
+      }
+
+      function readKaartenmapFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const fr = new FileReader();
+          fr.onload = function () { resolve(fr.result); };
+          fr.onerror = function () { reject(new Error("Kan bestand niet lezen: " + file.name)); };
+          fr.readAsDataURL(file);
+        });
+      }
+
+      async function importMapsFromKaartenmapFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        if (!Array.isArray(state.customArchiveMaps)) state.customArchiveMaps = [];
+        if (!Array.isArray(state.photoFolders)) state.photoFolders = ["Algemeen", "Archiefscans", "Kaarten & Plannen", "Genealogie & Portretten"];
+        if (state.photoFolders.indexOf("Kaarten & Plannen") === -1) state.photoFolders.push("Kaarten & Plannen");
+
+        let csvCount = 0, jsonCount = 0, imgCount = 0;
+        let lastImgUrl = "", lastImgName = "";
+
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const nm = (f.name || "").toLowerCase();
+          if (nm.endsWith(".csv")) {
+            const txt = await f.text();
+            csvCount += importKaartenmapCsvText(txt, f.name) || 0;
+          } else if (nm.endsWith(".json") || nm.endsWith(".geojson")) {
+            try {
+              const parsed = JSON.parse(await f.text());
+              const items = Array.isArray(parsed)
+                ? parsed
+                : (parsed && Array.isArray(parsed.features) ? parsed.features : (parsed && Array.isArray(parsed.maps) ? parsed.maps : [parsed]));
+              items.forEach(function (it, idx) {
+                if (!it) return;
+                const props = it.properties || it;
+                const coords = (it.geometry && Array.isArray(it.geometry.coordinates)) ? it.geometry.coordinates : null;
+                const lat = Number(props.lat || props.latitude || (coords && typeof coords[1] === "number" ? coords[1] : state.mapCenterLat || 51.5316));
+                const lon = Number(props.lon || props.lng || props.longitude || (coords && typeof coords[0] === "number" ? coords[0] : state.mapCenterLon || 4.1826));
+                state.customArchiveMaps.push({
+                  id: "km-json-" + Date.now() + "-" + idx,
+                  archive: clean(props.archive || props.archief || "Kaartenmap"),
+                  access: clean(props.access || props.toegang || f.name),
+                  title: clean(props.title || props.titel || props.name || (f.name + " #" + (idx + 1))),
+                  year: clean(props.year || props.jaar || ""),
+                  lat: isFinite(lat) ? lat : 51.5316,
+                  lon: isFinite(lon) ? lon : 4.1826,
+                  url: clean(props.url || ""),
+                  desc: clean(props.desc || props.beschrijving || ("Geïmporteerd uit kaartenmap: " + f.name))
+                });
+                jsonCount++;
+              });
+            } catch (e) {}
+          } else if (/\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(nm) || (f.type && f.type.startsWith("image/"))) {
+            try {
+              const dataUrl = await readKaartenmapFileAsDataUrl(f);
+              const cleanName = f.name.replace(/\.[^.]+$/, "");
+              if (typeof addImageToAlbum === "function") {
+                addImageToAlbum(cleanName, dataUrl, "Kaartenmap", false);
+                if (state.photos && state.photos.length) {
+                  state.photos[0].folder = "Kaarten & Plannen";
+                }
+              }
+              lastImgUrl = dataUrl;
+              lastImgName = f.name;
+              state.customArchiveMaps.push({
+                id: "km-img-" + Date.now() + "-" + i,
+                archive: "Kaartenmap (Lokaal)",
+                access: f.webkitRelativePath || f.name,
+                title: cleanName,
+                year: new Date().getFullYear().toString(),
+                lat: Number(state.mapCenterLat) || 51.5316,
+                lon: Number(state.mapCenterLon) || 4.1826,
+                url: "",
+                desc: "Kaartbeeld geïmporteerd uit kaartenmap (" + fmtBytes(f.size) + ")"
+              });
+              imgCount++;
+            } catch (e) {}
+          }
+        }
+
+        if (lastImgUrl) {
+          state.mapCustomUrl = lastImgUrl;
+          state.mapCustomName = lastImgName;
+          state.mapCustomOpacity = 0.78;
+        }
+        saveIdb();
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        state.activeMod = "m9";
+        state.lastNonVerhalenMod = "m9";
+        showToast("Kaartenmap geïmporteerd: " + imgCount + " kaartbeeld(en), " + csvCount + " CSV-kaart(en), " + jsonCount + " JSON-kaart(en). Geopend in Module 13.");
+        render();
+      }
+
+
 
       function renderRichStoryDocument(rawText, baseStyle, opts) {
         const options = opts || {};
@@ -4591,6 +5129,12 @@
         aidsOpen: false,
         uitklapOpen: false,
         vp1NotesOpen: false,
+        quickLinkInput: "",
+        quickLinkLabel: "",
+        quickLinkResult: null,
+        startPanelOpen: true,
+        moduleParamInput: "",
+        lastNonVerhalenMod: "m9",
         vp1Overlay: null,
         dark: false,
         extraSpacing: false,
@@ -5068,7 +5612,7 @@
         customLogoName: "",
         customLogoSize: 32,
         customLogoRadius: 4,
-        customBrandTitle: "Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)",
+        customBrandTitle: "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)",
 
         // Default Solid Profile Card (/profile/card#me) met Default Pincode (1609)
         solidProfile: {
@@ -5332,7 +5876,7 @@
             id: "deck-1609",
             name: "Tholen, 1609 & Maritiem Archief",
             slides: [
-              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
+              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
               { id: "sl-2", title: "Scharnierjaar 1609 — Twaalfjarig Bestand", subtitle: "Antwerpen (9 april 1609) & Mare Liberum", body: "• 38 artikelen + geheim artikel over de overzeese vaart\n• Vooroverleg in het Markiezenhof te Bergen op Zoom (maart 1609)\n• Cornelis Matelieff schrijft zijn Discoursen aan de Heren XVII", source: "NL-HaNA 1.01.02 inv. 12588.20", theme: "brand", notes: "Benoem het verband tussen Mare Liberum en het geheime artikel.", photoIdx: -1 },
               { id: "sl-3", title: "Schepen, Meekrap & Beurtvaart op Tholen", subtitle: "RAZE 5179–5186 & Weeskamer Tholen", body: "• Meekrapnijverheid en beurtvaart op Rotterdam en Zierikzee\n• Hoogaarsen en hengsten op de Oosterschelde (TH 2, TH 72, TH 5)\n• Boedel- en weesrekeningen Corvincx–Musch (> f 20.000)", source: "Gemeentearchief Tholen / RAZE 5183", theme: "light", notes: "Toon eventueel het 3D-model van de Hoogaars op het externe scherm.", photoIdx: -1 },
               { id: "sl-4", title: "Geodesie, Cartografie & Veldverificatie", subtitle: "Rijksdriehoeksstelsel (EPSG:28992) & Planimetrie", body: "• Directe RD-coördinaten en Haversine-afstandsmetingen\n• Koppeling met 241 landen en historische scheepsjournaals\n• Volledig offline inzetbaar tijdens archief- en veldonderzoek", source: "Geodesie Kaartstudio (Module 13)", theme: "dark", notes: "Afsluiting en vragenronde.", photoIdx: -1 }
@@ -5685,7 +6229,7 @@
           "@prefix schema: <https://schema.org/> .",
           "",
           "<#podRoot> a ldp:BasicContainer ;",
-          '  dcterms:title "Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — Volledige Solid POD"@nl ;',
+          '  dcterms:title "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — Volledige Solid POD"@nl ;',
           '  ldp:contains </archief/>, </zoeksporen/>, </notities/>, </verhalen/>, </fotoalbum/>, </geodesie/>, </klantenservice/>, </werkbank/> ;',
           '  dcterms:modified "' + new Date().toISOString() + '" ;',
           '  dcterms:rights "Alleen voor persoonlijk archiefonderzoek — verboden voor commerciële bedrijven en overheid."@nl .'
@@ -10919,13 +11463,23 @@
           const fltFolder = state.noteFilterFolder || "ALL";
           const visNotes = fltFolder === "ALL" ? allNotes : allNotes.filter(function (n) { return (n.folder || "Algemeen") === fltFolder; });
           const saveTargetFolder = state.activeNoteFolder || "Podcast Transcripties";
+          const notesFileUp = el("input", {
+            type: "file", multiple: "multiple", accept: ".md,.txt,.json,.csv,.docx,.pdf", style: "display:none;",
+            onChange: function (ev) { importNotesFromFiles(ev.target.files); ev.target.value = ""; }
+          });
+          const qLinkObj = state.quickLinkInput ? resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel) : null;
           const wrap = el("div", { className: "vp1-scroll" }, [
+            notesFileUp,
             el("div", { className: "vp1-banner" }, [
               el("div", { className: "row-between" }, [
                 el("span", { className: "pill pill-accent", text: "GLOBAAL NOTITIEBOARD (" + visNotes.length + " / " + allNotes.length + ")" }),
-                el("button", { className: "btn btn-accent", style: "min-height:38px;padding:4px 10px;", type: "button", text: "Sluit Notes", onClick: function () { state.vp1Overlay = null; state.vp1NotesOpen = false; render(); } })
+                el("div", { className: "row" }, [
+                  el("button", { className: "btn btn-ok", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Lees Notes in", onClick: function () { notesFileUp.click(); } }),
+                  el("button", { className: "btn", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Naar Verhalen", onClick: goHomeVerhalen }),
+                  el("button", { className: "btn btn-accent", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Sluit Notes", onClick: function () { state.vp1Overlay = null; state.vp1NotesOpen = false; render(); } })
+                ])
               ]),
-              el("strong", { text: "Onderzoeks-Notitiemappen · Gekoppeld aan alle Modules & Solid POD" })
+              el("strong", { text: "Onderzoeks-Notitiemappen · Klikbare Hyperlinks & Direct naar Archief" })
             ]),
             el("div", { className: "card", style: "margin:0;" }, [
               el("div", { className: "folder-bar" }, [
@@ -10948,13 +11502,40 @@
                   render();
                 } })
               ]),
+              el("div", { className: "subcard", style: "border-left-color:var(--accent);" }, [
+                el("strong", { style: "font-size:0.84rem;", text: "Link → Hyperlink & Ga naar betreffend Archief" }),
+                el("div", { className: "row" }, [
+                  el("input", { type: "text", style: "flex:2;min-width:170px;", "data-focus-id": "vp1-nt-qlink", value: state.quickLinkInput || "", placeholder: "Plak link (https://...) of archiefcode (bijv. NA 1.04.02, RAZE 5183, NL-TlnGAT-195)...", onInput: function (e) { state.quickLinkInput = e.target.value; } }),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Maak Hyperlink & Ga naar Archief", onClick: function () {
+                    const obj = resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel);
+                    if (!obj) { showToast("Plak eerst een link of archiefcode."); return; }
+                    state.quickLinkResult = obj;
+                    window.open(obj.url, "_blank", "noopener,noreferrer");
+                    showToast("Hyperlink geopend: " + obj.archiveName);
+                    render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "+ Zet in Notitie", onClick: function () {
+                    const obj = resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel);
+                    if (!obj) { showToast("Plak eerst een link of archiefcode."); return; }
+                    const md = "[" + obj.label + "](" + obj.url + ")";
+                    state.noteBody = (state.noteBody ? (state.noteBody + "\n") : "") + md;
+                    state.quickLinkResult = obj;
+                    showToast("Hyperlink toegevoegd aan notitie.");
+                    render();
+                  } })
+                ]),
+                qLinkObj ? el("div", { className: "row" }, [
+                  el("a", { className: "btn-link btn-ok", href: qLinkObj.url, target: "_blank", rel: "noopener noreferrer", text: qLinkObj.label }),
+                  el("span", { className: "mono muted", text: qLinkObj.url })
+                ]) : null
+              ]),
               el("div", { className: "row" }, [
                 el("input", { type: "text", style: "flex:2;min-width:160px;", "data-focus-id": "vp1-nt-t", value: state.noteTitle, placeholder: "Titel van notitie...", onInput: function (e) { state.noteTitle = e.target.value; } }),
                 el("select", { style: "flex:1;min-width:140px;", value: saveTargetFolder, onChange: function (e) { state.activeNoteFolder = e.target.value; } }, (state.noteFolders || []).map(function (f) {
                   return el("option", { value: f, text: "Map: " + f });
                 }))
               ]),
-              el("textarea", { rows: "3", "data-focus-id": "vp1-nt-b", value: state.noteBody, placeholder: "Schrijf uw onderzoeksnotitie...", onInput: function (e) { state.noteBody = e.target.value; } }),
+              el("textarea", { rows: "3", "data-focus-id": "vp1-nt-b", value: state.noteBody, placeholder: "Schrijf uw onderzoeksnotitie (links en archiefcodes worden automatisch klikbare hyperlinks)...", onInput: function (e) { state.noteBody = e.target.value; } }),
               el("div", { className: "row" }, [
                 el("button", { className: "btn btn-primary", type: "button", text: "+ Bewaar in '" + saveTargetFolder + "'", onClick: function () { if (!state.noteBody.trim()) return; addGlobalNote(state.noteTitle || "Notitie", state.noteBody, null, saveTargetFolder); state.noteTitle = ""; state.noteBody = ""; render(); } }),
                 el("button", { className: "btn", type: "button", text: "Export Selectie (.md)", onClick: function () {
@@ -10969,6 +11550,7 @@
               ])
             ]),
             visNotes.length ? el("div", { style: "display:flex;flex-direction:column;gap:8px;" }, visNotes.map(function (n) {
+              const archLinks = extractArchiveHyperlinks((n.title || "") + " " + (n.body || ""));
               return el("div", { className: "subcard" }, [
                 el("div", { className: "row-between" }, [
                   el("strong", { text: n.title }),
@@ -10978,13 +11560,22 @@
                   ])
                 ]),
                 el("div", { className: "mono muted", text: n.tool }),
-                el("p", { style: "margin:0;white-space:pre-wrap;", text: n.body }),
+                renderTextWithHyperlinks(n.body),
+                archLinks.length ? el("div", { className: "row" }, archLinks.slice(0, 4).map(function (al) {
+                  return el("a", {
+                    className: "btn-link btn-ok",
+                    style: "min-height:30px;padding:3px 9px;font-size:0.76rem;",
+                    href: al.url, target: "_blank", rel: "noopener noreferrer",
+                    text: al.label
+                  });
+                })) : null,
                 el("div", { className: "row" }, [
                   el("select", { style: "width:auto;min-width:140px;min-height:34px;", value: n.folder || "Algemeen", onChange: function (e) { n.folder = e.target.value; saveIdb(); render(); } }, (state.noteFolders || []).map(function (f) {
                     return el("option", { value: f, text: "Verplaats: " + f });
                   })),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Export .md", onClick: function () { exportSingleNoteToMd(n); } }),
                   el("button", { className: "btn", type: "button", text: "Lees", onClick: function () { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(n.title + ". " + n.body); u.lang = "nl-NL"; speechSynthesis.speak(u); } } }),
-                  el("button", { className: "btn", type: "button", text: "Wis", onClick: function () { state.globalNotes = allNotes.filter(function (x) { return x.id !== n.id; }); saveIdb(); render(); } })
+                  el("button", { className: "btn btn-accent", type: "button", text: "Wis", onClick: function () { state.globalNotes = allNotes.filter(function (x) { return x.id !== n.id; }); saveIdb(); showToast("Notitie gewist."); render(); } })
                 ])
               ]);
             })) : el("div", { className: "subcard muted", text: "Geen notities aanwezig in deze map." })
@@ -12978,7 +13569,7 @@
             ]),
             el("div", { className: "subcard", style: "flex-direction:row;align-items:center;gap:12px;" }, [
               renderBrandLogo(state.customLogoSize),
-              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })
+              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })
             ])
           ]));
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
@@ -13583,10 +14174,133 @@
           });
           const wrStat = analyzeWritingText(state.cmsBody);
 
+          const startNotesUp = el("input", {
+            type: "file", multiple: "multiple", accept: ".md,.txt,.json,.csv,.docx,.pdf", style: "display:none;",
+            onChange: function (ev) { importNotesFromFiles(ev.target.files); ev.target.value = ""; }
+          });
+          const startVerhalenUp = el("input", {
+            type: "file", multiple: "multiple", accept: ".md,.txt,.json,.docx,.pdf", style: "display:none;",
+            onChange: function (ev) { importVerhalenFromFiles(ev.target.files); ev.target.value = ""; }
+          });
+          const startKaartFileUp = el("input", {
+            type: "file", multiple: "multiple", accept: ".png,.jpg,.jpeg,.webp,.gif,.svg,.csv,.json,.geojson,image/*", style: "display:none;",
+            onChange: function (ev) { importMapsFromKaartenmapFiles(ev.target.files); ev.target.value = ""; }
+          });
+          const startKaartDirUp = el("input", {
+            type: "file", multiple: "multiple", webkitdirectory: "webkitdirectory", directory: "directory", style: "display:none;",
+            onChange: function (ev) { importMapsFromKaartenmapFiles(ev.target.files); ev.target.value = ""; }
+          });
+          const storyArchLinks = extractArchiveHyperlinks((state.cmsTitle || "") + " " + (state.cmsBody || ""));
+          const quickArchObj = state.quickLinkInput ? resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel) : null;
+
           return el("div", {}, [
             pptxUp,
             docUp,
             coverUp,
+            startNotesUp,
+            startVerhalenUp,
+            startKaartFileUp,
+            startKaartDirUp,
+            el("div", { className: "card meekrap" }, [
+              el("div", { className: "row-between" }, [
+                el("h2", { text: "Snelstart · Notes (.md), Kaartenmap, Sluiten, Module-Parameter & Archief-Hyperlinks" }),
+                el("span", { className: "pill pill-ok", text: (state.stories ? state.stories.length : 0) + " Verhalen · " + (state.globalNotes ? state.globalNotes.length : 0) + " Notes" })
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-primary", type: "button", text: "Lees Notes in (.md/.txt/.json)", onClick: function () { startNotesUp.click(); } }),
+                el("button", { className: "btn btn-primary", type: "button", text: "Lees Verhalen in (.md/.txt/.docx/.pdf)", onClick: function () { startVerhalenUp.click(); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Naar Verhalen (" + (state.stories ? state.stories.length : 0) + ")", onClick: goHomeVerhalen }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Naar Notes (" + (state.globalNotes ? state.globalNotes.length : 0) + ")", onClick: openNotesView }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Exporteer Note naar .md", onClick: function () { exportNotesSelectionToMd("ALL"); } })
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-primary", type: "button", text: "Importeer Kaart uit Kaartenmap (Bestand/CSV/Foto)", onClick: function () { startKaartFileUp.click(); } }),
+                el("button", { className: "btn", type: "button", text: "Importeer hele Kaartenmap (Map kiezen)", onClick: function () { startKaartDirUp.click(); } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Sluit Verhalen", onClick: function () { closeVerhalenView(); } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Sluit Notes", onClick: closeNotesView }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Sluit Verhalen & Notes", onClick: function () { closeVerhalenAndNotes(state.moduleParamInput); } })
+              ]),
+              el("div", { className: "subcard", style: "border-left-color:var(--brand);" }, [
+                el("strong", { text: "Open Module via Parameter (bijv. m9, 13, kaart, peertube, xerte, logs, genealogie)" }),
+                el("div", { className: "row" }, [
+                  el("input", {
+                    type: "text", list: "mod-param-datalist", style: "flex:2;min-width:210px;",
+                    "data-focus-id": "start-mod-param", value: state.moduleParamInput || "",
+                    placeholder: "Voer module-parameter in (bijv. m9, 13, kaart, m26, xerte)...",
+                    onInput: function (e) { state.moduleParamInput = e.target.value; },
+                    onKeydown: function (e) { if (e.key === "Enter") { e.preventDefault(); openModuleByParam(state.moduleParamInput); } }
+                  }),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Open Module", onClick: function () { openModuleByParam(state.moduleParamInput); } })
+                ])
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-accent", type: "button", text: "Wis huidig Verhaal", onClick: function () {
+                  if (state.cmsStoryId && Array.isArray(state.stories)) {
+                    state.stories = state.stories.filter(function (x) { return x.id !== state.cmsStoryId; });
+                  }
+                  const nextSt = (state.stories && state.stories[0]) || null;
+                  state.cmsStoryId = nextSt ? nextSt.id : "";
+                  state.cmsTitle = nextSt ? nextSt.title : "";
+                  state.cmsSubtitle = nextSt ? nextSt.subtitle : "";
+                  state.cmsBody = nextSt ? nextSt.body : "";
+                  state.cmsSavedSnapshot = state.cmsBody;
+                  saveIdb();
+                  showToast("Verhaal gewist.");
+                  render();
+                } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Wis alle Verhalen", onClick: function () {
+                  state.stories = [];
+                  state.cmsStoryId = ""; state.cmsTitle = ""; state.cmsSubtitle = ""; state.cmsBody = ""; state.cmsSavedSnapshot = "";
+                  saveIdb();
+                  showToast("Alle verhalen gewist.");
+                  render();
+                } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Wis alle Notes", onClick: function () {
+                  state.globalNotes = [];
+                  saveIdb();
+                  showToast("Alle notes gewist.");
+                  render();
+                } })
+              ]),
+              el("div", { className: "subcard", style: "border-left-color:var(--accent);" }, [
+                el("strong", { text: "Maak Hyperlink van Link of Archiefcode & Ga naar dat betreffende Archief" }),
+                el("div", { className: "row" }, [
+                  el("input", { type: "text", style: "flex:2;min-width:210px;", "data-focus-id": "start-qlink", value: state.quickLinkInput || "", placeholder: "Plak link (https://www.archieftholen.nl/...) of archiefcode (NA 1.04.02, RAZE 5183, WBA boz-0001)...", onInput: function (e) { state.quickLinkInput = e.target.value; } }),
+                  el("input", { type: "text", style: "flex:1;min-width:150px;", "data-focus-id": "start-qlabel", value: state.quickLinkLabel || "", placeholder: "Optionele linktekst...", onInput: function (e) { state.quickLinkLabel = e.target.value; } }),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Maak Hyperlink & Ga naar Archief", onClick: function () {
+                    const obj = resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel);
+                    if (!obj) { showToast("Vul eerst een link of archiefcode in."); return; }
+                    state.quickLinkResult = obj;
+                    window.open(obj.url, "_blank", "noopener,noreferrer");
+                    showToast("Hyperlink gemaakt & geopend: " + obj.archiveName);
+                    render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "+ In Verhaal", onClick: function () {
+                    const obj = resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel);
+                    if (!obj) { showToast("Vul eerst een link of archiefcode in."); return; }
+                    state.cmsBody = (state.cmsBody ? (state.cmsBody + "\n") : "") + "[" + obj.label + "](" + obj.url + ")";
+                    saveIdb();
+                    showToast("Hyperlink in verhaal geplaatst.");
+                    render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "+ In Notes", onClick: function () {
+                    const obj = resolveInputToArchiveLink(state.quickLinkInput, state.quickLinkLabel);
+                    if (!obj) { showToast("Vul eerst een link of archiefcode in."); return; }
+                    addGlobalNote(obj.archiveName, "[" + obj.label + "](" + obj.url + ")\nBron: " + obj.raw, "Hyperlink Archief", state.activeNoteFolder || "Algemeen");
+                    openNotesView();
+                  } })
+                ]),
+                quickArchObj ? el("div", { className: "row" }, [
+                  el("a", { className: "btn-link btn-ok", href: quickArchObj.url, target: "_blank", rel: "noopener noreferrer", text: quickArchObj.label }),
+                  el("span", { className: "mono muted", text: quickArchObj.url })
+                ]) : null,
+                storyArchLinks.length ? el("div", { className: "row", style: "margin-top:4px;" }, [
+                  el("span", { className: "mono muted", text: "Gevonden in dit verhaal:" })
+                ].concat(storyArchLinks.slice(0, 6).map(function (al) {
+                  return el("a", { className: "btn-link btn-ok", style: "min-height:30px;padding:3px 9px;font-size:0.76rem;", href: al.url, target: "_blank", rel: "noopener noreferrer", text: al.label });
+                }))) : null
+              ])
+            ]),
             el("div", { className: "card meekrap" }, [
               el("div", { className: "row-between" }, [
                 el("h2", { text: "6A. Verhalen-Editor, PowerPoint (VP1 Beeldvullend) & Omslag" }),
@@ -20407,7 +21121,7 @@ function draw3dCanvas(canvas) {
           render();
           return;
         }
-        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)";
+        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)";
         state.extScreenStatus = "Extern presentatiescherm actief! Sleep dit venster naar uw externe monitor of beamer en klik op Volledig Scherm.";
         syncCurrentSlideToExternal();
         showToast("Extern scherm geopend!");
@@ -22547,7 +23261,7 @@ function draw3dCanvas(canvas) {
 
         const vp1 = el("aside", { className: "vp1", "aria-label": "Viewport 1 Live Preview" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v79 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })]),
+            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })]),
             el("div", { className: "row" }, [
               isBtnOn("vp1_home") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_home", type: "button", text: btnTxt("vp1_home", "Home (Verhalen)"), onClick: goHomeVerhalen }) : null,
               isBtnOn("vp1_peertube") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m26" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_peertube", type: "button", text: btnTxt("vp1_peertube", "PeerTube"), onClick: function () { state.activeMod = "m26"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
@@ -22585,6 +23299,26 @@ function draw3dCanvas(canvas) {
           el("header", { className: "vp2-topbar" }, [
             el("div", { className: "row" }, [
               isBtnOn("vp2_home") ? el("button", { className: "btn btn-accent", "data-btn-id": "vp2_home", type: "button", text: btnTxt("vp2_home", "Home"), onClick: goHomeVerhalen }) : null,
+              el("button", { className: "btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " btn-active" : ""), type: "button", text: "Naar Verhalen (" + (state.stories ? state.stories.length : 0) + ")", onClick: goHomeVerhalen }),
+              el("button", { className: "btn" + (state.vp1Overlay === "notes" ? " btn-active" : ""), type: "button", text: "Naar Notes (" + (state.globalNotes ? state.globalNotes.length : 0) + ")", onClick: openNotesView }),
+              el("button", { className: "btn", type: "button", text: "Export Note .md", onClick: function () { exportNotesSelectionToMd("ALL"); } }),
+              el("button", { className: "btn", type: "button", text: "Importeer Kaart", onClick: function () {
+                const inp = el("input", { type: "file", multiple: "multiple", accept: ".png,.jpg,.jpeg,.webp,.gif,.svg,.csv,.json,.geojson,image/*" });
+                inp.addEventListener("change", function (ev) { importMapsFromKaartenmapFiles(ev.target.files); });
+                inp.click();
+              } }),
+              (state.activeMod === "m14" || state.vp1Overlay === "notes") ? el("button", { className: "btn btn-accent", type: "button", text: state.activeMod === "m14" && state.vp1Overlay === "notes" ? "Sluit Verhalen & Notes" : (state.activeMod === "m14" ? "Sluit Verhalen" : "Sluit Notes"), onClick: function () { closeVerhalenAndNotes(); } }) : null,
+              el("datalist", { id: "mod-param-datalist" }, getAllModulesFlat().map(function (t) {
+                return el("option", { value: t.id, label: t.num + ". " + t.name });
+              })),
+              el("input", {
+                type: "text", list: "mod-param-datalist", style: "width:175px;min-height:32px;",
+                "data-focus-id": "vp2-mod-param", value: state.moduleParamInput || "",
+                placeholder: "Module param (m9, 13...)",
+                onInput: function (e) { state.moduleParamInput = e.target.value; },
+                onKeydown: function (e) { if (e.key === "Enter") { e.preventDefault(); openModuleByParam(state.moduleParamInput); } }
+              }),
+              el("button", { className: "btn btn-primary", type: "button", text: "Open Module", onClick: function () { openModuleByParam(state.moduleParamInput); } }),
               el("button", { className: "btn" + (state.menuOpen ? " btn-active" : ""), "data-btn-id": "vp2_menu", type: "button", text: state.menuOpen ? "Menu inklappen" : btnTxt("vp2_menu", "Menu uitklappen"), onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
               isBtnOn("vp2_peertube") ? el("button", { className: "btn" + (state.activeMod === "m26" ? " btn-active" : " btn-ok"), "data-btn-id": "vp2_peertube", type: "button", text: btnTxt("vp2_peertube", "PeerTube"), onClick: function () { state.activeMod = "m26"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
               isBtnOn("vp2_xmllogs") ? el("button", { className: "btn" + (state.activeMod === "m27" ? " btn-active" : " btn-ok"), "data-btn-id": "vp2_xmllogs", type: "button", text: btnTxt("vp2_xmllogs", "Logs XML"), onClick: function () { state.activeMod = "m27"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
@@ -22726,6 +23460,20 @@ function draw3dCanvas(canvas) {
         computeVsOffline();
         computeQueryBuilder();
         state.convOutput = convertContentToFormat(state.convFormat, state.convTitle, state.convInput);
+        try {
+          const usp = new URLSearchParams(window.location.search || "");
+          const hashM = (window.location.hash || "").match(/module=([^&]+)/i);
+          const urlMod = usp.get("module") || usp.get("mod") || (hashM ? decodeURIComponent(hashM[1]) : "");
+          if (urlMod) {
+            const resolved = resolveModuleParam(urlMod);
+            if (resolved) {
+              state.activeMod = resolved.id;
+              state.moduleParamInput = resolved.id;
+              state.vp1Overlay = null;
+              state.vp1NotesOpen = false;
+            }
+          }
+        } catch (e) {}
         render();
       };
     })();
