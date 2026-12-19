@@ -4566,6 +4566,7 @@
         vsLitQuery: "", vsLitEra: "", vsLitStatus: "Kies een zoekactie naar letterkunde, literatuur of tijdgeest.", vsLitResults: [], vsLitBusy: false,
         vsEngine: "google",
         vsBatchBusy: false, vsBatchStatus: "", vsBatchResults: [],
+        vsVp1Tab: "translate", vsSourceTab: "text", vsSelXmlLogId: "",
 
         // M27 Logs XML Studio (Cultuur, Historie, Wiskunde, Geschiedenis, Oudheid & Kunst)
         xmlLogs: [
@@ -6271,6 +6272,7 @@
         const lang = VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn;
         const sl = state.vsEngine === "google" ? "auto" : (lang.apiCode || "nl");
         const tl = state.vsTarget || "nl";
+        state.vsVp1Tab = "translate";
         state.vsLayerB = "Google Vertaler (" + sl.toUpperCase() + " -> " + tl.toUpperCase() + ") bezig...";
         render();
         const translated = await googleTranslateText(text, sl, tl);
@@ -6285,6 +6287,7 @@
         const total = stories.length + notes.length;
         if (!total) { showToast("Geen verhalen of notities om te vertalen."); return; }
         const tl = state.vsTarget || "nl";
+        state.vsVp1Tab = "batch";
         state.vsBatchBusy = true;
         state.vsBatchResults = [];
         state.vsBatchStatus = "Google Vertaler bezig: 0 / " + total + "...";
@@ -6555,13 +6558,13 @@
       }
 
       const VS_LIT_CHANNELS = [
-        { name: "DBNL (Letterkunde)", cat: "Letterkunde", url: function (q) { return "https://www.dbnl.org/zoeken/zoekeninteksten/index.php?zoek=" + encodeURIComponent(q); } },
-        { name: "Delpher Boeken", cat: "Literatuur", url: function (q) { return "https://www.delpher.nl/nl/boeken/results?query=" + encodeURIComponent(q); } },
-        { name: "Delpher Kranten", cat: "Tijdgeest", url: function (q) { return "https://www.delpher.nl/nl/kranten/results?query=" + encodeURIComponent(q); } },
+        { name: "DBNL", cat: "Letterkunde", url: function (q) { return "https://www.dbnl.org/zoeken/zoekeninteksten/index.php?zoek=" + encodeURIComponent(q); } },
         { name: "WNT / MNW (INT)", cat: "Letterkunde", url: function (q) { return "https://gtb.ivdnt.org/search/?owner=wnt&q=" + encodeURIComponent(q); } },
-        { name: "STCN (Drukken 1540-1800)", cat: "Literatuur", url: function (q) { return "https://data.cerl.org/stcn/_search?query=" + encodeURIComponent(q); } },
-        { name: "Europeana (Tijdgeest)", cat: "Tijdgeest", url: function (q) { return "https://www.europeana.eu/nl/search?query=" + encodeURIComponent(q); } },
+        { name: "Delpher Boeken", cat: "Literatuur", url: function (q) { return "https://www.delpher.nl/nl/boeken/results?query=" + encodeURIComponent(q); } },
+        { name: "STCN (1540-1800)", cat: "Literatuur", url: function (q) { return "https://data.cerl.org/stcn/_search?query=" + encodeURIComponent(q); } },
         { name: "Internet Archive", cat: "Literatuur", url: function (q) { return "https://archive.org/search?query=" + encodeURIComponent(q); } },
+        { name: "Delpher Kranten", cat: "Tijdgeest", url: function (q) { return "https://www.delpher.nl/nl/kranten/results?query=" + encodeURIComponent(q); } },
+        { name: "Europeana", cat: "Tijdgeest", url: function (q) { return "https://www.europeana.eu/nl/search?query=" + encodeURIComponent(q); } },
         { name: "Wikipedia NL", cat: "Tijdgeest", url: function (q) { return "https://nl.wikipedia.org/w/index.php?search=" + encodeURIComponent(q); } }
       ];
 
@@ -6569,6 +6572,7 @@
         const baseQ = getVsLitQueryText();
         const extra = focusMode === "letterkunde" ? " letterkunde" : focusMode === "literatuur" ? " literatuur" : focusMode === "tijdgeest" ? " tijdgeest geschiedenis" : "";
         const q = (baseQ + extra).trim();
+        state.vsVp1Tab = "lit";
         state.vsLitBusy = true;
         state.vsLitStatus = "Zoeken naar '" + q + "' (OpenAlex, Wikidata & Internet Archive)...";
         render();
@@ -7851,77 +7855,98 @@
             ]));
           });
         } else if (m === "m3") {
+          const batchCnt = (state.vsBatchResults || []).length;
+          const litCnt = (state.vsLitResults || []).length;
+          const vTab = state.vsVp1Tab || "translate";
+          const langObj = VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn;
+
           wrap.appendChild(el("div", { className: "card meekrap", style: "margin:0;" }, [
             el("div", { className: "row-between" }, [
-              el("strong", { text: "Vertaling — Viewport 1" + (state.vsSourceLabel ? (" · " + state.vsSourceLabel) : "") }),
-              el("div", { className: "row" }, [
-                el("button", { className: "btn btn-ok", type: "button", text: "Lees voor", onClick: function () {
-                  const spk = (state.vsLayerB && !state.vsLayerB.startsWith("Klik op")) ? state.vsLayerB : state.vsLayerA;
-                  if (spk && window.speechSynthesis) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spk); u.lang = "nl-NL"; window.speechSynthesis.speak(u); }
-                } }),
-                el("button", { className: "btn", type: "button", text: "Kopieer", onClick: function () { copyText([state.vsSourceLabel, state.vsLayerA, state.vsLayerB].filter(Boolean).join("\n\n"), "Vertaling"); } }),
-                el("button", { className: "btn btn-accent", type: "button", text: "Wis vertaling", onClick: function () { clearVsTranslation(false); } }),
-                el("button", { className: "btn", type: "button", text: "Wis alles", onClick: function () { clearVsTranslation(true); } })
-              ])
+              el("strong", { text: "Vertaalstudio — Viewport 1" }),
+              el("span", { className: "pill pill-ok", text: langObj.label + " -> " + (state.vsTarget || "nl").toUpperCase() })
             ]),
-            state.vsSourceLabel ? el("div", { className: "muted", text: "Ingelezen bron: " + state.vsSourceLabel }) : null
+            el("div", { className: "row" }, [
+              el("button", { className: "btn" + (vTab === "translate" ? " btn-accent" : ""), type: "button", text: "Vertaling", onClick: function () { state.vsVp1Tab = "translate"; render(); } }),
+              el("button", { className: "btn" + (vTab === "batch" ? " btn-accent" : ""), type: "button", text: "Batch (" + batchCnt + ")", onClick: function () { state.vsVp1Tab = "batch"; render(); } }),
+              el("button", { className: "btn" + (vTab === "lit" ? " btn-accent" : ""), type: "button", text: "Letterkunde (" + litCnt + ")", onClick: function () { state.vsVp1Tab = "lit"; render(); } })
+            ]),
+            state.vsSourceLabel ? el("div", { className: "muted", text: "Actieve bron: " + state.vsSourceLabel }) : null
           ]));
-          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-            el("strong", { text: "Laag A — Glossarium & Historische Annotatie" }),
-            el("div", { style: "white-space:pre-wrap;", text: state.vsLayerA || "(Geen vertaling — kies een verhaal, notitie of voer tekst in)" })
-          ]));
-          wrap.appendChild(el("div", { className: "card meekrap", style: "margin:0;" }, [
-            el("strong", { text: "Laag B — Live Vertaling (API)" }),
-            el("div", { style: "white-space:pre-wrap;", text: state.vsLayerB || "(Leeg — klik op 'Vertaal & Annoteer' in Viewport 2)" })
-          ]));
-          if (state.vsLitResults && state.vsLitResults.length) {
+
+          if (vTab === "translate") {
             wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
               el("div", { className: "row-between" }, [
-                el("strong", { text: "Letterkunde, Literatuur & Tijdgeest (" + state.vsLitResults.length + ")" }),
-                el("button", { className: "btn", type: "button", text: "Wis resultaten", onClick: function () { state.vsLitResults = []; state.vsLitStatus = "Zoekresultaten gewist."; render(); } })
-              ])
-            ].concat(state.vsLitResults.map(function (r) {
-              return el("div", { className: "subcard" }, [
-                el("div", { className: "row-between" }, [
-                  el("strong", { text: r.title }),
-                  el("span", { className: "pill pill-ok", text: r.src })
-                ]),
-                el("div", { className: "muted", text: r.meta }),
+                el("strong", { text: "Laag B — Google Vertaling (" + (state.vsTarget || "nl").toUpperCase() + ")" }),
                 el("div", { className: "row" }, [
-                  r.url ? el("a", { className: "btn-link", href: r.url, target: "_blank", rel: "noopener noreferrer", text: "Open bron" }) : null,
-                  el("button", { className: "btn btn-ok", type: "button", text: "+ Noteer", onClick: function () { addGlobalNote("Letterkunde: " + r.title, r.src + "\n" + r.meta + (r.url ? ("\n" + r.url) : ""), "Vertaalstudio"); } })
+                  el("button", { className: "btn btn-ok", type: "button", text: "Lees voor", onClick: function () {
+                    const spk = (state.vsLayerB && !state.vsLayerB.startsWith("Klik op")) ? state.vsLayerB : state.vsLayerA;
+                    if (spk && window.speechSynthesis) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spk); u.lang = state.vsTarget === "en" ? "en-US" : state.vsTarget === "de" ? "de-DE" : state.vsTarget === "fr" ? "fr-FR" : "nl-NL"; window.speechSynthesis.speak(u); }
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "Kopieer", onClick: function () { copyText([state.vsSourceLabel, state.vsLayerB, state.vsLayerA].filter(Boolean).join("\n\n"), "Vertaling"); } }),
+                  el("button", { className: "btn btn-accent", type: "button", text: "Wis uitvoer", onClick: function () { clearVsTranslation(false); } })
                 ])
-              ]);
-            }))));
-          }
-          if (state.vsBatchResults && state.vsBatchResults.length) {
-            wrap.appendChild(el("div", { className: "card meekrap", style: "margin:0;" }, [
-              el("div", { className: "row-between" }, [
-                el("strong", { text: "Alle Vertaalde Verhalen & Notities — Google Vertaler (" + state.vsBatchResults.length + ")" }),
-                el("div", { className: "row" }, [
-                  el("button", { className: "btn", type: "button", text: "Kopieer alles", onClick: function () {
-                    copyText(state.vsBatchResults.map(function (r) { return "[" + r.kind + " -> " + r.target + "] " + r.title + "\n" + r.translated; }).join("\n\n---\n\n"), "Alle vertalingen");
-                  } }),
-                  el("button", { className: "btn btn-ok", type: "button", text: "Export XML", onClick: function () {
-                    downloadBlob(buildBatchTranslationsXml(state.vsBatchResults), "application/xml", "vertaalde_verhalen_notities.xml");
-                  } }),
-                  el("button", { className: "btn btn-ok", type: "button", text: "Export Markdown", onClick: function () {
-                    downloadBlob(buildBatchTranslationsMd(state.vsBatchResults), "text/markdown", "vertaalde_verhalen_notities.md");
-                  } }),
-                  el("button", { className: "btn btn-accent", type: "button", text: "Wis batch-vertalingen", onClick: function () { state.vsBatchResults = []; state.vsBatchStatus = "Batch-vertalingen gewist."; render(); } })
-                ])
-              ])
-            ].concat(state.vsBatchResults.map(function (br) {
-              return el("div", { className: "subcard" }, [
+              ]),
+              el("div", { style: "white-space:pre-wrap;line-height:1.6;", text: state.vsLayerB || "(Klik op 'Vertaal met Google' in Viewport 2)" })
+            ]));
+            wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+              el("strong", { text: "Laag A — Historisch Glossarium & Annotatie (" + langObj.label + ")" }),
+              el("div", { style: "white-space:pre-wrap;line-height:1.55;", text: state.vsLayerA || "(Geen brontekst ingevoerd)" })
+            ]));
+            wrap.appendChild(el("div", { id: "vs-sha-out", className: "mono muted", text: "SHA-256: " + state.vsSha256 }));
+          } else if (vTab === "batch") {
+            if (!batchCnt) {
+              wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+                el("div", { className: "muted", text: "Nog geen batch-vertaling uitgevoerd. Klik in Viewport 2 op 'Vertaal ALLE Verhalen & Notities'." })
+              ]));
+            } else {
+              wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
                 el("div", { className: "row-between" }, [
-                  el("strong", { text: br.title }),
-                  el("span", { className: "pill pill-ok", text: br.kind + " -> " + br.target })
-                ]),
-                el("div", { style: "white-space:pre-wrap;", text: br.translated })
-              ]);
-            }))));
+                  el("strong", { text: "Batch-resultaten (" + batchCnt + ")" }),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn", type: "button", text: "Kopieer", onClick: function () {
+                      copyText(state.vsBatchResults.map(function (r) { return "[" + r.kind + " -> " + r.target + "] " + r.title + "\n" + r.translated; }).join("\n\n---\n\n"), "Alle vertalingen");
+                    } }),
+                    el("button", { className: "btn btn-ok", type: "button", text: "Export XML", onClick: function () { downloadBlob(buildBatchTranslationsXml(state.vsBatchResults), "application/xml", "vertaalde_verhalen_notities.xml"); } }),
+                    el("button", { className: "btn btn-ok", type: "button", text: "Export MD", onClick: function () { downloadBlob(buildBatchTranslationsMd(state.vsBatchResults), "text/markdown", "vertaalde_verhalen_notities.md"); } }),
+                    el("button", { className: "btn btn-accent", type: "button", text: "Wis batch", onClick: function () { state.vsBatchResults = []; state.vsBatchStatus = "Batch gewist."; render(); } })
+                  ])
+                ])
+              ].concat(state.vsBatchResults.map(function (br) {
+                return el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: br.title }),
+                    el("span", { className: "pill pill-ok", text: br.kind + " -> " + br.target })
+                  ]),
+                  el("div", { style: "white-space:pre-wrap;", text: br.translated })
+                ]);
+              }))));
+            }
+          } else {
+            if (!litCnt) {
+              wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+                el("div", { className: "muted", text: "Nog geen live zoekresultaten. Gebruik Stap 3 (Letterkunde, Literatuur & Tijdgeest) in Viewport 2." })
+              ]));
+            } else {
+              wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+                el("div", { className: "row-between" }, [
+                  el("strong", { text: "Letterkunde, Literatuur & Tijdgeest (" + litCnt + ")" }),
+                  el("button", { className: "btn btn-accent", type: "button", text: "Wis resultaten", onClick: function () { state.vsLitResults = []; state.vsLitStatus = "Zoekresultaten gewist."; render(); } })
+                ])
+              ].concat(state.vsLitResults.map(function (r) {
+                return el("div", { className: "subcard" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { text: r.title }),
+                    el("span", { className: "pill pill-ok", text: r.src })
+                  ]),
+                  el("div", { className: "muted", text: r.meta }),
+                  el("div", { className: "row" }, [
+                    r.url ? el("a", { className: "btn-link", href: r.url, target: "_blank", rel: "noopener noreferrer", text: "Open bron" }) : null,
+                    el("button", { className: "btn btn-ok", type: "button", text: "+ Noteer", onClick: function () { addGlobalNote("Letterkunde: " + r.title, r.src + "\n" + r.meta + (r.url ? ("\n" + r.url) : ""), "Vertaalstudio"); } })
+                  ])
+                ]);
+              }))));
+            }
           }
-          wrap.appendChild(el("div", { id: "vs-sha-out", className: "mono muted", text: "SHA-256: " + state.vsSha256 }));
         } else if (m === "m12") {
           const curPh = state.photos[state.activePhotoIdx] || state.photos[0] || null;
           wrap.appendChild(el("div", { className: "row" }, [
@@ -10580,83 +10605,137 @@
         if (m === "m3") {
           const stories = Array.isArray(state.stories) ? state.stories : [];
           const notes = Array.isArray(state.globalNotes) ? state.globalNotes : [];
+          const xlogs = Array.isArray(state.xmlLogs) ? state.xmlLogs : [];
           if (!state.vsSelStoryId && stories.length) state.vsSelStoryId = stories[0].id;
           if (!state.vsSelNoteId && notes.length) state.vsSelNoteId = notes[0].id;
+          if (!state.vsSelXmlLogId && xlogs.length) state.vsSelXmlLogId = xlogs[0].id;
+          const sTab = state.vsSourceTab || "text";
           const curLitQ = getVsLitQueryText();
+          const charCnt = String(state.vsInput || "").length;
+          const wordCnt = String(state.vsInput || "").trim() ? String(state.vsInput || "").trim().split(/\s+/).length : 0;
+
+          const vsFileInput = el("input", {
+            type: "file", accept: ".txt,.md,.xml,.csv,.json", style: "display:none;",
+            onChange: async function (e) {
+              const f = (e.target.files || [])[0];
+              if (!f) return;
+              state.vsInput = await f.text();
+              state.vsSourceLabel = "Bestand: " + f.name;
+              state.vsLitQuery = f.name.replace(/\.[^.]+$/, "");
+              state.vsVp1Tab = "translate";
+              computeVsOffline();
+              showToast("Bestand ingelezen: " + f.name);
+              render();
+            }
+          });
 
           return el("div", { style: "display:flex;flex-direction:column;gap:10px;" }, [
+            vsFileInput,
+
+            // STAP 1: BRON & TEKST INVOEREN
             el("div", { className: "card meekrap" }, [
               el("div", { className: "row-between" }, [
-                el("h2", { text: "3. Historische Vertaalstudio (8 Talen)" }),
+                el("h2", { text: "3. Historische Vertaalstudio — Stap 1: Bron & Tekst" }),
                 el("div", { className: "row" }, [
-                  el("button", { className: "btn", type: "button", text: "Wis vertaling (VP1)", onClick: function () { clearVsTranslation(false); } }),
-                  el("button", { className: "btn btn-accent", type: "button", text: "Wis invoer & vertaling", onClick: function () { clearVsTranslation(true); } })
+                  el("span", { className: "pill", text: wordCnt + " woorden · " + charCnt + " tekens" }),
+                  el("button", { className: "btn", type: "button", text: "Wis alles", onClick: function () { clearVsTranslation(true); } })
                 ])
               ]),
-              el("div", { className: "subcard" }, [
-                el("strong", { text: "Lees Verhalen & Notities in (direct naar Vertaalstudio & Viewport 1)" }),
-                el("div", { className: "grid-2" }, [
-                  el("div", { className: "row" }, [
-                    el("select", { style: "flex:1;min-width:150px;", value: state.vsSelStoryId, onChange: function (e) { state.vsSelStoryId = e.target.value; } },
-                      stories.length
-                        ? stories.map(function (st) { return el("option", { value: st.id, text: "Verhaal: " + (st.title || "Zonder titel") }); })
-                        : [el("option", { value: "", text: "(Geen verhalen opgeslagen)" })]
-                    ),
-                    el("button", { className: "btn btn-ok", type: "button", text: "Lees verhaal in", onClick: function () {
-                      const st = stories.find(function (x) { return x.id === state.vsSelStoryId; }) || stories[0];
-                      if (!st) { showToast("Geen verhaal beschikbaar."); return; }
-                      state.vsInput = (st.title ? (st.title + "\n\n") : "") + (st.body || st.text || "");
-                      state.vsSourceLabel = "Verhaal: " + (st.title || "Zonder titel");
-                      state.vsLitQuery = st.title || "";
-                      computeVsOffline();
-                      showToast("Verhaal ingelezen in Vertaalstudio.");
-                      render();
-                    } })
-                  ]),
-                  el("div", { className: "row" }, [
-                    el("select", { style: "flex:1;min-width:150px;", value: state.vsSelNoteId, onChange: function (e) { state.vsSelNoteId = e.target.value; } },
-                      notes.length
-                        ? notes.map(function (nt) { return el("option", { value: nt.id, text: "Notitie: " + (nt.title || "Zonder titel") }); })
-                        : [el("option", { value: "", text: "(Geen notities opgeslagen)" })]
-                    ),
-                    el("button", { className: "btn btn-ok", type: "button", text: "Lees notitie in", onClick: function () {
-                      const nt = notes.find(function (x) { return x.id === state.vsSelNoteId; }) || notes[0];
-                      if (!nt) { showToast("Geen notitie beschikbaar."); return; }
-                      state.vsInput = (nt.title ? (nt.title + "\n\n") : "") + (nt.body || nt.text || "");
-                      state.vsSourceLabel = "Notitie: " + (nt.title || "Zonder titel");
-                      state.vsLitQuery = nt.title || "";
-                      computeVsOffline();
-                      showToast("Notitie ingelezen in Vertaalstudio.");
-                      render();
-                    } })
-                  ])
-                ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "pt-chip " + (sTab === "text" ? "active" : ""), type: "button", text: "Eigen tekst / Voorbeeld", onClick: function () { state.vsSourceTab = "text"; render(); } }),
+                el("button", { className: "pt-chip " + (sTab === "stories" ? "active" : ""), type: "button", text: "Verhalen (" + stories.length + ")", onClick: function () { state.vsSourceTab = "stories"; render(); } }),
+                el("button", { className: "pt-chip " + (sTab === "notes" ? "active" : ""), type: "button", text: "Notities (" + notes.length + ")", onClick: function () { state.vsSourceTab = "notes"; render(); } }),
+                el("button", { className: "pt-chip " + (sTab === "xml" ? "active" : ""), type: "button", text: "XML Logs (" + xlogs.length + ")", onClick: function () { state.vsSourceTab = "xml"; render(); } }),
+                el("button", { className: "pt-chip", type: "button", text: "Laad bestand (.txt/.md/.xml)", onClick: function () { vsFileInput.click(); } })
+              ]),
+
+              sTab === "stories" ? el("div", { className: "subcard" }, [
                 el("div", { className: "row" }, [
-                  el("button", { className: "btn", type: "button", text: "Lees alle notities in (" + notes.length + ")", onClick: function () {
-                    if (!notes.length) { showToast("Geen notities aanwezig."); return; }
-                    state.vsInput = notes.map(function (n) { return (n.title || "Notitie") + ":\n" + (n.body || n.text || ""); }).join("\n\n---\n\n");
-                    state.vsSourceLabel = "Alle notities (" + notes.length + ")";
-                    computeVsOffline();
-                    showToast(notes.length + " notities ingelezen.");
-                    render();
+                  el("select", { style: "flex:1;min-width:180px;", value: state.vsSelStoryId, onChange: function (e) { state.vsSelStoryId = e.target.value; } },
+                    stories.length
+                      ? stories.map(function (st) { return el("option", { value: st.id, text: st.title || "Zonder titel" }); })
+                      : [el("option", { value: "", text: "(Geen verhalen opgeslagen)" })]
+                  ),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Laad verhaal", onClick: function () {
+                    const st = stories.find(function (x) { return x.id === state.vsSelStoryId; }) || stories[0];
+                    if (!st) return;
+                    state.vsInput = (st.title ? (st.title + "\n\n") : "") + (st.body || st.text || "");
+                    state.vsSourceLabel = "Verhaal: " + (st.title || "Zonder titel");
+                    state.vsLitQuery = st.title || "";
+                    state.vsVp1Tab = "translate";
+                    computeVsOffline(); render();
                   } }),
-                  el("button", { className: "btn", type: "button", text: "Lees alle verhalen in (" + stories.length + ")", onClick: function () {
-                    if (!stories.length) { showToast("Geen verhalen aanwezig."); return; }
+                  el("button", { className: "btn", type: "button", text: "Alle verhalen (" + stories.length + ")", onClick: function () {
+                    if (!stories.length) return;
                     state.vsInput = stories.map(function (s) { return (s.title || "Verhaal") + ":\n" + (s.body || s.text || ""); }).join("\n\n---\n\n");
                     state.vsSourceLabel = "Alle verhalen (" + stories.length + ")";
-                    computeVsOffline();
-                    showToast(stories.length + " verhalen ingelezen.");
-                    render();
+                    state.vsVp1Tab = "translate";
+                    computeVsOffline(); render();
                   } })
                 ])
-              ]),
-              el("div", { className: "row" }, Object.keys(VS_LANGUAGES).map(function (k) {
-                return el("button", { className: "btn" + (state.vsLang === k ? " btn-accent" : ""), type: "button", text: VS_LANGUAGES[k].label, onClick: function () { state.vsLang = k; if (!state.vsSourceLabel) state.vsInput = VS_LANGUAGES[k].sample; computeVsOffline(); render(); } });
-              })),
-              el("textarea", { rows: "5", "data-focus-id": "m3-in", value: state.vsInput, placeholder: "Typ brontekst of lees een verhaal of notitie hierboven in...", onInput: function (e) { state.vsInput = e.target.value; computeVsOffline(); updateVp1Only(); } }),
+              ]) : null,
+
+              sTab === "notes" ? el("div", { className: "subcard" }, [
+                el("div", { className: "row" }, [
+                  el("select", { style: "flex:1;min-width:180px;", value: state.vsSelNoteId, onChange: function (e) { state.vsSelNoteId = e.target.value; } },
+                    notes.length
+                      ? notes.map(function (nt) { return el("option", { value: nt.id, text: nt.title || "Zonder titel" }); })
+                      : [el("option", { value: "", text: "(Geen notities opgeslagen)" })]
+                  ),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Laad notitie", onClick: function () {
+                    const nt = notes.find(function (x) { return x.id === state.vsSelNoteId; }) || notes[0];
+                    if (!nt) return;
+                    state.vsInput = (nt.title ? (nt.title + "\n\n") : "") + (nt.body || nt.text || "");
+                    state.vsSourceLabel = "Notitie: " + (nt.title || "Zonder titel");
+                    state.vsLitQuery = nt.title || "";
+                    state.vsVp1Tab = "translate";
+                    computeVsOffline(); render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "Alle notities (" + notes.length + ")", onClick: function () {
+                    if (!notes.length) return;
+                    state.vsInput = notes.map(function (n) { return (n.title || "Notitie") + ":\n" + (n.body || n.text || ""); }).join("\n\n---\n\n");
+                    state.vsSourceLabel = "Alle notities (" + notes.length + ")";
+                    state.vsVp1Tab = "translate";
+                    computeVsOffline(); render();
+                  } })
+                ])
+              ]) : null,
+
+              sTab === "xml" ? el("div", { className: "subcard" }, [
+                el("div", { className: "row" }, [
+                  el("select", { style: "flex:1;min-width:180px;", value: state.vsSelXmlLogId, onChange: function (e) { state.vsSelXmlLogId = e.target.value; } },
+                    xlogs.length
+                      ? xlogs.map(function (xl) { return el("option", { value: xl.id, text: "[" + xl.domain + "] " + xl.title }); })
+                      : [el("option", { value: "", text: "(Geen XML-logs aanwezig)" })]
+                  ),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Laad XML-log", onClick: function () {
+                    const xl = xlogs.find(function (x) { return x.id === state.vsSelXmlLogId; }) || xlogs[0];
+                    if (!xl) return;
+                    state.vsInput = (xl.title ? (xl.title + "\n\n") : "") + (xl.body || "");
+                    state.vsSourceLabel = "XML Log (" + xl.domain + "): " + xl.title;
+                    state.vsLitQuery = xl.title || "";
+                    state.vsVp1Tab = "translate";
+                    computeVsOffline(); render();
+                  } })
+                ])
+              ]) : null,
+
+              el("textarea", { rows: "5", "data-focus-id": "m3-in", value: state.vsInput, placeholder: "Typ of plak brontekst, of kies hierboven een verhaal, notitie, XML-log of bestand...", onInput: function (e) { state.vsInput = e.target.value; computeVsOffline(); updateVp1Only(); } })
+            ]),
+
+            // STAP 2: TAALRICHTING, VERTALEN & GLOSSARIUM
+            el("div", { className: "card" }, [
+              el("h3", { text: "Stap 2: Brontaal -> Doeltaal & Google Vertaler" }),
               el("div", { className: "row" }, [
-                el("label", { className: "muted", text: "Doeltaal (Google Vertaler):" }),
-                el("select", { style: "width:auto;min-width:150px;", value: state.vsTarget || "nl", onChange: function (e) { state.vsTarget = e.target.value; render(); } }, [
+                el("span", { className: "muted", text: "Brontaal (Glossarium):" }),
+                Object.keys(VS_LANGUAGES).map(function (k) {
+                  return el("button", { className: "pt-chip " + (state.vsLang === k ? "active" : ""), type: "button", text: VS_LANGUAGES[k].label, onClick: function () { state.vsLang = k; if (!state.vsSourceLabel && !String(state.vsInput || "").trim()) state.vsInput = VS_LANGUAGES[k].sample; computeVsOffline(); render(); } });
+                }),
+                el("button", { className: "pt-chip", type: "button", text: "Laad voorbeeldzin", onClick: function () { state.vsSourceLabel = ""; state.vsInput = (VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn).sample; state.vsVp1Tab = "translate"; computeVsOffline(); render(); } })
+              ]),
+              el("div", { className: "row" }, [
+                el("label", { className: "muted", text: "Doeltaal:" }),
+                el("select", { style: "width:auto;min-width:155px;", value: state.vsTarget || "nl", onChange: function (e) { state.vsTarget = e.target.value; render(); } }, [
                   el("option", { value: "nl", text: "Nederlands (NL)" }),
                   el("option", { value: "en", text: "Engels (EN)" }),
                   el("option", { value: "de", text: "Duits (DE)" }),
@@ -10666,43 +10745,59 @@
                   el("option", { value: "es", text: "Spaans (ES)" }),
                   el("option", { value: "it", text: "Italiaans (IT)" })
                 ]),
-                el("button", { className: "btn btn-accent", style: "flex:1;", type: "button", text: "Google Vertaal & Annoteer (VP1)", onClick: runVsLiveApi }),
-                el("a", { className: "btn-link", href: "https://translate.google.com/?sl=auto&tl=" + encodeURIComponent(state.vsTarget || "nl") + "&text=" + encodeURIComponent(String(state.vsInput || "").slice(0, 1200)) + "&op=translate", target: "_blank", rel: "noopener noreferrer", text: "Open Google Translate" })
+                el("button", { className: "btn", type: "button", title: "Zet vertaling terug als brontekst", text: "Wissel invoer/uitvoer", onClick: function () {
+                  if (!state.vsLayerB || state.vsLayerB.startsWith("Klik op")) { showToast("Geen vertaling om te wisselen."); return; }
+                  state.vsInput = state.vsLayerB.replace(/\s*\[(Google Translate|MyMemory fallback|Offline normalisatie)\]$/i, "").trim();
+                  state.vsSourceLabel = "Gewisselde vertaling";
+                  computeVsOffline(); render();
+                } }),
+                el("button", { className: "btn btn-accent", style: "flex:1;", type: "button", text: "Vertaal met Google (VP1)", onClick: runVsLiveApi }),
+                el("a", { className: "btn-link", href: "https://translate.google.com/?sl=auto&tl=" + encodeURIComponent(state.vsTarget || "nl") + "&text=" + encodeURIComponent(String(state.vsInput || "").slice(0, 1200)) + "&op=translate", target: "_blank", rel: "noopener noreferrer", text: "Google Translate" })
               ]),
               el("div", { className: "row" }, [
-                el("button", { className: "btn btn-ok", style: "flex:1;", type: "button", disabled: state.vsBatchBusy, text: state.vsBatchBusy ? "Bezig met vertalen..." : ("Vertaal ALLE Verhalen (" + stories.length + ") & Notities (" + notes.length + ") met Google"), onClick: translateAllStoriesAndNotes }),
-                el("button", { className: "btn", type: "button", text: "+ Bewaar vertaling als Notitie", onClick: function () {
-                  addGlobalNote("Vertaling: " + (state.vsSourceLabel || (VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn).label), [state.vsLayerA, state.vsLayerB].filter(Boolean).join("\n\n"), "Vertaalstudio");
-                } }),
-                el("button", { className: "btn btn-accent", type: "button", text: "Wis", onClick: function () { clearVsTranslation(true); } })
+                el("button", { className: "btn btn-ok", style: "flex:1;", type: "button", disabled: state.vsBatchBusy, text: state.vsBatchBusy ? "Bezig met batch-vertaling..." : ("Vertaal ALLE Verhalen (" + stories.length + ") & Notities (" + notes.length + ")"), onClick: translateAllStoriesAndNotes }),
+                el("button", { className: "btn", type: "button", text: "+ Bewaar als Notitie", onClick: function () {
+                  addGlobalNote("Vertaling: " + (state.vsSourceLabel || (VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn).label), [state.vsLayerB, state.vsLayerA].filter(Boolean).join("\n\n"), "Vertaalstudio");
+                } })
               ]),
               state.vsBatchStatus ? el("div", { className: "muted", text: state.vsBatchStatus }) : null,
-              (state.vsBatchResults && state.vsBatchResults.length) ? el("div", { className: "row" }, [
-                el("button", { className: "btn btn-ok", type: "button", text: "Download alle vertalingen (.xml)", onClick: function () { downloadBlob(buildBatchTranslationsXml(state.vsBatchResults), "application/xml", "vertaalde_verhalen_notities.xml"); } }),
-                el("button", { className: "btn btn-ok", type: "button", text: "Download alle vertalingen (.md)", onClick: function () { downloadBlob(buildBatchTranslationsMd(state.vsBatchResults), "text/markdown", "vertaalde_verhalen_notities.md"); } })
-              ]) : null
+              el("div", { className: "subcard" }, [
+                el("div", { className: "row" }, [
+                  el("span", { className: "muted", text: "Eigen term aan glossarium (" + (VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn).label + "):" }),
+                  el("input", { type: "text", style: "flex:1;min-width:110px;", "data-focus-id": "m3-cterm", value: state.vsCustomTerm || "", placeholder: "Term (bijv. schuut)", onInput: function (e) { state.vsCustomTerm = e.target.value; } }),
+                  el("input", { type: "text", style: "flex:1;min-width:130px;", "data-focus-id": "m3-cmean", value: state.vsCustomMean || "", placeholder: "Betekenis", onInput: function (e) { state.vsCustomMean = e.target.value; } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "+ Term", onClick: function () {
+                    const t = clean(state.vsCustomTerm).toLowerCase(), mVal = clean(state.vsCustomMean);
+                    if (!t || !mVal) { showToast("Vul term en betekenis in."); return; }
+                    (VS_LANGUAGES[state.vsLang] || VS_LANGUAGES.latijn).glossary[t] = mVal;
+                    state.vsCustomTerm = ""; state.vsCustomMean = "";
+                    computeVsOffline(); showToast("Term toegevoegd aan glossarium: " + t); render();
+                  } })
+                ])
+              ])
             ]),
 
+            // STAP 3: LETTERKUNDE, LITERATUUR & TIJDGEEST
             el("div", { className: "card" }, [
               el("div", { className: "row-between" }, [
-                el("h3", { text: "Zoekacties — Letterkunde, Literatuur & Tijdgeest" }),
-                el("span", { className: "pill pill-ok", text: "DBNL · Delpher · WNT · STCN · Live API" })
+                el("h3", { text: "Stap 3: Zoekacties — Letterkunde, Literatuur & Tijdgeest" }),
+                el("span", { className: "pill pill-ok", text: "Live API + 8 Portalen" })
               ]),
               el("div", { className: "row" }, [
-                el("input", { type: "search", style: "flex:1;min-width:200px;", "data-focus-id": "m3-lit-q", value: state.vsLitQuery, placeholder: "Zoekterm (leeg = automatisch uit ingelezen verhaal/notitie)...", onInput: function (e) { state.vsLitQuery = e.target.value; }, onKeydown: function (e) { if (e.key === "Enter") runVsLitSearch("all"); } }),
-                el("button", { className: "btn btn-accent", type: "button", text: state.vsLitBusy ? "Zoeken..." : "Zoek Letterkunde", onClick: function () { runVsLitSearch("letterkunde"); } }),
-                el("button", { className: "btn btn-ok", type: "button", text: "Zoek Literatuur", onClick: function () { runVsLitSearch("literatuur"); } }),
-                el("button", { className: "btn btn-ok", type: "button", text: "Zoek Tijdgeest", onClick: function () { runVsLitSearch("tijdgeest"); } })
+                el("input", { type: "search", style: "flex:1;min-width:200px;", "data-focus-id": "m3-lit-q", value: state.vsLitQuery, placeholder: "Zoekterm (leeg = automatisch uit actieve bron)...", onInput: function (e) { state.vsLitQuery = e.target.value; }, onKeydown: function (e) { if (e.key === "Enter") runVsLitSearch("all"); } }),
+                el("button", { className: "btn btn-accent", type: "button", text: state.vsLitBusy ? "Zoeken..." : "Letterkunde", onClick: function () { runVsLitSearch("letterkunde"); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Literatuur", onClick: function () { runVsLitSearch("literatuur"); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Tijdgeest", onClick: function () { runVsLitSearch("tijdgeest"); } })
               ]),
               el("div", { className: "row" }, [
-                el("span", { className: "muted", text: "Tijdgeest-filter:" }),
+                el("span", { className: "muted", text: "Tijdgeest:" }),
                 ["", "16e eeuw", "17e eeuw", "Twaalfjarig Bestand 1609", "Rederijkers", "18e eeuw Verlichting", "Middelnederlands", "Zeeuwse letterkunde"].map(function (era) {
-                  return el("button", { className: "pt-chip " + (state.vsLitEra === era ? "active" : ""), type: "button", text: era || "Alle tijdperken", onClick: function () { state.vsLitEra = era; render(); } });
+                  return el("button", { className: "pt-chip " + (state.vsLitEra === era ? "active" : ""), type: "button", text: era || "Alle", onClick: function () { state.vsLitEra = era; render(); } });
                 })
               ]),
-              el("div", { className: "muted", text: "Actieve zoekterm: " + curLitQ + " — " + state.vsLitStatus }),
+              el("div", { className: "muted", text: "Zoekterm: " + curLitQ + " — " + state.vsLitStatus }),
               el("div", { className: "row" }, VS_LIT_CHANNELS.map(function (ch) {
-                return el("a", { className: "btn-link", href: ch.url(curLitQ), target: "_blank", rel: "noopener noreferrer", text: ch.name + " (" + ch.cat + ")" });
+                return el("a", { className: "btn-link", href: ch.url(curLitQ), target: "_blank", rel: "noopener noreferrer", text: ch.name + " · " + ch.cat });
               }))
             ])
           ]);
