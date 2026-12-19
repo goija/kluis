@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expert Archief Pro v81 (Alle 27 Modules · 2D/3D/6D Kaart + Kompas + Luchtschip↔Koopvaardijschip) (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
+  <title>Expert Archief Pro v83 (Alle 27 Modules · 2D/3D/6D Kaart + Kompas + Luchtschip↔Koopvaardijschip) (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — 27 Modules: Xerte Studio (XOT &amp; Bootstrap + Noord-spiraal), XML Logs (Cultuur/Historie/Wiskunde/Geschiedenis/Oudheid/Kunst), Google Vertaler &amp; PeerTube Studio (Kleuren &amp; Alle Functies), Klantenservice Bel-API, Geodesie Kaartstudio &amp; 241 Landen</title>
   <style>
     /* =========================================================================
        1. WCAG 2.2 LEVEL AAA DESIGN TOKENS (ZERO EXTERNALS, CONTRAST >= 7:1)
@@ -1217,13 +1217,97 @@
           "",
           String(n.body || "")
         ];
+        if (n.translation) {
+          lines.push("", "## Vertaling (" + (n.translationLang || "nl") + ")", String(n.translation));
+        }
         if (archLinks.length) {
-          lines.push("", "## Gekoppelde Archief-Hyperlinks");
+          lines.push("", "## Gekoppelde Bron-Hyperlinks");
           archLinks.forEach(function (al) {
             lines.push("- [" + al.label + "](" + al.url + ")");
           });
         }
         downloadBlob(lines.join("\n"), "text/markdown", safeFile(n.title || "notitie") + ".md");
+      }
+
+      const NOTE_SOURCE_PRESETS = [
+        { id: "na", name: "Nationaal Archief", tpl: "https://www.nationaalarchief.nl/onderzoeken/zoeken?searchTerm={q}" },
+        { id: "gat", name: "Gemeentearchief Tholen", tpl: "https://www.archieftholen.nl/?s={q}" },
+        { id: "za", name: "Zeeuws Archief", tpl: "https://www.zeeuwsarchief.nl/onderzoek-het-zelf/archief/?q={q}" },
+        { id: "wba", name: "West-Brabants Archief", tpl: "https://westbrabantsarchief.nl/collectie/archieven/?q={q}" },
+        { id: "bhic", name: "BHIC ('s-Hertogenbosch)", tpl: "https://www.bhic.nl/zoeken?q={q}" },
+        { id: "sar", name: "Stadsarchief Rotterdam", tpl: "https://stadsarchief.rotterdam.nl/zoek-en-ontdek/?q={q}" },
+        { id: "saa", name: "Stadsarchief Amsterdam", tpl: "https://archief.amsterdam/indexen?q={q}" },
+        { id: "hga", name: "Haags Gemeentearchief", tpl: "https://haagsgemeentearchief.nl/zoeken?q={q}" },
+        { id: "delft", name: "Erfgoed Delft", tpl: "https://www.stadsarchiefdelft.nl/zoeken/?q={q}" },
+        { id: "delpher", name: "Delpher (KB)", tpl: "https://www.delpher.nl/nl/kranten/results?query={q}" },
+        { id: "openarch", name: "OpenArchieven", tpl: "https://www.openarchieven.nl/search.php?name={q}" },
+        { id: "wiewaswie", name: "WieWasWie", tpl: "https://www.wiewaswie.nl/nl/zoeken/?q={q}" },
+        { id: "europeana", name: "Europeana", tpl: "https://www.europeana.eu/nl/search?query={q}" },
+        { id: "wikidata", name: "Wikidata", tpl: "https://www.wikidata.org/w/index.php?search={q}" }
+      ];
+
+      function buildSourcePresetLink(presetId, queryText) {
+        const p = NOTE_SOURCE_PRESETS.find(function (x) { return x.id === presetId; }) || NOTE_SOURCE_PRESETS[0];
+        const q = String(queryText || "").trim();
+        const url = p.tpl.replace("{q}", encodeURIComponent(q || "Tholen"));
+        const label = q ? (p.name + ": " + q) : p.name;
+        return { url: url, label: label, archiveName: p.name };
+      }
+
+      async function translateNoteDraft() {
+        const txt = String(state.noteBody || "").trim();
+        if (!txt) { showToast("Typ eerst tekst in de notitie om te vertalen."); return; }
+        state.noteTransBusy = true;
+        render();
+        try {
+          const res = await googleTranslateText(txt, state.noteTransFrom || "auto", state.noteTransTo || "nl");
+          state.noteTransOutput = res || normalize17thDutch(txt);
+          showToast("Notitie-concept vertaald (" + (state.noteTransFrom || "auto") + " → " + (state.noteTransTo || "nl") + ").");
+        } catch (e) {
+          state.noteTransOutput = normalize17thDutch(txt) + " [offline fallback]";
+          showToast("Offline fallback-vertaling toegepast.");
+        }
+        state.noteTransBusy = false;
+        render();
+      }
+
+      async function translateSavedNote(noteId) {
+        const all = Array.isArray(state.globalNotes) ? state.globalNotes : [];
+        const n = all.find(function (x) { return x.id === noteId; });
+        if (!n) return;
+        const sl = state.noteTransFrom || "auto";
+        const tl = state.noteTransTo || "nl";
+        showToast("Vertalen van '" + (n.title || "Notitie") + "'...");
+        try {
+          const res = await googleTranslateText(n.body || n.title || "", sl, tl);
+          n.translation = res || normalize17thDutch(n.body || "");
+          n.translationLang = sl + " → " + tl;
+          saveIdb();
+          showToast("Notitie vertaald (" + n.translationLang + ").");
+        } catch (e) {
+          n.translation = normalize17thDutch(n.body || "") + " [offline fallback]";
+          n.translationLang = sl + " → " + tl;
+          saveIdb();
+          showToast("Offline fallback-vertaling opgeslagen.");
+        }
+        render();
+      }
+
+      function sendNoteToVertaalstudio(n) {
+        const txt = n ? String(n.body || n.title || "") : String(state.noteBody || "");
+        if (!txt.trim()) { showToast("Geen notitietekst om naar Vertaalstudio te sturen."); return; }
+        state.vsInput = txt;
+        state.vsTarget = state.noteTransTo || "nl";
+        state.vsSourceLabel = n ? ("Notitie: " + (n.title || "Zonder titel")) : "Notitie-concept";
+        state.vsSelNoteId = n ? (n.id || "") : "";
+        computeVsOffline();
+        state.vp1Overlay = null;
+        state.vp1NotesOpen = false;
+        state.activeMod = "m3";
+        state.lastNonVerhalenMod = "m3";
+        saveIdb();
+        showToast("Notitie gekoppeld aan Historische Vertaalstudio (Module 3).");
+        render();
       }
 
       function exportNotesSelectionToMd(folderFilter) {
@@ -5134,6 +5218,12 @@
         quickLinkResult: null,
         startPanelOpen: true,
         moduleParamInput: "",
+        noteTransFrom: "auto",
+        noteTransTo: "nl",
+        noteTransBusy: false,
+        noteTransOutput: "",
+        noteSourcePreset: "na",
+        noteSourceQuery: "",
         lastNonVerhalenMod: "m9",
         vp1Overlay: null,
         dark: false,
@@ -5612,7 +5702,7 @@
         customLogoName: "",
         customLogoSize: 32,
         customLogoRadius: 4,
-        customBrandTitle: "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)",
+        customBrandTitle: "Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)",
 
         // Default Solid Profile Card (/profile/card#me) met Default Pincode (1609)
         solidProfile: {
@@ -5876,7 +5966,7 @@
             id: "deck-1609",
             name: "Tholen, 1609 & Maritiem Archief",
             slides: [
-              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
+              { id: "sl-1", title: "Overkoepelend Archiefonderzoek (1585–1795)", subtitle: "Rotterdam · Den Haag · Tholen · Bergen op Zoom", body: "• Vier kernportalen: Bout, Matelieff, Steengracht & Markiezaat BoZ\n• Zero-Trust lokale W3C Solid POD & 0% externe afhankelijkheden\n• WCAG 2.2 Level AAA toegankelijke presentatiemodus", source: "Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)", theme: "meekrap", notes: "Welkomstwoord en uitleg over de vier geografische onderzoekskernels.", photoIdx: -1 },
               { id: "sl-2", title: "Scharnierjaar 1609 — Twaalfjarig Bestand", subtitle: "Antwerpen (9 april 1609) & Mare Liberum", body: "• 38 artikelen + geheim artikel over de overzeese vaart\n• Vooroverleg in het Markiezenhof te Bergen op Zoom (maart 1609)\n• Cornelis Matelieff schrijft zijn Discoursen aan de Heren XVII", source: "NL-HaNA 1.01.02 inv. 12588.20", theme: "brand", notes: "Benoem het verband tussen Mare Liberum en het geheime artikel.", photoIdx: -1 },
               { id: "sl-3", title: "Schepen, Meekrap & Beurtvaart op Tholen", subtitle: "RAZE 5179–5186 & Weeskamer Tholen", body: "• Meekrapnijverheid en beurtvaart op Rotterdam en Zierikzee\n• Hoogaarsen en hengsten op de Oosterschelde (TH 2, TH 72, TH 5)\n• Boedel- en weesrekeningen Corvincx–Musch (> f 20.000)", source: "Gemeentearchief Tholen / RAZE 5183", theme: "light", notes: "Toon eventueel het 3D-model van de Hoogaars op het externe scherm.", photoIdx: -1 },
               { id: "sl-4", title: "Geodesie, Cartografie & Veldverificatie", subtitle: "Rijksdriehoeksstelsel (EPSG:28992) & Planimetrie", body: "• Directe RD-coördinaten en Haversine-afstandsmetingen\n• Koppeling met 241 landen en historische scheepsjournaals\n• Volledig offline inzetbaar tijdens archief- en veldonderzoek", source: "Geodesie Kaartstudio (Module 13)", theme: "dark", notes: "Afsluiting en vragenronde.", photoIdx: -1 }
@@ -6229,7 +6319,7 @@
           "@prefix schema: <https://schema.org/> .",
           "",
           "<#podRoot> a ldp:BasicContainer ;",
-          '  dcterms:title "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — Volledige Solid POD"@nl ;',
+          '  dcterms:title "Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route) — Volledige Solid POD"@nl ;',
           '  ldp:contains </archief/>, </zoeksporen/>, </notities/>, </verhalen/>, </fotoalbum/>, </geodesie/>, </klantenservice/>, </werkbank/> ;',
           '  dcterms:modified "' + new Date().toISOString() + '" ;',
           '  dcterms:rights "Alleen voor persoonlijk archiefonderzoek — verboden voor commerciële bedrijven en overheid."@nl .'
@@ -11475,11 +11565,29 @@
                 el("span", { className: "pill pill-accent", text: "GLOBAAL NOTITIEBOARD (" + visNotes.length + " / " + allNotes.length + ")" }),
                 el("div", { className: "row" }, [
                   el("button", { className: "btn btn-ok", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Lees Notes in", onClick: function () { notesFileUp.click(); } }),
-                  el("button", { className: "btn", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Naar Verhalen", onClick: goHomeVerhalen }),
-                  el("button", { className: "btn btn-accent", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Sluit Notes", onClick: function () { state.vp1Overlay = null; state.vp1NotesOpen = false; render(); } })
+                  el("button", { className: "btn", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Naar Verhalen (" + (state.stories ? state.stories.length : 0) + ")", onClick: goHomeVerhalen }),
+                  el("button", { className: "btn btn-active", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Naar Notes (" + allNotes.length + ")", onClick: openNotesView }),
+                  el("button", { className: "btn btn-ok", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Export Note .md", onClick: function () { exportNotesSelectionToMd(fltFolder); } }),
+                  el("button", { className: "btn", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Importeer Kaart", onClick: function () {
+                    const inp = el("input", { type: "file", multiple: "multiple", accept: ".png,.jpg,.jpeg,.webp,.gif,.svg,.csv,.json,.geojson,image/*" });
+                    inp.addEventListener("change", function (ev) { importMapsFromKaartenmapFiles(ev.target.files); });
+                    inp.click();
+                  } }),
+                  el("button", { className: "btn btn-accent", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Sluit Verhalen", onClick: function () { closeVerhalenView(); } }),
+                  el("button", { className: "btn btn-accent", style: "min-height:34px;padding:4px 10px;", type: "button", text: "Sluit Notes", onClick: closeNotesView })
                 ])
               ]),
-              el("strong", { text: "Onderzoeks-Notitiemappen · Klikbare Hyperlinks & Direct naar Archief" })
+              el("div", { className: "row", style: "margin-top:6px;" }, [
+                el("input", {
+                  type: "text", list: "mod-param-datalist", style: "flex:1;min-width:170px;min-height:32px;",
+                  "data-focus-id": "notes-mod-param", value: state.moduleParamInput || "",
+                  placeholder: "Open Module via parameter (bijv. m9, 13, kaart, peertube, xerte)...",
+                  onInput: function (e) { state.moduleParamInput = e.target.value; },
+                  onKeydown: function (e) { if (e.key === "Enter") { e.preventDefault(); openModuleByParam(state.moduleParamInput); } }
+                }),
+                el("button", { className: "btn btn-primary", style: "min-height:32px;padding:4px 12px;", type: "button", text: "Open Module", onClick: function () { openModuleByParam(state.moduleParamInput); } })
+              ]),
+              el("strong", { text: "Onderzoeks-Notitiemappen · Vertalen, Klikbare Bron-Hyperlinks & Direct naar Archief" })
             ]),
             el("div", { className: "card", style: "margin:0;" }, [
               el("div", { className: "folder-bar" }, [
@@ -11536,6 +11644,75 @@
                 }))
               ]),
               el("textarea", { rows: "3", "data-focus-id": "vp1-nt-b", value: state.noteBody, placeholder: "Schrijf uw onderzoeksnotitie (links en archiefcodes worden automatisch klikbare hyperlinks)...", onInput: function (e) { state.noteBody = e.target.value; } }),
+              el("div", { className: "subcard", style: "border-left-color:var(--brand);" }, [
+                el("strong", { style: "font-size:0.84rem;", text: "Vertaalfunctie in Note (gekoppeld aan Vertaalstudio & Google/MyMemory)" }),
+                el("div", { className: "row" }, [
+                  el("select", { style: "width:auto;min-width:125px;", value: state.noteTransFrom || "auto", onChange: function (e) { state.noteTransFrom = e.target.value; } }, [
+                    el("option", { value: "auto", text: "Van: Auto" }),
+                    el("option", { value: "la", text: "Van: Latijn" }),
+                    el("option", { value: "el", text: "Van: Grieks" }),
+                    el("option", { value: "nl", text: "Van: Nederlands" }),
+                    el("option", { value: "fr", text: "Van: Frans" }),
+                    el("option", { value: "de", text: "Van: Duits" }),
+                    el("option", { value: "en", text: "Van: Engels" }),
+                    el("option", { value: "es", text: "Van: Spaans" }),
+                    el("option", { value: "it", text: "Van: Italiaans" })
+                  ]),
+                  el("select", { style: "width:auto;min-width:125px;", value: state.noteTransTo || "nl", onChange: function (e) { state.noteTransTo = e.target.value; } }, [
+                    el("option", { value: "nl", text: "Naar: Nederlands" }),
+                    el("option", { value: "en", text: "Naar: Engels" }),
+                    el("option", { value: "fr", text: "Naar: Frans" }),
+                    el("option", { value: "de", text: "Naar: Duits" }),
+                    el("option", { value: "la", text: "Naar: Latijn" }),
+                    el("option", { value: "es", text: "Naar: Spaans" })
+                  ]),
+                  el("button", { className: "btn btn-primary", type: "button", disabled: state.noteTransBusy, text: state.noteTransBusy ? "Vertalen..." : "Vertaal Note", onClick: translateNoteDraft }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Koppel aan Vertaalstudio (m3)", onClick: function () { sendNoteToVertaalstudio(null); } }),
+                  el("a", {
+                    className: "btn-link",
+                    href: "https://translate.google.com/?sl=" + encodeURIComponent(state.noteTransFrom || "auto") + "&tl=" + encodeURIComponent(state.noteTransTo || "nl") + "&text=" + encodeURIComponent(String(state.noteBody || "").slice(0, 1200)) + "&op=translate",
+                    target: "_blank", rel: "noopener noreferrer", text: "Google Translate"
+                  })
+                ]),
+                state.noteTransOutput ? el("div", { className: "subcard", style: "margin-top:4px;border-left-color:var(--ok);background:var(--ok-soft);" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { style: "font-size:0.8rem;", text: "Vertaling (" + (state.noteTransFrom || "auto") + " → " + (state.noteTransTo || "nl") + "):" }),
+                    el("div", { className: "row" }, [
+                      el("button", { className: "btn btn-ok", style: "min-height:28px;padding:2px 8px;font-size:0.75rem;", type: "button", text: "+ Voeg toe aan Note", onClick: function () {
+                        state.noteBody = (state.noteBody ? (state.noteBody + "\n\n") : "") + "**Vertaling (" + (state.noteTransTo || "nl") + "):** " + state.noteTransOutput;
+                        showToast("Vertaling toegevoegd aan notitie.");
+                        render();
+                      } }),
+                      el("button", { className: "btn", style: "min-height:28px;padding:2px 8px;font-size:0.75rem;", type: "button", text: "Vervang tekst", onClick: function () {
+                        state.noteBody = state.noteTransOutput;
+                        showToast("Notitietekst vervangen door vertaling.");
+                        render();
+                      } }),
+                      el("button", { className: "btn btn-accent", style: "min-height:28px;padding:2px 8px;font-size:0.75rem;", type: "button", text: "Wis", onClick: function () { state.noteTransOutput = ""; render(); } })
+                    ])
+                  ]),
+                  el("div", { style: "white-space:pre-wrap;font-size:0.84rem;" }, state.noteTransOutput)
+                ]) : null
+              ]),
+              el("div", { className: "subcard", style: "border-left-color:var(--ok);" }, [
+                el("strong", { style: "font-size:0.84rem;", text: "Hyperlink naar Bron toevoegen (Archief / Register / Portaal)" }),
+                el("div", { className: "row" }, [
+                  el("select", { style: "flex:1;min-width:165px;", value: state.noteSourcePreset || "na", onChange: function (e) { state.noteSourcePreset = e.target.value; } }, NOTE_SOURCE_PRESETS.map(function (p) {
+                    return el("option", { value: p.id, text: p.name });
+                  })),
+                  el("input", { type: "text", style: "flex:2;min-width:160px;", "data-focus-id": "vp1-nt-srcq", value: state.noteSourceQuery || "", placeholder: "Zoekterm, persoon of broncode (bijv. Matelieff, RAZE 5183, 1.04.02)...", onInput: function (e) { state.noteSourceQuery = e.target.value; } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "+ Bron-hyperlink in Note", onClick: function () {
+                    const lnk = buildSourcePresetLink(state.noteSourcePreset || "na", state.noteSourceQuery || state.noteTitle || "");
+                    state.noteBody = (state.noteBody ? (state.noteBody + "\n") : "") + "[" + lnk.label + "](" + lnk.url + ")";
+                    showToast("Bron-hyperlink toegevoegd: " + lnk.label);
+                    render();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "Open Bron", onClick: function () {
+                    const lnk = buildSourcePresetLink(state.noteSourcePreset || "na", state.noteSourceQuery || state.noteTitle || "");
+                    window.open(lnk.url, "_blank", "noopener,noreferrer");
+                  } })
+                ])
+              ]),
               el("div", { className: "row" }, [
                 el("button", { className: "btn btn-primary", type: "button", text: "+ Bewaar in '" + saveTargetFolder + "'", onClick: function () { if (!state.noteBody.trim()) return; addGlobalNote(state.noteTitle || "Notitie", state.noteBody, null, saveTargetFolder); state.noteTitle = ""; state.noteBody = ""; render(); } }),
                 el("button", { className: "btn", type: "button", text: "Export Selectie (.md)", onClick: function () {
@@ -11561,6 +11738,13 @@
                 ]),
                 el("div", { className: "mono muted", text: n.tool }),
                 renderTextWithHyperlinks(n.body),
+                n.translation ? el("div", { className: "subcard", style: "border-left-color:var(--ok);background:var(--ok-soft);padding:6px 10px;" }, [
+                  el("div", { className: "row-between" }, [
+                    el("strong", { style: "font-size:0.78rem;", text: "Vertaling (" + (n.translationLang || "nl") + ")" }),
+                    el("button", { className: "btn", style: "min-height:26px;padding:1px 7px;font-size:0.72rem;", type: "button", text: "Wis vertaling", onClick: function () { delete n.translation; delete n.translationLang; saveIdb(); render(); } })
+                  ]),
+                  el("div", { style: "white-space:pre-wrap;font-size:0.82rem;" }, n.translation)
+                ]) : null,
                 archLinks.length ? el("div", { className: "row" }, archLinks.slice(0, 4).map(function (al) {
                   return el("a", {
                     className: "btn-link btn-ok",
@@ -11573,7 +11757,26 @@
                   el("select", { style: "width:auto;min-width:140px;min-height:34px;", value: n.folder || "Algemeen", onChange: function (e) { n.folder = e.target.value; saveIdb(); render(); } }, (state.noteFolders || []).map(function (f) {
                     return el("option", { value: f, text: "Verplaats: " + f });
                   })),
-                  el("button", { className: "btn btn-ok", type: "button", text: "Export .md", onClick: function () { exportSingleNoteToMd(n); } }),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Vertaal", onClick: function () { translateSavedNote(n.id); } }),
+                  el("button", { className: "btn", type: "button", text: "Vertaalstudio (m3)", onClick: function () { sendNoteToVertaalstudio(n); } }),
+                  el("button", { className: "btn", type: "button", text: "+ Bronlink", onClick: function () {
+                    const q = (state.noteSourceQuery && state.noteSourceQuery.trim()) ? state.noteSourceQuery : (n.title || "");
+                    const lnk = buildSourcePresetLink(state.noteSourcePreset || "na", q);
+                    n.body = (n.body ? (n.body + "\n") : "") + "[" + lnk.label + "](" + lnk.url + ")";
+                    saveIdb();
+                    showToast("Bron-hyperlink toegevoegd aan '" + (n.title || "Notitie") + "'.");
+                    render();
+                  } }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Export Note .md", onClick: function () { exportSingleNoteToMd(n); } }),
+                  el("button", { className: "btn", type: "button", text: "Importeer Kaart", onClick: function () {
+                    const inp = el("input", { type: "file", multiple: "multiple", accept: ".png,.jpg,.jpeg,.webp,.gif,.svg,.csv,.json,.geojson,image/*" });
+                    inp.addEventListener("change", function (ev) { importMapsFromKaartenmapFiles(ev.target.files); });
+                    inp.click();
+                  } }),
+                  el("button", { className: "btn", type: "button", text: "Naar Verhalen (" + (state.stories ? state.stories.length : 0) + ")", onClick: goHomeVerhalen }),
+                  el("button", { className: "btn", type: "button", text: "Naar Notes (" + allNotes.length + ")", onClick: openNotesView }),
+                  el("button", { className: "btn", type: "button", text: "Sluit Verhalen", onClick: function () { closeVerhalenView(); } }),
+                  el("button", { className: "btn btn-primary", type: "button", text: "Open Module", onClick: function () { openModuleByParam(state.moduleParamInput || n.tool || "m9"); } }),
                   el("button", { className: "btn", type: "button", text: "Lees", onClick: function () { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(n.title + ". " + n.body); u.lang = "nl-NL"; speechSynthesis.speak(u); } } }),
                   el("button", { className: "btn btn-accent", type: "button", text: "Wis", onClick: function () { state.globalNotes = allNotes.filter(function (x) { return x.id !== n.id; }); saveIdb(); showToast("Notitie gewist."); render(); } })
                 ])
@@ -13569,7 +13772,7 @@
             ]),
             el("div", { className: "subcard", style: "flex-direction:row;align-items:center;gap:12px;" }, [
               renderBrandLogo(state.customLogoSize),
-              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })
+              el("strong", { style: "font-family:var(--font-serif);color:var(--brand);", text: state.customBrandTitle || "Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })
             ])
           ]));
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
@@ -21121,7 +21324,7 @@ function draw3dCanvas(canvas) {
           render();
           return;
         }
-        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)";
+        extMonitorWin.document.title = "Extern Presentatiescherm — Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)";
         state.extScreenStatus = "Extern presentatiescherm actief! Sleep dit venster naar uw externe monitor of beamer en klik op Volledig Scherm.";
         syncCurrentSlideToExternal();
         showToast("Extern scherm geopend!");
@@ -23261,7 +23464,7 @@ function draw3dCanvas(canvas) {
 
         const vp1 = el("aside", { className: "vp1", "aria-label": "Viewport 1 Live Preview" }, [
           el("div", { className: "vp1-topbar" }, [
-            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v81 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })]),
+            el("div", { className: "vp1-brand" }, [renderBrandLogo(), el("span", { text: state.customBrandTitle || "Expert Archief Pro v83 (Compleet Hersteld: Open Podcasting 2.0 + CORS/Upload · Whisper q8 WebGPU/WASM · VTT/SRT Export · 2D VOC-Route)" })]),
             el("div", { className: "row" }, [
               isBtnOn("vp1_home") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_home", type: "button", text: btnTxt("vp1_home", "Home (Verhalen)"), onClick: goHomeVerhalen }) : null,
               isBtnOn("vp1_peertube") ? el("button", { className: "vp1-top-btn" + (state.activeMod === "m26" && !state.vp1Overlay ? " is-active" : ""), "data-btn-id": "vp1_peertube", type: "button", text: btnTxt("vp1_peertube", "PeerTube"), onClick: function () { state.activeMod = "m26"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
@@ -23299,26 +23502,9 @@ function draw3dCanvas(canvas) {
           el("header", { className: "vp2-topbar" }, [
             el("div", { className: "row" }, [
               isBtnOn("vp2_home") ? el("button", { className: "btn btn-accent", "data-btn-id": "vp2_home", type: "button", text: btnTxt("vp2_home", "Home"), onClick: goHomeVerhalen }) : null,
-              el("button", { className: "btn" + (state.activeMod === "m14" && !state.vp1Overlay ? " btn-active" : ""), type: "button", text: "Naar Verhalen (" + (state.stories ? state.stories.length : 0) + ")", onClick: goHomeVerhalen }),
-              el("button", { className: "btn" + (state.vp1Overlay === "notes" ? " btn-active" : ""), type: "button", text: "Naar Notes (" + (state.globalNotes ? state.globalNotes.length : 0) + ")", onClick: openNotesView }),
-              el("button", { className: "btn", type: "button", text: "Export Note .md", onClick: function () { exportNotesSelectionToMd("ALL"); } }),
-              el("button", { className: "btn", type: "button", text: "Importeer Kaart", onClick: function () {
-                const inp = el("input", { type: "file", multiple: "multiple", accept: ".png,.jpg,.jpeg,.webp,.gif,.svg,.csv,.json,.geojson,image/*" });
-                inp.addEventListener("change", function (ev) { importMapsFromKaartenmapFiles(ev.target.files); });
-                inp.click();
-              } }),
-              (state.activeMod === "m14" || state.vp1Overlay === "notes") ? el("button", { className: "btn btn-accent", type: "button", text: state.activeMod === "m14" && state.vp1Overlay === "notes" ? "Sluit Verhalen & Notes" : (state.activeMod === "m14" ? "Sluit Verhalen" : "Sluit Notes"), onClick: function () { closeVerhalenAndNotes(); } }) : null,
               el("datalist", { id: "mod-param-datalist" }, getAllModulesFlat().map(function (t) {
                 return el("option", { value: t.id, label: t.num + ". " + t.name });
               })),
-              el("input", {
-                type: "text", list: "mod-param-datalist", style: "width:175px;min-height:32px;",
-                "data-focus-id": "vp2-mod-param", value: state.moduleParamInput || "",
-                placeholder: "Module param (m9, 13...)",
-                onInput: function (e) { state.moduleParamInput = e.target.value; },
-                onKeydown: function (e) { if (e.key === "Enter") { e.preventDefault(); openModuleByParam(state.moduleParamInput); } }
-              }),
-              el("button", { className: "btn btn-primary", type: "button", text: "Open Module", onClick: function () { openModuleByParam(state.moduleParamInput); } }),
               el("button", { className: "btn" + (state.menuOpen ? " btn-active" : ""), "data-btn-id": "vp2_menu", type: "button", text: state.menuOpen ? "Menu inklappen" : btnTxt("vp2_menu", "Menu uitklappen"), onClick: function () { state.menuOpen = !state.menuOpen; render(); } }),
               isBtnOn("vp2_peertube") ? el("button", { className: "btn" + (state.activeMod === "m26" ? " btn-active" : " btn-ok"), "data-btn-id": "vp2_peertube", type: "button", text: btnTxt("vp2_peertube", "PeerTube"), onClick: function () { state.activeMod = "m26"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
               isBtnOn("vp2_xmllogs") ? el("button", { className: "btn" + (state.activeMod === "m27" ? " btn-active" : " btn-ok"), "data-btn-id": "vp2_xmllogs", type: "button", text: btnTxt("vp2_xmllogs", "Logs XML"), onClick: function () { state.activeMod = "m27"; state.vp1Overlay = null; state.vp1NotesOpen = false; state.vp1Fullscreen = false; render(); } }) : null,
