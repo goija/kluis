@@ -6460,6 +6460,98 @@
         return '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>' + escXml(proj.title) + '</title></head><body style="font-family:system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;"><h1>' + escXml(proj.title) + '</h1><p>Sjabloon: ' + escXml(proj.templateType) + ' · ' + escXml(proj.subtemplate || "") + '</p>' + secs + '</body></html>';
       }
 
+      function extractFormulasFromText(rawText) {
+        const text = String(rawText || "");
+        const seen = {};
+        const out = [];
+        function addFormula(raw) {
+          const s = String(raw || "").replace(/\s+/g, " ").trim();
+          if (!s || s.length < 3 || s.length > 260) return;
+          const key = s.toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true;
+          out.push({ raw: s, readable: formatLatexReadable(s.replace(/^\$+|\$+$/g, "")) });
+        }
+
+        // 1. LaTeX $$...$$ en $...$
+        const texRe = /\$\$([\s\S]{2,240}?)\$\$|\$([^$\n]{2,160}?)\$/g;
+        let m;
+        while ((m = texRe.exec(text)) !== null) {
+          addFormula(m[1] || m[2]);
+        }
+
+        // 2. Wiskundige vergelijkingen & formules per regel
+        const lines = text.split(/\r?\n/);
+        const eqRe = /([A-Za-z\u0370-\u03FF][A-Za-z0-9_\u0370-\u03FF()\/\^\*\s]{0,28}(?:=|≈|∝|≤|≥|±|~|->|=>)[A-Za-z0-9_\u0370-\u03FF()\[\]\{\}\/\^\*\+\-\.,\s\\]{1,120})/g;
+        lines.forEach(function (ln) {
+          const t = ln.trim();
+          if (!t || t.length > 220) return;
+          if (/(\\frac|\\sqrt|\\sum|\\int|\\propto|\\approx|d[A-Za-z]\/d[A-Za-z]|[=≈∝≤≥])/.test(t)) {
+            if (/[A-Za-z0-9\u0370-\u03FF]/.test(t) && !/^https?:/i.test(t) && !/^\s*<\?xml/i.test(t)) {
+              // Als de hele regel kort en formule-achtig is, neem de regel op
+              if (t.length <= 120 && (/[=≈∝≤≥]/.test(t) || /\\(frac|sqrt|sum|int)/.test(t))) {
+                addFormula(t);
+              } else {
+                let em;
+                eqRe.lastIndex = 0;
+                while ((em = eqRe.exec(t)) !== null) {
+                  if (em[1] && em[1].trim().length >= 4) addFormula(em[1]);
+                }
+              }
+            }
+          }
+        });
+        return out;
+      }
+
+      function buildXerteProjectFromPdf(file, extractedText, pdfBlobUrl) {
+        const title = (file && file.name ? file.name.replace(/\.pdf$/i, "") : "PDF Leerobject");
+        const formulas = extractFormulasFromText(extractedText);
+        const fLines = formulas.length
+          ? formulas.map(function (f, i) { return (i + 1) + ". " + f.readable + (f.readable !== f.raw ? ("   [" + f.raw + "]") : ""); }).join("\n")
+          : "Geen losse formules automatisch herkend in de tekstlaag. (Tip: voor gescande PDF's kun je eerst OCR gebruiken in Beeldlab.)";
+        const pages = [
+          {
+            id: "xp-pdf-1-" + Date.now(),
+            type: "formulas",
+            title: "Geëxtraheerde Formules (" + formulas.length + ") — " + title,
+            body: "Automatisch geëxtraheerde wiskundige formules en relaties uit " + (file ? file.name : "PDF") + " (" + fmtBytes(file ? file.size : 0) + ").",
+            formula: formulas.length ? formulas[0].raw : "",
+            formulas: formulas
+          },
+          {
+            id: "xp-pdf-2-" + Date.now(),
+            type: "text",
+            title: "PDF Inhoud & Tekstextractie — " + title,
+            body: String(extractedText || "").slice(0, 12000) || "(Geen tekstlaag gevonden in PDF)",
+            formula: ""
+          }
+        ];
+        if (formulas.length) {
+          pages.push({
+            id: "xp-pdf-3-" + Date.now(),
+            type: "flashcards",
+            title: "Flashcards — Formules uit " + title,
+            body: "Klik op een kaart om de genormaliseerde notatie en bronformule te vergelijken.",
+            cards: formulas.slice(0, 24).map(function (f, idx) {
+              return { front: "Formule #" + (idx + 1) + ": " + f.readable, back: "Bron / LaTeX: " + f.raw };
+            })
+          });
+        }
+        return {
+          id: "xerte-pdf-" + Date.now(),
+          title: title + " (PDF + " + formulas.length + " formules)",
+          templateType: "XOT",
+          subtemplate: "Vakkennis",
+          folder: "PDF & Formules",
+          author: "PDF Formule-extractor",
+          updated: new Date().toISOString().slice(0, 10),
+          pdfUrl: pdfBlobUrl || "",
+          scriptPlan: "Bronbestand: " + (file ? file.name : "PDF") + "\nGeëxtraheerde formules: " + formulas.length + "\n\n" + fLines.slice(0, 1000),
+          pages: pages
+        };
+      }
+
       function parseXerteXmlImport(xmlStr, fallbackTitle) {
         const doc = new DOMParser().parseFromString(String(xmlStr || ""), "application/xml");
         if (doc.querySelector("parsererror")) throw new Error("Ongeldige Xerte XML");
@@ -8624,7 +8716,8 @@
                   if (window.speechSynthesis) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance((pg.title || "") + ". " + (pg.body || "")); u.lang = "nl-NL"; window.speechSynthesis.speak(u); }
                 } }) : null,
                 el("button", { className: "btn", type: "button", text: "Export XML", onClick: function () { downloadBlob(buildXerteXmlExport(proj), "application/xml", safeFile(proj.title) + "_xerte.xml"); } }),
-                el("button", { className: "btn", type: "button", text: "Export HTML5", onClick: function () { downloadBlob(buildXerteStandaloneHtml(proj), "text/html", safeFile(proj.title) + "_xerte.html"); } })
+                el("button", { className: "btn", type: "button", text: "Export HTML5", onClick: function () { downloadBlob(buildXerteStandaloneHtml(proj), "text/html", safeFile(proj.title) + "_xerte.html"); } }),
+                proj.pdfUrl ? el("a", { className: "btn-link", href: proj.pdfUrl, target: "_blank", rel: "noopener noreferrer", text: "Open originele PDF" }) : null
               ])
             ]));
 
@@ -8637,6 +8730,37 @@
                 pg.body ? el("div", { style: "white-space:pre-wrap;line-height:1.6;", text: pg.body }) : null,
                 pg.formula ? el("div", { className: "code-box", style: "border-left:4px solid var(--accent);font-weight:700;", text: pg.formula }) : null
               ]);
+
+              if (pg.type === "formulas") {
+                const flist = Array.isArray(pg.formulas) ? pg.formulas : [];
+                pCard.appendChild(el("div", { className: "row" }, [
+                  el("button", { className: "btn btn-ok", type: "button", disabled: !flist.length, text: "Export LaTeX (.tex)", onClick: function () {
+                    const tex = "% Geëxtraheerde formules uit " + proj.title + "\n\n" + flist.map(function (f, i) { return "% Formule " + (i + 1) + "\n$$" + f.raw.replace(/^\$+|\$+$/g, "") + "$$"; }).join("\n\n");
+                    downloadBlob(tex, "application/x-tex", safeFile(proj.title) + "_formules.tex");
+                  } }),
+                  el("button", { className: "btn", type: "button", disabled: !flist.length, text: "Export Markdown (.md)", onClick: function () {
+                    const md = "# Geëxtraheerde Formules — " + proj.title + "\n\n" + flist.map(function (f, i) { return (i + 1) + ". `" + f.raw + "`  \n   Leesbaar: **" + f.readable + "**"; }).join("\n");
+                    downloadBlob(md, "text/markdown", safeFile(proj.title) + "_formules.md");
+                  } }),
+                  el("button", { className: "btn", type: "button", disabled: !flist.length, text: "Kopieer alle formules", onClick: function () {
+                    copyText(flist.map(function (f, i) { return (i + 1) + ". " + f.raw; }).join("\n"), "Alle formules");
+                  } })
+                ]));
+                if (!flist.length) {
+                  pCard.appendChild(el("div", { className: "muted", text: "Geen formules gevonden in dit document." }));
+                } else {
+                  flist.forEach(function (f, idx) {
+                    pCard.appendChild(el("div", { className: "subcard" }, [
+                      el("div", { className: "row-between" }, [
+                        el("span", { className: "pill pill-accent", text: "FORMULE " + (idx + 1) }),
+                        el("button", { className: "btn", type: "button", text: "Kopieer", onClick: function () { copyText(f.raw, "Formule " + (idx + 1)); } })
+                      ]),
+                      el("div", { style: "font-family:var(--font-serif);font-size:1.08rem;font-weight:700;", text: f.readable }),
+                      f.readable !== f.raw ? el("div", { className: "mono muted", text: f.raw }) : null
+                    ]));
+                  });
+                }
+              }
 
               if (pg.type === "simulation") {
                 const sim = buildNoordSpiraalSvg(state.xerteSimRc, state.xerteSimBeta, state.xerteSimOmega);
@@ -12491,23 +12615,31 @@
           const projs = Array.isArray(state.xerteProjects) ? state.xerteProjects : [];
           const proj = projs.find(function (p) { return p.id === state.xerteActiveProjId; }) || projs[0] || null;
           const xerteFileUp = el("input", {
-            type: "file", accept: ".xml,.json,application/xml,application/json", style: "display:none;",
+            type: "file", accept: ".pdf,.xml,.json,application/pdf,application/xml,application/json", style: "display:none;",
             onChange: async function (e) {
               const f = (e.target.files || [])[0];
               if (!f) return;
               try {
-                const txt = await f.text();
+                const lname = f.name.toLowerCase();
                 let imp = null;
-                if (f.name.toLowerCase().endsWith(".json")) {
+                if (lname.endsWith(".pdf")) {
+                  state.xerteStatus = "PDF inlezen & formules extraheren: " + f.name + "...";
+                  render();
+                  const extracted = await extractTextFromAnyFile(f);
+                  const pdfUrl = URL.createObjectURL(f);
+                  imp = buildXerteProjectFromPdf(f, extracted, pdfUrl);
+                } else if (lname.endsWith(".json")) {
+                  const txt = await f.text();
                   imp = JSON.parse(txt);
                   if (!imp.id) imp.id = "xerte-" + Date.now();
                 } else {
+                  const txt = await f.text();
                   imp = parseXerteXmlImport(txt, f.name.replace(/\.xml$/i, ""));
                 }
                 state.xerteProjects.unshift(imp);
                 state.xerteActiveProjId = imp.id;
                 state.xerteActivePageIdx = 0;
-                state.xerteStatus = "Xerte-project geïmporteerd: " + imp.title;
+                state.xerteStatus = "Geïmporteerd in Xerte: " + imp.title;
                 showToast(state.xerteStatus);
                 render();
               } catch (err) {
@@ -12526,7 +12658,25 @@
               el("div", { className: "row" }, [
                 el("a", { className: "btn-link", href: "https://nl.wikipedia.org/wiki/Xerte", target: "_blank", rel: "noopener noreferrer", text: "Xerte Documentatie (Wikipedia)" }),
                 el("a", { className: "btn-link", href: "https://xerte.vistacollege.nl/play.php?template_id=42", target: "_blank", rel: "noopener noreferrer", text: "Open Xerte Gebruikersgids (template 42)" }),
-                el("button", { className: "btn btn-ok", type: "button", text: "Importeer Xerte (.xml / .json)", onClick: function () { xerteFileUp.click(); } }),
+                el("button", { className: "btn btn-accent", type: "button", text: "Open PDF & Extraheer Formules", onClick: function () { xerteFileUp.accept = ".pdf,application/pdf"; xerteFileUp.click(); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Importeer Xerte (.xml / .json / .pdf)", onClick: function () { xerteFileUp.accept = ".pdf,.xml,.json,application/pdf,application/xml,application/json"; xerteFileUp.click(); } }),
+                proj ? el("button", { className: "btn btn-ok", type: "button", text: "Extraheer formules uit project", onClick: function () {
+                  const allTxt = (proj.pages || []).map(function (p) { return [p.title, p.body, p.formula].filter(Boolean).join("\n"); }).join("\n\n");
+                  const fList = extractFormulasFromText(allTxt);
+                  const existingIdx = (proj.pages || []).findIndex(function (p) { return p.type === "formulas"; });
+                  const fPage = {
+                    id: "xp-f-" + Date.now(), type: "formulas",
+                    title: "Geëxtraheerde Formules (" + fList.length + ")",
+                    body: "Alle wiskundige formules verzameld uit '" + proj.title + "'.",
+                    formula: fList.length ? fList[0].raw : "",
+                    formulas: fList
+                  };
+                  if (existingIdx >= 0) { proj.pages[existingIdx] = fPage; state.xerteActivePageIdx = existingIdx; }
+                  else { proj.pages.unshift(fPage); state.xerteActivePageIdx = 0; }
+                  state.xerteStatus = fList.length + " formule(s) geëxtraheerd uit " + proj.title;
+                  showToast(state.xerteStatus);
+                  render();
+                } }) : null,
                 proj ? el("button", { className: "btn", type: "button", text: "Exporteer JSON", onClick: function () { downloadBlob(JSON.stringify(proj, null, 2), "application/json", safeFile(proj.title) + "_xerte.json"); } }) : null,
                 proj ? el("button", { className: "btn", type: "button", text: "Naar Vertaalstudio", onClick: function () {
                   state.vsInput = proj.title + "\n\n" + (proj.pages || []).map(function (p) { return p.title + "\n" + (p.body || ""); }).join("\n\n");
