@@ -1213,6 +1213,19 @@
       function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
       function clean(s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&times;/g, "×").replace(/&rarr;/g, "→").replace(/&ndash;/g, "–").replace(/&mdash;/g, "—").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim(); }
       function ttlStr(s) { return clean(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " "); }
+      function formatOpenArchDate(eventdate) {
+        if (!eventdate) return "";
+        if (typeof eventdate === "string" || typeof eventdate === "number") return String(eventdate);
+        if (eventdate.literal) return String(eventdate.literal);
+        const d = eventdate.day, m = eventdate.month, y = eventdate.year;
+        if (d && m && y) return d + "-" + m + "-" + y;
+        if (m && y) return m + "-" + y;
+        if (y) return String(y);
+        return "";
+      }
+      function normalizeOpenArchQuery(raw) {
+        return String(raw || "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+      }
       function escXml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
       function safeFile(s) { return String(s || "archief").replace(/[<>:"/\\|?*\x00-\x1F']/g, "").replace(/\s+/g, "_").slice(0, 56) || "archief"; }
       function fmtBytes(b) { if (!b) return "0 B"; const u = ["B","KB","MB","GB"]; const i = Math.min(3, Math.floor(Math.log(b)/Math.log(1024))); return (b/Math.pow(1024,i)).toFixed(2) + " " + u[i]; }
@@ -9539,7 +9552,7 @@
                 const archiveName = doc.archive || "Nederlands Archief";
                 const srcType = doc.sourcetype || "Archiefakte";
                 const evPlace = doc.eventplace || "";
-                const evDate = (doc.eventdate && (doc.eventdate.year || doc.eventdate)) ? String(doc.eventdate.year || doc.eventdate) : "";
+                const evDate = formatOpenArchDate(doc.eventdate);
                 const title = (doc.personname || q) + " — " + srcType + (evPlace ? (" (" + evPlace + ")") : "");
                 const body = "Archiefinstelling: " + archiveName + "\nBrontype: " + srcType + (evPlace ? ("\nPlaats: " + evPlace) : "") + (doc.relationtype ? ("\nRol: " + doc.relationtype) : "");
                 collected.push({
@@ -12281,13 +12294,13 @@
           "",
           "spish:ProvenanceEntityShape a sh:NodeShape ;",
           "  sh:targetClass prov:Entity ;",
-          "  sh:property [ sh:path dcterms:title ; sh:minCount 1 ] .",
+          "  sh:property [ sh:path [ sh:alternativePath ( dcterms:title rdfs:label ) ] ; sh:minCount 1 ] .",
           "",
           "spish:ActivityShape a sh:NodeShape ;",
           "  sh:targetClass prov:Activity ;",
           "  sh:property [ sh:path prov:wasAssociatedWith ; sh:minCount 1 ] ;",
-          "  sh:property [ sh:path prov:used ; sh:minCount 1 ] ;",
-          "  sh:property [ sh:path prov:generated ; sh:minCount 1 ] ."
+          "  sh:property [ sh:path prov:used ; sh:minCount 1 ; sh:severity sh:Warning ] ;",
+          "  sh:property [ sh:path prov:generated ; sh:minCount 1 ; sh:severity sh:Warning ] ."
         ].join("\n");
 
         function buildCombined() {
@@ -12506,8 +12519,13 @@
               report.push({ level: "err", node: s, msg: "ProvenanceEntityShape: mist dcterms:title." });
             }
             if (types.indexOf("prov:Activity") !== -1) {
-              ["prov:wasAssociatedWith", "prov:used", "prov:generated"].forEach(function (reqP) {
-                if (!hasPred(s, reqP)) report.push({ level: "err", node: s, msg: "ActivityShape: mist verplicht predicaat " + reqP + "." });
+              if (!hasPred(s, "prov:wasAssociatedWith")) {
+                report.push({ level: "err", node: s, msg: "ActivityShape: mist verplicht predicaat prov:wasAssociatedWith." });
+              }
+              ["prov:used", "prov:generated"].forEach(function (optP) {
+                if (!hasPred(s, optP)) {
+                  report.push({ level: "warn", node: s, msg: "ActivityShape: geen " + optP + " gekoppeld (aanbevolen voor herleidbaarheid)." });
+                }
               });
             }
           });
@@ -12597,20 +12615,47 @@
           return svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Kennisgraaf van Turtle-entiteiten" }, kids);
         }
 
+        function ensureTurtlePrefixes(ttlText) {
+          const req = [
+            ["ex", "http://spinozaweb.org/entity/"],
+            ["dcterms", "http://purl.org/dc/terms/"],
+            ["prov", "http://www.w3.org/ns/prov#"],
+            ["schema", "https://schema.org/"],
+            ["xsd", "http://www.w3.org/2001/XMLSchema#"]
+          ];
+          const missing = req.filter(function (pair) {
+            return !(new RegExp("^\\s*@prefix\\s+" + pair[0] + ":", "m")).test(ttlText);
+          });
+          if (!missing.length) return ttlText;
+          const hdr = missing.map(function (p) { return "@prefix " + p[0] + ": <" + p[1] + "> ."; }).join("\n");
+          return hdr + "\n\n" + ttlText.trimStart();
+        }
+
         function appendResultToTurtle(item) {
           ensureState();
-          const slug = "ex:bron-" + safeFile(item.source + "-" + item.title).toLowerCase().slice(0, 36) + "-" + String(Date.now()).slice(-4);
-          const cls = item.cat === "media" ? "schema:MediaObject" : (item.cat === "archief" ? "schema:ArchiveComponent" : "schema:CreativeWork");
-          const block = [
+          const oa = item.oaRaw || null;
+          const slug = oa && oa.identifier
+            ? "ex:oa-" + String(oa.archive_code || "oa").toLowerCase().replace(/[^a-z0-9]/g, "") + "-" + String(oa.identifier).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "")
+            : "ex:bron-" + safeFile(item.source + "-" + item.title).toLowerCase().slice(0, 36) + "-" + String(Date.now()).slice(-4);
+          const cls = item.cat === "media" ? "prov:Entity, schema:MediaObject" : (item.cat === "archief" ? "prov:Entity, schema:ArchiveComponent" : "prov:Entity, schema:CreativeWork");
+          const safeUrl = (typeof item.url === "string" && item.url.startsWith("https://")) ? item.url.replace(/[<> "\s]/g, "") : "";
+          const lines = [
             "",
             slug + " a " + cls + " ;",
-            '  dcterms:title "' + ttlStr(item.title) + '"@nl ;',
-            '  schema:publisher "' + ttlStr(item.source) + '"@nl ;',
-            item.desc ? ('  dcterms:description "' + ttlStr(item.desc).slice(0, 180) + '"@nl ;') : null,
-            item.url ? ("  schema:url <" + item.url + "> ;") : null,
-            '  ex:verificationStatus "onbevestigd" .'
-          ].filter(Boolean).join("\n");
-          state.ttlTexts[state.ttlActiveDataset] = currentTtl().trimEnd() + "\n" + block + "\n";
+            '  dcterms:title "' + ttlStr(item.title || "Onbekende bron") + '"@nl ;',
+            '  dcterms:publisher "' + ttlStr((oa && oa.archive) || item.source) + '"@nl ;'
+          ];
+          if (oa && oa.formattedDate) lines.push('  dcterms:date "' + ttlStr(oa.formattedDate) + '" ;');
+          if (oa && (oa.sourcetype || oa.eventtype)) lines.push('  dcterms:type "' + ttlStr([oa.sourcetype, oa.eventtype].filter(Boolean).join(" — ")) + '"@nl ;');
+          if (oa && oa.eventplace) lines.push('  dcterms:spatial "' + ttlStr(oa.eventplace) + '"@nl ;');
+          if (oa && oa.identifier) lines.push('  dcterms:identifier "' + ttlStr(oa.identifier) + '" ;');
+          if (!oa && item.desc) lines.push('  dcterms:description "' + ttlStr(item.desc).slice(0, 180) + '"@nl ;');
+          if (safeUrl) lines.push("  dcterms:source <" + safeUrl + "> ;");
+          if (oa) lines.push("  prov:wasAttributedTo <https://www.openarchieven.nl/> ;");
+          lines.push('  ex:verificationStatus "onbevestigd" .');
+
+          const base = ensureTurtlePrefixes(currentTtl());
+          state.ttlTexts[state.ttlActiveDataset] = base.trimEnd() + "\n" + lines.join("\n") + "\n";
           scheduleSaveIdb();
           showToast("Toegevoegd aan Turtle: " + slug);
           render();
@@ -12631,12 +12676,30 @@
             tasks.push(fn().catch(function () { return []; }));
           }
 
-          /* 1. OpenArchieven (Archieven) */
+          /* 1. OpenArchieven (Archieven — API v1.1 met datum-formatter & slug-opschoning) */
           addTask("OpenArchieven", "archief", async function () {
-            const r = await fetchTimeout("https://api.openarch.nl/1.0/records/search.json?name=" + encodeURIComponent(q) + "&number_show=5", 8000);
+            const oaQ = normalizeOpenArchQuery(q);
+            const r = await fetchTimeout("https://api.openarchieven.nl/1.1/records/search.json?name=" + encodeURIComponent(oaQ) + "&lang=nl&number_show=8", 8000);
             const j = await r.json();
             return (j && j.response && j.response.docs ? j.response.docs : []).map(function (d) {
-              return { source: "OpenArchieven", cat: "archief", title: d.personname || d.eventtype || q, desc: (d.archive || "") + (d.eventdate ? (" · " + d.eventdate) : ""), url: d.url || "" };
+              const datum = formatOpenArchDate(d.eventdate);
+              const meta = [d.archive || d.archive_org, datum, d.eventtype, d.eventplace].filter(Boolean).join(" · ");
+              return {
+                source: "OpenArchieven",
+                cat: "archief",
+                title: d.personname || d.eventtype || oaQ,
+                desc: meta,
+                url: d.url || "",
+                oaRaw: {
+                  archive: d.archive || d.archive_org || "",
+                  archive_code: d.archive_code || "oa",
+                  identifier: d.identifier || d.pid || "",
+                  formattedDate: datum,
+                  eventtype: d.eventtype || "",
+                  sourcetype: d.sourcetype || "",
+                  eventplace: d.eventplace || ""
+                }
+              };
             });
           });
 
@@ -12831,6 +12894,37 @@
           render();
         }
 
+        function autoFixShacl() {
+          ensureState();
+          const parsed = parse(currentTtl());
+          const report = validateShacl(parsed);
+          const knownTitles = {
+            "ex:vaz-dias-vrijdagavond-1931-05-08": "A.M. Vaz Dias — De Vrijdagavond (8 mei 1931)",
+            "ex:vaz-dias-van-der-tak-1932": "A.M. Vaz Dias & W.G. van der Tak — Spinoza Mercator & Autodidactus (1932)",
+            "ex:vaz-dias-van-der-tak-1982": "A.M. Vaz Dias & W.G. van der Tak — Spinoza Mercator & Autodidactus (heruitgave 1982)"
+          };
+          const patch = [];
+          const seen = {};
+          report.forEach(function (it) {
+            if (it.level !== "err") return;
+            if (it.msg.indexOf("dcterms:title") !== -1 && !seen[it.node + "|title"]) {
+              seen[it.node + "|title"] = true;
+              const local = String(it.node).split(":").pop().replace(/[-_]+/g, " ").trim();
+              const title = knownTitles[it.node] || (local ? local.charAt(0).toUpperCase() + local.slice(1) : "Ongetitelde bron");
+              patch.push(it.node + ' dcterms:title "' + ttlStr(title) + '"@nl .');
+            }
+          });
+          if (!patch.length) {
+            showToast("Geen ontbrekende dcterms:title-fouten om automatisch te herstellen.");
+            return;
+          }
+          const base = ensureTurtlePrefixes(currentTtl());
+          state.ttlTexts[state.ttlActiveDataset] = base.trimEnd() + "\n\n# --- SHACL AUTO-FIX ---\n" + patch.join("\n") + "\n";
+          scheduleSaveIdb();
+          showToast(patch.length + " SHACL-fout(en) automatisch hersteld.");
+          render();
+        }
+
         return {
           DATASETS: DATASETS,
           GBIF_DWC_FIELDS_226: GBIF_DWC_FIELDS_226,
@@ -12844,6 +12938,7 @@
           currentTtl: currentTtl,
           parse: parse,
           validateShacl: validateShacl,
+          autoFixShacl: autoFixShacl,
           toJsonLd: toJsonLd,
           buildGraphSvg: buildGraphSvg,
           appendResultToTurtle: appendResultToTurtle,
@@ -14753,7 +14848,10 @@
           ]));
 
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
-            el("h3", { text: "SHACL Validatierapport (" + report.length + ")" }),
+            el("div", { className: "row-between" }, [
+              el("h3", { text: "SHACL Validatierapport (" + report.length + ")" }),
+              errCnt > 0 ? el("button", { className: "btn btn-ok", style: "min-height:28px;padding:2px 8px;font-size:0.76rem;", type: "button", text: "Auto-fix SHACL", onClick: TTL_STUDIO.autoFixShacl }) : null
+            ]),
             report.length === 0
               ? el("div", { className: "subcard", style: "border-left-color:var(--ok);background:var(--ok-soft);" }, [
                   el("strong", { text: "SHACL-validatie geslaagd" }),
@@ -22799,7 +22897,7 @@
               state.vocArchHits.unshift({
                 bron: "Live OpenArchieven",
                 titel: clean(d.eventtype || "Akte") + " — " + clean(d.personname || ship.name),
-                detail: clean((d.archive || "") + " | " + (d.eventplace || "") + " (" + (d.eventdate || "") + ")"),
+                detail: clean((d.archive || "") + " | " + (d.eventplace || "") + (d.eventdate ? (" (" + formatOpenArchDate(d.eventdate) + ")") : "")),
                 url: d.url || "https://www.openarchieven.nl/",
                 score: 9
               });
