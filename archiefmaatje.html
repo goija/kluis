@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archiefmaatje — Overkoepelend Archief- &amp; Kennisportaal (28 Modules)</title>
+  <title>Archiefmaatje — Overkoepelend Archief- &amp; Kennisportaal (29 Modules)</title>
   <style>
     /* =========================================================================
        1. WCAG 2.2 LEVEL AAA DESIGN TOKENS (ZERO EXTERNALS, CONTRAST >= 7:1)
@@ -2478,7 +2478,8 @@
           { id: "m20", num: 25, name: "AI & API-Connector", sub: "Koppel lokale Ollama/AI-API's, AI-registers en externe module-manifests", kw: "ai api ollama openai lmstudio register algoritmeregister huggingface connector modules ophalen manifest" },
           { id: "m17", num: 26, name: "Lay-out, Logo & Thema", sub: "Eigen logo, 12 schermindelingen, kleurpaletten en knopinstellingen bewaren", kw: "layout lay-out studio logo uploaden groter kleiner schalen thema kleuren grijs grijstinten bewaren" },
           { id: "m16", num: 27, name: "Klantenservice & Bel-API", sub: "Web Audio DTMF-kiezer, IVR-menu, tickets en WebRTC conference call", kw: "klantenservice belapi dtmf bellen ivr ticket service conference call webrtc" },
-          { id: "m29", num: 28, name: "Turtle Kennisgraaf & Open Zoeker", sub: "RDF/Turtle (Spinoza, Carp, Wolfson, Labouchere, Mussert, GBIF), SHACL, SVG-graaf & live zoeken in archieven, open registers en media", kw: "turtle ttl rdf shacl spinoza carp wolfson labouchere mussert boelens loen graeff bicker gbif kennisgraaf open archieven registers media zoeken" }
+          { id: "m29", num: 28, name: "Turtle Kennisgraaf & Open Zoeker", sub: "RDF/Turtle (Spinoza, Carp, Wolfson, Labouchere, Mussert, GBIF), SHACL, SVG-graaf & live zoeken in archieven, open registers en media", kw: "turtle ttl rdf shacl spinoza carp wolfson labouchere mussert boelens loen graeff bicker gbif kennisgraaf open archieven registers media zoeken" },
+          { id: "m30", num: 29, name: "Single-Board & Meetlab", sub: "Aansluiting voor Raspberry Pi, ESP32, Arduino & Pico (Web Serial, LAN/WS, BLE), live sensorgrafieken, kalibratie & SOSA/CSV-export", kw: "single board sbc raspberry pi esp32 arduino pico microcontroller web serial uart bluetooth ble node-red metingen sensor telemetrie kalibratie sosa csv" }
         ]}
       ];
 
@@ -5889,6 +5890,13 @@
                     "label": "Verdampingstijd"
                   }
                 ]
+              },
+              {
+                "id": "xp-8",
+                "type": "text",
+                "title": "Wolfram|Alpha — Losse Verificatie-commando's",
+                "body": "Omdat Wolfram|Alpha losse eenregelige invoer gebruikt, kun je onderstaande drie commando's direct kopiëren en uitvoeren:\n\n1. Noord-spiraal (complex vlak):\n`ParametricPlot[{-0.0318 Exp[-8.485 t] Cos[25 t], -0.0318 Exp[-8.485 t] Sin[25 t]}, {t, 0, 0.5}]`\n\n2. Amplitudeverval vergelijken ($v/c = 0;\\, 0{,}866;\\, 0{,}95$):\n`Plot[{0.0318 Exp[-8.485 t], 0.0318 Exp[-4.2429 t], 0.0318 Exp[-2.6494 t]}, {t, 0, 0.5}]`\n\n3. Differentiaalvergelijking verdamping oplossen:\n`DSolve[{p'[t] == -0.35 / p[t]^2, p[0] == 1}, p[t], t]`",
+                "formula": "t_{\\mathrm{evap}} = \\frac{1{,}0^3}{3 \\cdot 0{,}35} = \\frac{20}{21} \\approx 0{,}9524"
               }
             ]
           },
@@ -13107,6 +13115,596 @@
         };
       })();
 
+      /* =======================================================================
+         MODULE 29 (m30): SINGLE-BOARD COMPUTERS (SBC) & MEETLAB
+         Web Serial API, LAN REST / WebSocket Bridge, Web Bluetooth, Simulator,
+         Kalibratie, Drempelbewaking, Live SVG-Grafieken & SOSA/Turtle Export
+         ======================================================================= */
+      const SBC_STUDIO = (function () {
+        const BOARDS = [
+          { id: "rpi", name: "Raspberry Pi (4 / 5 / Zero 2W)", iface: "LAN HTTP/JSON · WebSocket · Node-RED", defaultUrl: "http://localhost:1880/metingen", defaultBaud: 115200 },
+          { id: "esp32", name: "ESP32 / ESP8266", iface: "Web Serial USB (115200) · BLE · LAN", defaultUrl: "http://192.168.1.50/sensor", defaultBaud: 115200 },
+          { id: "pico", name: "Raspberry Pi Pico / RP2040", iface: "Web Serial USB (MicroPython · 115200)", defaultUrl: "http://localhost:8000/api/meting", defaultBaud: 115200 },
+          { id: "arduino", name: "Arduino Uno / Nano / Mega", iface: "Web Serial USB (UART · 9600 / 115200)", defaultUrl: "http://localhost:8000/api/meting", defaultBaud: 9600 },
+          { id: "beagle", name: "BeagleBone / Orange Pi / Linux SBC", iface: "LAN HTTP/JSON · WebSocket", defaultUrl: "http://localhost:8080/telemetry", defaultBaud: 115200 },
+          { id: "veld", name: "Handmatige Veld- & Instrumentmeting", iface: "Planimeter · Plotter · Barometer · CSV", defaultUrl: "", defaultBaud: 9600 }
+        ];
+
+        const DEFAULT_CHANNELS = {
+          temp:     { label: "Temperatuur", unit: "°C",   scale: 1, offset: 0, minAlarm: 5,   maxAlarm: 32,   color: "#A31C1C" },
+          rv:       { label: "Luchtvochtigheid", unit: "%", scale: 1, offset: 0, minAlarm: 25,  maxAlarm: 75,   color: "#1D4ED8" },
+          druk:     { label: "Luchtdruk",   unit: "hPa",  scale: 1, offset: 0, minAlarm: 980, maxAlarm: 1040, color: "#1E563D" },
+          azimut:   { label: "Azimut / Kompas", unit: "°", scale: 1, offset: 0, minAlarm: 0,   maxAlarm: 360,  color: "#B45309" },
+          lux:      { label: "Lichtsterkte", unit: "lux", scale: 1, offset: 0, minAlarm: 0,   maxAlarm: 2000, color: "#6D28D9" },
+          spanning: { label: "Voedingsspanning", unit: "V", scale: 1, offset: 0, minAlarm: 3.0, maxAlarm: 5.3,  color: "#0F766E" }
+        };
+
+        const SNIPPETS = {
+          rpi_py: [
+            "# Raspberry Pi — Lokale HTTP JSON Sensor-server (Zero-Cloud, Python 3)",
+            "from http.server import BaseHTTPRequestHandler, HTTPServer",
+            "import json, time, math",
+            "",
+            "class Handler(BaseHTTPRequestHandler):",
+            "    def do_GET(self):",
+            "        data = {",
+            '            "board": "Raspberry Pi",',
+            '            "temp": round(20.5 + 0.4 * math.sin(time.time()/20), 2),',
+            '            "rv": 52.0,',
+            '            "druk": 1014.2,',
+            '            "spanning": 5.02',
+            "        }",
+            "        body = json.dumps(data).encode('utf-8')",
+            "        self.send_response(200)",
+            "        self.send_header('Content-Type', 'application/json')",
+            "        self.send_header('Access-Control-Allow-Origin', '*')",
+            "        self.end_headers()",
+            "        self.wfile.write(body)",
+            "",
+            "HTTPServer(('0.0.0.0', 8000), Handler).serve_forever()"
+          ].join("\n"),
+          pico_mpy: [
+            "# Raspberry Pi Pico / ESP32 (MicroPython) — USB Serial JSON elke 2 sec",
+            "import machine, time, json",
+            "adc = machine.ADC(4)  # Interne temperatuursensor RP2040",
+            "while True:",
+            "    v = adc.read_u16() * (3.3 / 65535)",
+            "    temp = round(27 - (v - 0.706) / 0.001721, 2)",
+            '    print(json.dumps({"temp": temp, "spanning": round(v, 3)}))',
+            "    time.sleep(2)"
+          ].join("\n"),
+          arduino_cpp: [
+            "// Arduino / ESP32 — USB Serial JSON of key=value telemetrie",
+            "void setup() { Serial.begin(115200); }",
+            "void loop() {",
+            "  float spanning = analogRead(A0) * (5.0 / 1023.0);",
+            "  float temp = 21.0 + (spanning - 2.5) * 2.0;",
+            '  Serial.print("{\\"temp\\":"); Serial.print(temp, 2);',
+            '  Serial.print(",\\"spanning\\":"); Serial.print(spanning, 3);',
+            '  Serial.println("}");',
+            "  delay(2000);",
+            "}"
+          ].join("\n"),
+          nodered: [
+            "// Node-RED (localhost:1880) — Eenvoudige CORS-vrije JSON endpoint:",
+            "// 1. [http in] GET /metingen",
+            "// 2. [function] msg.payload = { temp: 20.8, rv: 54.1, druk: 1013.5 };",
+            "//    msg.headers = { 'Access-Control-Allow-Origin': '*' }; return msg;",
+            "// 3. [http response] Status 200"
+          ].join("\n")
+        };
+
+        // Runtime-only volatile hardware handles (never serialized to IndexedDB)
+        let serialPort = null;
+        let serialReader = null;
+        let serialWriter = null;
+        let serialKeepReading = false;
+        let wsConn = null;
+        let pollTimer = null;
+        let simTimer = null;
+        let simStep = 0;
+
+        function ensureState() {
+          if (!state.sbcBoard) state.sbcBoard = "rpi";
+          if (!state.sbcBaud) state.sbcBaud = 115200;
+          if (state.sbcEndpoint === undefined) state.sbcEndpoint = "http://localhost:8000/api/meting";
+          if (!state.sbcWsUrl) state.sbcWsUrl = "ws://localhost:8765";
+          if (!state.sbcPollMs) state.sbcPollMs = 2000;
+          if (!state.sbcActiveChannel) state.sbcActiveChannel = "temp";
+          if (!state.sbcSnippetTab) state.sbcSnippetTab = "rpi_py";
+          if (!state.sbcChannels || typeof state.sbcChannels !== "object") {
+            state.sbcChannels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+          }
+          if (!Array.isArray(state.sbcMeasurements)) {
+            state.sbcMeasurements = [
+              { id: "m-init-1", ts: "09:50:00", board: "Tafelberg-kalibratie", channel: "temp", raw: 18.4, val: 18.4, unit: "°C", alarm: false, note: "Startmeting werkbank" },
+              { id: "m-init-2", ts: "09:52:00", board: "Tafelberg-kalibratie", channel: "rv", raw: 54.0, val: 54.0, unit: "%", alarm: false, note: "Archiefklimaat binnen" },
+              { id: "m-init-3", ts: "09:54:00", board: "Tafelberg-kalibratie", channel: "druk", raw: 1015.6, val: 1015.6, unit: "hPa", alarm: false, note: "Barometerstand Laren" }
+            ];
+          }
+          if (!Array.isArray(state.sbcConsole)) state.sbcConsole = [];
+          if (state.sbcStatus === undefined) state.sbcStatus = "Gereed (offline) — kies Web Serial, LAN/WebSocket, BLE of Simulator.";
+          if (state.sbcManualChannel === undefined) state.sbcManualChannel = "temp";
+          if (state.sbcManualVal === undefined) state.sbcManualVal = "";
+          if (state.sbcManualNote === undefined) state.sbcManualNote = "";
+          if (state.sbcSerialCmd === undefined) state.sbcSerialCmd = "READ";
+          if (state.sbcFilterChannel === undefined) state.sbcFilterChannel = "ALL";
+        }
+
+        function logConsole(line) {
+          ensureState();
+          const ts = new Date().toLocaleTimeString("nl-NL");
+          state.sbcConsole.unshift("[" + ts + "] " + String(line || ""));
+          if (state.sbcConsole.length > 40) state.sbcConsole.length = 40;
+        }
+
+        function getChannelMeta(chKey) {
+          ensureState();
+          const k = String(chKey || "kanaal").toLowerCase().replace(/[^a-z0-9_]/g, "");
+          if (!state.sbcChannels[k]) {
+            state.sbcChannels[k] = { label: chKey, unit: "", scale: 1, offset: 0, minAlarm: null, maxAlarm: null, color: "#1E563D" };
+          }
+          return { key: k, meta: state.sbcChannels[k] };
+        }
+
+        function recordReading(chKey, rawVal, sourceLabel, note) {
+          ensureState();
+          const num = Number(String(rawVal).replace(",", "."));
+          if (!isFinite(num)) return null;
+          const info = getChannelMeta(chKey);
+          const m = info.meta;
+          const calVal = num * (Number(m.scale) || 1) + (Number(m.offset) || 0);
+          const isAlarm = (m.minAlarm !== null && m.minAlarm !== "" && isFinite(Number(m.minAlarm)) && calVal < Number(m.minAlarm)) ||
+                          (m.maxAlarm !== null && m.maxAlarm !== "" && isFinite(Number(m.maxAlarm)) && calVal > Number(m.maxAlarm));
+          const entry = {
+            id: "sbc-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+            ts: new Date().toLocaleTimeString("nl-NL"),
+            iso: new Date().toISOString(),
+            board: sourceLabel || state.sbcBoard || "SBC",
+            channel: info.key,
+            raw: Number(num.toFixed(4)),
+            val: Number(calVal.toFixed(4)),
+            unit: m.unit || "",
+            alarm: !!isAlarm,
+            note: clean(note || "")
+          };
+          state.sbcMeasurements.unshift(entry);
+          if (state.sbcMeasurements.length > 500) state.sbcMeasurements.length = 500;
+          return entry;
+        }
+
+        function ingestPayload(rawText, sourceLabel) {
+          ensureState();
+          const txt = String(rawText || "").trim();
+          if (!txt) return 0;
+          logConsole("RX (" + sourceLabel + "): " + txt.slice(0, 140));
+          let added = 0;
+
+          // 1. JSON object or array
+          if (txt.startsWith("{") || txt.startsWith("[")) {
+            try {
+              const parsed = JSON.parse(txt);
+              const items = Array.isArray(parsed) ? parsed : [parsed];
+              items.forEach(function (obj) {
+                if (!obj || typeof obj !== "object") return;
+                const src = obj.board || obj.device || sourceLabel;
+                const note = obj.note || obj.opmerking || "";
+                Object.keys(obj).forEach(function (k) {
+                  if (["board", "device", "ts", "time", "timestamp", "note", "opmerking", "id"].indexOf(k.toLowerCase()) !== -1) return;
+                  if (typeof obj[k] === "number" || (typeof obj[k] === "string" && isFinite(Number(obj[k].replace(",", "."))))) {
+                    if (recordReading(k, obj[k], src, note)) added++;
+                  }
+                });
+              });
+              if (added > 0) { scheduleSaveIdb(); return added; }
+            } catch (e) {}
+          }
+
+          // 2. key=value pairs (e.g. temp=21.3,rv=52,druk=1014)
+          if (txt.indexOf("=") !== -1) {
+            txt.split(/[,;\s]+/).forEach(function (tok) {
+              const kv = tok.split("=");
+              if (kv.length === 2 && kv[0] && kv[1]) {
+                if (recordReading(kv[0], kv[1], sourceLabel, "")) added++;
+              }
+            });
+            if (added > 0) { scheduleSaveIdb(); return added; }
+          }
+
+          // 3. Plain number or CSV values mapped to active / default channels
+          const cols = txt.split(/[;,\t]+/).map(function (c) { return c.trim(); }).filter(Boolean);
+          const defOrder = [state.sbcActiveChannel || "temp", "rv", "druk", "azimut", "lux", "spanning"];
+          cols.forEach(function (c, i) {
+            if (isFinite(Number(c.replace(",", ".")))) {
+              if (recordReading(defOrder[i] || ("ch" + (i + 1)), c, sourceLabel, "")) added++;
+            }
+          });
+          if (added > 0) scheduleSaveIdb();
+          return added;
+        }
+
+        async function connectSerial() {
+          ensureState();
+          if (!("serial" in navigator)) {
+            state.sbcStatus = "Web Serial API niet beschikbaar in deze browser (gebruik Chromium/Vivaldi of LAN-bridge/Simulator).";
+            showToast(state.sbcStatus);
+            render();
+            return;
+          }
+          try {
+            serialPort = await navigator.serial.requestPort();
+            await serialPort.open({ baudRate: Number(state.sbcBaud) || 115200 });
+            serialKeepReading = true;
+            state.sbcSerialConnected = true;
+            state.sbcStatus = "USB Web Serial verbonden (" + state.sbcBaud + " baud).";
+            logConsole("USB Serial geopend op " + state.sbcBaud + " baud.");
+            render();
+
+            const decoder = new TextDecoderStream();
+            const inputDone = serialPort.readable.pipeTo(decoder.writable);
+            serialReader = decoder.readable.getReader();
+            let buf = "";
+            while (serialKeepReading) {
+              const res = await serialReader.read();
+              if (res.done) break;
+              buf += res.value || "";
+              const lines = buf.split(/\r?\n/);
+              buf = lines.pop() || "";
+              let changed = false;
+              lines.forEach(function (ln) {
+                if (ln.trim() && ingestPayload(ln, state.sbcBoard + " (USB)") > 0) changed = true;
+              });
+              if (changed) render();
+            }
+            try { await inputDone; } catch (e) {}
+          } catch (err) {
+            state.sbcStatus = "Web Serial melding: " + (err && err.message ? err.message : String(err));
+            logConsole("Serial fout: " + state.sbcStatus);
+            state.sbcSerialConnected = false;
+            render();
+          }
+        }
+
+        async function disconnectSerial() {
+          serialKeepReading = false;
+          try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch (e) {}
+          try { if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; } } catch (e) {}
+          try { if (serialPort) { await serialPort.close(); serialPort = null; } } catch (e) {}
+          state.sbcSerialConnected = false;
+          state.sbcStatus = "USB Web Serial verbroken.";
+          logConsole("USB Serial gesloten.");
+          render();
+        }
+
+        async function sendSerialCommand(cmdText) {
+          const cmd = String(cmdText || state.sbcSerialCmd || "").trim();
+          if (!cmd) return;
+          if (!serialPort || !serialPort.writable) {
+            showToast("Geen actieve USB Web Serial verbinding.");
+            return;
+          }
+          try {
+            const writer = serialPort.writable.getWriter();
+            await writer.write(enc.encode(cmd + "\n"));
+            writer.releaseLock();
+            logConsole("TX (USB): " + cmd);
+            showToast("Commando verzonden: " + cmd);
+            render();
+          } catch (err) {
+            showToast("Verzendfout: " + err.message);
+          }
+        }
+
+        async function pollHttpOnce() {
+          ensureState();
+          const url = clean(state.sbcEndpoint || "");
+          if (!url) { showToast("Vul eerst een lokale LAN/SBC URL in."); return; }
+          try {
+            const r = await fetchTimeout(url, 5000);
+            const txt = await r.text();
+            const n = ingestPayload(txt, state.sbcBoard + " (LAN)");
+            state.sbcStatus = "LAN-meting ontvangen (" + n + " waarden) van " + url;
+            render();
+          } catch (err) {
+            state.sbcStatus = "LAN-verbinding mislukt: " + (err && err.message ? err.message : String(err));
+            logConsole("HTTP fout: " + state.sbcStatus);
+            render();
+          }
+        }
+
+        function toggleHttpPolling() {
+          ensureState();
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            state.sbcPolling = false;
+            state.sbcStatus = "LAN-polling gestopt.";
+            render();
+            return;
+          }
+          state.sbcPolling = true;
+          pollHttpOnce();
+          pollTimer = setInterval(pollHttpOnce, Math.max(500, Number(state.sbcPollMs) || 2000));
+          state.sbcStatus = "LAN-polling actief elke " + state.sbcPollMs + " ms.";
+          render();
+        }
+
+        function toggleWebSocket() {
+          ensureState();
+          if (wsConn) {
+            try { wsConn.close(); } catch (e) {}
+            wsConn = null;
+            state.sbcWsConnected = false;
+            state.sbcStatus = "WebSocket gesloten.";
+            render();
+            return;
+          }
+          const url = clean(state.sbcWsUrl || "");
+          if (!url) { showToast("Vul een WebSocket URL in (bijv. ws://localhost:8765)."); return; }
+          try {
+            wsConn = new WebSocket(url);
+            wsConn.onopen = function () {
+              state.sbcWsConnected = true;
+              state.sbcStatus = "WebSocket verbonden: " + url;
+              logConsole("WS verbonden: " + url);
+              render();
+            };
+            wsConn.onmessage = function (ev) {
+              if (ingestPayload(ev.data, state.sbcBoard + " (WS)") > 0) render();
+            };
+            wsConn.onerror = function () {
+              state.sbcStatus = "WebSocket fout op " + url;
+              logConsole("WS fout: " + url);
+              render();
+            };
+            wsConn.onclose = function () {
+              wsConn = null;
+              state.sbcWsConnected = false;
+              state.sbcStatus = "WebSocket verbroken.";
+              render();
+            };
+          } catch (err) {
+            state.sbcStatus = "WebSocket kon niet openen: " + err.message;
+            render();
+          }
+        }
+
+        async function connectBluetooth() {
+          ensureState();
+          if (!navigator.bluetooth) {
+            state.sbcStatus = "Web Bluetooth API niet beschikbaar in deze browser.";
+            showToast(state.sbcStatus);
+            render();
+            return;
+          }
+          try {
+            const dev = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: ["environmental_sensing", "battery_service", "6e400001-b5a3-f393-e0a9-e50e24dcca9e"]
+            });
+            const server = await dev.gatt.connect();
+            state.sbcStatus = "BLE verbonden met: " + (dev.name || dev.id);
+            logConsole("BLE verbonden: " + (dev.name || dev.id));
+            try {
+              const svc = await server.getPrimaryService("battery_service");
+              const ch = await svc.getCharacteristic("battery_level");
+              const val = await ch.readValue();
+              const pct = val.getUint8(0);
+              recordReading("spanning", (3.0 + (pct / 100) * 1.2).toFixed(2), dev.name || "BLE", "BLE batterij " + pct + "%");
+            } catch (e) {}
+            render();
+          } catch (err) {
+            state.sbcStatus = "BLE melding: " + (err && err.message ? err.message : String(err));
+            render();
+          }
+        }
+
+        function toggleSimulator() {
+          ensureState();
+          if (simTimer) {
+            clearInterval(simTimer);
+            simTimer = null;
+            state.sbcSimRunning = false;
+            state.sbcStatus = "Offline sensor-simulator gestopt.";
+            render();
+            return;
+          }
+          state.sbcSimRunning = true;
+          state.sbcStatus = "Offline sensor-simulator actief (elke 1,5 s).";
+          function step() {
+            simStep++;
+            const t = simStep * 0.4;
+            const payload = {
+              board: "SBC-Simulator (" + state.sbcBoard.toUpperCase() + ")",
+              temp: Number((20.4 + 1.8 * Math.sin(t) + 0.3 * Math.cos(t * 2.7)).toFixed(2)),
+              rv: Number((52.0 + 4.5 * Math.cos(t * 0.6)).toFixed(1)),
+              druk: Number((1014.8 + 1.2 * Math.sin(t * 0.25)).toFixed(2)),
+              azimut: Number(((286.68 + simStep * 0.65) % 360).toFixed(2)),
+              lux: Math.round(420 + 180 * Math.sin(t * 0.5)),
+              spanning: Number((4.98 + 0.06 * Math.sin(t * 1.3)).toFixed(3))
+            };
+            ingestPayload(JSON.stringify(payload), payload.board);
+            render();
+          }
+          step();
+          simTimer = setInterval(step, 1500);
+        }
+
+        function getChannelStats(chKey) {
+          ensureState();
+          const list = state.sbcMeasurements.filter(function (m) { return m.channel === chKey; });
+          if (!list.length) return { count: 0, last: null, min: null, max: null, avg: null, alarms: 0 };
+          let min = list[0].val, max = list[0].val, sum = 0, alarms = 0;
+          list.forEach(function (m) {
+            if (m.val < min) min = m.val;
+            if (m.val > max) max = m.val;
+            sum += m.val;
+            if (m.alarm) alarms++;
+          });
+          return { count: list.length, last: list[0], min: min, max: max, avg: sum / list.length, alarms: alarms };
+        }
+
+        function buildTelemetrySvg(chKey) {
+          ensureState();
+          const info = getChannelMeta(chKey);
+          const meta = info.meta;
+          const ptsData = state.sbcMeasurements.filter(function (m) { return m.channel === info.key; }).slice(0, 60).reverse();
+          const W = 720, H = 290;
+          const x0 = 58, y0 = 44, pw = 636, ph = 196;
+
+          const svg = svgEl("svg", { viewBox: "0 0 720 290", role: "img", "aria-label": "Live sensorgrafiek " + meta.label });
+          svg.appendChild(svgEl("rect", { x: "0", y: "0", width: String(W), height: String(H), fill: "#FFFFFF", stroke: "#DDD7CD" }));
+          svg.appendChild(svgEl("text", { x: "14", y: "22", fill: "#1E563D", "font-size": "12", "font-weight": "800", "font-family": "monospace" }, "SBC MEETLAB · " + meta.label.toUpperCase() + (meta.unit ? (" (" + meta.unit + ")") : "") + " · " + ptsData.length + " metingen"));
+
+          svg.appendChild(svgEl("rect", { x: String(x0), y: String(y0), width: String(pw), height: String(ph), fill: "#F9FAFB", stroke: "#CBD5E1" }));
+
+          if (!ptsData.length) {
+            svg.appendChild(svgEl("text", { x: String(W / 2), y: String(y0 + ph / 2), "text-anchor": "middle", fill: "#555F6B", "font-size": "12", "font-family": "system-ui, sans-serif" }, "Nog geen metingen voor " + meta.label + ". Start een verbinding, simulator of handmatige meting."));
+            return svg;
+          }
+
+          let yMin = ptsData[0].val, yMax = ptsData[0].val;
+          ptsData.forEach(function (d) { if (d.val < yMin) yMin = d.val; if (d.val > yMax) yMax = d.val; });
+          const pad = Math.max(0.5, (yMax - yMin) * 0.18);
+          yMin -= pad;
+          yMax += pad;
+          const span = Math.max(1e-6, yMax - yMin);
+
+          // Horizontale hulplijnen
+          for (let i = 0; i <= 4; i++) {
+            const gy = y0 + (ph * i) / 4;
+            const gv = yMax - (span * i) / 4;
+            svg.appendChild(svgEl("line", { x1: String(x0), y1: gy.toFixed(1), x2: String(x0 + pw), y2: gy.toFixed(1), stroke: "#E5E7EB", "stroke-width": "0.9" }));
+            svg.appendChild(svgEl("text", { x: String(x0 - 6), y: (gy + 3.5).toFixed(1), "text-anchor": "end", fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, gv.toFixed(1).replace(".", ",")));
+          }
+
+          // Alarmdrempels
+          if (meta.maxAlarm !== null && meta.maxAlarm !== "" && isFinite(Number(meta.maxAlarm))) {
+            const ma = Number(meta.maxAlarm);
+            if (ma >= yMin && ma <= yMax) {
+              const ay = y0 + ph - ((ma - yMin) / span) * ph;
+              svg.appendChild(svgEl("line", { x1: String(x0), y1: ay.toFixed(1), x2: String(x0 + pw), y2: ay.toFixed(1), stroke: "#A31C1C", "stroke-width": "1.3", "stroke-dasharray": "5 4" }));
+              svg.appendChild(svgEl("text", { x: String(x0 + pw - 4), y: (ay - 4).toFixed(1), "text-anchor": "end", fill: "#A31C1C", "font-size": "9", "font-family": "monospace", "font-weight": "700" }, "MAX " + ma));
+            }
+          }
+          if (meta.minAlarm !== null && meta.minAlarm !== "" && isFinite(Number(meta.minAlarm))) {
+            const mi = Number(meta.minAlarm);
+            if (mi >= yMin && mi <= yMax) {
+              const ay = y0 + ph - ((mi - yMin) / span) * ph;
+              svg.appendChild(svgEl("line", { x1: String(x0), y1: ay.toFixed(1), x2: String(x0 + pw), y2: ay.toFixed(1), stroke: "#1D4ED8", "stroke-width": "1.3", "stroke-dasharray": "5 4" }));
+              svg.appendChild(svgEl("text", { x: String(x0 + pw - 4), y: (ay + 11).toFixed(1), "text-anchor": "end", fill: "#1D4ED8", "font-size": "9", "font-family": "monospace", "font-weight": "700" }, "MIN " + mi));
+            }
+          }
+
+          // Meetlijn
+          const polyPts = [];
+          ptsData.forEach(function (d, idx) {
+            const px = ptsData.length === 1 ? (x0 + pw / 2) : (x0 + (idx / (ptsData.length - 1)) * pw);
+            const py = y0 + ph - ((d.val - yMin) / span) * ph;
+            polyPts.push(px.toFixed(1) + "," + py.toFixed(1));
+          });
+          if (polyPts.length > 1) {
+            svg.appendChild(svgEl("polyline", { points: polyPts.join(" "), fill: "none", stroke: meta.color || "#A31C1C", "stroke-width": "2.4" }));
+          }
+          ptsData.forEach(function (d, idx) {
+            const px = ptsData.length === 1 ? (x0 + pw / 2) : (x0 + (idx / (ptsData.length - 1)) * pw);
+            const py = y0 + ph - ((d.val - yMin) / span) * ph;
+            svg.appendChild(svgEl("circle", { cx: px.toFixed(1), cy: py.toFixed(1), r: d.alarm ? "4.6" : "3.2", fill: d.alarm ? "#A31C1C" : (meta.color || "#1E563D"), stroke: "#FFFFFF", "stroke-width": "1" }));
+          });
+
+          // Tijdlabels links/rechts
+          svg.appendChild(svgEl("text", { x: String(x0), y: String(y0 + ph + 16), fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, ptsData[0].ts));
+          svg.appendChild(svgEl("text", { x: String(x0 + pw), y: String(y0 + ph + 16), "text-anchor": "end", fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, ptsData[ptsData.length - 1].ts + " · Laatst: " + ptsData[ptsData.length - 1].val + " " + meta.unit));
+
+          return svg;
+        }
+
+        function exportMeasurementsTurtle() {
+          ensureState();
+          const lines = [
+            "@prefix ex:      <http://spinozaweb.org/entity/> .",
+            "@prefix sosa:    <http://www.w3.org/ns/sosa/> .",
+            "@prefix prov:    <http://www.w3.org/ns/prov#> .",
+            "@prefix dcterms: <http://purl.org/dc/terms/> .",
+            "@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .",
+            ""
+          ];
+          state.sbcMeasurements.slice(0, 200).forEach(function (m, idx) {
+            const id = "ex:meting-" + safeFile(m.channel).toLowerCase() + "-" + (idx + 1);
+            lines.push(
+              id + " a sosa:Observation, prov:Entity ;",
+              '  dcterms:title "Meting ' + ttlStr(m.channel + " (" + m.val + " " + m.unit + ")") + '"@nl ;',
+              '  sosa:madeBySensor "' + ttlStr(m.board) + '" ;',
+              '  sosa:observedProperty "' + ttlStr(m.channel) + '" ;',
+              '  sosa:hasSimpleResult "' + m.val + '"^^xsd:double ;',
+              m.unit ? ('  ex:unit "' + ttlStr(m.unit) + '" ;') : null,
+              '  sosa:resultTime "' + ttlStr(m.iso || m.ts) + '" ;',
+              m.note ? ('  dcterms:description "' + ttlStr(m.note) + '"@nl ;') : null,
+              '  ex:verificationStatus "bevestigd" .'
+            );
+          });
+          return lines.filter(Boolean).join("\n");
+        }
+
+        function sendToTurtleStudio() {
+          ensureState();
+          const ttlBlock = exportMeasurementsTurtle();
+          if (typeof TTL_STUDIO !== "undefined" && TTL_STUDIO.ensureState) {
+            TTL_STUDIO.ensureState();
+            const cur = TTL_STUDIO.currentTtl();
+            state.ttlTexts[state.ttlActiveDataset] = cur.trimEnd() + "\n\n# --- SBC MEETLAB OBSERVATIES ---\n" + ttlBlock.replace(/^@prefix[^\n]*\n/gm, "").trim() + "\n";
+            scheduleSaveIdb();
+            showToast("Metingen gekoppeld aan Turtle Kennisgraaf (Module 28).");
+            state.activeMod = "m29";
+            render();
+          } else {
+            downloadBlob(ttlBlock, "text/turtle", "sbc_metingen_sosa.ttl");
+          }
+        }
+
+        function sendToNotes() {
+          ensureState();
+          const summary = state.sbcMeasurements.slice(0, 15).map(function (m) {
+            return "- [" + m.ts + "] " + m.board + " · " + m.channel + ": " + m.val + " " + m.unit + (m.alarm ? " [ALARM]" : "") + (m.note ? (" (" + m.note + ")") : "");
+          }).join("\n");
+          if (typeof ensureNoteFolders === "function") ensureNoteFolders();
+          state.globalNotes.unshift({
+            id: "N" + Date.now().toString().slice(-5),
+            folder: state.activeNoteFolder || "Algemeen",
+            tool: "Single-Board & Meetlab (Module 29)",
+            date: new Date().toISOString().slice(0, 10),
+            title: "Meetrapport " + state.sbcBoard.toUpperCase() + " (" + state.sbcMeasurements.length + " metingen)",
+            body: summary || "Geen metingen geregistreerd."
+          });
+          scheduleSaveIdb();
+          showToast("Meetrapport opgeslagen in Notities.");
+          render();
+        }
+
+        return {
+          BOARDS: BOARDS,
+          SNIPPETS: SNIPPETS,
+          ensureState: ensureState,
+          recordReading: recordReading,
+          ingestPayload: ingestPayload,
+          connectSerial: connectSerial,
+          disconnectSerial: disconnectSerial,
+          sendSerialCommand: sendSerialCommand,
+          pollHttpOnce: pollHttpOnce,
+          toggleHttpPolling: toggleHttpPolling,
+          toggleWebSocket: toggleWebSocket,
+          connectBluetooth: connectBluetooth,
+          toggleSimulator: toggleSimulator,
+          getChannelMeta: getChannelMeta,
+          getChannelStats: getChannelStats,
+          buildTelemetrySvg: buildTelemetrySvg,
+          exportMeasurementsTurtle: exportMeasurementsTurtle,
+          sendToTurtleStudio: sendToTurtleStudio,
+          sendToNotes: sendToNotes
+        };
+      })();
+
+
       function mountVp1(stage) {
         if (typeof vp1Cleanup === "function") { vp1Cleanup(); vp1Cleanup = null; }
         vp1StageEl = stage;
@@ -15024,6 +15622,56 @@
                     el("span", { text: it.msg })
                   ]);
                 }))
+          ]));
+        } else if (m === "m30") {
+          SBC_STUDIO.ensureState();
+          const chKey = state.sbcActiveChannel || "temp";
+          const chInfo = SBC_STUDIO.getChannelMeta(chKey);
+          const stats = SBC_STUDIO.getChannelStats(chInfo.key);
+          const svg = SBC_STUDIO.buildTelemetrySvg(chInfo.key);
+          const allChKeys = Object.keys(state.sbcChannels || {});
+
+          wrap.appendChild(el("div", { className: "card meekrap", style: "margin:0;" }, [
+            el("div", { className: "row-between" }, [
+              el("strong", { text: "Single-Board & Meetlab — Live Monitor" }),
+              el("span", { className: "pill " + ((state.sbcSerialConnected || state.sbcPolling || state.sbcWsConnected || state.sbcSimRunning) ? "pill-ok" : "pill-accent"), text: (state.sbcSerialConnected ? "USB ACTIEF" : state.sbcWsConnected ? "WS ACTIEF" : state.sbcPolling ? "LAN ACTIEF" : state.sbcSimRunning ? "SIMULATOR" : "OFFLINE") })
+            ]),
+            el("div", { className: "muted", text: state.sbcStatus }),
+            el("div", { className: "row" }, allChKeys.map(function (k) {
+              const cm = state.sbcChannels[k];
+              return el("button", {
+                className: "btn" + (k === chInfo.key ? " btn-active" : ""),
+                style: "min-height:30px;padding:3px 9px;font-size:0.78rem;",
+                type: "button",
+                text: (cm.label || k) + (cm.unit ? (" (" + cm.unit + ")") : ""),
+                onClick: function () { state.sbcActiveChannel = k; render(); }
+              });
+            }))
+          ]));
+
+          wrap.appendChild(el("div", { className: "kpi-row" }, [
+            el("div", { className: "kpi-box" }, [el("span", { className: "muted", text: "Laatste (" + chInfo.meta.label + ")" }), el("span", { className: "kpi-val", text: stats.last ? (String(stats.last.val).replace(".", ",") + " " + chInfo.meta.unit) : "—" })]),
+            el("div", { className: "kpi-box" }, [el("span", { className: "muted", text: "Gemiddelde" }), el("span", { className: "kpi-val", text: stats.avg !== null ? (stats.avg.toFixed(2).replace(".", ",") + " " + chInfo.meta.unit) : "—" })]),
+            el("div", { className: "kpi-box" }, [el("span", { className: "muted", text: "Min / Max" }), el("span", { className: "kpi-val", style: "font-size:1.05rem;", text: stats.min !== null ? (stats.min.toFixed(1).replace(".", ",") + " / " + stats.max.toFixed(1).replace(".", ",")) : "—" })]),
+            el("div", { className: "kpi-box" }, [el("span", { className: "muted", text: "Alarmen / Totaal" }), el("span", { className: "kpi-val", style: stats.alarms > 0 ? "color:var(--accent);" : "", text: stats.alarms + " / " + stats.count })])
+          ]));
+
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+            el("div", { className: "row-between" }, [
+              el("h3", { text: "Live Tijdreeks — " + chInfo.meta.label }),
+              el("button", { className: "btn btn-ok", style: "min-height:30px;padding:3px 9px;font-size:0.78rem;", type: "button", text: "Download SVG", onClick: function () {
+                downloadBlob('<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg), "image/svg+xml", "sbc_meting_" + chInfo.key + ".svg");
+              } })
+            ]),
+            el("div", { className: "svg-box" }, [svg])
+          ]));
+
+          wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
+            el("div", { className: "row-between" }, [
+              el("h3", { text: "Seriële / Bridge Console (" + state.sbcConsole.length + ")" }),
+              el("button", { className: "btn", style: "min-height:28px;padding:2px 8px;font-size:0.75rem;", type: "button", text: "Wis console", onClick: function () { state.sbcConsole = []; render(); } })
+            ]),
+            el("pre", { className: "code-box", style: "max-height:170px;" }, state.sbcConsole.length ? state.sbcConsole.join("\n") : "(Nog geen ruwe telemetrie ontvangen)")
           ]));
         } else if (m === "m28") {
           const projs = Array.isArray(state.xerteProjects) ? state.xerteProjects : [];
@@ -20411,6 +21059,215 @@
                   }))
                 ])
               ])
+            ])
+          ]);
+        }
+
+        if (m === "m30") {
+          SBC_STUDIO.ensureState();
+          const chKey = state.sbcActiveChannel || "temp";
+          const chInfo = SBC_STUDIO.getChannelMeta(chKey);
+          const allChKeys = Object.keys(state.sbcChannels || {});
+          const flt = state.sbcFilterChannel || "ALL";
+          const visMeas = flt === "ALL" ? state.sbcMeasurements : state.sbcMeasurements.filter(function (x) { return x.channel === flt; });
+
+          const sbcFileUp = el("input", {
+            type: "file", accept: ".csv,.json,.txt", style: "display:none;",
+            onChange: async function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              try {
+                const txt = await f.text();
+                let count = 0;
+                txt.split(/\r?\n/).forEach(function (ln) {
+                  if (ln.trim()) count += SBC_STUDIO.ingestPayload(ln, "Import: " + f.name);
+                });
+                showToast(count + " meetwaarden geïmporteerd uit " + f.name);
+                render();
+              } catch (err) {
+                showToast("Importfout: " + err.message);
+              }
+            }
+          });
+
+          return el("div", {}, [
+            sbcFileUp,
+
+            /* 1. SINGLE-BOARD AANSLUITING */
+            el("div", { className: "card meekrap" }, [
+              el("h2", { text: "1. Single-Board Aansluiting (USB Serial · LAN/WebSocket · BLE · Simulator)" }),
+              el("div", { className: "grid-2" }, [
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "Board-profiel" }),
+                  el("select", { value: state.sbcBoard, onChange: function (e) {
+                    state.sbcBoard = e.target.value;
+                    const bp = SBC_STUDIO.BOARDS.find(function (b) { return b.id === state.sbcBoard; });
+                    if (bp) {
+                      if (bp.defaultBaud) state.sbcBaud = bp.defaultBaud;
+                      if (bp.defaultUrl) state.sbcEndpoint = bp.defaultUrl;
+                    }
+                    scheduleSaveIdb();
+                    render();
+                  } }, SBC_STUDIO.BOARDS.map(function (b) {
+                    return el("option", { value: b.id, text: b.name + " (" + b.iface + ")" });
+                  }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "USB Baudrate (Web Serial)" }),
+                  el("select", { value: String(state.sbcBaud), onChange: function (e) { state.sbcBaud = Number(e.target.value); scheduleSaveIdb(); render(); } }, [
+                    el("option", { value: "9600", text: "9600 baud (Arduino standaard)" }),
+                    el("option", { value: "19200", text: "19200 baud" }),
+                    el("option", { value: "57600", text: "57600 baud" }),
+                    el("option", { value: "115200", text: "115200 baud (ESP32 / Pico / RPi)" }),
+                    el("option", { value: "230400", text: "230400 baud" })
+                  ])
+                ])
+              ]),
+              el("div", { className: "row" }, [
+                !state.sbcSerialConnected
+                  ? el("button", { className: "btn btn-primary", type: "button", text: "Verbind USB (Web Serial)", onClick: SBC_STUDIO.connectSerial })
+                  : el("button", { className: "btn btn-accent", type: "button", text: "Verbreek USB Serial", onClick: SBC_STUDIO.disconnectSerial }),
+                el("button", { className: "btn", type: "button", text: "Verbind Bluetooth (BLE)", onClick: SBC_STUDIO.connectBluetooth }),
+                el("button", { className: "btn " + (state.sbcSimRunning ? "btn-active" : "btn-ok"), type: "button", text: state.sbcSimRunning ? "Stop Offline Simulator" : "Start Offline Simulator", onClick: SBC_STUDIO.toggleSimulator })
+              ]),
+              el("div", { className: "row" }, [
+                el("input", { type: "text", style: "flex:1;min-width:160px;", "data-focus-id": "m30-cmd", value: state.sbcSerialCmd || "", placeholder: "Commando naar board (bijv. READ, CAL, LED=1)", onInput: function (e) { state.sbcSerialCmd = e.target.value; } }),
+                el("button", { className: "btn", type: "button", text: "Stuur naar USB", onClick: function () { SBC_STUDIO.sendSerialCommand(state.sbcSerialCmd); } })
+              ]),
+              el("div", { className: "grid-2" }, [
+                el("div", { className: "subcard" }, [
+                  el("label", { className: "ui-control-label", text: "Lokale LAN / Node-RED HTTP URL" }),
+                  el("input", { type: "url", "data-focus-id": "m30-http", value: state.sbcEndpoint || "", placeholder: "http://localhost:8000/api/meting", onInput: function (e) { state.sbcEndpoint = e.target.value; scheduleSaveIdb(); } }),
+                  el("div", { className: "row" }, [
+                    el("select", { style: "width:auto;", value: String(state.sbcPollMs), onChange: function (e) { state.sbcPollMs = Number(e.target.value); scheduleSaveIdb(); } }, [
+                      el("option", { value: "1000", text: "Elke 1 s" }),
+                      el("option", { value: "2000", text: "Elke 2 s" }),
+                      el("option", { value: "5000", text: "Elke 5 s" }),
+                      el("option", { value: "10000", text: "Elke 10 s" })
+                    ]),
+                    el("button", { className: "btn", type: "button", text: "1× ophalen", onClick: SBC_STUDIO.pollHttpOnce }),
+                    el("button", { className: "btn" + (state.sbcPolling ? " btn-active" : ""), type: "button", text: state.sbcPolling ? "Stop polling" : "Start polling", onClick: SBC_STUDIO.toggleHttpPolling })
+                  ])
+                ]),
+                el("div", { className: "subcard" }, [
+                  el("label", { className: "ui-control-label", text: "Lokale WebSocket Stream (ws://)" }),
+                  el("input", { type: "url", "data-focus-id": "m30-ws", value: state.sbcWsUrl || "", placeholder: "ws://localhost:8765", onInput: function (e) { state.sbcWsUrl = e.target.value; scheduleSaveIdb(); } }),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn" + (state.sbcWsConnected ? " btn-active" : ""), type: "button", text: state.sbcWsConnected ? "Sluit WebSocket" : "Verbind WebSocket", onClick: SBC_STUDIO.toggleWebSocket })
+                  ])
+                ])
+              ])
+            ]),
+
+            /* 2. HANDMATIGE METING, KALIBRATIE & DREMPELS */
+            el("div", { className: "card" }, [
+              el("h2", { text: "2. Handmatige Meting, Kalibratie & Alarmdrempels" }),
+              el("div", { className: "grid-3" }, [
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "Kanaal" }),
+                  el("select", { value: state.sbcManualChannel || "temp", onChange: function (e) { state.sbcManualChannel = e.target.value; state.sbcActiveChannel = e.target.value; render(); } }, allChKeys.map(function (k) {
+                    return el("option", { value: k, text: state.sbcChannels[k].label + (state.sbcChannels[k].unit ? (" (" + state.sbcChannels[k].unit + ")") : "") });
+                  }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "Gemeten waarde" }),
+                  el("input", { type: "text", "data-focus-id": "m30-mval", value: state.sbcManualVal || "", placeholder: "bijv. 21,4 of 286,68", onInput: function (e) { state.sbcManualVal = e.target.value; } })
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "Opmerking / Instrument" }),
+                  el("input", { type: "text", "data-focus-id": "m30-mnote", value: state.sbcManualNote || "", placeholder: "bijv. Ott planimeter / Tafelberg", onInput: function (e) { state.sbcManualNote = e.target.value; } })
+                ])
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok", type: "button", text: "+ Registreer meting", onClick: function () {
+                  const res = SBC_STUDIO.recordReading(state.sbcManualChannel, state.sbcManualVal, "Handmatig", state.sbcManualNote);
+                  if (!res) { showToast("Vul een geldige numerieke waarde in."); return; }
+                  state.sbcManualVal = "";
+                  state.sbcActiveChannel = res.channel;
+                  scheduleSaveIdb();
+                  showToast("Meting vastgelegd: " + res.val + " " + res.unit);
+                  render();
+                } }),
+                el("button", { className: "btn", type: "button", text: "Importeer CSV / JSON", onClick: function () { sbcFileUp.click(); } })
+              ]),
+              el("div", { className: "subcard" }, [
+                el("strong", { text: "Kalibratie & Alarmdrempels voor actief kanaal: " + chInfo.meta.label }),
+                el("div", { className: "grid-3" }, [
+                  el("div", { className: "ui-field" }, [
+                    el("label", { className: "muted", text: "Schaalfactor (×)" }),
+                    el("input", { type: "number", step: "0.01", value: chInfo.meta.scale, onChange: function (e) { chInfo.meta.scale = Number(e.target.value) || 1; scheduleSaveIdb(); render(); } })
+                  ]),
+                  el("div", { className: "ui-field" }, [
+                    el("label", { className: "muted", text: "Offset (+)" }),
+                    el("input", { type: "number", step: "0.1", value: chInfo.meta.offset, onChange: function (e) { chInfo.meta.offset = Number(e.target.value) || 0; scheduleSaveIdb(); render(); } })
+                  ]),
+                  el("div", { className: "ui-field" }, [
+                    el("label", { className: "muted", text: "Eenheid" }),
+                    el("input", { type: "text", value: chInfo.meta.unit || "", onChange: function (e) { chInfo.meta.unit = e.target.value; scheduleSaveIdb(); render(); } })
+                  ])
+                ]),
+                el("div", { className: "grid-2" }, [
+                  el("div", { className: "ui-field" }, [
+                    el("label", { className: "muted", text: "Ondergrens alarm (Min)" }),
+                    el("input", { type: "number", step: "0.5", value: chInfo.meta.minAlarm === null ? "" : chInfo.meta.minAlarm, onChange: function (e) { chInfo.meta.minAlarm = e.target.value === "" ? null : Number(e.target.value); scheduleSaveIdb(); render(); } })
+                  ]),
+                  el("div", { className: "ui-field" }, [
+                    el("label", { className: "muted", text: "Bovengrens alarm (Max)" }),
+                    el("input", { type: "number", step: "0.5", value: chInfo.meta.maxAlarm === null ? "" : chInfo.meta.maxAlarm, onChange: function (e) { chInfo.meta.maxAlarm = e.target.value === "" ? null : Number(e.target.value); scheduleSaveIdb(); render(); } })
+                  ])
+                ])
+              ])
+            ]),
+
+            /* 3. MEETLOGBOEK & EXPORTS */
+            el("div", { className: "card" }, [
+              el("div", { className: "row-between" }, [
+                el("h2", { text: "3. Meetlogboek (" + visMeas.length + " van " + state.sbcMeasurements.length + ")" }),
+                el("select", { style: "width:auto;min-width:160px;", value: flt, onChange: function (e) { state.sbcFilterChannel = e.target.value; render(); } }, [
+                  el("option", { value: "ALL", text: "Alle kanalen" })
+                ].concat(allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); })))
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok", type: "button", text: "Export CSV (Excel)", onClick: function () {
+                  exportCsv("sbc_metingen.csv", ["Tijd", "Board", "Kanaal", "Ruw", "Gekalibreerd", "Eenheid", "Alarm", "Opmerking"],
+                    visMeas.map(function (r) { return [r.ts, r.board, r.channel, r.raw, r.val, r.unit, r.alarm ? "JA" : "NEE", r.note]; }));
+                } }),
+                el("button", { className: "btn", type: "button", text: "Export JSON", onClick: function () { downloadBlob(JSON.stringify(visMeas, null, 2), "application/json", "sbc_metingen.json"); } }),
+                el("button", { className: "btn", type: "button", text: "Export SOSA Turtle (.ttl)", onClick: function () { downloadBlob(SBC_STUDIO.exportMeasurementsTurtle(), "text/turtle", "sbc_metingen_sosa.ttl"); } }),
+                el("button", { className: "btn btn-primary", type: "button", text: "Naar Turtle Kennisgraaf", onClick: SBC_STUDIO.sendToTurtleStudio }),
+                el("button", { className: "btn", type: "button", text: "Bewaar in Notities", onClick: SBC_STUDIO.sendToNotes }),
+                el("button", { className: "btn", type: "button", text: "Wis logboek", onClick: function () { state.sbcMeasurements = []; scheduleSaveIdb(); showToast("Meetlogboek gewist."); render(); } })
+              ]),
+              el("div", { className: "table-wrap", style: "max-height:280px;overflow-y:auto;" }, [
+                el("table", {}, [
+                  el("thead", {}, [el("tr", {}, [el("th", { text: "Tijd" }), el("th", { text: "Board" }), el("th", { text: "Kanaal" }), el("th", { text: "Waarde" }), el("th", { text: "Status / Opmerking" })])]),
+                  el("tbody", {}, visMeas.slice(0, 120).map(function (r) {
+                    return el("tr", { onClick: function () { state.sbcActiveChannel = r.channel; render(); } }, [
+                      el("td", { className: "mono", text: r.ts }),
+                      el("td", { text: r.board }),
+                      el("td", { className: "mono", text: r.channel }),
+                      el("td", { className: "mono", style: "font-weight:800;", text: String(r.val).replace(".", ",") + " " + r.unit }),
+                      el("td", {}, [
+                        r.alarm ? el("span", { className: "pill pill-accent", style: "margin-right:6px;", text: "ALARM" }) : null,
+                        r.note || "OK"
+                      ])
+                    ]);
+                  }))
+                ])
+              ])
+            ]),
+
+            /* 4. KANT-EN-KLARE SINGLE-BOARD SCRIPTS */
+            el("div", { className: "card" }, [
+              el("h2", { text: "4. Aansluitscripts voor je Single-Board (Offline / LAN)" }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn" + (state.sbcSnippetTab === "rpi_py" ? " btn-active" : ""), type: "button", text: "Raspberry Pi (Python)", onClick: function () { state.sbcSnippetTab = "rpi_py"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "pico_mpy" ? " btn-active" : ""), type: "button", text: "RPi Pico / ESP32 (MicroPython)", onClick: function () { state.sbcSnippetTab = "pico_mpy"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "arduino_cpp" ? " btn-active" : ""), type: "button", text: "Arduino / ESP32 (C++)", onClick: function () { state.sbcSnippetTab = "arduino_cpp"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "nodered" ? " btn-active" : ""), type: "button", text: "Node-RED Flow", onClick: function () { state.sbcSnippetTab = "nodered"; render(); } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Kopieer script", onClick: function () { copyText(SBC_STUDIO.SNIPPETS[state.sbcSnippetTab] || "", "SBC-script"); } })
+              ]),
+              el("pre", { className: "code-box" }, SBC_STUDIO.SNIPPETS[state.sbcSnippetTab] || "")
             ])
           ]);
         }
