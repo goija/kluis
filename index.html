@@ -10009,70 +10009,118 @@
         let mathmlStr = "";
         try { mathmlStr = new XMLSerializer().serializeToString(mathNode); } catch (e) { mathmlStr = "<math>" + escXml(cleanTex) + "</math>"; }
 
+        function readBraced(str, startIdx) {
+          if (str[startIdx] !== "{") return null;
+          let depth = 0, i = startIdx;
+          while (i < str.length) {
+            if (str[i] === "{") depth++;
+            else if (str[i] === "}") { depth--; if (depth === 0) return { content: str.slice(startIdx + 1, i), end: i + 1 }; }
+            i++;
+          }
+          return null;
+        }
+        function replaceCmd1(str, cmd, fn) {
+          let out = str, guard = 0;
+          while (guard++ < 40) {
+            const idx = out.indexOf(cmd + "{");
+            if (idx === -1) break;
+            const a1 = readBraced(out, idx + cmd.length);
+            if (!a1) break;
+            out = out.slice(0, idx) + fn(a1.content) + out.slice(a1.end);
+          }
+          return out;
+        }
+        function replaceCmd2(str, cmd, fn) {
+          let out = str, guard = 0;
+          while (guard++ < 40) {
+            const idx = out.indexOf(cmd + "{");
+            if (idx === -1) break;
+            const a1 = readBraced(out, idx + cmd.length);
+            if (!a1) break;
+            let p2 = a1.end;
+            while (p2 < out.length && /\s/.test(out[p2])) p2++;
+            const a2 = readBraced(out, p2);
+            if (!a2) break;
+            out = out.slice(0, idx) + fn(a1.content, a2.content) + out.slice(a2.end);
+          }
+          return out;
+        }
+        function bracesToParens(str) {
+          let out = str, guard = 0;
+          while (/\{([^{}]+)\}/.test(out) && guard++ < 40) {
+            out = out.replace(/\{([^{}]+)\}/g, "($1)");
+          }
+          return out;
+        }
+
         // AsciiMath
-        const ascii = cleanTex
+        let ascii = cleanTex
           .replace(/\\left|\\right/g, "")
-          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)")
-          .replace(/\\sqrt\{([^{}]+)\}/g, "sqrt($1)")
           .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, '"$1$2"')
+          .replace(/\{,\}/g, ",");
+        ascii = replaceCmd1(ascii, "\\sqrt", function (a) { return "sqrt(" + a + ")"; });
+        ascii = replaceCmd2(ascii, "\\frac", function (a, b) { return "(" + a + ")/(" + b + ")"; });
+        ascii = bracesToParens(ascii
           .replace(/\\,|\\;|\\quad|\\qquad/g, " ")
-          .replace(/\{,\}/g, ",")
-          .replace(/\\([A-Za-z]+)/g, "$1")
-          .replace(/\{([^{}]+)\}/g, "($1)")
+          .replace(/\\([A-Za-z]+)/g, "$1"))
           .replace(/\s+/g, " ").trim();
 
         // Typst
-        const typst = cleanTex
+        let typst = cleanTex
           .replace(/\\left|\\right/g, "")
-          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1) / ($2)")
-          .replace(/\\sqrt\{([^{}]+)\}/g, "sqrt($1)")
           .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, '"$1$2"')
+          .replace(/\{,\}/g, '","');
+        typst = replaceCmd1(typst, "\\sqrt", function (a) { return "sqrt(" + a + ")"; });
+        typst = replaceCmd2(typst, "\\frac", function (a, b) { return "(" + a + ") / (" + b + ")"; });
+        typst = bracesToParens(typst
           .replace(/\\cdot/g, "dot").replace(/\\times/g, "times").replace(/\\approx/g, "approx")
           .replace(/\\sim/g, "tilde.op").replace(/\\propto/g, "prop").replace(/\\Rightarrow/g, "=>")
           .replace(/\\,|\\;/g, " ").replace(/\\quad/g, " quad ")
-          .replace(/\{,\}/g, '","')
-          .replace(/\\([A-Za-z]+)/g, "$1")
-          .replace(/\{([^{}]+)\}/g, "($1)")
+          .replace(/\\([A-Za-z]+)/g, "$1"))
           .replace(/\s+/g, " ").trim();
 
         // Python / SymPy
-        const sympy = cleanTex
+        let sympy = cleanTex
           .replace(/\\left|\\right/g, "")
-          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))")
-          .replace(/\\sqrt\{([^{}]+)\}/g, "sp.sqrt($1)")
+          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
+          .replace(/\{,\}/g, ".");
+        sympy = replaceCmd1(sympy, "\\sqrt", function (a) { return "sp.sqrt(" + a + ")"; });
+        sympy = replaceCmd2(sympy, "\\frac", function (a, b) { return "((" + a + ")/(" + b + "))"; });
+        sympy = sympy
           .replace(/\\ln\s*([0-9A-Za-z]+)/g, "sp.log($1)")
           .replace(/\\exp/g, "sp.exp").replace(/e\^\{([^{}]+)\}/g, "sp.exp($1)")
-          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
           .replace(/\\cdot|\\times/g, "*").replace(/\\,|\\;|\\quad/g, " ")
-          .replace(/\{,\}/g, ".").replace(/\^/g, "**")
+          .replace(/\^/g, "**")
           .replace(/\\([A-Za-z]+)/g, "$1").replace(/[{}]/g, "")
           .replace(/\s+/g, " ").trim();
 
         // Wolfram / Mathematica
-        const wolfram = cleanTex
+        let wolfram = cleanTex
           .replace(/\\left|\\right/g, "")
-          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)")
-          .replace(/\\sqrt\{([^{}]+)\}/g, "Sqrt[$1]")
+          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
+          .replace(/\{,\}/g, ".");
+        wolfram = replaceCmd1(wolfram, "\\sqrt", function (a) { return "Sqrt[" + a + "]"; });
+        wolfram = replaceCmd2(wolfram, "\\frac", function (a, b) { return "(" + a + ")/(" + b + ")"; });
+        wolfram = wolfram
           .replace(/\\ln\s*([0-9A-Za-z]+)/g, "Log[$1]")
           .replace(/e\^\{([^{}]+)\}/g, "Exp[$1]")
-          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
           .replace(/\\cdot|\\times/g, "*").replace(/\\,|\\;|\\quad/g, " ")
-          .replace(/\{,\}/g, ".")
           .replace(/\\gamma/g, "GammaVal").replace(/\\omega/g, "Omega").replace(/\\kappa/g, "Kappa").replace(/\\pi/g, "Pi")
           .replace(/\\([A-Za-z]+)/g, "$1").replace(/[{}]/g, "")
           .replace(/\s+/g, " ").trim();
 
         // Excel / Calc
-        const excel = "=" + cleanTex
+        let excel = cleanTex
           .replace(/^[^=]+=\s*/, "")
           .replace(/\\left|\\right/g, "")
-          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))")
-          .replace(/\\sqrt\{([^{}]+)\}/g, "SQRT($1)")
+          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
+          .replace(/\{,\}/g, ".");
+        excel = replaceCmd1(excel, "\\sqrt", function (a) { return "SQRT(" + a + ")"; });
+        excel = replaceCmd2(excel, "\\frac", function (a, b) { return "((" + a + ")/(" + b + "))"; });
+        excel = "=" + excel
           .replace(/\\ln\s*([0-9A-Za-z]+)/g, "LN($1)")
           .replace(/e\^\{([^{}]+)\}/g, "EXP($1)")
-          .replace(/\\mathrm\{([^{}]+)\}|\\text\{([^{}]+)\}/g, "$1$2")
           .replace(/\\cdot|\\times/g, "*").replace(/\\,|\\;|\\quad/g, "")
-          .replace(/\{,\}/g, ".")
           .replace(/\\([A-Za-z]+)/g, "$1").replace(/[{}]/g, "").trim();
 
         // Word OMML snippet
