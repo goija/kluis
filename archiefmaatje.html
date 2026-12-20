@@ -2479,7 +2479,7 @@
           { id: "m17", num: 26, name: "Lay-out, Logo & Thema", sub: "Eigen logo, 12 schermindelingen, kleurpaletten en knopinstellingen bewaren", kw: "layout lay-out studio logo uploaden groter kleiner schalen thema kleuren grijs grijstinten bewaren" },
           { id: "m16", num: 27, name: "Klantenservice & Bel-API", sub: "Web Audio DTMF-kiezer, IVR-menu, tickets en WebRTC conference call", kw: "klantenservice belapi dtmf bellen ivr ticket service conference call webrtc" },
           { id: "m29", num: 28, name: "Turtle Kennisgraaf & Open Zoeker", sub: "RDF/Turtle (Spinoza, Carp, Wolfson, Labouchere, Mussert, GBIF), SHACL, SVG-graaf & live zoeken in archieven, open registers en media", kw: "turtle ttl rdf shacl spinoza carp wolfson labouchere mussert boelens loen graeff bicker gbif kennisgraaf open archieven registers media zoeken" },
-          { id: "m30", num: 29, name: "Single-Board & Meetlab", sub: "Aansluiting voor Raspberry Pi, ESP32, Arduino & Pico (Web Serial, LAN/WS, BLE), live sensorgrafieken, kalibratie & SOSA/CSV-export", kw: "single board sbc raspberry pi esp32 arduino pico microcontroller web serial uart bluetooth ble node-red metingen sensor telemetrie kalibratie sosa csv" }
+          { id: "m30", num: 29, name: "Single-Board & Meetlab", sub: "WebRTC RTCDataChannel (iceServers:[]), W3C/IETF APIs (Web Serial, BLE, WebUSB, WebHID, BroadcastChannel, Web Crypto, GZIP), SBC & koppeling met alle modules", kw: "single board sbc raspberry pi esp32 arduino pico webrtc datachannel rtcdatachannel w3c ietf rfc8831 web serial bluetooth ble webusb webhid broadcastchannel crypto gzip metingen sensor telemetrie sosa" }
         ]}
       ];
 
@@ -13122,11 +13122,12 @@
          ======================================================================= */
       const SBC_STUDIO = (function () {
         const BOARDS = [
-          { id: "rpi", name: "Raspberry Pi (4 / 5 / Zero 2W)", iface: "LAN HTTP/JSON · WebSocket · Node-RED", defaultUrl: "http://localhost:1880/metingen", defaultBaud: 115200 },
-          { id: "esp32", name: "ESP32 / ESP8266", iface: "Web Serial USB (115200) · BLE · LAN", defaultUrl: "http://192.168.1.50/sensor", defaultBaud: 115200 },
-          { id: "pico", name: "Raspberry Pi Pico / RP2040", iface: "Web Serial USB (MicroPython · 115200)", defaultUrl: "http://localhost:8000/api/meting", defaultBaud: 115200 },
+          { id: "rpi", name: "Raspberry Pi (4 / 5 / Zero 2W)", iface: "WebRTC DataChannel · LAN HTTP/JSON · WebSocket · Node-RED", defaultUrl: "http://localhost:1880/metingen", defaultBaud: 115200 },
+          { id: "esp32", name: "ESP32 / ESP8266", iface: "Web Serial USB (115200) · BLE · WebRTC Bridge · LAN", defaultUrl: "http://192.168.1.50/sensor", defaultBaud: 115200 },
+          { id: "pico", name: "Raspberry Pi Pico / RP2040", iface: "Web Serial USB (MicroPython · 115200) · WebUSB", defaultUrl: "http://localhost:8000/api/meting", defaultBaud: 115200 },
           { id: "arduino", name: "Arduino Uno / Nano / Mega", iface: "Web Serial USB (UART · 9600 / 115200)", defaultUrl: "http://localhost:8000/api/meting", defaultBaud: 9600 },
-          { id: "beagle", name: "BeagleBone / Orange Pi / Linux SBC", iface: "LAN HTTP/JSON · WebSocket", defaultUrl: "http://localhost:8080/telemetry", defaultBaud: 115200 },
+          { id: "beagle", name: "BeagleBone / Orange Pi / Linux SBC", iface: "WebRTC DataChannel · LAN HTTP/JSON · WebSocket", defaultUrl: "http://localhost:8080/telemetry", defaultBaud: 115200 },
+          { id: "browser", name: "Browser-Sensoren (W3C Orientation & GPS)", iface: "DeviceOrientation · Geolocation · Web Audio", defaultUrl: "", defaultBaud: 115200 },
           { id: "veld", name: "Handmatige Veld- & Instrumentmeting", iface: "Planimeter · Plotter · Barometer · CSV", defaultUrl: "", defaultBaud: 9600 }
         ];
 
@@ -13136,7 +13137,9 @@
           druk:     { label: "Luchtdruk",   unit: "hPa",  scale: 1, offset: 0, minAlarm: 980, maxAlarm: 1040, color: "#1E563D" },
           azimut:   { label: "Azimut / Kompas", unit: "°", scale: 1, offset: 0, minAlarm: 0,   maxAlarm: 360,  color: "#B45309" },
           lux:      { label: "Lichtsterkte", unit: "lux", scale: 1, offset: 0, minAlarm: 0,   maxAlarm: 2000, color: "#6D28D9" },
-          spanning: { label: "Voedingsspanning", unit: "V", scale: 1, offset: 0, minAlarm: 3.0, maxAlarm: 5.3,  color: "#0F766E" }
+          spanning: { label: "Voedingsspanning", unit: "V", scale: 1, offset: 0, minAlarm: 3.0, maxAlarm: 5.3,  color: "#0F766E" },
+          lat:      { label: "GPS Breedtegraad", unit: "°N", scale: 1, offset: 0, minAlarm: 49, maxAlarm: 55, color: "#15402D" },
+          lon:      { label: "GPS Lengtegraad",  unit: "°O", scale: 1, offset: 0, minAlarm: 2,  maxAlarm: 8,  color: "#15402D" }
         };
 
         const SNIPPETS = {
@@ -13163,6 +13166,29 @@
             "",
             "HTTPServer(('0.0.0.0', 8000), Handler).serve_forever()"
           ].join("\n"),
+          webrtc_py: [
+            "# Raspberry Pi / Linux SBC — aiortc Serverless RTCDataChannel (RFC 8831, iceServers=[])",
+            "# pip install aiortc",
+            "import asyncio, json",
+            "from aiortc import RTCPeerConnection, RTCSessionDescription",
+            "",
+            "async def run_sbc_peer(offer_json):",
+            "    pc = RTCPeerConnection()",
+            "    @pc.on('datachannel')",
+            "    def on_dc(ch):",
+            "        @ch.on('message')",
+            "        def on_msg(msg): print('RX DataChannel:', msg)",
+            "        async def stream():",
+            "            while True:",
+            "                ch.send(json.dumps({'board':'RPi-aiortc','temp':20.7,'druk':1015.1}))",
+            "                await asyncio.sleep(2)",
+            "        asyncio.ensure_future(stream())",
+            "    o = json.loads(offer_json)",
+            "    await pc.setRemoteDescription(RTCSessionDescription(sdp=o['sdp'], type=o['type']))",
+            "    ans = await pc.createAnswer()",
+            "    await pc.setLocalDescription(ans)",
+            "    print(json.dumps({'type': pc.localDescription.type, 'sdp': pc.localDescription.sdp}))"
+          ].join("\n"),
           pico_mpy: [
             "# Raspberry Pi Pico / ESP32 (MicroPython) — USB Serial JSON elke 2 sec",
             "import machine, time, json",
@@ -13185,6 +13211,26 @@
             "  delay(2000);",
             "}"
           ].join("\n"),
+          ws_wss_py: [
+            "# Python WebSocket Server (WS lokaal of WSS met TLS-certificaat)",
+            "# pip install websockets",
+            "import asyncio, json, ssl, time, math, websockets",
+            "",
+            "async def handler(ws):",
+            "    while True:",
+            "        msg = {",
+            '            "board": "RPi-WS", "temp": round(20.5 + math.sin(time.time()/10), 2),',
+            '            "rv": 53.0, "druk": 1015.0, "lux": 480, "azimut": round((time.time()*12)%360, 1)',
+            "        }",
+            "        await ws.send(json.dumps(msg))",
+            "        await asyncio.sleep(1.5)",
+            "",
+            "# Voor WSS (TLS): ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ssl_ctx.load_cert_chain('cert.pem','key.pem')",
+            "async def main():",
+            "    async with websockets.serve(handler, '0.0.0.0', 8765):  # voeg ssl=ssl_ctx toe voor wss://",
+            "        await asyncio.Future()",
+            "asyncio.run(main())"
+          ].join("\n"),
           nodered: [
             "// Node-RED (localhost:1880) — Eenvoudige CORS-vrije JSON endpoint:",
             "// 1. [http in] GET /metingen",
@@ -13194,17 +13240,40 @@
           ].join("\n")
         };
 
-        // Runtime-only volatile hardware handles (never serialized to IndexedDB)
+        // Runtime-only volatile hardware & W3C/IETF handles (never serialized to IndexedDB)
         let serialPort = null;
         let serialReader = null;
-        let serialWriter = null;
         let serialKeepReading = false;
         let wsConn = null;
         let pollTimer = null;
         let simTimer = null;
         let simStep = 0;
 
+        // WebRTC RTCDataChannel (Serverless, iceServers: [])
+        let rtcPc = null;
+        let rtcDc = null;
+        let sbcBc = null;
+        let orientListener = null;
+        let geoWatchId = null;
+
+        function initBroadcastBus() {
+          if (sbcBc || typeof BroadcastChannel === "undefined") return;
+          try {
+            sbcBc = new BroadcastChannel("archiefmaatje-sbc-bus");
+            sbcBc.onmessage = function (ev) {
+              const d = ev && ev.data;
+              if (!d || d.originTab === TAB_UID) return;
+              if (d.type === "telemetry" && d.payload) {
+                state.sbcBcRx = (state.sbcBcRx || 0) + 1;
+                if (ingestPayload(d.payload, "BroadcastChannel (Tab)", { skipBroadcast: true }) > 0) render();
+              }
+            };
+          } catch (e) {}
+        }
+        const TAB_UID = "tab-" + Math.random().toString(36).slice(2, 8);
+
         function ensureState() {
+          initBroadcastBus();
           if (!state.sbcBoard) state.sbcBoard = "rpi";
           if (!state.sbcBaud) state.sbcBaud = 115200;
           if (state.sbcEndpoint === undefined) state.sbcEndpoint = "http://localhost:8000/api/meting";
@@ -13214,6 +13283,10 @@
           if (!state.sbcSnippetTab) state.sbcSnippetTab = "rpi_py";
           if (!state.sbcChannels || typeof state.sbcChannels !== "object") {
             state.sbcChannels = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+          } else {
+            Object.keys(DEFAULT_CHANNELS).forEach(function (k) {
+              if (!state.sbcChannels[k]) state.sbcChannels[k] = Object.assign({}, DEFAULT_CHANNELS[k]);
+            });
           }
           if (!Array.isArray(state.sbcMeasurements)) {
             state.sbcMeasurements = [
@@ -13223,19 +13296,83 @@
             ];
           }
           if (!Array.isArray(state.sbcConsole)) state.sbcConsole = [];
-          if (state.sbcStatus === undefined) state.sbcStatus = "Gereed (offline) — kies Web Serial, LAN/WebSocket, BLE of Simulator.";
+          if (state.sbcStatus === undefined) state.sbcStatus = "Gereed (Zero-Cloud) — kies WebRTC DataChannel, Web Serial, LAN/WS, BLE of Simulator.";
           if (state.sbcManualChannel === undefined) state.sbcManualChannel = "temp";
           if (state.sbcManualVal === undefined) state.sbcManualVal = "";
           if (state.sbcManualNote === undefined) state.sbcManualNote = "";
           if (state.sbcSerialCmd === undefined) state.sbcSerialCmd = "READ";
           if (state.sbcFilterChannel === undefined) state.sbcFilterChannel = "ALL";
+          // WebRTC & W3C/IETF state
+          if (state.sbcRtcLocalBundle === undefined) state.sbcRtcLocalBundle = "";
+          if (state.sbcRtcRemoteBundle === undefined) state.sbcRtcRemoteBundle = "";
+          if (state.sbcRtcState === undefined) state.sbcRtcState = "idle";
+          if (state.sbcRtcDcState === undefined) state.sbcRtcDcState = "closed";
+          if (state.sbcRtcAutoStream === undefined) state.sbcRtcAutoStream = true;
+          if (state.sbcRtcMsg === undefined) state.sbcRtcMsg = '{"board":"Peer","temp":20.5,"azimut":286.68}';
+          if (state.sbcRtcTx === undefined) state.sbcRtcTx = 0;
+          if (state.sbcRtcRx === undefined) state.sbcRtcRx = 0;
+          if (state.sbcLastDigest === undefined) state.sbcLastDigest = "";
+          if (state.sbcBcEnabled === undefined) state.sbcBcEnabled = true;
+          if (state.sbcBcTx === undefined) state.sbcBcTx = 0;
+          if (state.sbcBcRx === undefined) state.sbcBcRx = 0;
+          if (state.sbcAudioAlarm === undefined) state.sbcAudioAlarm = false;
+          if (state.sbcOrientActive === undefined) state.sbcOrientActive = false;
+          if (state.sbcGeoActive === undefined) state.sbcGeoActive = false;
+          if (!state.sbcWsProto) state.sbcWsProto = (window.location && window.location.protocol === "https:") ? "wss" : "ws";
+          if (state.sbcWsMsg === undefined) state.sbcWsMsg = '{"cmd":"READ","dim":6}';
+          if (state.sbcWsTx === undefined) state.sbcWsTx = 0;
+          if (state.sbcWsRx === undefined) state.sbcWsRx = 0;
+          if (state.sbcWsAutoStream === undefined) state.sbcWsAutoStream = false;
+          if (!state.sbcDim) state.sbcDim = 1;
+          if (state.sbcDimYaw === undefined) state.sbcDimYaw = 35;
+          if (state.sbcDimPitch === undefined) state.sbcDimPitch = 24;
+          if (!state.sbcDimX) state.sbcDimX = "temp";
+          if (!state.sbcDimY) state.sbcDimY = "rv";
+          if (!state.sbcDimZ) state.sbcDimZ = "druk";
+          if (!state.sbcDimE) state.sbcDimE = "lux";
+          if (!state.sbcDimPhi) state.sbcDimPhi = "azimut";
         }
 
         function logConsole(line) {
           ensureState();
           const ts = new Date().toLocaleTimeString("nl-NL");
           state.sbcConsole.unshift("[" + ts + "] " + String(line || ""));
-          if (state.sbcConsole.length > 40) state.sbcConsole.length = 40;
+          if (state.sbcConsole.length > 50) state.sbcConsole.length = 50;
+        }
+
+        function playAlarmBeep(freq) {
+          if (!state.sbcAudioAlarm) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq || 660;
+            gain.gain.value = 0.08;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.14);
+          } catch (e) {}
+        }
+
+        function getBrowserApiMatrix() {
+          return [
+            { name: "WebRTC 1.0 (RTCPeerConnection)", spec: "W3C / RFC 8825", ok: typeof RTCPeerConnection !== "undefined" },
+            { name: "RTCDataChannel (DTLS/SCTP)", spec: "RFC 8831 / 8832", ok: typeof RTCPeerConnection !== "undefined" },
+            { name: "Web Crypto (SHA-256 Digest)", spec: "W3C / RFC 9421", ok: !!(window.crypto && window.crypto.subtle) },
+            { name: "BroadcastChannel (Multi-Tab)", spec: "W3C HTML", ok: typeof BroadcastChannel !== "undefined" },
+            { name: "Web Serial API (USB UART)", spec: "WICG / W3C", ok: "serial" in navigator },
+            { name: "Web Bluetooth API (BLE GATT)", spec: "W3C CG", ok: "bluetooth" in navigator },
+            { name: "WebUSB API", spec: "WICG / W3C", ok: "usb" in navigator },
+            { name: "WebHID API", spec: "WICG / W3C", ok: "hid" in navigator },
+            { name: "WebSocket Client", spec: "IETF RFC 6455", ok: typeof WebSocket !== "undefined" },
+            { name: "CompressionStream (GZIP)", spec: "W3C / RFC 1952", ok: typeof CompressionStream !== "undefined" },
+            { name: "Web Audio API (Sonificatie)", spec: "W3C", ok: !!(window.AudioContext || window.webkitAudioContext) },
+            { name: "Geolocation & DeviceOrientation", spec: "W3C", ok: "geolocation" in navigator }
+          ];
         }
 
         function getChannelMeta(chKey) {
@@ -13256,14 +13393,15 @@
           const calVal = num * (Number(m.scale) || 1) + (Number(m.offset) || 0);
           const isAlarm = (m.minAlarm !== null && m.minAlarm !== "" && isFinite(Number(m.minAlarm)) && calVal < Number(m.minAlarm)) ||
                           (m.maxAlarm !== null && m.maxAlarm !== "" && isFinite(Number(m.maxAlarm)) && calVal > Number(m.maxAlarm));
+          if (isAlarm) playAlarmBeep(880);
           const entry = {
             id: "sbc-" + Date.now() + "-" + Math.floor(Math.random() * 999),
             ts: new Date().toLocaleTimeString("nl-NL"),
             iso: new Date().toISOString(),
             board: sourceLabel || state.sbcBoard || "SBC",
             channel: info.key,
-            raw: Number(num.toFixed(4)),
-            val: Number(calVal.toFixed(4)),
+            raw: Number(num.toFixed(5)),
+            val: Number(calVal.toFixed(5)),
             unit: m.unit || "",
             alarm: !!isAlarm,
             note: clean(note || "")
@@ -13273,34 +13411,64 @@
           return entry;
         }
 
-        function ingestPayload(rawText, sourceLabel) {
+        function forwardTelemetry(rawText, opts) {
+          const o = opts || {};
+          if (!o.skipRtc && state.sbcRtcAutoStream && rtcDc && rtcDc.readyState === "open") {
+            sendRtcFrame(rawText);
+          }
+          if (!o.skipWs && state.sbcWsAutoStream && wsConn && wsConn.readyState === 1) {
+            try { wsConn.send(rawText); state.sbcWsTx = (state.sbcWsTx || 0) + 1; } catch (e) {}
+          }
+          if (!o.skipBroadcast && state.sbcBcEnabled && sbcBc) {
+            try {
+              sbcBc.postMessage({ type: "telemetry", originTab: TAB_UID, payload: rawText, ts: Date.now() });
+              state.sbcBcTx = (state.sbcBcTx || 0) + 1;
+            } catch (e) {}
+          }
+        }
+
+        function ingestPayload(rawText, sourceLabel, opts) {
           ensureState();
           const txt = String(rawText || "").trim();
           if (!txt) return 0;
           logConsole("RX (" + sourceLabel + "): " + txt.slice(0, 140));
           let added = 0;
 
-          // 1. JSON object or array
+          // 1. JSON object or array (also unwrap signed RFC 9421 DataChannel envelopes)
           if (txt.startsWith("{") || txt.startsWith("[")) {
             try {
               const parsed = JSON.parse(txt);
+              if (parsed && parsed.envelope === "sbc-dc-v1" && parsed.payload) {
+                if (parsed.sha256) {
+                  sha256Hex(parsed.payload).then(function (h) {
+                    const ok = (h === parsed.sha256);
+                    state.sbcLastDigest = (ok ? "OK · " : "MISMATCH · ") + h.slice(0, 16);
+                    logConsole("RFC 9421 SHA-256 controle: " + (ok ? "GELDIG" : "AFWIJKING") + " (" + h.slice(0, 12) + ")");
+                  });
+                }
+                return ingestPayload(parsed.payload, sourceLabel, opts);
+              }
               const items = Array.isArray(parsed) ? parsed : [parsed];
               items.forEach(function (obj) {
                 if (!obj || typeof obj !== "object") return;
                 const src = obj.board || obj.device || sourceLabel;
                 const note = obj.note || obj.opmerking || "";
                 Object.keys(obj).forEach(function (k) {
-                  if (["board", "device", "ts", "time", "timestamp", "note", "opmerking", "id"].indexOf(k.toLowerCase()) !== -1) return;
+                  if (["board", "device", "ts", "time", "timestamp", "note", "opmerking", "id", "sha256", "envelope"].indexOf(k.toLowerCase()) !== -1) return;
                   if (typeof obj[k] === "number" || (typeof obj[k] === "string" && isFinite(Number(obj[k].replace(",", "."))))) {
                     if (recordReading(k, obj[k], src, note)) added++;
                   }
                 });
               });
-              if (added > 0) { scheduleSaveIdb(); return added; }
+              if (added > 0) {
+                forwardTelemetry(txt, opts);
+                scheduleSaveIdb();
+                return added;
+              }
             } catch (e) {}
           }
 
-          // 2. key=value pairs (e.g. temp=21.3,rv=52,druk=1014)
+          // 2. key=value pairs
           if (txt.indexOf("=") !== -1) {
             txt.split(/[,;\s]+/).forEach(function (tok) {
               const kv = tok.split("=");
@@ -13308,10 +13476,14 @@
                 if (recordReading(kv[0], kv[1], sourceLabel, "")) added++;
               }
             });
-            if (added > 0) { scheduleSaveIdb(); return added; }
+            if (added > 0) {
+              forwardTelemetry(txt, opts);
+              scheduleSaveIdb();
+              return added;
+            }
           }
 
-          // 3. Plain number or CSV values mapped to active / default channels
+          // 3. Plain number or CSV values
           const cols = txt.split(/[;,\t]+/).map(function (c) { return c.trim(); }).filter(Boolean);
           const defOrder = [state.sbcActiveChannel || "temp", "rv", "druk", "azimut", "lux", "spanning"];
           cols.forEach(function (c, i) {
@@ -13319,14 +13491,208 @@
               if (recordReading(defOrder[i] || ("ch" + (i + 1)), c, sourceLabel, "")) added++;
             }
           });
-          if (added > 0) scheduleSaveIdb();
+          if (added > 0) {
+            forwardTelemetry(txt, opts);
+            scheduleSaveIdb();
+          }
           return added;
         }
 
+        /* --- WEBRTC SERVERLESS DATACHANNEL (iceServers: [], RFC 8831/9147) --- */
+        function bindDataChannel(ch) {
+          rtcDc = ch;
+          state.sbcRtcDcState = ch.readyState || "connecting";
+          ch.onopen = function () {
+            state.sbcRtcDcState = "open";
+            state.sbcStatus = "WebRTC RTCDataChannel OPEN (" + ch.label + ", DTLS/SCTP, iceServers: []).";
+            logConsole("RTCDataChannel geopend: " + ch.label);
+            showToast("WebRTC DataChannel verbonden!");
+            render();
+          };
+          ch.onclose = function () {
+            state.sbcRtcDcState = "closed";
+            logConsole("RTCDataChannel gesloten.");
+            render();
+          };
+          ch.onerror = function (e) {
+            logConsole("RTCDataChannel fout.");
+            render();
+          };
+          ch.onmessage = function (ev) {
+            state.sbcRtcRx = (state.sbcRtcRx || 0) + 1;
+            if (ingestPayload(ev.data, "WebRTC DataChannel", { skipRtc: true }) > 0) render();
+          };
+        }
+
+        function createPeerConnection() {
+          closeRtc();
+          if (typeof RTCPeerConnection === "undefined") {
+            state.sbcStatus = "RTCPeerConnection niet beschikbaar in deze browser.";
+            showToast(state.sbcStatus);
+            return null;
+          }
+          // Strikt Zero-Cloud: lege iceServers array (RFC 8445 host/mDNS kandidaten)
+          rtcPc = new RTCPeerConnection({ iceServers: [] });
+          state.sbcRtcState = rtcPc.iceConnectionState || "new";
+          rtcPc.oniceconnectionstatechange = function () {
+            if (!rtcPc) return;
+            state.sbcRtcState = rtcPc.iceConnectionState;
+            logConsole("ICE-status: " + state.sbcRtcState);
+            render();
+          };
+          rtcPc.ondatachannel = function (ev) {
+            bindDataChannel(ev.channel);
+          };
+          return rtcPc;
+        }
+
+        function waitIceGathering(pc) {
+          return new Promise(function (resolve) {
+            if (pc.iceGatheringState === "complete") { resolve(); return; }
+            const timer = setTimeout(resolve, 1800);
+            pc.onicegatheringstatechange = function () {
+              if (pc.iceGatheringState === "complete") { clearTimeout(timer); resolve(); }
+            };
+          });
+        }
+
+        async function createRtcOffer() {
+          ensureState();
+          const pc = createPeerConnection();
+          if (!pc) return;
+          try {
+            const ch = pc.createDataChannel("sbc-telemetry-v1", { ordered: true });
+            bindDataChannel(ch);
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            await waitIceGathering(pc);
+            const bundle = JSON.stringify({ type: pc.localDescription.type, sdp: pc.localDescription.sdp, iceServers: [] });
+            const h = await sha256Hex(bundle);
+            state.sbcRtcLocalBundle = bundle;
+            state.sbcLastDigest = "SDP-SHA256 · " + h.slice(0, 16);
+            state.sbcStatus = "WebRTC Offer klaar (iceServers: []). Kopieer bundel naar de andere peer of SBC.";
+            logConsole("WebRTC Offer gegenereerd (" + bundle.length + " bytes, SHA-256: " + h.slice(0, 12) + ")");
+            render();
+          } catch (err) {
+            state.sbcStatus = "Offer fout: " + err.message;
+            render();
+          }
+        }
+
+        async function acceptRtcOfferAndCreateAnswer() {
+          ensureState();
+          const raw = String(state.sbcRtcRemoteBundle || "").trim();
+          if (!raw) { showToast("Plak eerst de ontvangen Offer-bundel in het Remote-veld."); return; }
+          const pc = createPeerConnection();
+          if (!pc) return;
+          try {
+            const parsed = JSON.parse(raw);
+            await pc.setRemoteDescription(new RTCSessionDescription({ type: parsed.type || "offer", sdp: parsed.sdp }));
+            const ans = await pc.createAnswer();
+            await pc.setLocalDescription(ans);
+            await waitIceGathering(pc);
+            const bundle = JSON.stringify({ type: pc.localDescription.type, sdp: pc.localDescription.sdp, iceServers: [] });
+            const h = await sha256Hex(bundle);
+            state.sbcRtcLocalBundle = bundle;
+            state.sbcLastDigest = "ANS-SHA256 · " + h.slice(0, 16);
+            state.sbcStatus = "WebRTC Answer klaar. Plak deze terug bij de Offer-kant om de DataChannel te openen.";
+            logConsole("WebRTC Answer gegenereerd (SHA-256: " + h.slice(0, 12) + ")");
+            render();
+          } catch (err) {
+            state.sbcStatus = "Answer fout: " + err.message;
+            render();
+          }
+        }
+
+        async function applyRtcAnswer() {
+          ensureState();
+          if (!rtcPc) { showToast("Maak eerst een Offer aan."); return; }
+          const raw = String(state.sbcRtcRemoteBundle || "").trim();
+          if (!raw) { showToast("Plak eerst de ontvangen Answer-bundel in het Remote-veld."); return; }
+          try {
+            const parsed = JSON.parse(raw);
+            await rtcPc.setRemoteDescription(new RTCSessionDescription({ type: parsed.type || "answer", sdp: parsed.sdp }));
+            state.sbcStatus = "Remote Answer toegepast — ICE/DTLS handshake loopt...";
+            logConsole("Remote Answer verwerkt.");
+            render();
+          } catch (err) {
+            state.sbcStatus = "Fout bij Answer: " + err.message;
+            render();
+          }
+        }
+
+        async function sendRtcFrame(payloadStr) {
+          ensureState();
+          const p = String(payloadStr || state.sbcRtcMsg || "").trim();
+          if (!p) return;
+          if (!rtcDc || rtcDc.readyState !== "open") {
+            showToast("Geen open RTCDataChannel. Open eerst een verbinding of draai de Loopback-test.");
+            return;
+          }
+          const h = await sha256Hex(p);
+          const env = JSON.stringify({ envelope: "sbc-dc-v1", sha256: h, payload: p });
+          rtcDc.send(env);
+          state.sbcRtcTx = (state.sbcRtcTx || 0) + 1;
+          state.sbcLastDigest = "TX · " + h.slice(0, 16);
+          logConsole("TX DataChannel (" + env.length + " B, SHA-256 " + h.slice(0, 10) + ")");
+          render();
+        }
+
+        async function runRtcLoopbackTest() {
+          ensureState();
+          if (typeof RTCPeerConnection === "undefined") { showToast("WebRTC niet ondersteund."); return; }
+          try {
+            const pc1 = new RTCPeerConnection({ iceServers: [] });
+            const pc2 = new RTCPeerConnection({ iceServers: [] });
+            pc1.onicecandidate = function (e) { if (e.candidate) pc2.addIceCandidate(e.candidate).catch(function () {}); };
+            pc2.onicecandidate = function (e) { if (e.candidate) pc1.addIceCandidate(e.candidate).catch(function () {}); };
+
+            const dc1 = pc1.createDataChannel("sbc-loopback-rfc8831", { ordered: true });
+            pc2.ondatachannel = function (ev) {
+              ev.channel.onmessage = function (mEv) {
+                state.sbcRtcRx = (state.sbcRtcRx || 0) + 1;
+                ingestPayload(mEv.data, "WebRTC Loopback (RFC 8831)", { skipRtc: true });
+                state.sbcStatus = "WebRTC Loopback geslaagd: DTLS + SCTP DataChannel + SHA-256 geverifieerd!";
+                showToast("WebRTC DataChannel Loopback geslaagd!");
+                setTimeout(function () {
+                  try { dc1.close(); pc1.close(); pc2.close(); } catch (e) {}
+                  render();
+                }, 250);
+              };
+            };
+            dc1.onopen = async function () {
+              const sample = JSON.stringify({ board: "WebRTC-Loopback", temp: 20.9, druk: 1015.4, azimut: 286.68, note: "DTLS/SCTP geverifieerd" });
+              const h = await sha256Hex(sample);
+              dc1.send(JSON.stringify({ envelope: "sbc-dc-v1", sha256: h, payload: sample }));
+              state.sbcRtcTx = (state.sbcRtcTx || 0) + 1;
+            };
+            const off = await pc1.createOffer();
+            await pc1.setLocalDescription(off);
+            await pc2.setRemoteDescription(off);
+            const ans = await pc2.createAnswer();
+            await pc2.setLocalDescription(ans);
+            await pc1.setRemoteDescription(ans);
+            logConsole("WebRTC Loopback gestart (iceServers: [])...");
+          } catch (err) {
+            state.sbcStatus = "Loopback fout: " + err.message;
+            render();
+          }
+        }
+
+        function closeRtc() {
+          try { if (rtcDc) rtcDc.close(); } catch (e) {}
+          try { if (rtcPc) rtcPc.close(); } catch (e) {}
+          rtcDc = null;
+          rtcPc = null;
+          state.sbcRtcState = "closed";
+          state.sbcRtcDcState = "closed";
+        }
+
+        /* --- W3C HARDWARE & SENSOR APIS (Serial, BLE, WebUSB, WebHID, Orientation, Geo, GZIP) --- */
         async function connectSerial() {
           ensureState();
           if (!("serial" in navigator)) {
-            state.sbcStatus = "Web Serial API niet beschikbaar in deze browser (gebruik Chromium/Vivaldi of LAN-bridge/Simulator).";
+            state.sbcStatus = "Web Serial API niet beschikbaar in deze browser (gebruik Chromium/Vivaldi of WebRTC/LAN-bridge).";
             showToast(state.sbcStatus);
             render();
             return;
@@ -13368,7 +13734,6 @@
         async function disconnectSerial() {
           serialKeepReading = false;
           try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch (e) {}
-          try { if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; } } catch (e) {}
           try { if (serialPort) { await serialPort.close(); serialPort = null; } } catch (e) {}
           state.sbcSerialConnected = false;
           state.sbcStatus = "USB Web Serial verbroken.";
@@ -13392,6 +13757,97 @@
             render();
           } catch (err) {
             showToast("Verzendfout: " + err.message);
+          }
+        }
+
+        async function inspectWebUsb() {
+          if (!("usb" in navigator)) { showToast("WebUSB API niet ondersteund in deze browser."); return; }
+          try {
+            const dev = await navigator.usb.requestDevice({ filters: [] });
+            const msg = "WebUSB: " + (dev.productName || "USB-apparaat") + " (VID 0x" + dev.vendorId.toString(16) + " / PID 0x" + dev.productId.toString(16) + ")";
+            state.sbcStatus = msg;
+            logConsole(msg);
+            showToast(msg);
+            render();
+          } catch (err) {
+            showToast("WebUSB melding: " + err.message);
+          }
+        }
+
+        async function inspectWebHid() {
+          if (!("hid" in navigator)) { showToast("WebHID API niet ondersteund in deze browser."); return; }
+          try {
+            const devs = await navigator.hid.requestDevice({ filters: [] });
+            const d = devs && devs[0];
+            const msg = d ? ("WebHID: " + (d.productName || "HID-sensor") + " (VID 0x" + d.vendorId.toString(16) + ")") : "Geen HID-apparaat gekozen.";
+            state.sbcStatus = msg;
+            logConsole(msg);
+            showToast(msg);
+            render();
+          } catch (err) {
+            showToast("WebHID melding: " + err.message);
+          }
+        }
+
+        function toggleDeviceOrientation() {
+          ensureState();
+          if (orientListener) {
+            window.removeEventListener("deviceorientation", orientListener);
+            orientListener = null;
+            state.sbcOrientActive = false;
+            state.sbcStatus = "Kompas / DeviceOrientation gestopt.";
+            render();
+            return;
+          }
+          let lastTs = 0;
+          orientListener = function (ev) {
+            const now = Date.now();
+            if (now - lastTs < 1000) return;
+            lastTs = now;
+            if (typeof ev.alpha === "number") {
+              const heading = (360 - ev.alpha) % 360;
+              recordReading("azimut", heading.toFixed(2), "W3C DeviceOrientation", "Kompas α=" + ev.alpha.toFixed(1) + "°");
+              render();
+            }
+          };
+          window.addEventListener("deviceorientation", orientListener);
+          state.sbcOrientActive = true;
+          state.sbcActiveChannel = "azimut";
+          state.sbcStatus = "W3C DeviceOrientation (kompas-azimut) actief.";
+          logConsole("DeviceOrientation luistert...");
+          render();
+        }
+
+        function readGeolocationOnce() {
+          ensureState();
+          if (!("geolocation" in navigator)) { showToast("Geolocation API niet beschikbaar."); return; }
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            const la = pos.coords.latitude.toFixed(5);
+            const lo = pos.coords.longitude.toFixed(5);
+            recordReading("lat", la, "W3C Geolocation", "Acc " + Math.round(pos.coords.accuracy) + " m");
+            recordReading("lon", lo, "W3C Geolocation", "Acc " + Math.round(pos.coords.accuracy) + " m");
+            state.sbcStatus = "GPS vastgelegd: " + la + "°N, " + lo + "°O";
+            logConsole("GPS: " + la + ", " + lo);
+            showToast(state.sbcStatus);
+            render();
+          }, function (err) {
+            showToast("Geolocation melding: " + err.message);
+          }, { enableHighAccuracy: true, timeout: 8000 });
+        }
+
+        async function exportGzipJson() {
+          ensureState();
+          const raw = JSON.stringify({ exportedAt: new Date().toISOString(), board: state.sbcBoard, measurements: state.sbcMeasurements }, null, 2);
+          if (typeof CompressionStream === "undefined") {
+            downloadBlob(raw, "application/json", "sbc_metingen.json");
+            return;
+          }
+          try {
+            const cs = new CompressionStream("gzip");
+            const blob = await new Response(new Blob([raw]).stream().pipeThrough(cs)).blob();
+            downloadBlob(blob, "application/gzip", "sbc_metingen.json.gz");
+          } catch (e) {
+            downloadBlob(raw, "application/json", "sbc_metingen.json");
           }
         }
 
@@ -13429,6 +13885,24 @@
           render();
         }
 
+        function normalizeWsUrl(rawUrl, proto) {
+          let u = clean(rawUrl || "");
+          if (!u) return (proto === "wss" ? "wss://" : "ws://") + "localhost:8765";
+          if (/^wss?:\/\//i.test(u)) {
+            if (proto === "ws" || proto === "wss") return proto + "://" + u.replace(/^wss?:\/\//i, "");
+            return u;
+          }
+          return (proto === "wss" ? "wss://" : "ws://") + u.replace(/^https?:\/\//i, "");
+        }
+
+        function setWsProtocol(proto) {
+          ensureState();
+          state.sbcWsProto = (proto === "wss") ? "wss" : "ws";
+          state.sbcWsUrl = normalizeWsUrl(state.sbcWsUrl, state.sbcWsProto);
+          scheduleSaveIdb();
+          render();
+        }
+
         function toggleWebSocket() {
           ensureState();
           if (wsConn) {
@@ -13439,33 +13913,58 @@
             render();
             return;
           }
-          const url = clean(state.sbcWsUrl || "");
-          if (!url) { showToast("Vul een WebSocket URL in (bijv. ws://localhost:8765)."); return; }
+          const url = normalizeWsUrl(state.sbcWsUrl, state.sbcWsProto);
+          state.sbcWsUrl = url;
+          const isWss = /^wss:\/\//i.test(url);
+          if (window.location && window.location.protocol === "https:" && !isWss) {
+            state.sbcStatus = "Let op: op HTTPS blokkeert de browser meestal ws:// (Mixed Content). Schakel over op wss://.";
+            showToast("HTTPS actief: gebruik wss:// voor beveiligde WebSocket.");
+          }
           try {
             wsConn = new WebSocket(url);
             wsConn.onopen = function () {
               state.sbcWsConnected = true;
-              state.sbcStatus = "WebSocket verbonden: " + url;
-              logConsole("WS verbonden: " + url);
+              state.sbcStatus = (isWss ? "WSS (TLS) " : "WS ") + "WebSocket verbonden: " + url;
+              logConsole((isWss ? "WSS" : "WS") + " verbonden: " + url);
               render();
             };
             wsConn.onmessage = function (ev) {
-              if (ingestPayload(ev.data, state.sbcBoard + " (WS)") > 0) render();
+              state.sbcWsRx = (state.sbcWsRx || 0) + 1;
+              if (ingestPayload(ev.data, state.sbcBoard + (isWss ? " (WSS)" : " (WS)"), { skipWs: true }) > 0) render();
             };
             wsConn.onerror = function () {
-              state.sbcStatus = "WebSocket fout op " + url;
-              logConsole("WS fout: " + url);
+              state.sbcStatus = (isWss ? "WSS" : "WS") + " WebSocket fout op " + url;
+              logConsole((isWss ? "WSS" : "WS") + " fout: " + url);
               render();
             };
-            wsConn.onclose = function () {
+            wsConn.onclose = function (ev) {
               wsConn = null;
               state.sbcWsConnected = false;
-              state.sbcStatus = "WebSocket verbroken.";
+              state.sbcStatus = "WebSocket verbroken (code " + (ev && ev.code ? ev.code : 1000) + ").";
               render();
             };
           } catch (err) {
             state.sbcStatus = "WebSocket kon niet openen: " + err.message;
             render();
+          }
+        }
+
+        function sendWsFrame(payloadStr) {
+          ensureState();
+          const p = String(payloadStr || state.sbcWsMsg || "").trim();
+          if (!p) return;
+          if (!wsConn || wsConn.readyState !== 1) {
+            showToast("Geen actieve WS/WSS WebSocket verbinding.");
+            return;
+          }
+          try {
+            wsConn.send(p);
+            state.sbcWsTx = (state.sbcWsTx || 0) + 1;
+            logConsole("TX (" + (state.sbcWsProto || "ws").toUpperCase() + "): " + p.slice(0, 120));
+            showToast("Verzonden over " + (state.sbcWsProto || "ws").toUpperCase() + ".");
+            render();
+          } catch (err) {
+            showToast("WS verzendfout: " + err.message);
           }
         }
 
@@ -13559,7 +14058,7 @@
           svg.appendChild(svgEl("rect", { x: String(x0), y: String(y0), width: String(pw), height: String(ph), fill: "#F9FAFB", stroke: "#CBD5E1" }));
 
           if (!ptsData.length) {
-            svg.appendChild(svgEl("text", { x: String(W / 2), y: String(y0 + ph / 2), "text-anchor": "middle", fill: "#555F6B", "font-size": "12", "font-family": "system-ui, sans-serif" }, "Nog geen metingen voor " + meta.label + ". Start een verbinding, simulator of handmatige meting."));
+            svg.appendChild(svgEl("text", { x: String(W / 2), y: String(y0 + ph / 2), "text-anchor": "middle", fill: "#555F6B", "font-size": "12", "font-family": "system-ui, sans-serif" }, "Nog geen metingen voor " + meta.label + ". Start een verbinding, WebRTC DataChannel of simulator."));
             return svg;
           }
 
@@ -13570,7 +14069,6 @@
           yMax += pad;
           const span = Math.max(1e-6, yMax - yMin);
 
-          // Horizontale hulplijnen
           for (let i = 0; i <= 4; i++) {
             const gy = y0 + (ph * i) / 4;
             const gv = yMax - (span * i) / 4;
@@ -13578,7 +14076,6 @@
             svg.appendChild(svgEl("text", { x: String(x0 - 6), y: (gy + 3.5).toFixed(1), "text-anchor": "end", fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, gv.toFixed(1).replace(".", ",")));
           }
 
-          // Alarmdrempels
           if (meta.maxAlarm !== null && meta.maxAlarm !== "" && isFinite(Number(meta.maxAlarm))) {
             const ma = Number(meta.maxAlarm);
             if (ma >= yMin && ma <= yMax) {
@@ -13596,7 +14093,6 @@
             }
           }
 
-          // Meetlijn
           const polyPts = [];
           ptsData.forEach(function (d, idx) {
             const px = ptsData.length === 1 ? (x0 + pw / 2) : (x0 + (idx / (ptsData.length - 1)) * pw);
@@ -13612,11 +14108,156 @@
             svg.appendChild(svgEl("circle", { cx: px.toFixed(1), cy: py.toFixed(1), r: d.alarm ? "4.6" : "3.2", fill: d.alarm ? "#A31C1C" : (meta.color || "#1E563D"), stroke: "#FFFFFF", "stroke-width": "1" }));
           });
 
-          // Tijdlabels links/rechts
           svg.appendChild(svgEl("text", { x: String(x0), y: String(y0 + ph + 16), fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, ptsData[0].ts));
           svg.appendChild(svgEl("text", { x: String(x0 + pw), y: String(y0 + ph + 16), "text-anchor": "end", fill: "#374151", "font-size": "9.5", "font-family": "monospace" }, ptsData[ptsData.length - 1].ts + " · Laatst: " + ptsData[ptsData.length - 1].val + " " + meta.unit));
 
           return svg;
+        }
+
+        function buildDimVectors() {
+          ensureState();
+          const cx = state.sbcDimX || "temp";
+          const cy = state.sbcDimY || "rv";
+          const cz = state.sbcDimZ || "druk";
+          const ce = state.sbcDimE || "lux";
+          const cphi = state.sbcDimPhi || "azimut";
+
+          const byCh = {};
+          [cx, cy, cz, ce, cphi].forEach(function (k) {
+            byCh[k] = state.sbcMeasurements.filter(function (m) { return m.channel === k; }).slice(0, 60).reverse();
+          });
+          const n = Math.max(byCh[cx].length, byCh[cy].length, byCh[cz].length, 1);
+          const vecs = [];
+          function valAt(arr, i, defVal) {
+            if (!arr || !arr.length) return defVal;
+            return arr[Math.min(i, arr.length - 1)].val;
+          }
+          for (let i = 0; i < n; i++) {
+            vecs.push({
+              i: i,
+              tNorm: n > 1 ? i / (n - 1) : 1,
+              ts: (byCh[cx][i] && byCh[cx][i].ts) || (byCh[cy][i] && byCh[cy][i].ts) || ("#" + (i + 1)),
+              x: valAt(byCh[cx], i, 20 + Math.sin(i * 0.4)),
+              y: valAt(byCh[cy], i, 52 + Math.cos(i * 0.4)),
+              z: valAt(byCh[cz], i, 1014 + Math.sin(i * 0.25)),
+              e: valAt(byCh[ce], i, 450 + 120 * Math.sin(i * 0.5)),
+              phi: valAt(byCh[cphi], i, (286.68 + i * 8) % 360)
+            });
+          }
+          return { vecs: vecs, cx: cx, cy: cy, cz: cz, ce: ce, cphi: cphi };
+        }
+
+        function buildDimensionSvg(dimLevel) {
+          ensureState();
+          const D = Math.max(1, Math.min(6, Number(dimLevel || state.sbcDim || 1)));
+          if (D === 1) return buildTelemetrySvg(state.sbcActiveChannel || "temp");
+
+          const pack = buildDimVectors();
+          const vecs = pack.vecs;
+          const W = 720, H = 310;
+          const svg = svgEl("svg", { viewBox: "0 0 720 310", role: "img", "aria-label": D + "D Dimensionele Projectie" });
+          svg.appendChild(svgEl("rect", { x: "0", y: "0", width: String(W), height: String(H), fill: "#FFFFFF", stroke: "#DDD7CD" }));
+
+          const dimTitles = {
+            2: "2D FASERUIMTE (" + pack.cx + ", " + pack.cy + ")",
+            3: "3D RUIMTE (" + pack.cx + ", " + pack.cy + ", " + pack.cz + ")",
+            4: "4D RUIMTETIJD (X, Y, Z + tijd t als kleur)",
+            5: "5D RUIMTETIJD + ENERGIE (straal = " + pack.ce + ")",
+            6: "6D TOESTANDSRUIMTE (X, Y, Z, t, " + pack.ce + " + fasepijl " + pack.cphi + ")"
+          };
+          svg.appendChild(svgEl("text", { x: "14", y: "22", fill: "#1E563D", "font-size": "12", "font-weight": "800", "font-family": "monospace" }, "SBC " + dimTitles[D] + " · N=" + vecs.length));
+
+          function normRange(arr, key) {
+            let mn = arr[0][key], mx = arr[0][key];
+            arr.forEach(function (v) { if (v[key] < mn) mn = v[key]; if (v[key] > mx) mx = v[key]; });
+            const sp = Math.max(1e-6, mx - mn);
+            return { mn: mn, mx: mx, sp: sp };
+          }
+          const rx = normRange(vecs, "x"), ry = normRange(vecs, "y"), rz = normRange(vecs, "z"), re = normRange(vecs, "e");
+
+          const pts = [];
+          if (D === 2) {
+            const x0 = 64, y0 = 42, pw = 620, ph = 215;
+            svg.appendChild(svgEl("rect", { x: String(x0), y: String(y0), width: String(pw), height: String(ph), fill: "#F9FAFB", stroke: "#CBD5E1" }));
+            vecs.forEach(function (v) {
+              const px = x0 + ((v.x - rx.mn) / rx.sp) * pw;
+              const py = y0 + ph - ((v.y - ry.mn) / ry.sp) * ph;
+              pts.push({ px: px, py: py, v: v });
+            });
+            svg.appendChild(svgEl("text", { x: String(x0 + pw / 2), y: String(y0 + ph + 20), "text-anchor": "middle", fill: "#374151", "font-size": "10", "font-family": "monospace" }, pack.cx + " [" + rx.mn.toFixed(1) + " .. " + rx.mx.toFixed(1) + "]"));
+            svg.appendChild(svgEl("text", { x: "14", y: String(y0 + ph / 2), fill: "#374151", "font-size": "10", "font-family": "monospace" }, pack.cy));
+          } else {
+            // 3D..6D isometrische / perspectivische projectie
+            const cx0 = 360, cy0 = 170, S = 105;
+            const yaw = (Number(state.sbcDimYaw || 35) * Math.PI) / 180;
+            const pitch = (Number(state.sbcDimPitch || 24) * Math.PI) / 180;
+            function proj3(nx, ny, nz) {
+              const x1 = nx * Math.cos(yaw) - ny * Math.sin(yaw);
+              const y1 = nx * Math.sin(yaw) + ny * Math.cos(yaw);
+              const y2 = y1 * Math.cos(pitch) - nz * Math.sin(pitch);
+              const z2 = y1 * Math.sin(pitch) + nz * Math.cos(pitch);
+              return { px: cx0 + x1 * S * 1.45, py: cy0 - z2 * S * 1.05 + y2 * S * 0.25 };
+            }
+            // 3D assenkruis
+            const o = proj3(-1, -1, -1);
+            const axX = proj3(1.15, -1, -1), axY = proj3(-1, 1.15, -1), axZ = proj3(-1, -1, 1.15);
+            [
+              { p: axX, lbl: "X:" + pack.cx, col: "#A31C1C" },
+              { p: axY, lbl: "Y:" + pack.cy, col: "#1D4ED8" },
+              { p: axZ, lbl: "Z:" + pack.cz, col: "#1E563D" }
+            ].forEach(function (a) {
+              svg.appendChild(svgEl("line", { x1: o.px.toFixed(1), y1: o.py.toFixed(1), x2: a.p.px.toFixed(1), y2: a.p.py.toFixed(1), stroke: a.col, "stroke-width": "1.6", "stroke-dasharray": "4 3" }));
+              svg.appendChild(svgEl("text", { x: (a.p.px + 5).toFixed(1), y: (a.p.py + 3).toFixed(1), fill: a.col, "font-size": "10", "font-weight": "700", "font-family": "monospace" }, a.lbl));
+            });
+            vecs.forEach(function (v) {
+              const nx = ((v.x - rx.mn) / rx.sp) * 2 - 1;
+              const ny = ((v.y - ry.mn) / ry.sp) * 2 - 1;
+              const nz = ((v.z - rz.mn) / rz.sp) * 2 - 1;
+              const pr = proj3(nx, ny, nz);
+              pts.push({ px: pr.px, py: pr.py, v: v });
+            });
+          }
+
+          if (pts.length > 1) {
+            svg.appendChild(svgEl("polyline", {
+              points: pts.map(function (p) { return p.px.toFixed(1) + "," + p.py.toFixed(1); }).join(" "),
+              fill: "none", stroke: "#94A3B8", "stroke-width": "1.5"
+            }));
+          }
+
+          pts.forEach(function (p) {
+            const t = p.v.tNorm;
+            // 4D+ kleurverloop over tijd t (groen -> oranje -> meekrap)
+            const col = D >= 4
+              ? ("rgb(" + Math.round(30 + t * 180) + "," + Math.round(86 - t * 50) + "," + Math.round(61 - t * 35) + ")")
+              : "#1E563D";
+            // 5D+ straal gekoppeld aan 5e dimensie (E)
+            const eNorm = (p.v.e - re.mn) / re.sp;
+            const rad = D >= 5 ? (3.2 + eNorm * 5.2) : 3.8;
+
+            svg.appendChild(svgEl("circle", { cx: p.px.toFixed(1), cy: p.py.toFixed(1), r: rad.toFixed(1), fill: col, stroke: "#FFFFFF", "stroke-width": "1" }));
+
+            // 6D fase-vectorpijl (phi)
+            if (D === 6) {
+              const ang = (p.v.phi * Math.PI) / 180;
+              const len = 11 + eNorm * 7;
+              const x2 = p.px + Math.cos(ang) * len;
+              const y2 = p.py - Math.sin(ang) * len;
+              svg.appendChild(svgEl("line", { x1: p.px.toFixed(1), y1: p.py.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: "#A31C1C", "stroke-width": "1.5" }));
+            }
+          });
+
+          const last = vecs[vecs.length - 1];
+          svg.appendChild(svgEl("text", { x: "14", y: String(H - 10), fill: "#374151", "font-size": "9.5", "font-family": "monospace" },
+            "Laatste 6D-vector: X=" + last.x.toFixed(1) + " · Y=" + last.y.toFixed(1) + " · Z=" + last.z.toFixed(1) + " · t=" + last.ts + " · E=" + last.e.toFixed(1) + " · φ=" + last.phi.toFixed(1) + "°"
+          ));
+          return svg;
+        }
+
+        function openMap6DOverlay() {
+          state.vp1Overlay = "map6d";
+          showToast("6D Geodesie-overlay geopend in Viewport 1.");
+          render();
         }
 
         function exportMeasurementsTurtle() {
@@ -13639,6 +14280,7 @@
               '  sosa:hasSimpleResult "' + m.val + '"^^xsd:double ;',
               m.unit ? ('  ex:unit "' + ttlStr(m.unit) + '" ;') : null,
               '  sosa:resultTime "' + ttlStr(m.iso || m.ts) + '" ;',
+              state.sbcLastDigest ? ('  ex:sha256Digest "' + ttlStr(state.sbcLastDigest) + '" ;') : null,
               m.note ? ('  dcterms:description "' + ttlStr(m.note) + '"@nl ;') : null,
               '  ex:verificationStatus "bevestigd" .'
             );
@@ -13646,6 +14288,7 @@
           return lines.filter(Boolean).join("\n");
         }
 
+        /* --- CROSS-MODULE KOPPELINGEN (m9, m10, m22, m28, m29) --- */
         function sendToTurtleStudio() {
           ensureState();
           const ttlBlock = exportMeasurementsTurtle();
@@ -13662,6 +14305,78 @@
           }
         }
 
+        function sendToGeodesieMap() {
+          ensureState();
+          const latRec = state.sbcMeasurements.find(function (x) { return x.channel === "lat"; });
+          const lonRec = state.sbcMeasurements.find(function (x) { return x.channel === "lon"; });
+          if (latRec && lonRec) {
+            state.mapCenterLat = latRec.val;
+            state.mapCenterLon = lonRec.val;
+            showToast("GPS-meting (" + latRec.val + ", " + lonRec.val + ") overgezet naar Geodesie (Module 13).");
+          } else {
+            showToast("Geodesie (Module 13) geopend. Gebruik 'Lees GPS' voor live coördinaten.");
+          }
+          state.activeMod = "m9";
+          render();
+        }
+
+        function sendToSlideDeck() {
+          ensureState();
+          const chKey = state.sbcActiveChannel || "temp";
+          const info = getChannelMeta(chKey);
+          const st = getChannelStats(info.key);
+          const dk = typeof getActiveDeck === "function" ? getActiveDeck() : null;
+          if (!dk || !Array.isArray(dk.slides)) { showToast("Geen actief dia-deck gevonden."); return; }
+          dk.slides.push({
+            id: "sl-sbc-" + Date.now(),
+            title: "SBC Meetlab — " + info.meta.label + " (" + state.sbcBoard.toUpperCase() + ")",
+            subtitle: "Laatst: " + (st.last ? (st.last.val + " " + info.meta.unit) : "—") + " · Gem: " + (st.avg !== null ? st.avg.toFixed(2) : "—") + " · N=" + st.count,
+            body: state.sbcMeasurements.filter(function (m) { return m.channel === info.key; }).slice(0, 6).map(function (m) {
+              return "• [" + m.ts + "] " + m.val + " " + m.unit + " (" + m.board + ")";
+            }).join("\n"),
+            source: "Single-Board & Meetlab · WebRTC / W3C Sensor API",
+            theme: "brand",
+            photoIdx: -1
+          });
+          state.activeSlideIdx = dk.slides.length - 1;
+          scheduleSaveIdb();
+          showToast("Meet-dia toegevoegd aan Externe Monitoren & Dia's (Module 23).");
+          state.activeMod = "m22";
+          render();
+        }
+
+        function sendToXerte() {
+          ensureState();
+          const projs = Array.isArray(state.xerteProjects) ? state.xerteProjects : [];
+          const proj = projs.find(function (p) { return p.id === state.xerteActiveProjId; }) || projs[0];
+          if (!proj || !Array.isArray(proj.pages)) { showToast("Geen actief Xerte-project gevonden."); return; }
+          const chKey = state.sbcActiveChannel || "temp";
+          const info = getChannelMeta(chKey);
+          const st = getChannelStats(info.key);
+          proj.pages.push({
+            id: "xp-sbc-" + Date.now(),
+            type: "text",
+            title: "Meetlab-dataset — " + info.meta.label + " (" + state.sbcBoard.toUpperCase() + ")",
+            body: "Aantal metingen: " + st.count + " · Gemiddelde: " + (st.avg !== null ? st.avg.toFixed(2).replace(".", ",") : "—") + " " + info.meta.unit + " · Min/Max: " + (st.min !== null ? st.min.toFixed(2).replace(".", ",") + " / " + st.max.toFixed(2).replace(".", ",") : "—") + ".\n\nLaatste metingen:\n" + state.sbcMeasurements.slice(0, 8).map(function (m) {
+              return "- [" + m.ts + "] " + m.channel + " = " + m.val + " " + m.unit + " (" + m.board + ")";
+            }).join("\n"),
+            formula: "\\bar{x} = \\frac{1}{N}\\sum_{i=1}^{N} x_i"
+          });
+          state.xerteActivePageIdx = proj.pages.length - 1;
+          scheduleSaveIdb();
+          showToast("Meetlab-pagina toegevoegd aan Xerte Leerstudio (Module 12).");
+          state.activeMod = "m28";
+          render();
+        }
+
+        function sendToSolidKluis() {
+          ensureState();
+          if (state.sbcLastDigest) copyText(state.sbcLastDigest, "SHA-256 Digest");
+          state.activeMod = "m10";
+          showToast("Geopend: Solid Profile & P2P Kluis (Module 24).");
+          render();
+        }
+
         function sendToNotes() {
           ensureState();
           const summary = state.sbcMeasurements.slice(0, 15).map(function (m) {
@@ -13674,7 +14389,7 @@
             tool: "Single-Board & Meetlab (Module 29)",
             date: new Date().toISOString().slice(0, 10),
             title: "Meetrapport " + state.sbcBoard.toUpperCase() + " (" + state.sbcMeasurements.length + " metingen)",
-            body: summary || "Geen metingen geregistreerd."
+            body: (state.sbcLastDigest ? ("SHA-256: " + state.sbcLastDigest + "\n\n") : "") + (summary || "Geen metingen geregistreerd.")
           });
           scheduleSaveIdb();
           showToast("Meetrapport opgeslagen in Notities.");
@@ -13685,14 +14400,30 @@
           BOARDS: BOARDS,
           SNIPPETS: SNIPPETS,
           ensureState: ensureState,
+          getBrowserApiMatrix: getBrowserApiMatrix,
           recordReading: recordReading,
           ingestPayload: ingestPayload,
+          createRtcOffer: createRtcOffer,
+          acceptRtcOfferAndCreateAnswer: acceptRtcOfferAndCreateAnswer,
+          applyRtcAnswer: applyRtcAnswer,
+          sendRtcFrame: sendRtcFrame,
+          runRtcLoopbackTest: runRtcLoopbackTest,
+          closeRtc: closeRtc,
           connectSerial: connectSerial,
           disconnectSerial: disconnectSerial,
           sendSerialCommand: sendSerialCommand,
+          inspectWebUsb: inspectWebUsb,
+          inspectWebHid: inspectWebHid,
+          toggleDeviceOrientation: toggleDeviceOrientation,
+          readGeolocationOnce: readGeolocationOnce,
+          exportGzipJson: exportGzipJson,
           pollHttpOnce: pollHttpOnce,
           toggleHttpPolling: toggleHttpPolling,
+          setWsProtocol: setWsProtocol,
           toggleWebSocket: toggleWebSocket,
+          sendWsFrame: sendWsFrame,
+          buildDimensionSvg: buildDimensionSvg,
+          openMap6DOverlay: openMap6DOverlay,
           connectBluetooth: connectBluetooth,
           toggleSimulator: toggleSimulator,
           getChannelMeta: getChannelMeta,
@@ -13700,6 +14431,10 @@
           buildTelemetrySvg: buildTelemetrySvg,
           exportMeasurementsTurtle: exportMeasurementsTurtle,
           sendToTurtleStudio: sendToTurtleStudio,
+          sendToGeodesieMap: sendToGeodesieMap,
+          sendToSlideDeck: sendToSlideDeck,
+          sendToXerte: sendToXerte,
+          sendToSolidKluis: sendToSolidKluis,
           sendToNotes: sendToNotes
         };
       })();
@@ -14293,7 +15028,7 @@
 
         const mod = findModule(m);
         const wrap = el("div", { className: "vp1-scroll" }, [
-          el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-accent", text: "VP1 LIVE PREVIEW · MODULE " + mod.num + "/16" }), el("strong", { text: mod.name })])
+          el("div", { className: "vp1-banner" }, [el("span", { className: "pill pill-accent", text: "VP1 LIVE PREVIEW · MODULE " + mod.num + "/29" }), el("strong", { text: mod.name })])
         ]);
 
         /* M14: OMSLAG, POWERPOINT (BEELDVULLEND VP1), E-READER & SCHRIJFHULP ANALYSE */
@@ -15628,13 +16363,17 @@
           const chKey = state.sbcActiveChannel || "temp";
           const chInfo = SBC_STUDIO.getChannelMeta(chKey);
           const stats = SBC_STUDIO.getChannelStats(chInfo.key);
-          const svg = SBC_STUDIO.buildTelemetrySvg(chInfo.key);
+          const activeDim = Number(state.sbcDim || 1);
+          const svg = SBC_STUDIO.buildDimensionSvg(activeDim);
           const allChKeys = Object.keys(state.sbcChannels || {});
 
           wrap.appendChild(el("div", { className: "card meekrap", style: "margin:0;" }, [
             el("div", { className: "row-between" }, [
               el("strong", { text: "Single-Board & Meetlab — Live Monitor" }),
-              el("span", { className: "pill " + ((state.sbcSerialConnected || state.sbcPolling || state.sbcWsConnected || state.sbcSimRunning) ? "pill-ok" : "pill-accent"), text: (state.sbcSerialConnected ? "USB ACTIEF" : state.sbcWsConnected ? "WS ACTIEF" : state.sbcPolling ? "LAN ACTIEF" : state.sbcSimRunning ? "SIMULATOR" : "OFFLINE") })
+              el("div", { className: "row" }, [
+                el("span", { className: "pill " + (state.sbcRtcDcState === "open" ? "pill-ok" : "pill-accent"), text: "RTC-DC: " + String(state.sbcRtcDcState || "closed").toUpperCase() }),
+                el("span", { className: "pill " + ((state.sbcSerialConnected || state.sbcPolling || state.sbcWsConnected || state.sbcSimRunning || state.sbcOrientActive) ? "pill-ok" : "pill-accent"), text: (state.sbcSerialConnected ? "USB ACTIEF" : state.sbcWsConnected ? "WS ACTIEF" : state.sbcPolling ? "LAN ACTIEF" : state.sbcOrientActive ? "KOMPAS LIVE" : state.sbcSimRunning ? "SIMULATOR" : "OFFLINE") })
+              ])
             ]),
             el("div", { className: "muted", text: state.sbcStatus }),
             el("div", { className: "row" }, allChKeys.map(function (k) {
@@ -15658,11 +16397,23 @@
 
           wrap.appendChild(el("div", { className: "card", style: "margin:0;" }, [
             el("div", { className: "row-between" }, [
-              el("h3", { text: "Live Tijdreeks — " + chInfo.meta.label }),
-              el("button", { className: "btn btn-ok", style: "min-height:30px;padding:3px 9px;font-size:0.78rem;", type: "button", text: "Download SVG", onClick: function () {
-                downloadBlob('<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg), "image/svg+xml", "sbc_meting_" + chInfo.key + ".svg");
-              } })
+              el("h3", { text: activeDim + "D Live Projectie — " + (activeDim === 1 ? chInfo.meta.label : "Multidimensionaal") }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-ok", style: "min-height:28px;padding:2px 8px;font-size:0.76rem;", type: "button", text: "Download " + activeDim + "D SVG", onClick: function () {
+                  downloadBlob('<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg), "image/svg+xml", "sbc_" + activeDim + "d_" + chInfo.key + ".svg");
+                } }),
+                el("button", { className: "btn btn-primary", style: "min-height:28px;padding:2px 8px;font-size:0.76rem;", type: "button", text: "Open 6D Kaart-overlay", onClick: SBC_STUDIO.openMap6DOverlay })
+              ])
             ]),
+            el("div", { className: "row" }, [1, 2, 3, 4, 5, 6].map(function (d) {
+              return el("button", {
+                className: "btn" + (activeDim === d ? " btn-active" : ""),
+                style: "min-height:28px;padding:2px 10px;font-size:0.78rem;",
+                type: "button",
+                text: d + "D",
+                onClick: function () { state.sbcDim = d; render(); }
+              });
+            })),
             el("div", { className: "svg-box" }, [svg])
           ]));
 
@@ -21150,18 +21901,151 @@
                   ])
                 ]),
                 el("div", { className: "subcard" }, [
-                  el("label", { className: "ui-control-label", text: "Lokale WebSocket Stream (ws://)" }),
-                  el("input", { type: "url", "data-focus-id": "m30-ws", value: state.sbcWsUrl || "", placeholder: "ws://localhost:8765", onInput: function (e) { state.sbcWsUrl = e.target.value; scheduleSaveIdb(); } }),
+                  el("div", { className: "row-between" }, [
+                    el("label", { className: "ui-control-label", text: "WebSocket Stream (WS / WSS · RFC 6455)" }),
+                    el("span", { className: "pill " + (state.sbcWsConnected ? "pill-ok" : "pill-accent"), text: (state.sbcWsProto || "ws").toUpperCase() + " · TX " + (state.sbcWsTx || 0) + " / RX " + (state.sbcWsRx || 0) })
+                  ]),
                   el("div", { className: "row" }, [
-                    el("button", { className: "btn" + (state.sbcWsConnected ? " btn-active" : ""), type: "button", text: state.sbcWsConnected ? "Sluit WebSocket" : "Verbind WebSocket", onClick: SBC_STUDIO.toggleWebSocket })
+                    el("button", { className: "btn" + (state.sbcWsProto === "ws" ? " btn-active" : ""), style: "min-height:28px;padding:2px 9px;", type: "button", text: "ws:// (Lokaal)", onClick: function () { SBC_STUDIO.setWsProtocol("ws"); } }),
+                    el("button", { className: "btn" + (state.sbcWsProto === "wss" ? " btn-active" : ""), style: "min-height:28px;padding:2px 9px;", type: "button", text: "wss:// (TLS Beveiligd)", onClick: function () { SBC_STUDIO.setWsProtocol("wss"); } })
+                  ]),
+                  el("input", { type: "url", "data-focus-id": "m30-ws", value: state.sbcWsUrl || "", placeholder: "ws://localhost:8765 of wss://host:8443/sensor", onInput: function (e) { state.sbcWsUrl = e.target.value; scheduleSaveIdb(); } }),
+                  el("div", { className: "row" }, [
+                    el("button", { className: "btn" + (state.sbcWsConnected ? " btn-active" : " btn-primary"), type: "button", text: state.sbcWsConnected ? "Sluit WebSocket" : ("Verbind " + (state.sbcWsProto || "ws").toUpperCase()), onClick: SBC_STUDIO.toggleWebSocket }),
+                    el("button", { className: "btn" + (state.sbcWsAutoStream ? " btn-active" : ""), type: "button", text: state.sbcWsAutoStream ? "Auto-stream WS: AAN" : "Auto-stream WS: UIT", onClick: function () { state.sbcWsAutoStream = !state.sbcWsAutoStream; render(); } })
+                  ]),
+                  el("div", { className: "row" }, [
+                    el("input", { type: "text", style: "flex:1;min-width:120px;", className: "mono", "data-focus-id": "m30-ws-msg", value: state.sbcWsMsg || "", placeholder: '{"cmd":"READ"}', onInput: function (e) { state.sbcWsMsg = e.target.value; } }),
+                    el("button", { className: "btn", type: "button", text: "Stuur WS/WSS", onClick: function () { SBC_STUDIO.sendWsFrame(state.sbcWsMsg); } })
                   ])
                 ])
               ])
             ]),
 
-            /* 2. HANDMATIGE METING, KALIBRATIE & DREMPELS */
+            /* 1B. WEBRTC SERVERLESS DATACHANNEL (RFC 8831 / 9147, iceServers: []) */
+            el("div", { className: "card meekrap" }, [
+              el("div", { className: "row-between" }, [
+                el("h2", { text: "2. WebRTC RTCDataChannel (Serverless · iceServers: [] · SHA-256)" }),
+                el("span", { className: "pill " + (state.sbcRtcDcState === "open" ? "pill-ok" : "pill-accent"), text: "ICE: " + (state.sbcRtcState || "idle") + " · DC: " + (state.sbcRtcDcState || "closed") + " · TX " + (state.sbcRtcTx || 0) + " / RX " + (state.sbcRtcRx || 0) })
+              ]),
+              el("div", { className: "muted", text: "Directe peer-to-peer sensordata-overdracht (W3C WebRTC 1.0 · IETF RFC 8831/8832/9147 DTLS) zonder cloud- of STUN/TURN-server. Elke frame wordt ondertekend met Web Crypto SHA-256 (RFC 9421)." }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-primary", type: "button", text: "1. Maak Offer (iceServers: [])", onClick: SBC_STUDIO.createRtcOffer }),
+                el("button", { className: "btn", type: "button", text: "2. Accepteer Offer → Answer", onClick: SBC_STUDIO.acceptRtcOfferAndCreateAnswer }),
+                el("button", { className: "btn", type: "button", text: "3. Verwerk Remote Answer", onClick: SBC_STUDIO.applyRtcAnswer }),
+                el("button", { className: "btn btn-ok", type: "button", text: "WebRTC Loopback Test", onClick: SBC_STUDIO.runRtcLoopbackTest }),
+                el("button", { className: "btn", type: "button", text: "Sluit WebRTC", onClick: function () { SBC_STUDIO.closeRtc(); showToast("WebRTC verbinding gesloten."); render(); } })
+              ]),
+              el("div", { className: "grid-2" }, [
+                el("div", { className: "ui-field" }, [
+                  el("div", { className: "row-between" }, [
+                    el("label", { className: "ui-control-label", text: "Lokale SDP/ICE Bundel (kopieer naar peer/SBC)" }),
+                    el("button", { className: "btn", style: "min-height:26px;padding:2px 8px;font-size:0.74rem;", type: "button", text: "Kopieer", onClick: function () { copyText(state.sbcRtcLocalBundle || "", "WebRTC Bundel"); } })
+                  ]),
+                  el("textarea", { rows: "3", className: "mono", "data-focus-id": "m30-rtc-loc", value: state.sbcRtcLocalBundle || "", placeholder: "Klik op 'Maak Offer' of 'Accepteer Offer'...", onInput: function (e) { state.sbcRtcLocalBundle = e.target.value; } })
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "ui-control-label", text: "Remote SDP/ICE Bundel (plak van peer/SBC)" }),
+                  el("textarea", { rows: "3", className: "mono", "data-focus-id": "m30-rtc-rem", value: state.sbcRtcRemoteBundle || "", placeholder: '{"type":"offer","sdp":"v=0..."}', onInput: function (e) { state.sbcRtcRemoteBundle = e.target.value; } })
+                ])
+              ]),
+              el("div", { className: "row" }, [
+                el("input", { type: "text", style: "flex:1;min-width:180px;", className: "mono", "data-focus-id": "m30-rtc-msg", value: state.sbcRtcMsg || "", placeholder: '{"board":"Peer","temp":20.5}', onInput: function (e) { state.sbcRtcMsg = e.target.value; } }),
+                el("button", { className: "btn btn-ok", type: "button", text: "Verstuur over DataChannel", onClick: function () { SBC_STUDIO.sendRtcFrame(state.sbcRtcMsg); } }),
+                el("button", { className: "btn" + (state.sbcRtcAutoStream ? " btn-active" : ""), type: "button", text: state.sbcRtcAutoStream ? "Auto-stream DC: AAN" : "Auto-stream DC: UIT", onClick: function () { state.sbcRtcAutoStream = !state.sbcRtcAutoStream; render(); } })
+              ]),
+              state.sbcLastDigest ? el("div", { className: "mono muted", text: "Laatste cryptografische hash: " + state.sbcLastDigest }) : null
+            ]),
+
+            /* 1C. W3C / IETF BROWSER-APIS & HARDWARE-PROBES */
             el("div", { className: "card" }, [
-              el("h2", { text: "2. Handmatige Meting, Kalibratie & Alarmdrempels" }),
+              el("h2", { text: "3. W3C / IETF Browser-API's, Sensoren & Koppeling met Modules" }),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn" + (state.sbcOrientActive ? " btn-active" : ""), type: "button", text: state.sbcOrientActive ? "Stop Kompas (DeviceOrientation)" : "Start Kompas (DeviceOrientation)", onClick: SBC_STUDIO.toggleDeviceOrientation }),
+                el("button", { className: "btn", type: "button", text: "Lees GPS (Geolocation)", onClick: SBC_STUDIO.readGeolocationOnce }),
+                el("button", { className: "btn", type: "button", text: "WebUSB Inspectie", onClick: SBC_STUDIO.inspectWebUsb }),
+                el("button", { className: "btn", type: "button", text: "WebHID Inspectie", onClick: SBC_STUDIO.inspectWebHid }),
+                el("button", { className: "btn" + (state.sbcBcEnabled ? " btn-active" : ""), type: "button", text: "BroadcastChannel (" + (state.sbcBcTx || 0) + "/" + (state.sbcBcRx || 0) + ")", onClick: function () { state.sbcBcEnabled = !state.sbcBcEnabled; render(); } }),
+                el("button", { className: "btn" + (state.sbcAudioAlarm ? " btn-active" : ""), type: "button", text: state.sbcAudioAlarm ? "Web Audio Alarm: AAN" : "Web Audio Alarm: UIT", onClick: function () { state.sbcAudioAlarm = !state.sbcAudioAlarm; render(); } })
+              ]),
+              el("div", { className: "subcard" }, [
+                el("strong", { text: "Directe Module-Koppelingen (Archiefmaatje-bus)" }),
+                el("div", { className: "row" }, [
+                  el("button", { className: "btn btn-primary", type: "button", text: "→ Geodesie Kaart (M13)", onClick: SBC_STUDIO.sendToGeodesieMap }),
+                  el("button", { className: "btn", type: "button", text: "→ Turtle Kennisgraaf (M28)", onClick: SBC_STUDIO.sendToTurtleStudio }),
+                  el("button", { className: "btn", type: "button", text: "→ Dia-Deck / Monitor (M23)", onClick: SBC_STUDIO.sendToSlideDeck }),
+                  el("button", { className: "btn", type: "button", text: "→ Xerte Leerstudio (M12)", onClick: SBC_STUDIO.sendToXerte }),
+                  el("button", { className: "btn", type: "button", text: "→ Solid P2P Kluis (M24)", onClick: SBC_STUDIO.sendToSolidKluis }),
+                  el("button", { className: "btn btn-ok", type: "button", text: "Export GZIP (.json.gz)", onClick: SBC_STUDIO.exportGzipJson })
+                ])
+              ]),
+              el("details", { className: "ui-details" }, [
+                el("summary", { text: "W3C / IETF Browser-API Statusmatrix (" + SBC_STUDIO.getBrowserApiMatrix().filter(function (a) { return a.ok; }).length + " van " + SBC_STUDIO.getBrowserApiMatrix().length + " beschikbaar)" }),
+                el("div", { className: "grid-2" }, SBC_STUDIO.getBrowserApiMatrix().map(function (api) {
+                  return el("div", { className: "row-between", style: "padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);" }, [
+                    el("span", { style: "font-size:0.78rem;font-weight:700;", text: api.name }),
+                    el("span", { className: "pill " + (api.ok ? "pill-ok" : "pill-warn"), text: (api.ok ? "OK · " : "N/A · ") + api.spec })
+                  ]);
+                }))
+              ])
+            ]),
+
+            /* 3B. 1D TOT 6D DIMENSIONELE INTEGRATIE */
+            el("div", { className: "card meekrap" }, [
+              el("div", { className: "row-between" }, [
+                el("h2", { text: "3B. 1D tot 6D Dimensionele Projectie & Integratie" }),
+                el("span", { className: "pill pill-ok", text: "Actief: " + (state.sbcDim || 1) + "D" })
+              ]),
+              el("div", { className: "muted", text: "Projecteer live SBC-, WebSocket- (WS/WSS) en WebRTC-metingen van 1D (tijdreeks) via 2D (faseruimte), 3D (XYZ), 4D (+tijd kleur), 5D (+energie straal) tot 6D (+fasevector φ)." }),
+              el("div", { className: "row" }, [
+                { d: 1, lbl: "1D · Tijdreeks x(t)" },
+                { d: 2, lbl: "2D · Faseruimte (X,Y)" },
+                { d: 3, lbl: "3D · Ruimte (X,Y,Z)" },
+                { d: 4, lbl: "4D · Ruimtetijd (+t)" },
+                { d: 5, lbl: "5D · + Energie (E)" },
+                { d: 6, lbl: "6D · + Fasevector (φ)" }
+              ].map(function (it) {
+                return el("button", {
+                  className: "btn" + (Number(state.sbcDim || 1) === it.d ? " btn-active" : ""),
+                  type: "button",
+                  text: it.lbl,
+                  onClick: function () { state.sbcDim = it.d; scheduleSaveIdb(); render(); }
+                });
+              })),
+              el("div", { className: "grid-3" }, [
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "X-as (1D/2D/3D+)" }),
+                  el("select", { value: state.sbcDimX || "temp", onChange: function (e) { state.sbcDimX = e.target.value; scheduleSaveIdb(); render(); } }, allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "Y-as (2D/3D+)" }),
+                  el("select", { value: state.sbcDimY || "rv", onChange: function (e) { state.sbcDimY = e.target.value; scheduleSaveIdb(); render(); } }, allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "Z-as (3D+)" }),
+                  el("select", { value: state.sbcDimZ || "druk", onChange: function (e) { state.sbcDimZ = e.target.value; scheduleSaveIdb(); render(); } }, allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "5e Dimensie E (Straal)" }),
+                  el("select", { value: state.sbcDimE || "lux", onChange: function (e) { state.sbcDimE = e.target.value; scheduleSaveIdb(); render(); } }, allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "6e Dimensie φ (Fasehoek)" }),
+                  el("select", { value: state.sbcDimPhi || "azimut", onChange: function (e) { state.sbcDimPhi = e.target.value; scheduleSaveIdb(); render(); } }, allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); }))
+                ]),
+                el("div", { className: "ui-field" }, [
+                  el("label", { className: "muted", text: "3D–6D Rotatie (Yaw " + (state.sbcDimYaw || 35) + "°)" }),
+                  el("input", { type: "range", min: "-180", max: "180", value: String(state.sbcDimYaw || 35), onInput: function (e) { state.sbcDimYaw = Number(e.target.value); render(); } })
+                ])
+              ]),
+              el("div", { className: "row" }, [
+                el("button", { className: "btn btn-primary", type: "button", text: "Open 6D Geodesie-overlay in VP1", onClick: SBC_STUDIO.openMap6DOverlay })
+              ])
+            ]),
+
+            /* 4. HANDMATIGE METING, KALIBRATIE & DREMPELS */
+            el("div", { className: "card" }, [
+              el("h2", { text: "4. Handmatige Meting, Kalibratie & Alarmdrempels" }),
               el("div", { className: "grid-3" }, [
                 el("div", { className: "ui-field" }, [
                   el("label", { className: "ui-control-label", text: "Kanaal" }),
@@ -21222,7 +22106,7 @@
             /* 3. MEETLOGBOEK & EXPORTS */
             el("div", { className: "card" }, [
               el("div", { className: "row-between" }, [
-                el("h2", { text: "3. Meetlogboek (" + visMeas.length + " van " + state.sbcMeasurements.length + ")" }),
+                el("h2", { text: "5. Meetlogboek (" + visMeas.length + " van " + state.sbcMeasurements.length + ")" }),
                 el("select", { style: "width:auto;min-width:160px;", value: flt, onChange: function (e) { state.sbcFilterChannel = e.target.value; render(); } }, [
                   el("option", { value: "ALL", text: "Alle kanalen" })
                 ].concat(allChKeys.map(function (k) { return el("option", { value: k, text: state.sbcChannels[k].label }); })))
@@ -21259,11 +22143,13 @@
 
             /* 4. KANT-EN-KLARE SINGLE-BOARD SCRIPTS */
             el("div", { className: "card" }, [
-              el("h2", { text: "4. Aansluitscripts voor je Single-Board (Offline / LAN)" }),
+              el("h2", { text: "6. Aansluitscripts (WebRTC aiortc · Python · MicroPython · C++ · Node-RED)" }),
               el("div", { className: "row" }, [
-                el("button", { className: "btn" + (state.sbcSnippetTab === "rpi_py" ? " btn-active" : ""), type: "button", text: "Raspberry Pi (Python)", onClick: function () { state.sbcSnippetTab = "rpi_py"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "rpi_py" ? " btn-active" : ""), type: "button", text: "Raspberry Pi (HTTP)", onClick: function () { state.sbcSnippetTab = "rpi_py"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "webrtc_py" ? " btn-active" : ""), type: "button", text: "RPi WebRTC (aiortc)", onClick: function () { state.sbcSnippetTab = "webrtc_py"; render(); } }),
                 el("button", { className: "btn" + (state.sbcSnippetTab === "pico_mpy" ? " btn-active" : ""), type: "button", text: "RPi Pico / ESP32 (MicroPython)", onClick: function () { state.sbcSnippetTab = "pico_mpy"; render(); } }),
                 el("button", { className: "btn" + (state.sbcSnippetTab === "arduino_cpp" ? " btn-active" : ""), type: "button", text: "Arduino / ESP32 (C++)", onClick: function () { state.sbcSnippetTab = "arduino_cpp"; render(); } }),
+                el("button", { className: "btn" + (state.sbcSnippetTab === "ws_wss_py" ? " btn-active" : ""), type: "button", text: "WS / WSS (Python)", onClick: function () { state.sbcSnippetTab = "ws_wss_py"; render(); } }),
                 el("button", { className: "btn" + (state.sbcSnippetTab === "nodered" ? " btn-active" : ""), type: "button", text: "Node-RED Flow", onClick: function () { state.sbcSnippetTab = "nodered"; render(); } }),
                 el("button", { className: "btn btn-ok", type: "button", text: "Kopieer script", onClick: function () { copyText(SBC_STUDIO.SNIPPETS[state.sbcSnippetTab] || "", "SBC-script"); } })
               ]),
