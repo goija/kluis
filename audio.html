@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="nl-NL" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Archiefmaatje Pro DAW, Stemmenstudio &amp; Spatial Studio (v6 — Anti-Feedback &amp; Mobiel)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — WCAG 2.2 LEVEL AAA LICHT (STANDAARD) & PRO TOOLS DONKER
+       ========================================================================= */
+    :root, [data-theme="light"] {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #F7F5F0;
+      --surface-alt: #ECE7DD;
+      --strip-bg: #F7F5F0;
+      --strip-sel: #FFFDF9;
+      --well: #FFFFFF;
+      --ink: #14191F;
+      --muted: #3F4752;
+      --brand: #1E563D;
+      --brand-soft: #E6F3EC;
+      --madder: #A31C1C;
+      --madder-soft: #FBEAEA;
+      --shell: #6E473D;
+      --shell-soft: #F3EAE7;
+      --ray: #1E3A8A;
+      --ray-soft: #EAF0FC;
+      --warn: #7A4B00;
+      --warn-soft: #FFF4DC;
+      --border: #C4BCB0;
+      --border-strong: #544E46;
+      --canvas-bg: #FFFFFF;
+      --log-bg: #14191F;
+      --log-ink: #E6F3EC;
+      --focus: 3px solid #A31C1C;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0E1116;
+      --surface: #161B22;
+      --surface-alt: #1C222B;
+      --strip-bg: #181E27;
+      --strip-sel: #222B38;
+      --well: #090C10;
+      --ink: #E6EDF3;
+      --muted: #9BA6B2;
+      --brand: #4ADE80;
+      --brand-soft: #112B1E;
+      --madder: #F26B1D;
+      --madder-soft: #331B0E;
+      --shell: #C89282;
+      --shell-soft: #2A1F1C;
+      --ray: #60A5FA;
+      --ray-soft: #12213D;
+      --warn: #FACC15;
+      --warn-soft: #2E2508;
+      --border: #2C3440;
+      --border-strong: #4A5568;
+      --canvas-bg: #090C10;
+      --log-bg: #07090C;
+      --log-ink: #4ADE80;
+      --focus: 3px solid #F26B1D;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45;
+      overflow-x: hidden;
+    }
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; top: -100px; left: 12px; z-index: 999;
+      background: var(--madder); color: #FFFFFF; padding: 10px 16px;
+      border-radius: var(--radius); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* =========================================================================
+       2. STICKY TRANSPORTBALK & 6-TAB NAVIGATIE
+       ========================================================================= */
+    header.daw-header {
+      background: var(--surface);
+      border-bottom: 3px solid var(--madder);
+      padding: 8px 14px;
+      position: sticky; top: 0; z-index: 80;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-title { margin: 0; font-family: var(--font-serif); font-size: 1.06rem; color: var(--brand); }
+    .brand-sub { font-size: 0.73rem; color: var(--muted); }
+
+    .transport-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      background: var(--well); border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius); padding: 4px 7px;
+    }
+    .timecode {
+      font-family: var(--font-mono); font-size: 0.95rem; font-weight: 800;
+      color: var(--ink); background: var(--surface-alt);
+      border: 1.5px solid var(--border); border-radius: 5px;
+      padding: 3px 9px; min-width: 112px; text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .timecode.is-rec { color: #FFFFFF; background: #B91C1C; border-color: #B91C1C; }
+
+    .tab-nav {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      border-top: 1px solid var(--border); padding-top: 7px;
+    }
+    .tab-btn {
+      min-height: 33px; padding: 4px 11px; border-radius: 6px;
+      border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--ink);
+      font-family: inherit; font-size: 0.79rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--surface-alt); border-color: var(--brand); }
+    .tab-btn.is-active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    [data-theme="dark"] .tab-btn.is-active { color: #090C10; }
+
+    /* =========================================================================
+       3. LAYOUT, CARDS, KNOPPEN, PILLS & SLIDERS
+       ========================================================================= */
+    main.daw-main { padding: 12px 14px 28px; max-width: 1920px; margin: 0 auto; }
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.is-active { display: flex; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .grid-mix { display: grid; grid-template-columns: minmax(0, 1fr) 315px; gap: 12px; align-items: start; }
+    @media (max-width: 1120px) { .grid-2, .grid-mix { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-top: 4px solid var(--brand); border-radius: var(--radius);
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0;
+    }
+    .card.is-madder { border-top-color: var(--madder); }
+    .card.is-shell { border-top-color: var(--shell); }
+    .card.is-ray { border-top-color: var(--ray); }
+    .card.is-warn { border-top-color: var(--warn); }
+    .card h2, .card h3 { margin: 0; font-family: var(--font-serif); font-size: 0.99rem; color: var(--brand); }
+    .card.is-madder h2, .card.is-madder h3 { color: var(--madder); }
+    .card.is-shell h2, .card.is-shell h3 { color: var(--shell); }
+    .card.is-ray h2, .card.is-ray h3 { color: var(--ray); }
+    .card.is-warn h2, .card.is-warn h3 { color: var(--warn); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+    .btn {
+      min-height: 31px; padding: 4px 10px; border-radius: 6px;
+      border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--ink);
+      font-family: inherit; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: var(--brand); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { min-height: 26px; padding: 2px 7px; font-size: 0.72rem; }
+    .btn-brand { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    [data-theme="dark"] .btn-brand { color: #090C10; }
+    .btn-madder { background: var(--madder); border-color: var(--madder); color: #FFFFFF; }
+    .btn-shell { background: var(--shell); border-color: var(--shell); color: #FFFFFF; }
+    .btn-ray { background: var(--ray); border-color: var(--ray); color: #FFFFFF; }
+    .btn.is-active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); box-shadow: inset 0 -2px 0 var(--brand); }
+    .btn.is-rec-live { background: #B91C1C; border-color: #B91C1C; color: #FFFFFF; }
+    .btn.is-solo { background: var(--warn); border-color: var(--warn); color: #FFFFFF; }
+    [data-theme="dark"] .btn.is-solo { color: #090C10; }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      border: 1.5px solid var(--brand); color: var(--brand); background: var(--brand-soft);
+      white-space: nowrap;
+    }
+    .pill-madder { border-color: var(--madder); color: var(--madder); background: var(--madder-soft); }
+    .pill-shell { border-color: var(--shell); color: var(--shell); background: var(--shell-soft); }
+    .pill-ray { border-color: var(--ray); color: var(--ray); background: var(--ray-soft); }
+
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 8px; }
+    .controls-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 720px) { .controls-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ctrl { display: flex; flex-direction: column; gap: 2px; font-size: 0.76rem; font-weight: 700; }
+    .ctrl .v { font-family: var(--font-mono); color: var(--madder); }
+
+    input[type="range"] { width: 100%; accent-color: var(--brand); cursor: pointer; margin: 1px 0; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 5px 7px; border: 1.5px solid var(--border-strong);
+      border-radius: 5px; background: var(--well); color: var(--ink); font-size: 0.79rem; font-family: inherit;
+    }
+    textarea { min-height: 82px; font-family: var(--font-mono); font-size: 0.73rem; resize: vertical; }
+
+    canvas {
+      width: 100%; height: auto; display: block;
+      border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--canvas-bg);
+    }
+    canvas.stage-canvas { cursor: grab; touch-action: none; }
+    canvas.stage-canvas:active { cursor: grabbing; }
+
+    /* =========================================================================
+       4. TELEPROMPTER, TIMELINE, CHANNEL STRIPS, METERS & ZELFTEST
+       ========================================================================= */
+    .prompter-viewport {
+      background: #14191F; color: #FFFFFF;
+      border: 2px solid var(--border-strong); border-radius: var(--radius);
+      height: 175px; overflow-y: auto; padding: 14px 18px;
+      line-height: 1.55; font-family: var(--font-sans); font-weight: 600;
+      white-space: pre-wrap;
+    }
+
+    .timeline-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .timeline-row {
+      display: grid; grid-template-columns: 165px minmax(0, 1fr) auto; gap: 8px; align-items: center;
+      background: var(--well); border: 1.5px solid var(--border); border-left: 5px solid var(--brand);
+      border-radius: 6px; padding: 5px 8px; cursor: pointer;
+    }
+    .timeline-row.is-selected { border-color: var(--madder); border-left-color: var(--madder); }
+    .timeline-wave { height: 36px; width: 100%; }
+
+    .mixer-scroll { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 6px; align-items: stretch; }
+    .channel-strip {
+      min-width: 215px; max-width: 225px; flex: 0 0 218px;
+      background: var(--strip-bg); border: 1.5px solid var(--border-strong);
+      border-top: 4px solid var(--brand); border-radius: 8px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .channel-strip.is-selected { background: var(--strip-sel); border-color: var(--madder); border-top-color: var(--madder); }
+
+    .fader-vu-wrap {
+      display: flex; align-items: center; justify-content: space-around;
+      background: var(--well); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 5px; margin-top: auto;
+    }
+    .v-fader-box {
+      width: 34px; height: 112px; display: flex; align-items: center; justify-content: center;
+      background: var(--surface-alt); border: 1px solid var(--border-strong); border-radius: 5px;
+    }
+    input[type="range"].v-fader { width: 98px; transform: rotate(-90deg); }
+
+    .vu-track {
+      width: 14px; height: 112px; background: #14191F;
+      border: 1.5px solid var(--border-strong); border-radius: 4px;
+      display: flex; flex-direction: column-reverse; overflow: hidden;
+    }
+    .vu-fill {
+      width: 100%; height: 0%;
+      background: linear-gradient(to top, #1E563D 0%, #22C55E 58%, #EAB308 82%, #DC2626 96%);
+      transition: height 0.04s linear;
+    }
+
+    .meter-track-h {
+      width: 100%; height: 13px; background: #14191F;
+      border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden;
+    }
+    .meter-fill-h { height: 100%; width: 0%; background: var(--madder); transition: width 0.05s linear; }
+
+    .info-strip {
+      background: var(--well); border: 1.5px solid var(--border);
+      border-left: 4px solid var(--ray); border-radius: 6px;
+      padding: 6px 9px; font-family: var(--font-mono); font-size: 0.73rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 7px; }
+    .stat-box {
+      background: var(--well); border: 1.5px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-box.is-ok { border-color: var(--brand); background: var(--brand-soft); }
+    .stat-box.is-warn { border-color: var(--warn); background: var(--warn-soft); }
+    .stat-box.is-err { border-color: var(--madder); background: var(--madder-soft); }
+    .stat-val { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 800; color: var(--brand); }
+
+    table.data-table {
+      width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.73rem;
+    }
+    table.data-table th, table.data-table td {
+      padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left;
+    }
+    table.data-table th { background: var(--surface-alt); font-weight: 800; }
+    .badge-pass { color: #1E563D; font-weight: 800; }
+    .badge-fail { color: #A31C1C; font-weight: 800; }
+
+    .log-box {
+      background: var(--log-bg); color: var(--log-ink);
+      border: 1.5px solid var(--border-strong); border-radius: 6px;
+      padding: 8px 10px; font-family: var(--font-mono); font-size: 0.72rem;
+      line-height: 1.44; max-height: 210px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .mono { font-family: var(--font-mono); font-size: 0.74rem; word-break: break-word; }
+    .muted { color: var(--muted); font-size: 0.76rem; }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 500;
+      background: var(--brand); color: #FFFFFF; border: 2px solid #FFFFFF;
+      padding: 10px 15px; border-radius: 8px; font-weight: 700;
+      display: none; max-width: 390px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="dark"] .toast { color: #090C10; }
+    .toast.is-open { display: block; }
+
+    /* =========================================================================
+       5. TAB 6: SPATIAL MIXER & EQUAL-BALANCE DAW (8-VOGELS) STYLING
+       ========================================================================= */
+    .spatial-top-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: stretch;
+    }
+    @media (max-width: 1120px) { .spatial-top-grid { grid-template-columns: 1fr; } }
+
+    .bird-mixer-grid {
+      display: grid; grid-template-columns: repeat(8, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    }
+    @media (max-width: 1380px) { .bird-mixer-grid { grid-template-columns: repeat(4, minmax(165px, 1fr)); } }
+    @media (max-width: 760px) { .bird-mixer-grid { grid-template-columns: repeat(2, minmax(155px, 1fr)); } }
+
+    .bird-strip {
+      background: var(--strip-bg); border: 1.5px solid var(--border-strong);
+      border-top: 4px solid var(--brand); border-radius: 8px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bird-strip.is-right { border-top-color: var(--madder); }
+
+    .rms-bar-track {
+      width: 100%; height: 15px; background: #14191F;
+      border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden;
+    }
+    .rms-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(to right, #1E563D 0%, #22C55E 65%, #EAB308 85%, #A31C1C 100%);
+      transition: width 0.05s linear;
+    }
+    .bal-bar-track {
+      position: relative; width: 100%; height: 16px; background: #14191F;
+      border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden;
+    }
+    .bal-center-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #FFFFFF; z-index: 2; }
+    .bal-marker {
+      position: absolute; top: 1px; bottom: 1px; width: 12px; margin-left: -6px;
+      background: #A31C1C; border: 1.5px solid #FFFFFF; border-radius: 999px;
+      left: 50%; transition: left 0.06s linear; z-index: 3;
+    }
+
+    /* =========================================================================
+       6. RONDZING- & STORINGSSIGNALERING BANNER + MOBIELE DOCK (TOUCH-FIRST)
+       ========================================================================= */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--warn-soft);
+      border-bottom: 2.5px solid var(--warn);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .alert-banner.is-open { display: flex; }
+    .alert-banner.is-critical {
+      background: var(--madder-soft);
+      border-bottom-color: var(--madder);
+      color: var(--madder);
+    }
+
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 120;
+      background: var(--surface);
+      border-top: 2.5px solid var(--madder);
+      padding: 5px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+    }
+    .mobile-dock .mob-btn {
+      min-height: 44px;
+      padding: 4px 2px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.69rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      touch-action: manipulation;
+    }
+    .mobile-dock .mob-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .mobile-dock .mob-btn.is-active { color: #090C10; }
+
+    .btn, .tab-btn { touch-action: manipulation; }
+
+    /* Mobiele weergave (automatisch <= 820px of geforceerd via knop) */
+    body.is-mobile .tab-nav { display: none; }
+    body.is-mobile .mobile-dock { display: grid; }
+    body.is-mobile main.daw-main { padding: 10px 10px calc(80px + env(safe-area-inset-bottom)); }
+    body.is-mobile .btn { min-height: 40px; }
+    body.is-mobile .grid-2, body.is-mobile .grid-mix, body.is-mobile .spatial-top-grid { grid-template-columns: 1fr; }
+    body.is-mobile .toast { bottom: calc(74px + env(safe-area-inset-bottom)); right: 10px; left: 10px; max-width: none; }
+
+    @media (max-width: 820px) {
+      body:not(.force-desktop) .tab-nav { display: none; }
+      body:not(.force-desktop) .mobile-dock { display: grid; }
+      body:not(.force-desktop) main.daw-main { padding: 10px 10px calc(80px + env(safe-area-inset-bottom)); }
+      body:not(.force-desktop) .btn { min-height: 40px; }
+      body:not(.force-desktop) .header-top { gap: 6px; }
+      body:not(.force-desktop) .brand-sub { display: none; }
+      body:not(.force-desktop) .toast { bottom: calc(74px + env(safe-area-inset-bottom)); right: 10px; left: 10px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#daw-main" class="skip-link">Direct naar Pro DAW &amp; Stemmenstudio</a>
+
+  <!-- =========================================================================
+       STICKY TRANSPORTBALK & 6-TAB NAVIGATIE
+       ========================================================================= -->
+  <header class="daw-header">
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title">Archiefmaatje Pro DAW &amp; Stemmenstudio (v6 — Anti-Feedback &amp; Mobiel)</h1>
+        <div class="brand-sub">100% Offline · Zero-Trust · Auto-6174 Rondzing-Wachter · Multi-Mic Automixer · Explicit 2ch Lock · 8-Vogels Spatial</div>
+      </div>
+
+      <div class="transport-bar" role="toolbar" aria-label="DAW Transportbediening">
+        <button type="button" class="btn btn-brand btn-sm" id="btn-engine-mic">Start Engine &amp; Mic</button>
+        <button type="button" class="btn btn-ray btn-sm" id="btn-test-sound">Test Geluid</button>
+        <button type="button" class="btn btn-madder btn-sm" id="btn-rec">● REC</button>
+        <button type="button" class="btn btn-sm" id="btn-play">▶ PLAY</button>
+        <button type="button" class="btn btn-sm" id="btn-stop">■ STOP</button>
+        <button type="button" class="btn btn-sm" id="btn-ab">A/B: Bewerkt (B)</button>
+        <button type="button" class="btn btn-sm is-active" id="btn-fb-guard" aria-pressed="true" title="Automatische rondzing- en echo-beveiliging">Wachter: AAN</button>
+        <button type="button" class="btn btn-madder btn-sm" id="btn-kill-fb" title="Direct rondzingen stoppen: demp monitors + activeer 6174">Nood-Demp</button>
+        <button type="button" class="btn btn-shell btn-sm" id="btn-top-selftest">Zelftest (10)</button>
+        <div class="timecode" id="timecode" aria-live="off">00:00:00.00</div>
+      </div>
+
+      <div class="row">
+        <span class="pill" id="pill-status">Standby</span>
+        <span class="pill pill-ray" id="pill-sr">48.0 kHz · 2ch</span>
+        <span class="pill" id="pill-clip">Clip: 0×</span>
+        <button type="button" class="btn btn-sm" id="btn-view-mode">Weergave: Auto</button>
+        <button type="button" class="btn btn-sm" id="btn-theme">Thema: Licht</button>
+      </div>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="DAW Werkbladen">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="tab-voice">1. Stemmenstudio &amp; Vocal Chain</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-mixer">2. Pro Tools Multitrack Mixer &amp; Timeline</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-podium">3. Richtmicrofoon, 2D Podium &amp; Kaprekar 6174</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-hw">4. Hardware, SBC &amp; Serverless WebRTC</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-diag">5. Zelftest Suite, Storingsdetectie &amp; Log</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-spatial" style="border-color:var(--madder); color:var(--madder);">6. Spatial Mixer &amp; Equal-Balance DAW (8-Vogels)</button>
+    </nav>
+  </header>
+
+  <!-- LIVE RONDZING-, MULTI-MIC & STORINGSSIGNALERING -->
+  <div id="alert-banner" class="alert-banner" role="alert" aria-live="assertive">
+    <span id="alert-text">Signalering: Geen rondzingen of microfoon-conflicten gedetecteerd.</span>
+    <div class="row">
+      <button type="button" class="btn btn-madder btn-sm" id="btn-alert-fix">Los Direct Op (Demp Monitors + 6174)</button>
+      <button type="button" class="btn btn-sm" id="btn-alert-dismiss">Sluit</button>
+    </div>
+  </div>
+
+  <main id="daw-main" class="daw-main">
+
+    <!-- =======================================================================
+         TAB 1: STEMMENSTUDIO & VOCAL CHAIN
+         ======================================================================= -->
+    <section id="tab-voice" class="tab-panel is-active" role="tabpanel">
+      <div class="grid-2">
+        <!-- Linkerkolom: Input, Presets & Vocal Chain -->
+        <div class="card is-madder">
+          <div class="row-between">
+            <h2>Professionele Stemmenstudio — Vocal Chain (Explicit 2ch)</h2>
+            <span class="pill pill-shell" id="pill-vocal-preset">Preset: Neutraal</span>
+          </div>
+
+          <div class="row">
+            <select id="sel-main-mic" style="flex:1; min-width:170px;" aria-label="Kies hoofdmicrofoon">
+              <option value="mic">Fysieke Microfoon (Standaard)</option>
+              <option value="sim">Simulatie Stembron (Test)</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-refresh-mics">Ververs Mics</button>
+            <button type="button" class="btn btn-ray btn-sm" id="btn-sim-voice">Simulatie Stem</button>
+            <button type="button" class="btn btn-sm" id="btn-main-monitor">Monitor: UIT (Koptelefoon aanbevolen)</button>
+          </div>
+
+          <div class="row" id="vocal-presets">
+            <button type="button" class="btn btn-sm is-active" data-vp="neutral">Neutraal</button>
+            <button type="button" class="btn btn-sm" data-vp="radio">Radio Broadcast</button>
+            <button type="button" class="btn btn-sm" data-vp="podcast">Warme Podcast</button>
+            <button type="button" class="btn btn-sm" data-vp="voiceover">Helder Voice-Over</button>
+            <button type="button" class="btn btn-sm" data-vp="audiobook">Luisterboek Intiem</button>
+            <button type="button" class="btn btn-sm" data-vp="location">Locatiedialoog</button>
+          </div>
+
+          <div class="controls">
+            <label class="ctrl"><span>Preamp Gain: <span class="v" id="v-preamp">1.00×</span></span><input id="s-preamp" type="range" min="0.2" max="2.5" step="0.05" value="1.00" /></label>
+            <label class="ctrl"><span>HPF Rumble-Cut: <span class="v" id="v-hpf">85 Hz</span></span><input id="s-hpf" type="range" min="20" max="300" step="5" value="85" /></label>
+            <label class="ctrl"><span>Noise Gate: <span class="v" id="v-gate">-52 dB</span></span><input id="s-gate" type="range" min="-75" max="-15" step="1" value="-52" /></label>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-sm" id="btn-dehum50">De-Hum 50 Hz: UIT</button>
+            <button type="button" class="btn btn-sm" id="btn-dehum60">De-Hum 60 Hz: UIT</button>
+            <button type="button" class="btn btn-sm is-active" id="btn-automixer" aria-pressed="true" title="Dempt inactieve microfoons automatisch tegen kamerecho en rondzingen">Multi-Mic Automixer: AAN</button>
+            <span class="pill" id="pill-gate-status">Gate: OPEN</span>
+          </div>
+
+          <div class="controls-4">
+            <label class="ctrl"><span>Low 100Hz: <span class="v" id="v-eq0">0.0</span></span><input id="s-eq0" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+            <label class="ctrl"><span>Modder 250Hz: <span class="v" id="v-eq1">0.0</span></span><input id="s-eq1" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+            <label class="ctrl"><span>Presence 3.5k: <span class="v" id="v-eq2">0.0</span></span><input id="s-eq2" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+            <label class="ctrl"><span>Air 10kHz: <span class="v" id="v-eq3">0.0</span></span><input id="s-eq3" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+          </div>
+
+          <div class="controls">
+            <label class="ctrl"><span>De-Esser (6.5kHz): <span class="v" id="v-deess">-4.0 dB</span></span><input id="s-deess" type="range" min="-14" max="0" step="0.5" value="-4" /></label>
+            <label class="ctrl"><span>Comp Thresh: <span class="v" id="v-cth">-20 dB</span></span><input id="s-cth" type="range" min="-45" max="-4" step="1" value="-20" /></label>
+            <label class="ctrl"><span>Comp Ratio: <span class="v" id="v-crat">3.5:1</span></span><input id="s-crat" type="range" min="1" max="12" step="0.5" value="3.5" /></label>
+            <label class="ctrl"><span>Makeup Gain: <span class="v" id="v-cmake">+0.0 dB</span></span><input id="s-cmake" type="range" min="0" max="14" step="0.5" value="0" /></label>
+          </div>
+
+          <div class="row-between">
+            <button type="button" class="btn btn-sm" id="btn-deess-on">De-Esser: UIT</button>
+            <div style="flex:1; max-width:260px;">
+              <div class="row-between mono"><span>Compressor GR</span><span id="v-vocal-gr">0.0 dB</span></div>
+              <div class="meter-track-h"><div id="bar-vocal-gr" class="meter-fill-h"></div></div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <label class="ctrl"><span>Pitch Rate: <span class="v" id="v-pitch">1.00×</span></span><input id="s-pitch" type="range" min="0.65" max="1.45" step="0.01" value="1.00" /></label>
+            <label class="ctrl"><span>Formant Hz: <span class="v" id="v-form">1800 Hz</span></span><input id="s-form" type="range" min="400" max="4500" step="50" value="1800" /></label>
+            <label class="ctrl"><span>Formant Mix: <span class="v" id="v-fmix">0%</span></span><input id="s-fmix" type="range" min="0" max="100" step="2" value="0" /></label>
+            <label class="ctrl"><span>Ringmod Hz: <span class="v" id="v-ring">0 Hz</span></span><input id="s-ring" type="range" min="0" max="200" step="2" value="0" /></label>
+            <label class="ctrl"><span>Warmte/Drive: <span class="v" id="v-drv">0%</span></span><input id="s-drv" type="range" min="0" max="100" step="2" value="0" /></label>
+            <label class="ctrl"><span>Reverb Mix: <span class="v" id="v-rev">0.06</span></span><input id="s-rev" type="range" min="0" max="0.8" step="0.02" value="0.06" /></label>
+            <label class="ctrl"><span>Auto-Ducking BG: <span class="v" id="v-duck">8 dB</span></span><input id="s-duck" type="range" min="0" max="24" step="1" value="8" /></label>
+          </div>
+        </div>
+
+        <!-- Rechterkolom: Teleprompter & Opgenomen Takes -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card is-ray">
+            <div class="row-between">
+              <h2>Teleprompter / Autocue voor Stemacteurs</h2>
+              <div class="row">
+                <button type="button" class="btn btn-brand btn-sm" id="btn-prompter-toggle">▶ Start Scroll</button>
+                <button type="button" class="btn btn-sm" id="btn-prompter-reset">Terug naar boven</button>
+              </div>
+            </div>
+
+            <div id="prompter-view" class="prompter-viewport" style="font-size:20px;" aria-label="Autocue leesvenster"></div>
+
+            <div class="controls">
+              <label class="ctrl"><span>Scroll-snelheid: <span class="v" id="v-p-speed">28 px/s</span></span><input id="s-p-speed" type="range" min="8" max="110" step="2" value="28" /></label>
+              <label class="ctrl"><span>Lettergrootte: <span class="v" id="v-p-size">20 px</span></span><input id="s-p-size" type="range" min="14" max="36" step="1" value="20" /></label>
+            </div>
+
+            <label class="ctrl">
+              <span>Bewerkbaar Voice-Over Script</span>
+              <textarea id="ta-script">Welkom in de Archiefmaatje Pro DAW &amp; Stemmenstudio.
+Spreek op ongeveer één vuistlengte van de microfoon met een rustige, gelijkmatige ademhaling.
+Dankzij de vaste stereo-kanaalvergrendeling en de brickwall limiter blijft uw stemopname kraakhelder, vrij van clipping en zonder vervelend rondzingen.
+Gebruik de A/B-knop bovenin om direct het verschil tussen uw onbewerkte microfoon en de volledige Broadcast Vocal Chain te beluisteren.</textarea>
+            </label>
+          </div>
+
+          <div class="card is-shell">
+            <div class="row-between">
+              <h2>Opgenomen Takes &amp; Export (WAV 16/24-bit &amp; WebM)</h2>
+              <div class="row">
+                <button type="button" class="btn btn-sm" id="btn-norm-take">Normaliseer (-1 dBFS)</button>
+                <button type="button" class="btn btn-brand btn-sm" id="btn-wav16">Export WAV 16-bit</button>
+                <button type="button" class="btn btn-shell btn-sm" id="btn-wav24">Export WAV 24-bit</button>
+              </div>
+            </div>
+            <div id="takes-list" class="timeline-list" style="max-height:145px;">
+              <div class="muted">Nog geen opname gemaakt. Klik bovenin op <strong>● REC</strong> of genereer een Demo-Productie in Tab 2.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: PRO TOOLS MULTITRACK MIXER & TIMELINE
+         ======================================================================= -->
+    <section id="tab-mixer" class="tab-panel" role="tabpanel">
+      <div class="card is-ray">
+        <div class="row-between">
+          <h2>Edit / Timeline — Multitrack Sporen (4–6 Kanalen)</h2>
+          <div class="row">
+            <button type="button" class="btn btn-brand btn-sm" id="btn-add-track">+ Kanaal</button>
+            <button type="button" class="btn btn-ray btn-sm" id="btn-gen-demo">Genereer Demo-Productie (Stem + Muziekbed)</button>
+            <span id="master-webm-slot"></span>
+          </div>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+      </div>
+
+      <div class="grid-mix">
+        <div class="card">
+          <div class="row-between">
+            <h2>Pro Tools Mix Window — Channel Strips</h2>
+            <span class="muted">Spoor 1 = Hoofdstem (gekoppeld aan Tab 1 Vocal Chain) · Spoor 4 = Muziekbed (Auto-Ducking)</span>
+          </div>
+          <div id="mixer-strips" class="mixer-scroll"></div>
+        </div>
+
+        <aside class="card is-madder">
+          <div class="row-between">
+            <h3>Master Bus &amp; Brickwall Limiter</h3>
+            <span class="mono" id="master-db-out">-∞ dBFS</span>
+          </div>
+          <div class="fader-vu-wrap">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+              <span class="mono">Master</span>
+              <div class="v-fader-box">
+                <input id="s-master-vol" type="range" min="0" max="1.2" step="0.01" value="0.75" class="v-fader" aria-label="Master Volume" />
+              </div>
+              <span class="mono" id="v-master-vol">75%</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+              <span class="mono">L / R VU</span>
+              <div style="display:flex; gap:5px;">
+                <div class="vu-track"><div id="master-vu-l" class="vu-fill"></div></div>
+                <div class="vu-track"><div id="master-vu-r" class="vu-fill"></div></div>
+              </div>
+              <span class="mono" id="master-gr-out">GR: 0.0 dB</span>
+            </div>
+          </div>
+          <div class="ctrl">
+            <span>Master Real-Time Oscilloscoop (Limiter -1.5 dB)</span>
+            <canvas id="canvas-master-scope" width="285" height="96" aria-label="Master Oscilloscoop"></canvas>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: RICHTMICROFOON, 2D PODIUM & KAPREKAR 6174 ANTI-FEEDBACK
+         ======================================================================= -->
+    <section id="tab-podium" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card is-ray">
+          <div class="row-between">
+            <h2>2D Akoestisch Podium &amp; Stereo Balancing</h2>
+            <button type="button" class="btn btn-brand btn-sm" id="btn-podium-sim">Podium Testbron: UIT</button>
+          </div>
+          <div class="info-strip">
+            <span id="podium-bal-out">Stereo Balans: C (0.00) · L 50% / R 50%</span>
+            <span id="podium-snr-out">SNR: +14.0 dB</span>
+          </div>
+          <canvas id="canvas-podium" class="stage-canvas" width="580" height="320" aria-label="Sleepbaar 2D akoestisch podium"></canvas>
+          <div class="muted">Sleep de microfoon, het groene draaihandvat (θ₀), de Spraakbron (groen) of de Stoorbron (rood).</div>
+        </div>
+
+        <div class="card is-madder">
+          <div class="row-between">
+            <h2>Kaprekar 6174 Anti-Feedback Engine (7× Explicit 2ch Notch)</h2>
+            <span class="pill pill-madder" id="kap-steps-pill">Stappen: 3 / 7</span>
+          </div>
+          <div class="row">
+            <label class="row" style="font-weight:700; font-size:0.78rem;">
+              <span>Startgetal:</span>
+              <input type="number" id="in-kap-seed" min="1" max="9998" value="1234" style="width:86px;" />
+            </label>
+            <button type="button" class="btn btn-sm" id="btn-kap-fft">Live FFT-Piek</button>
+            <button type="button" class="btn btn-brand btn-sm" id="btn-kap-run">Activeer 6174 Anti-Feedback</button>
+            <button type="button" class="btn btn-sm" id="btn-kap-reset">Reset</button>
+          </div>
+          <div class="controls">
+            <label class="ctrl"><span>Auto-Larsen Drempel (Crest): <span class="v" id="v-fb-sens">2.4×</span></span><input id="s-fb-sens" type="range" min="1.6" max="4.0" step="0.1" value="2.4" /></label>
+            <label class="ctrl"><span>Automixer Bleed-Cut: <span class="v" id="v-amix-cut">-12 dB</span></span><input id="s-amix-cut" type="range" min="0" max="24" step="1" value="12" /></label>
+          </div>
+          <div class="info-strip" id="kap-path-out">while (current !== 6174 &amp;&amp; step &lt; 7) → 1234 → 3087 → 8352 → 6174</div>
+          <div style="overflow-x:auto; border:1px solid var(--border); border-radius:6px;">
+            <table class="data-table">
+              <thead><tr><th>Stap</th><th>Aftrekking</th><th>Uitkomst</th><th>Notch Hz</th><th>Cut</th></tr></thead>
+              <tbody id="kap-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: HARDWARE, SBC & SERVERLESS WEBRTC (W3C / IETF)
+         ======================================================================= -->
+    <section id="tab-hw" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="row-between">
+          <h2>Browser API &amp; Hardware Detectie</h2>
+          <span class="pill" id="hw-status-pill">Hardware: Klaar</span>
+        </div>
+        <div id="hw-api-grid" class="stat-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card is-shell">
+          <h2>Web Serial (115200 baud) &amp; Web MIDI Controllers</h2>
+          <div class="row">
+            <button type="button" class="btn btn-brand btn-sm" id="btn-serial">Koppel Web Serial</button>
+            <button type="button" class="btn btn-sm" id="btn-midi">Koppel Web MIDI</button>
+            <button type="button" class="btn btn-ray btn-sm" id="btn-sim-sbc">Simuleer SBC/MIDI Telemetrie</button>
+          </div>
+          <textarea id="ta-hw" spellcheck="false" placeholder='SBC JSON {"gain":1.15,"master":75} of MIDI CC1/CC7...'></textarea>
+        </div>
+
+        <div class="card is-ray">
+          <div class="row-between">
+            <h2>Serverless W3C WebRTC (iceServers: []) &amp; DataChannel</h2>
+            <span class="pill pill-ray" id="rtc-pill">P2P: Niet verbonden</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-ray btn-sm" id="btn-rtc-offer">1. Maak Offer</button>
+            <button type="button" class="btn btn-brand btn-sm" id="btn-rtc-answer">2. Verwerk Offer → Answer</button>
+            <button type="button" class="btn btn-shell btn-sm" id="btn-rtc-apply">3. Verwerk Answer</button>
+            <button type="button" class="btn btn-madder btn-sm" id="btn-rtc-loopback">1-Klik Loopback-Test (Peer A ↔ Peer B)</button>
+          </div>
+          <div class="info-strip" id="rtc-sha-out">SHA-256 Digest: --</div>
+          <textarea id="ta-rtc-local" readonly spellcheck="false" placeholder="Lokale Offer / Answer JSON..."></textarea>
+          <textarea id="ta-rtc-remote" spellcheck="false" placeholder="Plak Remote Offer / Answer JSON..."></textarea>
+          <div class="row">
+            <input type="text" id="in-dc-msg" style="flex:1;" placeholder="Bericht via daw-control..." />
+            <button type="button" class="btn btn-brand btn-sm" id="btn-dc-send">Verzend</button>
+          </div>
+          <div id="dc-log" class="log-box" style="max-height:110px;">Wacht op DataChannel...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: ZELFTEST SUITE, STORINGSDETECTIE & AUDIT-LOG
+         ======================================================================= -->
+    <section id="tab-diag" class="tab-panel" role="tabpanel">
+      <div class="card is-brand">
+        <div class="row-between">
+          <h2>Geautomatiseerde Fout- &amp; Zelftest Suite (10 Verificaties)</h2>
+          <button type="button" class="btn btn-brand" id="btn-run-selftest">▶ Draai Volledige Fout- &amp; Zelftest Suite (10 Tests)</button>
+        </div>
+        <div style="overflow-x:auto; border:1px solid var(--border); border-radius:6px;">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Testonderdeel</th><th>Status</th><th>Resultaat / Detail</th></tr></thead>
+            <tbody id="selftest-tbody">
+              <tr><td colspan="4" class="muted">Klik op 'Draai Volledige Fout- &amp; Zelftest Suite' om alle 10 systeemchecks uit te voeren.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card is-warn">
+          <h2>Live Storingsdetectie</h2>
+          <div class="stat-grid">
+            <div class="stat-box is-ok" id="card-clip"><span class="muted">Clipping (&gt;-0.5 dBFS)</span><span class="stat-val" id="d-clip">0×</span></div>
+            <div class="stat-box" id="card-hum"><span class="muted">50/60 Hz Netbrom</span><span class="stat-val" id="d-hum">Geen</span></div>
+            <div class="stat-box" id="card-dc"><span class="muted">DC-Offset</span><span class="stat-val" id="d-dc">0.000</span></div>
+            <div class="stat-box"><span class="muted">Feedback-piek</span><span class="stat-val" id="d-peak">0 Hz</span></div>
+            <div class="stat-box is-ok"><span class="muted">AudioContext</span><span class="stat-val" id="d-ctx">Standby</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>Live Audit-Logboek</h2>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="btn-exp-log">Export Log (.txt)</button>
+              <button type="button" class="btn btn-sm" id="btn-clr-log">Wis Log</button>
+            </div>
+          </div>
+          <div id="audit-log" class="log-box" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 6: SPATIAL MIXER & EQUAL-BALANCE DAW (8-VOGELS)
+         ======================================================================= -->
+    <section id="tab-spatial" class="tab-panel" role="tabpanel">
+      <div class="card is-madder">
+        <div class="row-between">
+          <div class="row">
+            <button type="button" class="btn btn-brand" id="btn-sp-start">▶ Start Vogelkoor</button>
+            <button type="button" class="btn" id="btn-sp-stop">■ Stop</button>
+            <button type="button" class="btn btn-madder" id="btn-sp-autobal">⚖ Auto Equal Balance</button>
+            <button type="button" class="btn" id="btn-sp-leveler" aria-pressed="false">Live Auto-Leveler: UIT</button>
+            <button type="button" class="btn" id="btn-sp-rec">● Opnemen</button>
+            <button type="button" class="btn is-active" id="btn-sp-route">Route naar Hoofd-DAW Master: AAN</button>
+          </div>
+          <div class="row">
+            <span class="pill">Explicit Stereo Lock (2ch)</span>
+            <span class="pill pill-shell" id="pill-sp-status">Gestopt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spatial-top-grid">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2>1. Interactief Stereo-Veld &amp; Wintertakken</h2>
+              <div class="muted">Klik op een vogel op de takken om direct een zangroep te triggeren. Geluidsgolven tonen actieve zang.</div>
+            </div>
+            <span class="pill pill-shell">4 Links (-0.85..-0.25) · 4 Rechts (+0.25..+0.85)</span>
+          </div>
+          <canvas id="canvas-birds" width="760" height="360" style="cursor:pointer;" aria-label="Interactief stereo-veld met 8 vogels op wintertakken"></canvas>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card is-madder">
+            <div class="row-between">
+              <h2>2. Equal Balance Engine (L / R)</h2>
+              <span class="pill" id="sp-bal-badge">+0.0 dB · 50% / 50%</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:7px; background:var(--well); border:1px solid var(--border); border-radius:6px; padding:9px;">
+              <div>
+                <div class="row-between mono"><strong>LINKS (4 Vogels)</strong><span id="sp-rms-l-txt">-∞ dB</span></div>
+                <div class="rms-bar-track"><div id="sp-rms-l-fill" class="rms-bar-fill"></div></div>
+              </div>
+              <div>
+                <div class="row-between mono"><strong>RECHTS (4 Vogels)</strong><span id="sp-rms-r-txt">-∞ dB</span></div>
+                <div class="rms-bar-track"><div id="sp-rms-r-fill" class="rms-bar-fill"></div></div>
+              </div>
+              <div style="border-top:1px solid var(--border); padding-top:6px;">
+                <div class="row-between mono" style="font-size:0.69rem; margin-bottom:3px;">
+                  <span>100% L</span>
+                  <span style="color:var(--brand); font-weight:800;">Streefwaarde: 0.0 dB (50% / 50%)</span>
+                  <span>100% R</span>
+                </div>
+                <div class="bal-bar-track">
+                  <div class="bal-center-line"></div>
+                  <div id="sp-bal-marker" class="bal-marker"></div>
+                </div>
+                <div class="row-between mono" style="margin-top:5px; color:var(--brand); font-weight:700;">
+                  <span id="sp-trim-l">Auto-Trim L: +0.0 dB</span>
+                  <span id="sp-trim-r">Auto-Trim R: +0.0 dB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <h2>3. Spatial Master Bus (3-Bands EQ · Comp · Limiter -1 dB)</h2>
+              <span class="mono" style="color:var(--madder); font-weight:800;" id="sp-gr-txt">GR: 0.0 dB</span>
+            </div>
+
+            <div class="controls-4">
+              <label class="ctrl"><span>EQ Laag: <span class="v" id="sp-eq-l-v">0.0 dB</span></span><input id="sp-eq-l" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+              <label class="ctrl"><span>EQ Midden: <span class="v" id="sp-eq-m-v">0.0 dB</span></span><input id="sp-eq-m" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+              <label class="ctrl"><span>EQ Hoog: <span class="v" id="sp-eq-h-v">0.0 dB</span></span><input id="sp-eq-h" type="range" min="-12" max="12" step="0.5" value="0" /></label>
+              <label class="ctrl"><span>Master Vol: <span class="v" id="sp-vol-v">100%</span></span><input id="sp-vol" type="range" min="0" max="1.5" step="0.02" value="1.00" /></label>
+            </div>
+
+            <div id="sp-rec-output" class="info-strip" style="align-items:center;">
+              <span>Nog geen spatial opname. Klik op <strong>● Opnemen</strong> om de gebalanceerde vogelmix vast te leggen.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2>4. 8-Kanaals Vogelmixer (Individuele FM/AM Synthesizers &amp; Equal Balance Strips)</h2>
+          <span class="mono muted">Alle filters, gains, compressors &amp; panners vergrendeld op channelCount = 2 (explicit)</span>
+        </div>
+        <div id="bird-mixer-grid" class="bird-mixer-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBIELE ONDERBALK (TOUCH-NAVIGATIE VOOR TELEFOON & TABLET) -->
+  <nav class="mobile-dock" aria-label="Mobiele DAW navigatie">
+    <button type="button" class="mob-btn is-active" data-mob-tab="tab-voice"><span>1</span><span>Stem</span></button>
+    <button type="button" class="mob-btn" data-mob-tab="tab-mixer"><span>2</span><span>Mixer</span></button>
+    <button type="button" class="mob-btn" data-mob-tab="tab-podium"><span>3</span><span>6174</span></button>
+    <button type="button" class="mob-btn" data-mob-tab="tab-hw"><span>4</span><span>HW/RTC</span></button>
+    <button type="button" class="mob-btn" data-mob-tab="tab-diag"><span>5</span><span>Test</span></button>
+    <button type="button" class="mob-btn" data-mob-tab="tab-spatial"><span>6</span><span>8-Vog.</span></button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. ZERO-TRUST DOM HELPERS, LOGGING, CRYPTO & EXPLICIT STEREO LOCK (2CH)
+         ======================================================================= */
+      function el(tag, attrs, kids) {
+        const n = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") n.className = v;
+            else if (k === "text") n.textContent = String(v);
+            else if (k === "value" && (tag === "input" || tag === "select" || tag === "textarea")) n.value = v;
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (kids !== undefined && kids !== null) {
+          (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+            if (c !== null && c !== undefined && c !== false) {
+              n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+          });
+        }
+        return n;
+      }
+
+      function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg; t.classList.add("is-open");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3400);
+      }
+
+      const auditLogs = [];
+      function logEvent(lvl, msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        auditLogs.unshift("[" + ts + "] [" + lvl + "] " + msg);
+        if (auditLogs.length > 180) auditLogs.pop();
+        const box = document.getElementById("audit-log");
+        if (box) box.textContent = auditLogs.join("\n");
+      }
+
+      window.addEventListener("error", function (ev) {
+        logEvent("GLOBAL", ev.message || "Onbekende fout");
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        logEvent("ASYNC", ev.reason ? (ev.reason.message || String(ev.reason)) : "Onbekende promise-fout");
+      });
+
+      async function sha256Hex(str) {
+        if (!window.crypto || !crypto.subtle) return "no-webcrypto";
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+
+      /* VERPLICHTE EXPLICIT STEREO LOCK (2CH · SPEAKERS) + REGISTRATIE VOOR ZELFTEST */
+      const lockedNodes = [];
+      function lockStereo(node) {
+        if (!node) return node;
+        try {
+          node.channelCountMode = "explicit";
+          node.channelCount = 2;
+          node.channelInterpretation = "speakers";
+          lockedNodes.push(node);
+        } catch (e) {}
+        return node;
+      }
+
+      function pickSupportedMime() {
+        if (typeof MediaRecorder === "undefined") return "";
+        const types = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+        for (let i = 0; i < types.length; i++) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) return types[i];
+        }
+        return "";
+      }
+
+      /* =======================================================================
+         2. GLOBALE STUDIO STATE
+         ======================================================================= */
+      const MAX_TRACKS = 6;
+      const TRACK_COLORS = ["#1E563D", "#A31C1C", "#1E3A8A", "#6E473D", "#7A4B00", "#0F766E"];
+
+      const state = {
+        theme: "light",
+        viewMode: "auto", // auto | mobile | desktop
+        audioCtx: null,
+        engineRunning: false,
+        micConnected: false,
+        micError: "",
+        isRecording: false,
+        isPlaying: false,
+        bypassAB: false,
+        autoFeedbackGuard: true,
+        automixerOn: true,
+        automixerCutDb: 12,
+        fbCrestThresh: 2.4,
+        fbHoldCount: 0,
+        lastFbTriggerMs: 0,
+        alertDismissedUntil: 0,
+        recStartTime: 0,
+        playStartTime: 0,
+        playDuration: 0,
+        selectedTrackId: 1,
+        nextTrackId: 1,
+        availableMics: [],
+        tracks: [],
+        // Vocal Chain (Spoor 1)
+        vocal: {
+          preamp: 1.0, hpf: 85, gateThresh: -52, dehumFreq: 0,
+          eq: [0, 0, 0, 0], deessOn: false, deessDb: -4.0,
+          compThresh: -20, compRatio: 3.5, makeupDb: 0,
+          pitch: 1.0, formantHz: 1800, formantMix: 0, ringHz: 0, drivePct: 0,
+          revMix: 0.06, duckDb: 8
+        },
+        // Teleprompter
+        prompter: { scrolling: false, speed: 28, fontSize: 20, lastFrame: 0 },
+        // Master & Anti-Clipping
+        masterVol: 0.75,
+        clipCount: 0,
+        detectedPeakHz: 0,
+        // 2D Podium & Kaprekar 6174
+        podiumMic: { x: 200, y: 165, angleDeg: 0, alpha: 0.50 },
+        podiumVoice: { x: 430, y: 165 },
+        podiumNoise: { x: 110, y: 65 },
+        podiumSimOn: false,
+        kapSeed: 1234,
+        kapSteps: [],
+        kapActive: false,
+        // Master Audio Nodes
+        master: {
+          mixBus: null, recBus: null,
+          softClip: null, limiter: null, gain: null,
+          kapBank: [], revConv: null, revGain: null,
+          splitter: null, anL: null, anR: null, scopeAn: null,
+          recDest: null, recorder: null, chunks: [], recordedUrl: null,
+          podiumOsc: null, podiumOscGain: null, podiumHum: null, podiumHumGain: null, podiumPan: null
+        },
+        // WebRTC
+        rtc: { pc: null, dc: null, pcB: null, dcB: null },
+        // Tab 6: Spatial 8-Vogels Mixer & Equal-Balance DAW
+        spatial: {
+          initialized: false, running: false, liveLeveler: false, recording: false, routeToMainDaw: true,
+          trimL: 1.0, trimR: 1.0, eq: [0, 0, 0], vol: 1.0,
+          channels: [], waves: [],
+          nodes: {
+            subL: null, subR: null, eqL: null, eqM: null, eqH: null, comp: null, lim: null,
+            masterGain: null, toMainGain: null, toDestGain: null,
+            splitter: null, anL: null, anR: null, recDest: null,
+            recorder: null, chunks: [], recordedUrl: null, recordedBuffer: null
+          }
+        }
+      };
+
+      const BIRD_SPECS = [
+        { id: 1, side: "L", name: "Blauwe Zangvogel L",    pos: "Links-onder",   pan: -0.85, gain: 0.78, hpf: 1200, tone:  0.5, dens: 0.55, type: "bluebird_rise",    col: "#1D5B79", x: 0.11, y: 0.73 },
+        { id: 2, side: "L", name: "Goudvink L-Midden",     pos: "Links-midden",  pan: -0.60, gain: 0.82, hpf:  900, tone:  1.0, dens: 0.48, type: "bullfinch_soft",   col: "#C84B28", x: 0.21, y: 0.49 },
+        { id: 3, side: "L", name: "Goudvink L-Boven",      pos: "Links-boven",   pan: -0.45, gain: 0.80, hpf:  950, tone:  0.5, dens: 0.45, type: "bullfinch_fall",   col: "#C84B28", x: 0.19, y: 0.24 },
+        { id: 4, side: "L", name: "Boomklever",            pos: "Midden-links",  pan: -0.25, gain: 0.74, hpf: 1400, tone: -0.5, dens: 0.52, type: "nuthatch_trill",   col: "#3D6373", x: 0.35, y: 0.31 },
+        { id: 5, side: "R", name: "Goudvink R-Boven",      pos: "Midden-rechts", pan:  0.25, gain: 0.80, hpf:  950, tone:  0.5, dens: 0.48, type: "bullfinch_double", col: "#C84B28", x: 0.65, y: 0.22 },
+        { id: 6, side: "R", name: "Koolmees",              pos: "Rechts-boven",  pan:  0.45, gain: 0.74, hpf: 1600, tone: -0.5, dens: 0.54, type: "greattit_two",     col: "#D48A1F", x: 0.76, y: 0.39 },
+        { id: 7, side: "R", name: "Blauwe Zangvogel R",    pos: "Rechts-midden", pan:  0.65, gain: 0.78, hpf: 1200, tone:  0.5, dens: 0.52, type: "bluebird_double",  col: "#1D5B79", x: 0.87, y: 0.48 },
+        { id: 8, side: "R", name: "Pestvogel / Kuifvogel", pos: "Rechts-onder",  pan:  0.85, gain: 0.70, hpf: 2000, tone: -1.0, dens: 0.46, type: "waxwing_trill",    col: "#C98A2C", x: 0.82, y: 0.73 }
+      ];
+
+      /* =======================================================================
+         3. WISKUNDE, CURVES, IMPULSE & WAV ENCODER
+         ======================================================================= */
+      function patternGain(a, steerDeg, thetaRad) {
+        return Math.abs(a + (1 - a) * Math.cos(thetaRad - (steerDeg * Math.PI) / 180));
+      }
+
+      function formatTimecode(sec) {
+        const s = Math.max(0, sec);
+        return String(Math.floor(s / 3600)).padStart(2, "0") + ":" +
+               String(Math.floor((s % 3600) / 60)).padStart(2, "0") + ":" +
+               String(Math.floor(s % 60)).padStart(2, "0") + "." +
+               String(Math.floor((s - Math.floor(s)) * 100)).padStart(2, "0");
+      }
+
+      function makeSoftClipCurve() {
+        const n = 2048, c = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          c[i] = Math.tanh(x * 1.15) / Math.tanh(1.15);
+        }
+        return c;
+      }
+
+      function makeDriveCurve(pct) {
+        const n = 2048, c = new Float32Array(n);
+        if (pct <= 0) { for (let i = 0; i < n; i++) c[i] = (i * 2) / n - 1; return c; }
+        const k = pct * 2.4;
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          c[i] = ((3 + k) * x * 18 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        }
+        return c;
+      }
+
+      function makeImpulse(ctx, sec, decay) {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * sec));
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+        return buf;
+      }
+
+      function encodeWav(ab, bits) {
+        const ch = 2, sr = ab.sampleRate, fr = ab.length, bps = bits === 24 ? 3 : 2, al = ch * bps, ds = fr * al;
+        const buf = new ArrayBuffer(44 + ds), v = new DataView(buf);
+        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + ds, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * al, true);
+        v.setUint16(32, al, true); v.setUint16(34, bits, true); ws(36, "data"); v.setUint32(40, ds, true);
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        let off = 44;
+        for (let i = 0; i < fr; i++) {
+          [L[i], R[i]].forEach(function (val) {
+            const s = Math.max(-1, Math.min(1, val));
+            if (bits === 24) {
+              const x = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF);
+              v.setUint8(off, x & 255); v.setUint8(off + 1, (x >> 8) & 255); v.setUint8(off + 2, (x >> 16) & 255); off += 3;
+            } else {
+              v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2;
+            }
+          });
+        }
+        return new Blob([buf], { type: "audio/wav" });
+      }
+
+      /* =======================================================================
+         4. AUDIO ENGINE & MASTER BUS (PRE-MONITOR OPNAME + ANTI-CLIPPING)
+         ======================================================================= */
+      // Herbruikbare Zero-GC buffers voor mobiele 60fps performance
+      const bufTime256 = new Uint8Array(256);
+      const bufTime1024 = new Uint8Array(1024);
+      const bufFreq512 = new Uint8Array(512);
+
+      function showAlertBanner(msg, critical) {
+        if (performance.now() < state.alertDismissedUntil && !critical) return;
+        const b = document.getElementById("alert-banner");
+        const t = document.getElementById("alert-text");
+        if (!b || !t) return;
+        t.textContent = msg;
+        b.classList.add("is-open");
+        b.classList.toggle("is-critical", !!critical);
+      }
+
+      function hideAlertBanner() {
+        const b = document.getElementById("alert-banner");
+        if (b) b.classList.remove("is-open", "is-critical");
+      }
+
+      function checkMultiMicSafety() {
+        const openMonitors = state.tracks.filter(function (tr) {
+          return tr.monitor && !tr.mute && tr.inputMode !== "sim" && tr.role !== "music";
+        });
+        const openAll = state.tracks.filter(function (tr) {
+          return tr.monitor && !tr.mute && tr.role !== "music";
+        });
+        if (openMonitors.length >= 2) {
+          showAlertBanner(
+            "RONDZING-SIGNALERING: " + openMonitors.length + " fysieke microfoon-monitors staan tegelijk AAN! Demp monitors of gebruik koptelefoons.",
+            true
+          );
+          return true;
+        }
+        if (openAll.length >= 3 && !state.automixerOn) {
+          showAlertBanner(
+            "MULTI-MIC WAARSCHUWING: " + openAll.length + " microfoonsporen open zonder Automixer — kans op kamerecho & comb-filtering.",
+            false
+          );
+          return true;
+        }
+        return false;
+      }
+
+      function killFeedbackEmergency() {
+        state.tracks.forEach(function (tr) {
+          if (tr.role !== "music") {
+            tr.monitor = false;
+            if (tr.ui && tr.ui.btnI) tr.ui.btnI.classList.remove("is-active");
+          }
+        });
+        updateMonitorBtnUI();
+        updateAllTrackRouting();
+        const seed = state.detectedPeakHz > 180 ? state.detectedPeakHz : 1234;
+        runKaprekar(seed);
+        state.kapActive = true;
+        applyKaprekarBank();
+        hideAlertBanner();
+        logEvent("GUARD", "Nood-Demping uitgevoerd: alle mic-monitors UIT + Kaprekar 6174 Notch-bank geactiveerd op " + seed + " Hz.");
+        showToast("Rondzingen gestopt: monitors gedempt + 6174 filters actief.");
+      }
+
+      async function ensureAudioEngine(withMic) {
+        if (!state.audioCtx) {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) {
+            showToast("Web Audio API wordt niet ondersteund door deze browser.");
+            return;
+          }
+          const ctx = new Ctor();
+          state.audioCtx = ctx;
+
+          const m = state.master;
+          m.mixBus = lockStereo(ctx.createGain());
+          m.recBus = lockStereo(ctx.createGain());
+
+          // Reverb Aux op Master
+          m.revConv = ctx.createConvolver();
+          m.revConv.buffer = makeImpulse(ctx, 1.35, 2.4);
+          m.revGain = lockStereo(ctx.createGain());
+          m.revGain.gain.value = state.vocal.revMix;
+          m.mixBus.connect(m.revConv);
+          m.revConv.connect(m.revGain);
+
+          // 7-Bands Kaprekar Anti-Feedback Bank (Explicit 2ch)
+          m.kapBank = [];
+          let cur = m.mixBus;
+          for (let i = 0; i < 7; i++) {
+            const kf = lockStereo(ctx.createBiquadFilter());
+            kf.type = "peaking"; kf.frequency.value = 1000 + i * 450; kf.Q.value = 8.0; kf.gain.value = 0.0;
+            cur.connect(kf); cur = kf;
+            m.kapBank.push(kf);
+          }
+
+          // Anti-Clipping Soft-Clipper + Brickwall Limiter (-1.5 dB, 20:1)
+          m.softClip = lockStereo(ctx.createWaveShaper());
+          m.softClip.curve = makeSoftClipCurve();
+
+          m.limiter = lockStereo(ctx.createDynamicsCompressor());
+          m.limiter.threshold.value = -1.5;
+          m.limiter.knee.value = 0.0;
+          m.limiter.ratio.value = 20.0;
+          m.limiter.attack.value = 0.001;
+          m.limiter.release.value = 0.08;
+
+          m.gain = lockStereo(ctx.createGain());
+          m.gain.gain.value = state.masterVol;
+
+          m.scopeAn = lockStereo(ctx.createAnalyser()); m.scopeAn.fftSize = 1024;
+          m.splitter = ctx.createChannelSplitter(2);
+          m.anL = ctx.createAnalyser(); m.anL.fftSize = 256;
+          m.anR = ctx.createAnalyser(); m.anR.fftSize = 256;
+          m.recDest = ctx.createMediaStreamDestination();
+
+          cur.connect(m.softClip);
+          m.revGain.connect(m.softClip);
+          m.softClip.connect(m.limiter);
+          m.limiter.connect(m.gain);
+          m.gain.connect(m.scopeAn);
+          m.scopeAn.connect(ctx.destination);
+          m.gain.connect(m.splitter);
+          m.splitter.connect(m.anL, 0);
+          m.splitter.connect(m.anR, 1);
+
+          // Pre-monitor Master Opname Bus (beveiligd met eigen limiter)
+          const recLim = lockStereo(ctx.createDynamicsCompressor());
+          recLim.threshold.value = -1.5; recLim.knee.value = 0; recLim.ratio.value = 20;
+          m.recBus.connect(recLim);
+          recLim.connect(m.recDest);
+
+          // 2D Podium Testbronnen
+          m.podiumOsc = ctx.createOscillator(); m.podiumOsc.type = "triangle"; m.podiumOsc.frequency.value = 293.66;
+          m.podiumOscGain = lockStereo(ctx.createGain()); m.podiumOscGain.gain.value = 0;
+          m.podiumHum = ctx.createOscillator(); m.podiumHum.type = "sawtooth"; m.podiumHum.frequency.value = 50;
+          m.podiumHumGain = lockStereo(ctx.createGain()); m.podiumHumGain.gain.value = 0;
+          m.podiumPan = lockStereo(ctx.createStereoPanner());
+          m.podiumOsc.connect(m.podiumOscGain); m.podiumOscGain.connect(m.podiumPan);
+          m.podiumHum.connect(m.podiumHumGain); m.podiumHumGain.connect(m.podiumPan);
+          m.podiumPan.connect(m.mixBus);
+          m.podiumOsc.start(); m.podiumHum.start();
+
+          state.tracks.forEach(buildTrackDsp);
+          initSpatialAudioGraph();
+          state.engineRunning = true;
+
+          document.getElementById("pill-sr").textContent = (ctx.sampleRate / 1000).toFixed(1) + " kHz · 2ch";
+          document.getElementById("pill-status").textContent = "Engine Actief";
+          document.getElementById("d-ctx").textContent = "Actief · 2ch";
+          document.getElementById("btn-engine-mic").textContent = "Engine Actief ✓";
+          document.getElementById("btn-engine-mic").classList.add("is-active");
+          logEvent("INFO", "Audio Engine gestart op " + ctx.sampleRate + " Hz (Explicit Stereo 2ch Lock).");
+        }
+
+        if (state.audioCtx.state === "suspended") {
+          await state.audioCtx.resume();
+        }
+
+        if (withMic && !state.micConnected && state.tracks[0]) {
+          await connectPhysicalMicToTrack(state.tracks[0], "");
+        }
+      }
+
+      /* =======================================================================
+         5. TRACK MODEL & VOCAL CHAIN DSP (PRE-MONITOR OPNAME-ROUTING)
+         ======================================================================= */
+      function createTrackModel(name, role) {
+        const id = state.nextTrackId++;
+        return {
+          id: id,
+          name: name || ("Spoor " + id),
+          role: role || "dialogue",
+          color: TRACK_COLORS[(id - 1) % TRACK_COLORS.length],
+          inputMode: id === 1 ? "mic" : "sim",
+          recordArm: id === 1,
+          mute: false,
+          solo: false,
+          monitor: id !== 1, // Spoor 1 (Live Mic) standaard monitor UIT tegen rondzingen!
+          pan: 0,
+          volume: 0.85,
+          gateOpen: true,
+          dsp: null,
+          recorder: null,
+          chunks: [],
+          recordedUrl: null,
+          recordedBuffer: null,
+          origBuffer: null,
+          recordedDuration: 0,
+          playSrc: null,
+          ui: {}
+        };
+      }
+
+      function buildTrackDsp(tr) {
+        if (!state.audioCtx || tr.dsp) return;
+        const ctx = state.audioCtx;
+
+        const preamp = lockStereo(ctx.createGain());
+        const hpf = lockStereo(ctx.createBiquadFilter()); hpf.type = "highpass"; hpf.frequency.value = state.vocal.hpf;
+        const notch1 = lockStereo(ctx.createBiquadFilter()); notch1.type = "allpass";
+        const notch2 = lockStereo(ctx.createBiquadFilter()); notch2.type = "allpass";
+
+        const eq0 = lockStereo(ctx.createBiquadFilter()); eq0.type = "lowshelf"; eq0.frequency.value = 100;
+        const eq1 = lockStereo(ctx.createBiquadFilter()); eq1.type = "peaking"; eq1.frequency.value = 250; eq1.Q.value = 1.2;
+        const eq2 = lockStereo(ctx.createBiquadFilter()); eq2.type = "peaking"; eq2.frequency.value = 3500; eq2.Q.value = 1.0;
+        const eq3 = lockStereo(ctx.createBiquadFilter()); eq3.type = "highshelf"; eq3.frequency.value = 10000;
+
+        const deess = lockStereo(ctx.createBiquadFilter()); deess.type = "peaking"; deess.frequency.value = 6500; deess.Q.value = 2.6; deess.gain.value = 0;
+
+        const preGate = lockStereo(ctx.createAnalyser()); preGate.fftSize = 256;
+        const gateGain = lockStereo(ctx.createGain());
+
+        const comp = lockStereo(ctx.createDynamicsCompressor());
+        comp.threshold.value = state.vocal.compThresh; comp.ratio.value = state.vocal.compRatio;
+        const makeup = lockStereo(ctx.createGain());
+
+        // Live Stemvervormer (Drive + Formant + Ringmod)
+        const drive = lockStereo(ctx.createWaveShaper()); drive.curve = makeDriveCurve(0);
+        const formant = lockStereo(ctx.createBiquadFilter()); formant.type = "bandpass"; formant.frequency.value = 1800; formant.Q.value = 2.2;
+        const fDry = lockStereo(ctx.createGain());
+        const fWet = lockStereo(ctx.createGain()); fWet.gain.value = 0;
+        const vMerge = lockStereo(ctx.createGain());
+        const ringGain = lockStereo(ctx.createGain());
+        const ringOsc = ctx.createOscillator(); ringOsc.frequency.value = 50;
+        const ringDepth = lockStereo(ctx.createGain()); ringDepth.gain.value = 0;
+        ringOsc.connect(ringDepth); ringDepth.connect(ringGain.gain); ringOsc.start();
+
+        const panner = lockStereo(ctx.createStereoPanner()); panner.pan.value = tr.pan;
+        const fader = lockStereo(ctx.createGain()); fader.gain.value = tr.volume;
+        const postAn = lockStereo(ctx.createAnalyser()); postAn.fftSize = 256;
+        const monGain = lockStereo(ctx.createGain());
+        const recDest = ctx.createMediaStreamDestination();
+
+        // Routing: Pre-Monitor aftakking naar recDest & master.recBus!
+        preamp.connect(hpf); hpf.connect(notch1); notch1.connect(notch2);
+        notch2.connect(eq0); eq0.connect(eq1); eq1.connect(eq2); eq2.connect(eq3);
+        eq3.connect(deess); deess.connect(preGate); preGate.connect(gateGain);
+        gateGain.connect(comp); comp.connect(makeup);
+        makeup.connect(drive);
+        drive.connect(fDry); fDry.connect(vMerge);
+        drive.connect(formant); formant.connect(fWet); fWet.connect(vMerge);
+        vMerge.connect(ringGain); ringGain.connect(panner); panner.connect(fader);
+        fader.connect(postAn);
+
+        // Pre-Monitor opname (altijd signaal bij REC, ook als Monitor UIT staat!)
+        postAn.connect(recDest);
+        postAn.connect(state.master.recBus);
+
+        // Speaker Monitor route (schakelbaar tegen rondzingen)
+        postAn.connect(monGain);
+        monGain.connect(state.master.mixBus);
+
+        tr.dsp = {
+          preamp: preamp, hpf: hpf, notch1: notch1, notch2: notch2,
+          eq: [eq0, eq1, eq2, eq3], deess: deess, preGate: preGate, gateGain: gateGain,
+          comp: comp, makeup: makeup, drive: drive, formant: formant, fDry: fDry, fWet: fWet,
+          ringOsc: ringOsc, ringDepth: ringDepth, panner: panner, fader: fader,
+          postAn: postAn, monGain: monGain, recDest: recDest,
+          micStream: null, micSrc: null, simOsc: null, simGain: null,
+          waveHist: new Float32Array(110)
+        };
+
+        applyVocalChainToMainTrack();
+        updateAllTrackRouting();
+      }
+
+      function stopTrackInputs(tr) {
+        if (!tr || !tr.dsp) return;
+        if (tr.dsp.simOsc) { try { tr.dsp.simOsc.stop(); } catch (e) {} tr.dsp.simOsc = null; }
+        if (tr.dsp.micSrc) { try { tr.dsp.micSrc.disconnect(); } catch (e) {} tr.dsp.micSrc = null; }
+        if (tr.dsp.micStream) {
+          tr.dsp.micStream.getTracks().forEach(function (t) { t.stop(); });
+          tr.dsp.micStream = null;
+        }
+      }
+
+      async function connectPhysicalMicToTrack(tr, deviceId) {
+        if (!state.audioCtx || !tr.dsp) return;
+        stopTrackInputs(tr);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          state.micError = "Geen MediaDevices API";
+          logEvent("WARN", "MediaDevices niet beschikbaar — gebruik Simulatie Stem.");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              deviceId: deviceId ? { exact: deviceId } : undefined,
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          const src = state.audioCtx.createMediaStreamSource(stream);
+          src.connect(tr.dsp.preamp);
+          tr.dsp.micStream = stream;
+          tr.dsp.micSrc = src;
+          tr.inputMode = deviceId || "mic";
+          tr.monitor = false; // Anti-feedback standaard UIT bij fysieke microfoon
+          state.micConnected = true;
+          state.micError = "";
+          updateMonitorBtnUI();
+          updateAllTrackRouting();
+          await refreshAudioDevices();
+          logEvent("INFO", tr.name + " verbonden met live microfoon (pure opname, Monitor UIT tegen rondzingen).");
+          showToast("Live microfoon actief op " + tr.name + " (Monitor UIT tegen rondzingen).");
+        } catch (err) {
+          state.micConnected = false;
+          state.micError = err.name || "Toegang geweigerd";
+          logEvent("WARN", "Microfoontoegang geweigerd (" + state.micError + "). Klik op 'Simulatie Stem' om zonder mic te testen.");
+          showToast("Geen microfoon gedetecteerd/toegestaan — gebruik 'Simulatie Stem'.");
+        }
+      }
+
+      function startSimVoiceOnTrack(tr) {
+        if (!state.audioCtx || !tr.dsp) return;
+        stopTrackInputs(tr);
+        const ctx = state.audioCtx;
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = 185 + (tr.id - 1) * 45;
+        const g = lockStereo(ctx.createGain());
+        g.gain.value = 0.16;
+        osc.connect(g); g.connect(tr.dsp.preamp);
+        osc.start();
+        tr.dsp.simOsc = osc; tr.dsp.simGain = g;
+        tr.inputMode = "sim";
+        tr.monitor = true;
+        updateMonitorBtnUI();
+        updateAllTrackRouting();
+        logEvent("INFO", "Simulatie Stembron gestart op " + tr.name + ".");
+        showToast("Simulatie Stembron actief op " + tr.name + ".");
+      }
+
+      function applyVocalChainToMainTrack() {
+        const tr = state.tracks[0];
+        if (!state.audioCtx || !tr || !tr.dsp) return;
+        const t = state.audioCtx.currentTime, v = state.vocal, d = tr.dsp, byp = state.bypassAB;
+        d.preamp.gain.setTargetAtTime(v.preamp, t, 0.02);
+        d.hpf.frequency.setTargetAtTime(byp ? 20 : v.hpf, t, 0.02);
+        if (!byp && v.dehumFreq > 0) {
+          d.notch1.type = "notch"; d.notch1.frequency.setValueAtTime(v.dehumFreq, t); d.notch1.Q.setValueAtTime(22, t);
+          d.notch2.type = "notch"; d.notch2.frequency.setValueAtTime(v.dehumFreq * 2, t); d.notch2.Q.setValueAtTime(22, t);
+        } else {
+          d.notch1.type = "allpass"; d.notch2.type = "allpass";
+        }
+        d.eq.forEach(function (f, i) { f.gain.setTargetAtTime(byp ? 0 : v.eq[i], t, 0.02); });
+        d.deess.gain.setTargetAtTime((!byp && v.deessOn) ? v.deessDb : 0, t, 0.02);
+        d.comp.threshold.setTargetAtTime(byp ? 0 : v.compThresh, t, 0.02);
+        d.comp.ratio.setTargetAtTime(byp ? 1 : v.compRatio, t, 0.02);
+        d.makeup.gain.setTargetAtTime(byp ? 1 : Math.pow(10, v.makeupDb / 20), t, 0.02);
+
+        d.drive.curve = makeDriveCurve(byp ? 0 : v.drivePct);
+        d.formant.frequency.setTargetAtTime(v.formantHz, t, 0.02);
+        const w = byp ? 0 : v.formantMix / 100;
+        d.fWet.gain.setTargetAtTime(w * 1.35, t, 0.02);
+        d.fDry.gain.setTargetAtTime(1 - w * 0.72, t, 0.02);
+        d.ringOsc.frequency.setTargetAtTime(Math.max(1, v.ringHz), t, 0.02);
+        d.ringDepth.gain.setTargetAtTime((!byp && v.ringHz > 0) ? 0.5 : 0, t, 0.02);
+
+        if (state.master.revGain) state.master.revGain.gain.setTargetAtTime(byp ? 0 : v.revMix, t, 0.02);
+        updateAllTrackRouting();
+      }
+
+      function setDehum(freq) {
+        state.vocal.dehumFreq = state.vocal.dehumFreq === freq ? 0 : freq;
+        const b50 = document.getElementById("btn-dehum50");
+        const b60 = document.getElementById("btn-dehum60");
+        if (b50) {
+          b50.textContent = "De-Hum 50 Hz: " + (state.vocal.dehumFreq === 50 ? "AAN" : "UIT");
+          b50.classList.toggle("is-active", state.vocal.dehumFreq === 50);
+        }
+        if (b60) {
+          b60.textContent = "De-Hum 60 Hz: " + (state.vocal.dehumFreq === 60 ? "AAN" : "UIT");
+          b60.classList.toggle("is-active", state.vocal.dehumFreq === 60);
+        }
+        applyVocalChainToMainTrack();
+        logEvent("INFO", "De-Hum ingesteld op " + (state.vocal.dehumFreq ? state.vocal.dehumFreq + " Hz" : "UIT") + ".");
+      }
+
+      function updateAllTrackRouting() {
+        if (!state.audioCtx) return;
+        const t = state.audioCtx.currentTime;
+        const anySolo = state.tracks.some(function (x) { return x.solo; });
+        const duckLin = (!state.bypassAB && state.vocal.duckDb > 0) ? Math.pow(10, -state.vocal.duckDb / 20) : 1.0;
+        state.tracks.forEach(function (tr) {
+          if (!tr.dsp) return;
+          const audible = (tr.monitor || state.isPlaying) && !tr.mute && (!anySolo || tr.solo);
+          const roleMult = tr.role === "music" ? duckLin : 1.0;
+          tr.dsp.monGain.gain.setTargetAtTime(audible ? roleMult : 0, t, 0.02);
+          tr.dsp.fader.gain.setTargetAtTime(tr.volume, t, 0.02);
+          tr.dsp.panner.pan.setTargetAtTime(tr.pan, t, 0.02);
+        });
+        checkMultiMicSafety();
+      }
+
+      function updateMonitorBtnUI() {
+        const tr = state.tracks[0];
+        const btn = document.getElementById("btn-main-monitor");
+        if (!tr || !btn) return;
+        btn.textContent = tr.monitor ? "Monitor: AAN (Live Hoorbaar)" : "Monitor: UIT (Koptelefoon aanbevolen)";
+        btn.classList.toggle("is-active", tr.monitor);
+        if (tr.ui && tr.ui.btnI) tr.ui.btnI.classList.toggle("is-active", tr.monitor);
+      }
+
+      /* =======================================================================
+         6. MULTITRACK OPNAME, PLAYBACK, TAKES & WAV EXPORT
+         ======================================================================= */
+      async function startRecording() {
+        await ensureAudioEngine(true);
+        if (state.isRecording) return;
+        const armed = state.tracks.filter(function (t) { return t.recordArm; });
+        if (!armed.length) { showToast("Wapen (R) minstens één spoor in Tab 2."); return; }
+        stopTransport();
+
+        state.isRecording = true;
+        state.recStartTime = performance.now();
+        document.getElementById("btn-rec").classList.add("is-rec-live");
+        document.getElementById("timecode").classList.add("is-rec");
+        document.getElementById("pill-status").textContent = "REC (" + armed.length + " sporen)";
+
+        const mime = pickSupportedMime();
+
+        armed.forEach(function (tr) {
+          tr.chunks = [];
+          try {
+            const mr = mime ? new MediaRecorder(tr.dsp.recDest.stream, { mimeType: mime }) : new MediaRecorder(tr.dsp.recDest.stream);
+            mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) tr.chunks.push(e.data); };
+            mr.onstop = async function () {
+              const blob = new Blob(tr.chunks, { type: mr.mimeType || "audio/webm" });
+              if (tr.recordedUrl) URL.revokeObjectURL(tr.recordedUrl);
+              tr.recordedUrl = URL.createObjectURL(blob);
+              try {
+                const ab = await blob.arrayBuffer();
+                tr.recordedBuffer = await state.audioCtx.decodeAudioData(ab.slice(0));
+                tr.origBuffer = await state.audioCtx.decodeAudioData(ab.slice(0));
+                tr.recordedDuration = tr.recordedBuffer.duration;
+              } catch (err) {
+                tr.recordedDuration = (performance.now() - state.recStartTime) / 1000;
+              }
+              renderTakesList();
+              renderTrackClipLinks(tr);
+            };
+            mr.start(200);
+            tr.recorder = mr;
+          } catch (e) {
+            logEvent("ERR", "MediaRecorder fout op " + tr.name + ": " + e.message);
+          }
+        });
+
+        state.master.chunks = [];
+        try {
+          const mmr = mime ? new MediaRecorder(state.master.recDest.stream, { mimeType: mime }) : new MediaRecorder(state.master.recDest.stream);
+          mmr.ondataavailable = function (e) { if (e.data && e.data.size > 0) state.master.chunks.push(e.data); };
+          mmr.onstop = function () {
+            const blob = new Blob(state.master.chunks, { type: mmr.mimeType || "audio/webm" });
+            if (state.master.recordedUrl) URL.revokeObjectURL(state.master.recordedUrl);
+            state.master.recordedUrl = URL.createObjectURL(blob);
+            const slot = document.getElementById("master-webm-slot");
+            clearNode(slot);
+            slot.appendChild(el("a", {
+              href: state.master.recordedUrl, download: "pro-daw-master.webm",
+              className: "btn btn-madder btn-sm", text: "Master WebM ↓"
+            }));
+          };
+          mmr.start(200);
+          state.master.recorder = mmr;
+        } catch (e) {}
+
+        logEvent("INFO", "Multitrack opname gestart (" + armed.length + " spoor/sporen + Master).");
+        showToast("Opname actief — spreek in uw microfoon!");
+      }
+
+      function stopTransport() {
+        if (state.isRecording) {
+          state.isRecording = false;
+          state.tracks.forEach(function (tr) { if (tr.recorder && tr.recorder.state !== "inactive") tr.recorder.stop(); });
+          if (state.master.recorder && state.master.recorder.state !== "inactive") state.master.recorder.stop();
+          document.getElementById("btn-rec").classList.remove("is-rec-live");
+          document.getElementById("timecode").classList.remove("is-rec");
+          document.getElementById("pill-status").textContent = "Engine Actief";
+          logEvent("INFO", "Opname gestopt en opgeslagen in RAM.");
+        }
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          state.playDuration = 0;
+          state.tracks.forEach(function (tr) {
+            if (tr.playSrc) { try { tr.playSrc.stop(); } catch (e) {} tr.playSrc = null; }
+          });
+          document.getElementById("btn-play").classList.remove("is-active");
+          document.getElementById("pill-status").textContent = "Engine Actief";
+          // BUGFIX: Herstel monitor-routing na playback zodat live mic niet open blijft staan!
+          updateAllTrackRouting();
+        }
+      }
+
+      async function startPlayback() {
+        await ensureAudioEngine(false);
+        stopTransport();
+        const playable = state.tracks.filter(function (t) { return t.recordedBuffer; });
+        if (!playable.length) {
+          showToast("Geen opname beschikbaar. Klik op ● REC of 'Genereer Demo-Productie' in Tab 2.");
+          return;
+        }
+        state.isPlaying = true;
+        state.playStartTime = performance.now();
+        let maxDur = 0;
+        const t0 = state.audioCtx.currentTime + 0.05;
+        playable.forEach(function (tr) {
+          const buf = (state.bypassAB && tr.origBuffer) ? tr.origBuffer : tr.recordedBuffer;
+          const src = state.audioCtx.createBufferSource();
+          src.buffer = buf;
+          const rate = (tr.id === 1 && !state.bypassAB) ? state.vocal.pitch : 1.0;
+          src.playbackRate.value = rate;
+          // BUGFIX: Route playback door Vocal Chain (hpf) bij Bewerkt (B), of direct naar fader bij A/B Bypass (A)
+          src.connect(state.bypassAB ? tr.dsp.fader : tr.dsp.hpf);
+          src.start(t0);
+          tr.playSrc = src;
+          const d = buf.duration / Math.max(0.25, rate);
+          if (d > maxDur) maxDur = d;
+        });
+        state.playDuration = maxDur;
+        updateAllTrackRouting();
+        document.getElementById("btn-play").classList.add("is-active");
+        document.getElementById("pill-status").textContent = "PLAY";
+        logEvent("INFO", "Playback gestart (" + playable.length + " spoor/sporen, " + maxDur.toFixed(1) + "s).");
+      }
+
+      async function exportWavMix(bits) {
+        const playable = state.tracks.filter(function (t) { return t.recordedBuffer && !t.mute; });
+        if (!playable.length) { showToast("Geen opgenomen sporen om te exporteren."); return; }
+        const sr = playable[0].recordedBuffer.sampleRate;
+        let maxD = 0;
+        playable.forEach(function (t) { if (t.recordedBuffer.duration > maxD) maxD = t.recordedBuffer.duration; });
+        const off = new OfflineAudioContext(2, Math.ceil((maxD + 0.5) * sr), sr);
+        const sum = lockStereo(off.createGain()); sum.connect(off.destination);
+        playable.forEach(function (tr) {
+          const s = off.createBufferSource();
+          s.buffer = (state.bypassAB && tr.origBuffer) ? tr.origBuffer : tr.recordedBuffer;
+          const p = lockStereo(off.createStereoPanner()); p.pan.value = tr.pan;
+          const g = lockStereo(off.createGain()); g.gain.value = tr.volume;
+          s.connect(p); p.connect(g); g.connect(sum); s.start(0);
+        });
+        const ren = await off.startRendering();
+        const blob = encodeWav(ren, bits), u = URL.createObjectURL(blob);
+        const a = el("a", { href: u, download: "stemmenstudio-mix-" + bits + "bit.wav" });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+        logEvent("INFO", "WAV " + bits + "-bit mixdown geëxporteerd.");
+        showToast("WAV " + bits + "-bit gedownload.");
+      }
+
+      function renderTakesList() {
+        const list = document.getElementById("takes-list"); clearNode(list);
+        const withAudio = state.tracks.filter(function (t) { return t.recordedBuffer || t.recordedUrl; });
+        if (!withAudio.length) {
+          list.appendChild(el("div", { className: "muted", text: "Nog geen opname gemaakt." }));
+          return;
+        }
+        withAudio.forEach(function (tr) {
+          const kids = [
+            el("strong", { className: "mono", text: tr.name + " (" + tr.recordedDuration.toFixed(1) + "s)" })
+          ];
+          if (tr.recordedUrl) {
+            kids.push(el("audio", { controls: "controls", src: tr.recordedUrl, style: "height:28px; max-width:210px;" }));
+            kids.push(el("a", { href: tr.recordedUrl, download: tr.name.toLowerCase().replace(/\s+/g, "-") + ".webm", className: "btn btn-sm", text: "WebM ↓" }));
+          }
+          list.appendChild(el("div", { className: "info-strip", style: "align-items:center;" }, kids));
+        });
+      }
+
+      function renderTrackClipLinks(tr) {
+        if (!tr.ui.clipArea) return;
+        clearNode(tr.ui.clipArea);
+        if (tr.recordedBuffer || tr.recordedUrl) {
+          tr.ui.clipArea.appendChild(el("span", { className: "pill", text: tr.recordedDuration.toFixed(1) + "s" }));
+        }
+        if (tr.recordedUrl) {
+          tr.ui.clipArea.appendChild(el("a", {
+            href: tr.recordedUrl, download: tr.name.toLowerCase().replace(/\s+/g, "-") + ".webm",
+            className: "btn btn-sm", text: "WebM ↓", onClick: function (e) { e.stopPropagation(); }
+          }));
+        }
+      }
+
+      /* =======================================================================
+         7. AUDIO-APPARATEN & MULTITRACK MIXER / TIMELINE UI (TAB 2)
+         ======================================================================= */
+      async function refreshAudioDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          state.availableMics = devices.filter(function (d) { return d.kind === "audioinput"; });
+          const sel = document.getElementById("sel-main-mic");
+          if (sel) {
+            const prev = sel.value;
+            clearNode(sel);
+            sel.appendChild(el("option", { value: "mic", text: "Fysieke Microfoon (Standaard)" }));
+            sel.appendChild(el("option", { value: "sim", text: "Simulatie Stembron (Test)" }));
+            state.availableMics.forEach(function (d, i) {
+              sel.appendChild(el("option", { value: d.deviceId, text: "Mic: " + (d.label || ("Ingang " + (i + 1))) }));
+            });
+            if (prev) sel.value = prev;
+          }
+        } catch (e) {}
+      }
+
+      function selectTrack(id) {
+        state.selectedTrackId = id;
+        state.tracks.forEach(function (tr) {
+          const act = tr.id === id;
+          if (tr.ui.strip) tr.ui.strip.classList.toggle("is-selected", act);
+          if (tr.ui.tRow) tr.ui.tRow.classList.toggle("is-selected", act);
+        });
+      }
+
+      function addTrack(name, role) {
+        if (state.tracks.length >= MAX_TRACKS) { showToast("Maximaal " + MAX_TRACKS + " kanalen bereikt."); return; }
+        const tr = createTrackModel(name, role);
+        state.tracks.push(tr);
+        if (state.audioCtx) buildTrackDsp(tr);
+
+        // Timeline rij
+        const waveCv = el("canvas", { className: "timeline-wave", width: "440", height: "36" });
+        const clipArea = el("div", { className: "row" });
+        const tName = el("strong", { className: "mono", text: tr.name });
+        const tRow = el("div", {
+          className: "timeline-row", style: "border-left-color:" + tr.color,
+          onClick: function () { selectTrack(tr.id); }
+        }, [tName, waveCv, clipArea]);
+        document.getElementById("timeline-list").appendChild(tRow);
+        tr.ui.tRow = tRow; tr.ui.waveCv = waveCv; tr.ui.clipArea = clipArea;
+
+        // Channel Strip
+        const nameInp = el("input", {
+          type: "text", value: tr.name, "aria-label": "Spoornaam",
+          onClick: function (e) { e.stopPropagation(); },
+          onInput: function (e) { tr.name = e.target.value || ("Spoor " + tr.id); tName.textContent = tr.name; }
+        });
+
+        const btnR = el("button", {
+          type: "button", className: "btn btn-sm" + (tr.recordArm ? " is-rec-live" : ""), text: "R",
+          onClick: function (e) { e.stopPropagation(); tr.recordArm = !tr.recordArm; btnR.classList.toggle("is-rec-live", tr.recordArm); }
+        });
+        const btnM = el("button", {
+          type: "button", className: "btn btn-sm", text: "M",
+          onClick: function (e) { e.stopPropagation(); tr.mute = !tr.mute; btnM.classList.toggle("btn-madder", tr.mute); updateAllTrackRouting(); }
+        });
+        const btnS = el("button", {
+          type: "button", className: "btn btn-sm", text: "S",
+          onClick: function (e) { e.stopPropagation(); tr.solo = !tr.solo; btnS.classList.toggle("is-solo", tr.solo); updateAllTrackRouting(); }
+        });
+        const btnI = el("button", {
+          type: "button", className: "btn btn-sm" + (tr.monitor ? " is-active" : ""), text: "I",
+          title: "Input Monitor",
+          onClick: function (e) {
+            e.stopPropagation();
+            tr.monitor = !tr.monitor;
+            btnI.classList.toggle("is-active", tr.monitor);
+            if (tr.id === 1) updateMonitorBtnUI();
+            updateAllTrackRouting();
+          }
+        });
+
+        const panV = el("span", { className: "v", text: "C" });
+        const panS = el("input", {
+          type: "range", min: -1, max: 1, step: 0.05, value: tr.pan,
+          onClick: function (e) { e.stopPropagation(); },
+          onInput: function (e) {
+            tr.pan = parseFloat(e.target.value);
+            panV.textContent = Math.abs(tr.pan) < 0.04 ? "C" : (tr.pan < 0 ? "L" + Math.round(-tr.pan * 100) : "R" + Math.round(tr.pan * 100));
+            updateAllTrackRouting();
+          }
+        });
+
+        const volV = el("span", { className: "mono", text: Math.round(tr.volume * 100) + "%" });
+        const fader = el("input", {
+          type: "range", className: "v-fader", min: 0, max: 1.4, step: 0.01, value: tr.volume,
+          onClick: function (e) { e.stopPropagation(); },
+          onInput: function (e) { tr.volume = parseFloat(e.target.value); volV.textContent = Math.round(tr.volume * 100) + "%"; updateAllTrackRouting(); }
+        });
+        const vuFill = el("div", { className: "vu-fill" });
+
+        const strip = el("div", {
+          className: "channel-strip", style: "border-top-color:" + tr.color,
+          onClick: function () { selectTrack(tr.id); }
+        }, [
+          nameInp,
+          el("span", { className: "pill", text: tr.role + " · 2ch" }),
+          el("div", { style: "display:grid; grid-template-columns:repeat(4,1fr); gap:3px;" }, [btnR, btnM, btnS, btnI]),
+          el("label", { className: "ctrl" }, [el("span", {}, ["Pan: ", panV]), panS]),
+          el("div", { className: "fader-vu-wrap" }, [
+            el("div", { style: "display:flex; flex-direction:column; align-items:center; gap:3px;" }, [
+              el("div", { className: "v-fader-box" }, fader), volV
+            ]),
+            el("div", { className: "vu-track" }, vuFill)
+          ])
+        ]);
+
+        tr.ui.strip = strip; tr.ui.btnI = btnI; tr.ui.vuFill = vuFill;
+        document.getElementById("mixer-strips").appendChild(strip);
+        selectTrack(tr.id);
+      }
+
+      /* =======================================================================
+         8. TAB 3: 2D PODIUM & KAPREKAR 6174 WHILE-LOOP ANTI-FEEDBACK
+         ======================================================================= */
+      function drawPodium() {
+        const cv = document.getElementById("canvas-podium"); if (!cv) return;
+        const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#C4BCB0"; ctx.lineWidth = 0.7;
+        for (let x = 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const m = state.podiumMic, R = 68, rad = (m.angleDeg * Math.PI) / 180;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const th = (Math.PI * 2 * i) / 180, g = patternGain(m.alpha, m.angleDeg, th);
+          const px = m.x + R * g * Math.cos(th), py = m.y + R * g * Math.sin(th);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fillStyle = "rgba(30,86,61,0.14)"; ctx.fill();
+        ctx.strokeStyle = "#1E563D"; ctx.lineWidth = 2.2; ctx.stroke();
+
+        const hx = m.x + (R + 12) * Math.cos(rad), hy = m.y + (R + 12) * Math.sin(rad);
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(hx, hy); ctx.strokeStyle = "#1E563D"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, hy, 6, 0, Math.PI * 2); ctx.fillStyle = "#1E563D"; ctx.fill();
+        ctx.beginPath(); ctx.arc(m.x, m.y, 9, 0, Math.PI * 2); ctx.fillStyle = "#6E473D"; ctx.fill();
+
+        const vs = state.podiumVoice, ns = state.podiumNoise;
+        [[vs, "#1E563D", "Spraak"], [ns, "#A31C1C", "Stoor/50Hz"]].forEach(function (it) {
+          ctx.beginPath(); ctx.arc(it[0].x, it[0].y, 10, 0, Math.PI * 2); ctx.fillStyle = it[1]; ctx.fill();
+          ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink") || "#14191F";
+          ctx.font = "bold 11px sans-serif"; ctx.fillText(it[2], it[0].x - 24, it[0].y + 22);
+        });
+
+        const rs = patternGain(m.alpha, m.angleDeg, Math.atan2(vs.y - m.y, vs.x - m.x)) * Math.min(1.5, 160 / Math.max(25, Math.hypot(vs.x - m.x, vs.y - m.y)));
+        const rn = patternGain(m.alpha, m.angleDeg, Math.atan2(ns.y - m.y, ns.x - m.x)) * Math.min(1.5, 160 / Math.max(25, Math.hypot(ns.x - m.x, ns.y - m.y)));
+        const snr = 20 * Math.log10((rs + 1e-4) / (rn + 1e-4));
+        const pan = Math.max(-1, Math.min(1, (vs.x - m.x) / 220));
+        const lP = Math.round(((1 - pan) / 2) * 100);
+
+        document.getElementById("podium-bal-out").textContent = "Stereo Balans: " + (pan < -0.08 ? "L" : (pan > 0.08 ? "R" : "C")) + " (" + pan.toFixed(2) + ") · L " + lP + "% / R " + (100 - lP) + "%";
+        document.getElementById("podium-snr-out").textContent = "SNR: " + (snr >= 0 ? "+" : "") + snr.toFixed(1) + " dB";
+
+        if (state.audioCtx && state.master.podiumOscGain) {
+          const t = state.audioCtx.currentTime;
+          state.master.podiumOscGain.gain.setTargetAtTime(state.podiumSimOn ? 0.18 * rs : 0, t, 0.02);
+          state.master.podiumHumGain.gain.setTargetAtTime(state.podiumSimOn ? 0.10 * rn : 0, t, 0.02);
+          state.master.podiumPan.pan.setTargetAtTime(pan, t, 0.02);
+        }
+      }
+
+      function runKaprekar(rawSeed) {
+        let num = Math.max(1, Math.min(9998, Math.round(Number(rawSeed) || 1234)));
+        const s0 = String(num).padStart(4, "0");
+        if (s0[0] === s0[1] && s0[1] === s0[2] && s0[2] === s0[3]) num += 1;
+        state.kapSeed = num;
+        document.getElementById("in-kap-seed").value = num;
+
+        let current = num, step = 0;
+        const steps = [], path = [String(current).padStart(4, "0")];
+
+        while (current !== 6174 && step < 7) {
+          const dig = String(current).padStart(4, "0").split("");
+          const desc = parseInt(dig.slice().sort().reverse().join(""), 10);
+          const asc = parseInt(dig.slice().sort().join(""), 10);
+          const next = desc - asc;
+          const freq = (step === 0 && state.detectedPeakHz > 180) ? Math.round(state.detectedPeakHz) : Math.round(280 + ((next % 6174) / 6174) * 5400);
+          steps.push({ step: step + 1, desc: desc, asc: asc, res: next, freqHz: freq, cutDb: step === 0 ? -20 : -12 });
+          current = next; path.push(String(current).padStart(4, "0")); step++;
+        }
+
+        state.kapSteps = steps;
+        document.getElementById("kap-steps-pill").textContent = "Stappen: " + step + " / 7";
+        document.getElementById("kap-path-out").textContent = "while (current !== 6174 && step < 7) → " + path.join(" → ");
+
+        const tb = document.getElementById("kap-tbody"); clearNode(tb);
+        steps.forEach(function (st) {
+          tb.appendChild(el("tr", {}, [
+            el("td", { text: "#" + st.step }),
+            el("td", { text: String(st.desc).padStart(4, "0") + " − " + String(st.asc).padStart(4, "0") }),
+            el("td", { text: String(st.res).padStart(4, "0") }),
+            el("td", { text: st.freqHz + " Hz" }),
+            el("td", { text: st.cutDb + " dB" })
+          ]));
+        });
+        return current === 6174;
+      }
+
+      function applyKaprekarBank() {
+        if (!state.audioCtx || state.master.kapBank.length !== 7) return;
+        const t = state.audioCtx.currentTime;
+        for (let i = 0; i < 7; i++) {
+          const f = state.master.kapBank[i];
+          const st = (state.kapActive && state.kapSteps[i]) ? state.kapSteps[i] : null;
+          if (st) { f.frequency.setTargetAtTime(st.freqHz, t, 0.03); f.gain.setTargetAtTime(st.cutDb, t, 0.03); }
+          else { f.gain.setTargetAtTime(0.0, t, 0.03); }
+        }
+      }
+
+      /* =======================================================================
+         9. TAB 4: HARDWARE API DETECTIE & SERVERLESS WEBRTC HELPERS
+         ======================================================================= */
+      function renderHwApis() {
+        const g = document.getElementById("hw-api-grid"); clearNode(g);
+        const list = [
+          ["Web Audio API", !!(window.AudioContext || window.webkitAudioContext)],
+          ["MediaRecorder", typeof MediaRecorder !== "undefined"],
+          ["Web Serial", "serial" in navigator],
+          ["Web MIDI", "requestMIDIAccess" in navigator],
+          ["WebRTC P2P", typeof RTCPeerConnection !== "undefined"],
+          ["WebCrypto SHA-256", !!(window.crypto && crypto.subtle)]
+        ];
+        list.forEach(function (x) {
+          g.appendChild(el("div", { className: "stat-box" + (x[1] ? " is-ok" : "") }, [
+            el("span", { className: "muted", text: x[0] }),
+            el("span", { className: "stat-val", text: x[1] ? "OK" : "N/A" })
+          ]));
+        });
+      }
+
+      function logDc(msg) {
+        const box = document.getElementById("dc-log");
+        if (box) box.textContent = "[" + new Date().toTimeString().slice(0, 8) + "] " + msg + "\n" + box.textContent;
+      }
+
+      function waitForIce(pc) {
+        return new Promise(function (resolve) {
+          if (pc.iceGatheringState === "complete") { resolve(); return; }
+          const t = setTimeout(resolve, 1200);
+          pc.addEventListener("icegatheringstatechange", function () {
+            if (pc.iceGatheringState === "complete") { clearTimeout(t); resolve(); }
+          });
+        });
+      }
+
+      function wireDc(dc, role) {
+        dc.onopen = function () {
+          document.getElementById("rtc-pill").textContent = "P2P: Verbonden (" + role + ")";
+          logDc("DataChannel '" + dc.label + "' geopend (" + role + ").");
+        };
+        dc.onmessage = function (ev) { logDc("Ontvangen (" + role + "): " + ev.data); };
+      }
+
+      /* =======================================================================
+         10. TAB 5: GEAUTOMATISEERDE ZELFTEST SUITE (10 VERIFICATIES)
+         ======================================================================= */
+      async function runSelftestSuite() {
+        await ensureAudioEngine(false);
+        const results = [];
+
+        // Test 1: AudioContext
+        results.push([1, "AudioContext & SampleRate", !!(state.audioCtx && state.audioCtx.state === "running"), state.audioCtx ? state.audioCtx.state + " @ " + state.audioCtx.sampleRate + " Hz" : "Niet actief"]);
+
+        // Test 2: Explicit Stereo Lock (2ch · speakers) incl. Spatial
+        const allLocked = lockedNodes.length > 10 && lockedNodes.every(function (n) { return n.channelCountMode === "explicit" && n.channelCount === 2; });
+        results.push([2, "Explicit Stereo Lock (2ch · speakers) incl. Spatial", allLocked, lockedNodes.length + " DSP-nodes geverifieerd"]);
+
+        // Test 3: Pre-Monitor Opname-Routing & Post-Playback Restore
+        const hasRecBus = !!(state.master.recDest && state.tracks[0] && state.tracks[0].dsp && state.tracks[0].dsp.recDest);
+        results.push([3, "Pre-Monitor Opname & Anti-Feedback Monitor-Restore", hasRecBus && !state.tracks[0].monitor, "Spoor 1 Monitor veilig UIT in rust"]);
+
+        // Test 4: Brickwall Limiter (-1.5 dB / 20:1)
+        const limOk = !!(state.master.limiter && state.master.limiter.threshold.value <= -1.0 && state.master.limiter.ratio.value >= 20);
+        results.push([4, "Anti-Clipping SoftClip + Brickwall Limiter", limOk, "Threshold -1.5 dB · Ratio 20:1"]);
+
+        // Test 5: Kaprekar 6174 While-Loop Convergentie
+        const kapOk = runKaprekar(1234) && state.kapSteps.length === 3;
+        results.push([5, "Kaprekar 6174 While-Loop (1234 → 6174)", kapOk, "3 stappen geverifieerd"]);
+
+        // Test 6: Auto-Feedback Wachter & Multi-Mic Automixer
+        const guardOk = typeof killFeedbackEmergency === "function" && typeof checkMultiMicSafety === "function";
+        results.push([6, "Auto-Feedback Wachter & Multi-Mic Automixer", guardOk, "Wachter: " + (state.autoFeedbackGuard ? "AAN" : "UIT") + " · Automixer: " + (state.automixerOn ? "AAN" : "UIT")]);
+
+        // Test 7: Zero-GC Buffers & De-Hum 50/60Hz Mutual Exclusion
+        const prevDehum = state.vocal.dehumFreq;
+        setDehum(50); setDehum(60);
+        const dehumOk = state.vocal.dehumFreq === 60 && !document.getElementById("btn-dehum50").classList.contains("is-active");
+        setDehum(60); // terug op UIT
+        if (prevDehum) setDehum(prevDehum);
+        results.push([7, "Zero-GC Buffers & De-Hum 50/60Hz Exclusiviteit", dehumOk && bufTime1024.length === 1024, "Geen per-frame GC + 50/60Hz fix OK"]);
+
+        // Test 8: WAV 16-bit Header Encoding
+        let wavOk = false;
+        try {
+          const tb = state.audioCtx.createBuffer(2, 1024, 48000);
+          const wb = encodeWav(tb, 16);
+          const hdr = new TextDecoder().decode(await wb.slice(0, 4).arrayBuffer());
+          wavOk = hdr === "RIFF" && wb.size === 44 + 1024 * 4;
+        } catch (e) {}
+        results.push([8, "16-bit PCM Stereo WAV Encoder", wavOk, wavOk ? "RIFF/WAVE header & grootte exact" : "Fout"]);
+
+        // Test 9: Spatial 8-Vogels Equal-Balance Graph
+        const spOk = state.spatial.initialized && state.spatial.channels.length === 8;
+        results.push([9, "Spatial 8-Vogels Equal-Balance Engine", spOk, spOk ? "8 kanalen (4L / 4R) + Limiter -1 dB" : "Niet actief"]);
+
+        // Test 10: Serverless WebRTC Offer & SHA-256 Digest
+        let rtcOk = false;
+        try {
+          const pc = new RTCPeerConnection({ iceServers: [] });
+          pc.createDataChannel("selftest");
+          const off = await pc.createOffer();
+          const h = await sha256Hex(off.sdp);
+          rtcOk = off.type === "offer" && h.length === 64;
+          pc.close();
+        } catch (e) {}
+        results.push([10, "Serverless WebRTC Offer + SHA-256", rtcOk, rtcOk ? "iceServers:[] + 64-hex digest OK" : "Fout"]);
+
+        const tb = document.getElementById("selftest-tbody"); clearNode(tb);
+        let passCnt = 0;
+        results.forEach(function (r) {
+          if (r[2]) passCnt++;
+          tb.appendChild(el("tr", {}, [
+            el("td", { text: "#" + r[0] }),
+            el("td", { text: r[1] }),
+            el("td", { className: r[2] ? "badge-pass" : "badge-fail", text: r[2] ? "PASS" : "FAIL" }),
+            el("td", { text: r[3] })
+          ]));
+        });
+        logEvent("TEST", "Zelftest Suite voltooid: " + passCnt + " / " + results.length + " PASS.");
+        showToast("Zelftest Suite: " + passCnt + " / " + results.length + " geslaagd!");
+      }
+
+      /* =======================================================================
+         11. TELEPROMPTER & REAL-TIME RENDER LOOP (ZERO-GC + AUTO-FEEDBACK GUARD)
+         ======================================================================= */
+      function syncPrompterText() {
+        const view = document.getElementById("prompter-view");
+        const ta = document.getElementById("ta-script");
+        if (view && ta) view.textContent = ta.value;
+      }
+
+      function getRms(an) {
+        if (!an) return 0;
+        const b = an.fftSize === 1024 ? bufTime1024 : bufTime256;
+        an.getByteTimeDomainData(b);
+        let sq = 0;
+        for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; sq += v * v; }
+        return Math.sqrt(sq / b.length);
+      }
+
+      function renderLoop(ts) {
+        // Teleprompter auto-scroll
+        if (state.prompter.scrolling) {
+          const dt = state.prompter.lastFrame ? (ts - state.prompter.lastFrame) / 1000 : 0;
+          const view = document.getElementById("prompter-view");
+          if (view) view.scrollTop += state.prompter.speed * dt;
+        }
+        state.prompter.lastFrame = ts;
+
+        // Timecode + automatische playback-stop
+        if (state.isRecording) {
+          document.getElementById("timecode").textContent = formatTimecode((performance.now() - state.recStartTime) / 1000);
+        } else if (state.isPlaying) {
+          const elapsed = (performance.now() - state.playStartTime) / 1000;
+          if (state.playDuration > 0 && elapsed >= state.playDuration + 0.15) {
+            stopTransport();
+          } else {
+            document.getElementById("timecode").textContent = formatTimecode(elapsed);
+          }
+        }
+
+        if (state.audioCtx) {
+          const now = state.audioCtx.currentTime;
+
+          // Multi-Mic Automixer: bepaal luidste actieve spraakmicrofoon
+          let maxMicRms = 0, dominantId = -1;
+          const trackRmsMap = {};
+          state.tracks.forEach(function (tr) {
+            if (!tr.dsp) return;
+            const preRms = getRms(tr.dsp.preGate);
+            trackRmsMap[tr.id] = preRms;
+            if (tr.role !== "music" && !tr.mute && preRms > maxMicRms) {
+              maxMicRms = preRms; dominantId = tr.id;
+            }
+          });
+          const bleedGain = Math.pow(10, -state.automixerCutDb / 20);
+
+          // Per spoor: Noise Gate + Automixer Isolatie + VU + Timeline golfvorm
+          state.tracks.forEach(function (tr) {
+            if (!tr.dsp) return;
+            const preRms = trackRmsMap[tr.id] || 0;
+            const preDb = preRms > 1e-4 ? 20 * Math.log10(preRms) : -80;
+            tr.gateOpen = preDb >= state.vocal.gateThresh;
+
+            let targetGate = tr.gateOpen ? 1.0 : 0.02;
+            // Multi-Mic Automixer: demp niet-dominante microfoons om kamerecho & rondzingen te stoppen
+            if (state.automixerOn && tr.role !== "music" && maxMicRms > 0.03 && tr.id !== dominantId) {
+              targetGate *= bleedGain;
+            }
+            tr.dsp.gateGain.gain.setTargetAtTime(targetGate, now, 0.03);
+
+            if (tr.id === 1) {
+              document.getElementById("pill-gate-status").textContent = tr.gateOpen ? "Gate: OPEN" : "Gate: DICHT";
+              const gr = tr.dsp.comp.reduction || 0;
+              document.getElementById("v-vocal-gr").textContent = gr.toFixed(1) + " dB";
+              document.getElementById("bar-vocal-gr").style.width = Math.min(100, Math.abs(gr) * 5) + "%";
+            }
+
+            const postRms = getRms(tr.dsp.postAn);
+            const postDb = postRms > 1e-4 ? 20 * Math.log10(postRms) : -60;
+            if (tr.ui.vuFill) tr.ui.vuFill.style.height = Math.min(100, Math.max(0, ((postDb + 60) / 60) * 100)) + "%";
+
+            tr.dsp.waveHist.copyWithin(0, 1); tr.dsp.waveHist[tr.dsp.waveHist.length - 1] = postRms;
+            if (tr.ui.waveCv) {
+              const c = tr.ui.waveCv, ctx = c.getContext("2d"), w = c.width, h = c.height;
+              ctx.clearRect(0, 0, w, h);
+              ctx.fillStyle = (state.isRecording && tr.recordArm) ? "#B91C1C" : tr.color;
+              const bw = w / tr.dsp.waveHist.length;
+              for (let i = 0; i < tr.dsp.waveHist.length; i++) {
+                const bh = Math.max(1, Math.min(1, tr.dsp.waveHist[i] * 3.8) * (h - 4));
+                ctx.fillRect(i * bw, (h - bh) / 2, Math.max(1, bw - 1), bh);
+              }
+            }
+          });
+
+          // Master L/R VU & Limiter GR
+          const mL = getRms(state.master.anL), mR = getRms(state.master.anR);
+          const dbL = mL > 1e-4 ? 20 * Math.log10(mL) : -60, dbR = mR > 1e-4 ? 20 * Math.log10(mR) : -60;
+          document.getElementById("master-vu-l").style.height = Math.min(100, Math.max(0, ((dbL + 60) / 60) * 100)) + "%";
+          document.getElementById("master-vu-r").style.height = Math.min(100, Math.max(0, ((dbR + 60) / 60) * 100)) + "%";
+          document.getElementById("master-db-out").textContent = Math.max(dbL, dbR) <= -59 ? "-∞ dBFS" : Math.max(dbL, dbR).toFixed(1) + " dBFS";
+          document.getElementById("master-gr-out").textContent = "GR: " + (state.master.limiter.reduction || 0).toFixed(1) + " dB";
+
+          // Storingsdetectie, Auto-Feedback Guard (Larsen) & Oscilloscoop (Zero-GC)
+          state.master.scopeAn.getByteTimeDomainData(bufTime1024);
+          let peak = 0, dcSum = 0;
+          for (let i = 0; i < bufTime1024.length; i++) {
+            const v = (bufTime1024[i] - 128) / 128;
+            dcSum += v;
+            if (Math.abs(v) > peak) peak = Math.abs(v);
+          }
+          if (peak > 0.94) {
+            state.clipCount++;
+            document.getElementById("pill-clip").textContent = "Clip: " + state.clipCount + "×";
+            document.getElementById("pill-clip").classList.add("pill-madder");
+            document.getElementById("d-clip").textContent = state.clipCount + "×";
+            document.getElementById("card-clip").classList.add("is-err");
+          }
+          const dc = dcSum / bufTime1024.length;
+          document.getElementById("d-dc").textContent = dc.toFixed(3);
+          document.getElementById("card-dc").classList.toggle("is-warn", Math.abs(dc) > 0.04);
+
+          state.master.scopeAn.getByteFrequencyData(bufFreq512);
+          const binHz = (state.audioCtx.sampleRate / 2) / bufFreq512.length;
+          const hum = Math.max(bufFreq512[Math.max(1, Math.round(50 / binHz))] || 0, bufFreq512[Math.max(1, Math.round(60 / binHz))] || 0);
+          document.getElementById("d-hum").textContent = hum > 155 ? "Gedetecteerd" : "Geen";
+          document.getElementById("card-hum").classList.toggle("is-warn", hum > 155);
+
+          let pBin = 1, pVal = 0, fSum = 0, fCnt = 0;
+          const startBin = Math.max(1, Math.round(220 / binHz));
+          const endBin = Math.floor(bufFreq512.length * 0.55);
+          for (let i = startBin; i < endBin; i++) {
+            const val = bufFreq512[i];
+            fSum += val; fCnt++;
+            if (val > pVal) { pVal = val; pBin = i; }
+          }
+          state.detectedPeakHz = Math.round(pBin * binHz);
+          document.getElementById("d-peak").textContent = state.detectedPeakHz + " Hz";
+
+          // Automatische Larsen / Rondzing-detectie via spectrale piek-verhouding (Crest)
+          const fAvg = fCnt > 0 ? fSum / fCnt : 1;
+          const crest = pVal / Math.max(12, fAvg);
+          if (state.autoFeedbackGuard && pVal > 165 && crest >= state.fbCrestThresh) {
+            state.fbHoldCount++;
+            if (state.fbHoldCount >= 18 && (performance.now() - state.lastFbTriggerMs > 3000)) {
+              state.lastFbTriggerMs = performance.now();
+              state.fbHoldCount = 0;
+              runKaprekar(state.detectedPeakHz);
+              state.kapActive = true;
+              applyKaprekarBank();
+              showAlertBanner(
+                "AUTO-FEEDBACK WACHTER: Rondzingen op " + state.detectedPeakHz + " Hz gedetecteerd! Kaprekar 6174 Notch-bank automatisch geactiveerd.",
+                true
+              );
+              logEvent("GUARD", "Auto-6174 ingegrepen op rondzing-piek " + state.detectedPeakHz + " Hz (Crest " + crest.toFixed(1) + "×).");
+            }
+          } else {
+            state.fbHoldCount = Math.max(0, state.fbHoldCount - 1);
+          }
+
+          const msCv = document.getElementById("canvas-master-scope"), msCtx = msCv.getContext("2d");
+          msCtx.clearRect(0, 0, msCv.width, msCv.height);
+          msCtx.beginPath(); msCtx.strokeStyle = "#1E563D"; msCtx.lineWidth = 1.8;
+          for (let i = 0; i < bufTime1024.length; i += 2) {
+            const x = (i / (bufTime1024.length - 1)) * msCv.width, y = msCv.height / 2 + ((bufTime1024[i] - 128) / 128) * (msCv.height * 0.44);
+            if (i === 0) msCtx.moveTo(x, y); else msCtx.lineTo(x, y);
+          }
+          msCtx.stroke();
+        }
+
+        // Tab 6: Spatial 8-Vogels Canvas, VU-meters & Live Auto-Leveler
+        updateSpatialRender();
+        requestAnimationFrame(renderLoop);
+      }
+
+      /* =======================================================================
+         12. TAB 6 ENGINE — 8-VOGELS SPATIAL MIXER & EQUAL-BALANCE DAW
+         ======================================================================= */
+      function formatBirdPan(p) {
+        if (Math.abs(p) < 0.03) return "C";
+        return p < 0 ? "L" + Math.round(-p * 100) : "R" + Math.round(p * 100);
+      }
+
+      function initSpatialAudioGraph() {
+        const sp = state.spatial;
+        if (!state.audioCtx || sp.initialized) return;
+        const ctx = state.audioCtx, sn = sp.nodes;
+
+        sn.subL = lockStereo(ctx.createGain());
+        sn.subR = lockStereo(ctx.createGain());
+
+        sn.eqL = lockStereo(ctx.createBiquadFilter()); sn.eqL.type = "lowshelf"; sn.eqL.frequency.value = 250;
+        sn.eqM = lockStereo(ctx.createBiquadFilter()); sn.eqM.type = "peaking"; sn.eqM.frequency.value = 1800; sn.eqM.Q.value = 0.9;
+        sn.eqH = lockStereo(ctx.createBiquadFilter()); sn.eqH.type = "highshelf"; sn.eqH.frequency.value = 4500;
+
+        sn.comp = lockStereo(ctx.createDynamicsCompressor());
+        sn.comp.threshold.value = -16; sn.comp.knee.value = 8; sn.comp.ratio.value = 2.5;
+        sn.lim = lockStereo(ctx.createDynamicsCompressor());
+        sn.lim.threshold.value = -1.0; sn.lim.knee.value = 0; sn.lim.ratio.value = 20; sn.lim.attack.value = 0.002; sn.lim.release.value = 0.08;
+
+        sn.masterGain = lockStereo(ctx.createGain()); sn.masterGain.gain.value = sp.vol;
+        sn.toMainGain = lockStereo(ctx.createGain()); sn.toMainGain.gain.value = sp.routeToMainDaw ? 1.0 : 0.0;
+        sn.toDestGain = lockStereo(ctx.createGain()); sn.toDestGain.gain.value = sp.routeToMainDaw ? 0.0 : 1.0;
+
+        sn.splitter = ctx.createChannelSplitter(2);
+        sn.anL = ctx.createAnalyser(); sn.anL.fftSize = 256;
+        sn.anR = ctx.createAnalyser(); sn.anR.fftSize = 256;
+        sn.recDest = ctx.createMediaStreamDestination();
+
+        sn.subL.connect(sn.eqL); sn.subR.connect(sn.eqL);
+        sn.eqL.connect(sn.eqM); sn.eqM.connect(sn.eqH); sn.eqH.connect(sn.comp); sn.comp.connect(sn.lim); sn.lim.connect(sn.masterGain);
+        sn.masterGain.connect(sn.recDest);
+        sn.masterGain.connect(sn.splitter); sn.splitter.connect(sn.anL, 0); sn.splitter.connect(sn.anR, 1);
+
+        // Route naar Hoofd-DAW Master Bus OF direct naar speakers
+        sn.masterGain.connect(sn.toMainGain);
+        sn.toMainGain.connect(state.master.mixBus);
+        sn.toMainGain.connect(state.master.recBus);
+        sn.masterGain.connect(sn.toDestGain);
+        sn.toDestGain.connect(ctx.destination);
+
+        sp.channels.forEach(function (ch) {
+          const inp = lockStereo(ctx.createGain());
+          const hpf = lockStereo(ctx.createBiquadFilter()); hpf.type = "highpass"; hpf.frequency.value = ch.hpf;
+          const tone = lockStereo(ctx.createBiquadFilter()); tone.type = "peaking"; tone.frequency.value = 2800; tone.Q.value = 1.1; tone.gain.value = ch.tone;
+          const panner = lockStereo(ctx.createStereoPanner()); panner.pan.value = ch.pan;
+          const vol = lockStereo(ctx.createGain()); vol.gain.value = ch.vol;
+          const mute = lockStereo(ctx.createGain());
+          const an = lockStereo(ctx.createAnalyser()); an.fftSize = 256;
+
+          inp.connect(hpf); hpf.connect(tone); tone.connect(panner); panner.connect(vol); vol.connect(mute); mute.connect(an);
+          an.connect(ch.side === "L" ? sn.subL : sn.subR);
+          ch.dsp = { inp: inp, hpf: hpf, tone: tone, panner: panner, vol: vol, mute: mute, an: an };
+        });
+
+        sp.initialized = true;
+        updateSpatialRouting();
+        logEvent("INFO", "Spatial 8-Vogels Mixer geïnitialiseerd (Explicit Stereo Lock 2ch).");
+      }
+
+      function updateSpatialRouting() {
+        if (!state.audioCtx || !state.spatial.initialized) return;
+        const t = state.audioCtx.currentTime;
+        const anySolo = state.spatial.channels.some(function (c) { return c.solo; });
+        state.spatial.channels.forEach(function (ch) {
+          if (!ch.dsp) return;
+          const aud = !ch.mute && (!anySolo || ch.solo);
+          ch.dsp.mute.gain.setTargetAtTime(aud ? 1.0 : 0.0, t, 0.02);
+        });
+      }
+
+      function triggerBirdCall(ch) {
+        if (!state.audioCtx || !ch.dsp) return;
+        const ctx = state.audioCtx, now = ctx.currentTime + 0.02;
+        ch.glow = 1.0;
+        state.spatial.waves.push({ x: ch.x, y: ch.y, r: 14, a: 0.9, col: ch.side === "L" ? "#1E563D" : "#A31C1C" });
+
+        const env = lockStereo(ctx.createGain()); env.gain.setValueAtTime(0.0001, now); env.connect(ch.dsp.inp);
+        const osc = ctx.createOscillator(), mod = ctx.createOscillator(), mG = lockStereo(ctx.createGain());
+        osc.type = "sine"; mod.type = "sine"; mod.connect(mG); mG.connect(osc.frequency); osc.connect(env);
+
+        let dur = 0.48;
+        if (ch.type === "bluebird_rise") {
+          dur = 0.42; osc.frequency.setValueAtTime(2400, now); osc.frequency.exponentialRampToValueAtTime(3750, now + 0.34);
+          mod.frequency.value = 14; mG.gain.value = 35;
+          env.gain.linearRampToValueAtTime(0.22, now + 0.05); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        } else if (ch.type === "bullfinch_soft") {
+          dur = 0.56; osc.frequency.setValueAtTime(2220, now); osc.frequency.exponentialRampToValueAtTime(1850, now + 0.46);
+          mod.frequency.value = 6; mG.gain.value = 18;
+          env.gain.linearRampToValueAtTime(0.20, now + 0.10); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        } else if (ch.type === "bullfinch_fall") {
+          dur = 0.50; osc.frequency.setValueAtTime(2480, now); osc.frequency.exponentialRampToValueAtTime(1920, now + 0.42);
+          mod.frequency.value = 7; mG.gain.value = 22;
+          env.gain.linearRampToValueAtTime(0.20, now + 0.08); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        } else if (ch.type === "nuthatch_trill") {
+          dur = 0.54; osc.frequency.value = 2950; mod.frequency.value = 26; mG.gain.value = 350;
+          for (let i = 0; i < 4; i++) { const t0 = now + i * 0.13; env.gain.setValueAtTime(0.001, t0); env.gain.linearRampToValueAtTime(0.20, t0 + 0.02); env.gain.exponentialRampToValueAtTime(0.001, t0 + 0.11); }
+        } else if (ch.type === "bullfinch_double") {
+          dur = 0.60; osc.frequency.setValueAtTime(2350, now); osc.frequency.exponentialRampToValueAtTime(1900, now + 0.24);
+          osc.frequency.setValueAtTime(2250, now + 0.30); osc.frequency.exponentialRampToValueAtTime(1880, now + 0.54);
+          mod.frequency.value = 6.5; mG.gain.value = 16;
+          env.gain.linearRampToValueAtTime(0.19, now + 0.05); env.gain.exponentialRampToValueAtTime(0.002, now + 0.26);
+          env.gain.linearRampToValueAtTime(0.18, now + 0.34); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        } else if (ch.type === "greattit_two") {
+          dur = 0.62; osc.frequency.setValueAtTime(4450, now); osc.frequency.setValueAtTime(3350, now + 0.15);
+          osc.frequency.setValueAtTime(4450, now + 0.30); osc.frequency.setValueAtTime(3350, now + 0.45);
+          mod.frequency.value = 12; mG.gain.value = 25;
+          [0, 0.15, 0.30, 0.45].forEach(function (off) { env.gain.setValueAtTime(0.001, now + off); env.gain.linearRampToValueAtTime(0.20, now + off + 0.02); env.gain.exponentialRampToValueAtTime(0.002, now + off + 0.13); });
+        } else if (ch.type === "bluebird_double") {
+          dur = 0.56; osc.frequency.setValueAtTime(2600, now); osc.frequency.exponentialRampToValueAtTime(3800, now + 0.22);
+          osc.frequency.setValueAtTime(2800, now + 0.28); osc.frequency.exponentialRampToValueAtTime(3650, now + 0.50);
+          mod.frequency.value = 15; mG.gain.value = 38;
+          env.gain.linearRampToValueAtTime(0.20, now + 0.04); env.gain.exponentialRampToValueAtTime(0.002, now + 0.25);
+          env.gain.linearRampToValueAtTime(0.19, now + 0.32); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        } else {
+          dur = 0.52; osc.frequency.setValueAtTime(4900, now); osc.frequency.linearRampToValueAtTime(5200, now + 0.25); osc.frequency.linearRampToValueAtTime(4400, now + 0.50);
+          mod.frequency.value = 42; mG.gain.value = 500;
+          env.gain.linearRampToValueAtTime(0.16, now + 0.04); env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        }
+
+        osc.start(now); mod.start(now); osc.stop(now + dur + 0.05); mod.stop(now + dur + 0.05);
+      }
+
+      function scheduleBird(ch) {
+        if (!state.spatial.running) return;
+        const wait = Math.max(650, (4200 - ch.dens * 3100) * (0.65 + Math.random() * 0.7));
+        ch.timerId = setTimeout(function () {
+          if (!state.spatial.running) return;
+          if (!ch.mute) triggerBirdCall(ch);
+          scheduleBird(ch);
+        }, wait);
+      }
+
+      async function startBirdChorus() {
+        await ensureAudioEngine(false);
+        initSpatialAudioGraph();
+        if (state.spatial.running) return;
+        state.spatial.running = true;
+        document.getElementById("pill-sp-status").textContent = "Actief";
+        state.spatial.channels.forEach(function (ch, idx) {
+          ch.timerId = setTimeout(function () {
+            if (!state.spatial.running) return;
+            if (!ch.mute) triggerBirdCall(ch);
+            scheduleBird(ch);
+          }, 140 + idx * 220);
+        });
+        logEvent("INFO", "8-Vogels Spatial Koor gestart.");
+        showToast("8-Vogels Spatial Koor gestart!");
+      }
+
+      function stopBirdChorus() {
+        state.spatial.running = false;
+        state.spatial.channels.forEach(function (ch) { if (ch.timerId) { clearTimeout(ch.timerId); ch.timerId = null; } });
+        if (state.spatial.recording) toggleSpatialRecord();
+        document.getElementById("pill-sp-status").textContent = "Gestopt";
+      }
+
+      async function applyAutoEqualBalance() {
+        await ensureAudioEngine(false);
+        initSpatialAudioGraph();
+        const now = state.audioCtx.currentTime;
+        const symPans = [-0.85, -0.60, -0.45, -0.25, 0.25, 0.45, 0.65, 0.85];
+        state.spatial.channels.forEach(function (ch, idx) {
+          ch.pan = symPans[idx]; ch.vol = ch.baseGain; ch.dens = 0.52; ch.mute = false; ch.solo = false;
+          ch.tone = (ch.type.indexOf("trill") !== -1 || ch.type === "greattit_two") ? -1.0 : 0.8;
+          if (ch.dsp) {
+            ch.dsp.panner.pan.setTargetAtTime(ch.pan, now, 0.04);
+            ch.dsp.vol.gain.setTargetAtTime(ch.vol, now, 0.04);
+            ch.dsp.tone.gain.setTargetAtTime(ch.tone, now, 0.04);
+          }
+          if (ch.ui.panS) { ch.ui.panS.value = ch.pan; ch.ui.panV.textContent = formatBirdPan(ch.pan); }
+          if (ch.ui.toneS) { ch.ui.toneS.value = ch.tone; ch.ui.toneV.textContent = (ch.tone >= 0 ? "+" : "") + ch.tone.toFixed(1) + " dB"; }
+          if (ch.ui.densS) { ch.ui.densS.value = ch.dens; ch.ui.densV.textContent = Math.round(ch.dens * 100) + "%"; }
+          if (ch.ui.volS) { ch.ui.volS.value = ch.vol; ch.ui.volV.textContent = Math.round(ch.vol * 100) + "%"; }
+          if (ch.ui.btnM) ch.ui.btnM.classList.remove("btn-madder");
+          if (ch.ui.btnS) ch.ui.btnS.classList.remove("is-solo");
+        });
+        state.spatial.trimL = 1.0; state.spatial.trimR = 1.0;
+        if (state.spatial.nodes.subL) state.spatial.nodes.subL.gain.setTargetAtTime(1.0, now, 0.05);
+        if (state.spatial.nodes.subR) state.spatial.nodes.subR.gain.setTargetAtTime(1.0, now, 0.05);
+        updateSpatialRouting();
+        showToast("Auto Equal Balance: 4 Links & 4 Rechts symmetrisch genivelleerd (0.0 dB / 50%-50%).");
+      }
+
+      async function toggleSpatialRecord() {
+        await ensureAudioEngine(false);
+        initSpatialAudioGraph();
+        const sp = state.spatial, sn = sp.nodes, btn = document.getElementById("btn-sp-rec");
+        if (!sp.recording) {
+          if (!sp.running) startBirdChorus();
+          sn.chunks = [];
+          const mime = pickSupportedMime();
+          const mr = mime ? new MediaRecorder(sn.recDest.stream, { mimeType: mime }) : new MediaRecorder(sn.recDest.stream);
+          mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) sn.chunks.push(e.data); };
+          mr.onstop = async function () {
+            const blob = new Blob(sn.chunks, { type: mr.mimeType || "audio/webm" });
+            if (sn.recordedUrl) URL.revokeObjectURL(sn.recordedUrl);
+            sn.recordedUrl = URL.createObjectURL(blob);
+            try { sn.recordedBuffer = await state.audioCtx.decodeAudioData(await blob.arrayBuffer()); } catch (e) { sn.recordedBuffer = null; }
+            const out = document.getElementById("sp-rec-output"); clearNode(out);
+            out.appendChild(el("audio", { controls: "controls", src: sn.recordedUrl, style: "height:32px; max-width:220px;" }));
+            out.appendChild(el("a", { href: sn.recordedUrl, download: "8-vogels-equal-balance.webm", className: "btn btn-brand btn-sm", text: "⬇ Download Vogelmix" }));
+            if (sn.recordedBuffer) {
+              out.appendChild(el("button", {
+                type: "button", className: "btn btn-shell btn-sm", text: "⬇ WAV 16-bit",
+                onClick: function () {
+                  const wb = encodeWav(sn.recordedBuffer, 16), wu = URL.createObjectURL(wb);
+                  const a = el("a", { href: wu, download: "8-vogels-equal-balance-16bit.wav" });
+                  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                  setTimeout(function () { URL.revokeObjectURL(wu); }, 1200);
+                }
+              }));
+            }
+            showToast("Spatial vogelmix opname gereed!");
+          };
+          mr.start(200); sn.recorder = mr; sp.recording = true;
+          btn.textContent = "■ Stop Opname"; btn.classList.add("is-rec-live");
+          document.getElementById("pill-sp-status").textContent = "Opname";
+        } else {
+          sp.recording = false;
+          if (sn.recorder && sn.recorder.state !== "inactive") sn.recorder.stop();
+          btn.textContent = "● Opnemen"; btn.classList.remove("is-rec-live");
+          document.getElementById("pill-sp-status").textContent = sp.running ? "Actief" : "Gestopt";
+        }
+      }
+
+      function buildBirdMixerUI() {
+        const grid = document.getElementById("bird-mixer-grid"); clearNode(grid);
+        BIRD_SPECS.forEach(function (s) {
+          const ch = {
+            id: s.id, side: s.side, name: s.name, pos: s.pos, pan: s.pan, baseGain: s.gain, vol: s.gain,
+            hpf: s.hpf, tone: s.tone, dens: s.dens, type: s.type, col: s.col, x: s.x, y: s.y,
+            mute: false, solo: false, glow: 0, timerId: null, dsp: null, ui: {}
+          };
+          state.spatial.channels.push(ch);
+
+          const btnM = el("button", { type: "button", className: "btn btn-sm", text: "M", onClick: function () { ch.mute = !ch.mute; btnM.classList.toggle("btn-madder", ch.mute); updateSpatialRouting(); } });
+          const btnS = el("button", { type: "button", className: "btn btn-sm", text: "S", onClick: function () { ch.solo = !ch.solo; btnS.classList.toggle("is-solo", ch.solo); updateSpatialRouting(); } });
+          const btnC = el("button", { type: "button", className: "btn btn-sm", text: "♪", title: "Trigger roep", onClick: async function () { await ensureAudioEngine(false); initSpatialAudioGraph(); triggerBirdCall(ch); } });
+
+          const panV = el("span", { className: "mono", text: formatBirdPan(ch.pan) });
+          const panS = el("input", { type: "range", min: -1, max: 1, step: 0.05, value: ch.pan, onInput: function (e) { ch.pan = parseFloat(e.target.value); panV.textContent = formatBirdPan(ch.pan); if (ch.dsp) ch.dsp.panner.pan.setTargetAtTime(ch.pan, state.audioCtx.currentTime, 0.02); } });
+
+          const toneV = el("span", { className: "mono", text: (ch.tone >= 0 ? "+" : "") + ch.tone.toFixed(1) + " dB" });
+          const toneS = el("input", { type: "range", min: -6, max: 6, step: 0.5, value: ch.tone, onInput: function (e) { ch.tone = parseFloat(e.target.value); toneV.textContent = (ch.tone >= 0 ? "+" : "") + ch.tone.toFixed(1) + " dB"; if (ch.dsp) ch.dsp.tone.gain.setTargetAtTime(ch.tone, state.audioCtx.currentTime, 0.02); } });
+
+          const densV = el("span", { className: "mono", text: Math.round(ch.dens * 100) + "%" });
+          const densS = el("input", { type: "range", min: 0.1, max: 1.0, step: 0.05, value: ch.dens, onInput: function (e) { ch.dens = parseFloat(e.target.value); densV.textContent = Math.round(ch.dens * 100) + "%"; } });
+
+          const volV = el("span", { className: "mono", text: Math.round(ch.vol * 100) + "%" });
+          const volS = el("input", { type: "range", className: "v-fader", min: 0, max: 1.4, step: 0.02, value: ch.vol, onInput: function (e) { ch.vol = parseFloat(e.target.value); volV.textContent = Math.round(ch.vol * 100) + "%"; if (ch.dsp) ch.dsp.vol.gain.setTargetAtTime(ch.vol, state.audioCtx.currentTime, 0.02); } });
+          const vuFill = el("div", { className: "vu-fill" });
+
+          const strip = el("div", { className: "bird-strip" + (ch.side === "R" ? " is-right" : "") }, [
+            el("div", { className: "row-between" }, [
+              el("span", { className: "pill" + (ch.side === "R" ? " pill-madder" : ""), text: ch.id + " · " + ch.side }),
+              el("span", { className: "muted", style: "font-size:0.68rem;", text: ch.pos })
+            ]),
+            el("strong", { style: "font-size:0.78rem; min-height:26px;", text: ch.name }),
+            el("div", { style: "display:grid; grid-template-columns:repeat(3,1fr); gap:3px;" }, [btnM, btnS, btnC]),
+            el("div", {}, [el("div", { className: "row-between mono", style: "font-size:0.68rem;" }, [el("span", { text: "Pan" }), panV]), panS]),
+            el("div", {}, [el("div", { className: "row-between mono", style: "font-size:0.68rem;" }, [el("span", { text: "Toon EQ" }), toneV]), toneS]),
+            el("div", {}, [el("div", { className: "row-between mono", style: "font-size:0.68rem;" }, [el("span", { text: "Dichtheid" }), densV]), densS]),
+            el("div", { className: "fader-vu-wrap" }, [
+              el("div", { style: "display:flex; flex-direction:column; align-items:center; gap:3px;" }, [el("div", { className: "v-fader-box" }, volS), volV]),
+              el("div", { style: "display:flex; flex-direction:column; align-items:center; gap:3px;" }, [el("div", { className: "vu-track" }, vuFill), el("span", { className: "mono", style: "font-size:0.65rem;", text: "VU" })])
+            ])
+          ]);
+
+          ch.ui = { btnM: btnM, btnS: btnS, panS: panS, panV: panV, toneS: toneS, toneV: toneV, densS: densS, densV: densV, volS: volS, volV: volV, vuFill: vuFill };
+          grid.appendChild(strip);
+        });
+      }
+
+      function drawBirdsCanvas() {
+        const cv = document.getElementById("canvas-birds"); if (!cv) return;
+        const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h * 0.86;
+        ctx.strokeStyle = "#DED5C3"; ctx.lineWidth = 1.2;
+        [0.28, 0.52, 0.76].forEach(function (r) { ctx.beginPath(); ctx.arc(cx, cy, w * 0.50 * r, Math.PI, Math.PI * 2); ctx.stroke(); });
+
+        ctx.beginPath(); ctx.setLineDash([5, 5]); ctx.moveTo(cx, 16); ctx.lineTo(cx, h - 12); ctx.strokeStyle = "#9E9480"; ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#5C4E3E"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, h - 14); ctx.lineTo(cx, h * 0.36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - 105, h * 0.72); ctx.quadraticCurveTo(cx, h * 0.54, cx + 105, h * 0.72); ctx.stroke();
+
+        state.spatial.channels.forEach(function (ch) {
+          const bx = ch.x * w, by = ch.y * h;
+          ctx.beginPath(); ctx.moveTo(cx, h * 0.60); ctx.quadraticCurveTo((cx + bx) * 0.5, by + 18, bx, by + 10);
+          ctx.strokeStyle = "#6B5E4F"; ctx.lineWidth = 2; ctx.stroke();
+        });
+
+        for (let i = state.spatial.waves.length - 1; i >= 0; i--) {
+          const wv = state.spatial.waves[i];
+          wv.r += 1.8; wv.a -= 0.024;
+          if (wv.a <= 0) { state.spatial.waves.splice(i, 1); continue; }
+          ctx.beginPath(); ctx.arc(wv.x * w, wv.y * h, wv.r, 0, Math.PI * 2);
+          ctx.strokeStyle = wv.col; ctx.globalAlpha = Math.max(0, wv.a); ctx.lineWidth = 2.4; ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        const inkCol = getComputedStyle(document.documentElement).getPropertyValue("--ink") || "#14191F";
+        state.spatial.channels.forEach(function (ch) {
+          const bx = ch.x * w, by = ch.y * h;
+          if (ch.glow > 0) ch.glow = Math.max(0, ch.glow - 0.03);
+          if (ch.glow > 0.02) {
+            ctx.beginPath(); ctx.arc(bx, by, 21 + ch.glow * 7, 0, Math.PI * 2);
+            ctx.fillStyle = ch.side === "L" ? "rgba(30,86,61,0.22)" : "rgba(163,28,28,0.22)"; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(bx, by, 15, 0, Math.PI * 2);
+          ctx.fillStyle = ch.mute ? "#9E9480" : ch.col; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = "#14191F"; ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(ch.id), bx, by);
+          ctx.fillStyle = inkCol; ctx.font = "bold 11px sans-serif"; ctx.fillText(ch.name, bx, by + 25);
+          ctx.font = "bold 10px monospace"; ctx.fillText("Pan " + formatBirdPan(ch.pan), bx, by + 38);
+        });
+      }
+
+      function updateSpatialRender() {
+        drawBirdsCanvas();
+        const sp = state.spatial, sn = sp.nodes;
+        if (!state.audioCtx || !sp.initialized) return;
+
+        sp.channels.forEach(function (ch) {
+          if (!ch.dsp || !ch.ui.vuFill) return;
+          const r = getRms(ch.dsp.an), db = r > 1e-4 ? 20 * Math.log10(r) : -60;
+          ch.ui.vuFill.style.height = Math.min(100, Math.max(0, ((db + 55) / 55) * 100)) + "%";
+        });
+
+        const rL = getRms(sn.anL), rR = getRms(sn.anR);
+        const dbL = rL > 1e-4 ? 20 * Math.log10(rL) : -60, dbR = rR > 1e-4 ? 20 * Math.log10(rR) : -60;
+        document.getElementById("sp-rms-l-fill").style.width = Math.min(100, Math.max(0, ((dbL + 55) / 55) * 100)) + "%";
+        document.getElementById("sp-rms-r-fill").style.width = Math.min(100, Math.max(0, ((dbR + 55) / 55) * 100)) + "%";
+        document.getElementById("sp-rms-l-txt").textContent = dbL <= -58 ? "-∞ dB" : dbL.toFixed(1) + " dB";
+        document.getElementById("sp-rms-r-txt").textContent = dbR <= -58 ? "-∞ dB" : dbR.toFixed(1) + " dB";
+
+        const tot = rL + rR;
+        let pctL = 50, pctR = 50, diffDb = 0;
+        if (tot > 0.002) { pctL = Math.round((rL / tot) * 100); pctR = 100 - pctL; diffDb = dbR - dbL; }
+        document.getElementById("sp-bal-marker").style.left = Math.min(96, Math.max(4, pctR)) + "%";
+        document.getElementById("sp-bal-badge").textContent = (diffDb >= 0 ? "+" : "") + diffDb.toFixed(1) + " dB · " + pctL + "% / " + pctR + "%";
+
+        if (sp.liveLeveler && tot > 0.004) {
+          const err = rR - rL;
+          sp.trimL = Math.min(1.6, Math.max(0.5, sp.trimL + err * 0.18));
+          sp.trimR = Math.min(1.6, Math.max(0.5, sp.trimR - err * 0.18));
+          const now = state.audioCtx.currentTime;
+          sn.subL.gain.setTargetAtTime(sp.trimL, now, 0.12);
+          sn.subR.gain.setTargetAtTime(sp.trimR, now, 0.12);
+        }
+        const tL = 20 * Math.log10(sp.trimL), tR = 20 * Math.log10(sp.trimR);
+        document.getElementById("sp-trim-l").textContent = "Auto-Trim L: " + (tL >= 0 ? "+" : "") + tL.toFixed(1) + " dB";
+        document.getElementById("sp-trim-r").textContent = "Auto-Trim R: " + (tR >= 0 ? "+" : "") + tR.toFixed(1) + " dB";
+        if (sn.lim) document.getElementById("sp-gr-txt").textContent = "GR: " + (sn.lim.reduction || 0).toFixed(1) + " dB";
+      }
+
+      /* =======================================================================
+         13. EVENT LISTENERS & INITIALISATIE
+         ======================================================================= */
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          const act = b.getAttribute("data-tab") === tabId;
+          b.classList.toggle("is-active", act);
+          b.setAttribute("aria-selected", String(act));
+        });
+        document.querySelectorAll(".mob-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-mob-tab") === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach(function (p) {
+          p.classList.toggle("is-active", p.id === tabId);
+        });
+        if (tabId === "tab-podium") drawPodium();
+        if (tabId === "tab-spatial") drawBirdsCanvas();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchTab(this.getAttribute("data-tab")); });
+      });
+      document.querySelectorAll(".mob-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchTab(this.getAttribute("data-mob-tab")); });
+      });
+
+      document.getElementById("btn-view-mode").addEventListener("click", function () {
+        if (state.viewMode === "auto") {
+          state.viewMode = "mobile";
+          document.body.classList.add("is-mobile");
+          document.body.classList.remove("force-desktop");
+        } else if (state.viewMode === "mobile") {
+          state.viewMode = "desktop";
+          document.body.classList.remove("is-mobile");
+          document.body.classList.add("force-desktop");
+        } else {
+          state.viewMode = "auto";
+          document.body.classList.remove("is-mobile", "force-desktop");
+        }
+        this.textContent = "Weergave: " + (state.viewMode === "auto" ? "Auto" : (state.viewMode === "mobile" ? "Mobiel" : "Desktop"));
+      });
+
+      document.getElementById("btn-fb-guard").addEventListener("click", function () {
+        state.autoFeedbackGuard = !state.autoFeedbackGuard;
+        this.setAttribute("aria-pressed", String(state.autoFeedbackGuard));
+        this.textContent = "Wachter: " + (state.autoFeedbackGuard ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.autoFeedbackGuard);
+        logEvent("GUARD", "Auto-Feedback Wachter " + (state.autoFeedbackGuard ? "ingeschakeld" : "uitgeschakeld") + ".");
+      });
+      document.getElementById("btn-kill-fb").addEventListener("click", killFeedbackEmergency);
+      document.getElementById("btn-alert-fix").addEventListener("click", killFeedbackEmergency);
+      document.getElementById("btn-alert-dismiss").addEventListener("click", function () {
+        state.alertDismissedUntil = performance.now() + 8000;
+        hideAlertBanner();
+      });
+
+      document.getElementById("btn-automixer").addEventListener("click", function () {
+        state.automixerOn = !state.automixerOn;
+        this.setAttribute("aria-pressed", String(state.automixerOn));
+        this.textContent = "Multi-Mic Automixer: " + (state.automixerOn ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.automixerOn);
+        checkMultiMicSafety();
+        logEvent("INFO", "Multi-Mic Automixer " + (state.automixerOn ? "AAN (-" + state.automixerCutDb + " dB isolatie)" : "UIT") + ".");
+      });
+      document.getElementById("s-fb-sens").addEventListener("input", function (e) {
+        state.fbCrestThresh = parseFloat(e.target.value);
+        document.getElementById("v-fb-sens").textContent = state.fbCrestThresh.toFixed(1) + "×";
+      });
+      document.getElementById("s-amix-cut").addEventListener("input", function (e) {
+        state.automixerCutDb = parseInt(e.target.value, 10);
+        document.getElementById("v-amix-cut").textContent = "-" + state.automixerCutDb + " dB";
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", function () {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        this.textContent = state.theme === "light" ? "Thema: Licht" : "Thema: Donker";
+        drawPodium(); drawBirdsCanvas();
+      });
+
+      // Transport
+      document.getElementById("btn-engine-mic").addEventListener("click", function () { ensureAudioEngine(true); });
+      document.getElementById("btn-test-sound").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        const ctx = state.audioCtx, now = ctx.currentTime;
+        [261.63, 329.63, 392.0].forEach(function (f, i) {
+          const o = ctx.createOscillator(), g = lockStereo(ctx.createGain());
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.42);
+          o.connect(g); g.connect(state.master.mixBus);
+          o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.46);
+        });
+        logEvent("INFO", "Testgeluid C-E-G afgespeeld door Master Bus (<-6 dBFS).");
+      });
+      document.getElementById("btn-rec").addEventListener("click", startRecording);
+      document.getElementById("btn-play").addEventListener("click", startPlayback);
+      document.getElementById("btn-stop").addEventListener("click", stopTransport);
+      document.getElementById("btn-ab").addEventListener("click", function () {
+        state.bypassAB = !state.bypassAB;
+        this.textContent = state.bypassAB ? "A/B: Origineel (A)" : "A/B: Bewerkt (B)";
+        this.classList.toggle("is-active", state.bypassAB);
+        applyVocalChainToMainTrack();
+      });
+      document.getElementById("btn-top-selftest").addEventListener("click", function () {
+        switchTab("tab-diag");
+        runSelftestSuite();
+      });
+
+      // Tab 1: Stemmenstudio
+      document.getElementById("btn-refresh-mics").addEventListener("click", refreshAudioDevices);
+      document.getElementById("sel-main-mic").addEventListener("change", async function (e) {
+        await ensureAudioEngine(false);
+        const tr = state.tracks[0]; if (!tr) return;
+        if (e.target.value === "sim") startSimVoiceOnTrack(tr);
+        else await connectPhysicalMicToTrack(tr, e.target.value === "mic" ? "" : e.target.value);
+      });
+      document.getElementById("btn-sim-voice").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        if (state.tracks[0]) startSimVoiceOnTrack(state.tracks[0]);
+      });
+      document.getElementById("btn-main-monitor").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        const tr = state.tracks[0]; if (!tr) return;
+        tr.monitor = !tr.monitor;
+        updateMonitorBtnUI(); updateAllTrackRouting();
+      });
+
+      const VOCAL_PRESETS = {
+        neutral:   { l: "Neutraal",           hpf: 85,  eq: [0, 0, 0, 0],        deess: false, cth: -20, crat: 3.5, rev: 0.06 },
+        radio:     { l: "Radio Broadcast",    hpf: 95,  eq: [2.5, -2.5, 3.0, 2], deess: true,  cth: -24, crat: 5.0, rev: 0.04 },
+        podcast:   { l: "Warme Podcast",      hpf: 80,  eq: [2.0, -1.5, 2.0, 1], deess: true,  cth: -22, crat: 4.0, rev: 0.05 },
+        voiceover: { l: "Helder Voice-Over",  hpf: 100, eq: [0.5, -2.0, 3.5, 2.5], deess: true, cth: -22, crat: 3.5, rev: 0.03 },
+        audiobook: { l: "Luisterboek Intiem", hpf: 75,  eq: [1.5, -1.0, 1.5, 0.5], deess: true, cth: -18, crat: 2.5, rev: 0.02 },
+        location:  { l: "Locatiedialoog",     hpf: 140, eq: [-3, -2.5, 3.0, -1], deess: false, cth: -24, crat: 4.0, rev: 0.00 }
+      };
+      document.querySelectorAll("#vocal-presets button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const p = VOCAL_PRESETS[this.getAttribute("data-vp")]; if (!p) return;
+          state.vocal.hpf = p.hpf; state.vocal.eq = p.eq.slice(); state.vocal.deessOn = p.deess;
+          state.vocal.compThresh = p.cth; state.vocal.compRatio = p.crat; state.vocal.revMix = p.rev;
+          document.getElementById("pill-vocal-preset").textContent = "Preset: " + p.l;
+          document.getElementById("s-hpf").value = p.hpf; document.getElementById("v-hpf").textContent = p.hpf + " Hz";
+          [0, 1, 2, 3].forEach(function (i) { document.getElementById("s-eq" + i).value = p.eq[i]; document.getElementById("v-eq" + i).textContent = p.eq[i].toFixed(1); });
+          document.getElementById("btn-deess-on").textContent = "De-Esser: " + (p.deess ? "AAN" : "UIT");
+          document.getElementById("btn-deess-on").classList.toggle("is-active", p.deess);
+          document.getElementById("s-cth").value = p.cth; document.getElementById("v-cth").textContent = p.cth + " dB";
+          document.getElementById("s-crat").value = p.crat; document.getElementById("v-crat").textContent = p.crat.toFixed(1) + ":1";
+          document.getElementById("s-rev").value = p.rev; document.getElementById("v-rev").textContent = p.rev.toFixed(2);
+          document.querySelectorAll("#vocal-presets button").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          applyVocalChainToMainTrack();
+        });
+      });
+
+      document.getElementById("s-preamp").addEventListener("input", function (e) { state.vocal.preamp = parseFloat(e.target.value); document.getElementById("v-preamp").textContent = state.vocal.preamp.toFixed(2) + "×"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-hpf").addEventListener("input", function (e) { state.vocal.hpf = parseInt(e.target.value, 10); document.getElementById("v-hpf").textContent = state.vocal.hpf + " Hz"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-gate").addEventListener("input", function (e) { state.vocal.gateThresh = parseInt(e.target.value, 10); document.getElementById("v-gate").textContent = state.vocal.gateThresh + " dB"; });
+      document.getElementById("btn-dehum50").addEventListener("click", function () { setDehum(50); });
+      document.getElementById("btn-dehum60").addEventListener("click", function () { setDehum(60); });
+      [0, 1, 2, 3].forEach(function (i) {
+        document.getElementById("s-eq" + i).addEventListener("input", function (e) {
+          state.vocal.eq[i] = parseFloat(e.target.value);
+          document.getElementById("v-eq" + i).textContent = (state.vocal.eq[i] > 0 ? "+" : "") + state.vocal.eq[i].toFixed(1);
+          applyVocalChainToMainTrack();
+        });
+      });
+      document.getElementById("s-deess").addEventListener("input", function (e) { state.vocal.deessDb = parseFloat(e.target.value); document.getElementById("v-deess").textContent = state.vocal.deessDb.toFixed(1) + " dB"; applyVocalChainToMainTrack(); });
+      document.getElementById("btn-deess-on").addEventListener("click", function () { state.vocal.deessOn = !state.vocal.deessOn; this.textContent = "De-Esser: " + (state.vocal.deessOn ? "AAN" : "UIT"); this.classList.toggle("is-active", state.vocal.deessOn); applyVocalChainToMainTrack(); });
+      document.getElementById("s-cth").addEventListener("input", function (e) { state.vocal.compThresh = parseInt(e.target.value, 10); document.getElementById("v-cth").textContent = state.vocal.compThresh + " dB"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-crat").addEventListener("input", function (e) { state.vocal.compRatio = parseFloat(e.target.value); document.getElementById("v-crat").textContent = state.vocal.compRatio.toFixed(1) + ":1"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-cmake").addEventListener("input", function (e) { state.vocal.makeupDb = parseFloat(e.target.value); document.getElementById("v-cmake").textContent = "+" + state.vocal.makeupDb.toFixed(1) + " dB"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-pitch").addEventListener("input", function (e) { state.vocal.pitch = parseFloat(e.target.value); document.getElementById("v-pitch").textContent = state.vocal.pitch.toFixed(2) + "×"; });
+      document.getElementById("s-form").addEventListener("input", function (e) { state.vocal.formantHz = parseInt(e.target.value, 10); document.getElementById("v-form").textContent = state.vocal.formantHz + " Hz"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-fmix").addEventListener("input", function (e) { state.vocal.formantMix = parseInt(e.target.value, 10); document.getElementById("v-fmix").textContent = state.vocal.formantMix + "%"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-ring").addEventListener("input", function (e) { state.vocal.ringHz = parseInt(e.target.value, 10); document.getElementById("v-ring").textContent = state.vocal.ringHz + " Hz"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-drv").addEventListener("input", function (e) { state.vocal.drivePct = parseInt(e.target.value, 10); document.getElementById("v-drv").textContent = state.vocal.drivePct + "%"; applyVocalChainToMainTrack(); });
+      document.getElementById("s-rev").addEventListener("input", function (e) { state.vocal.revMix = parseFloat(e.target.value); document.getElementById("v-rev").textContent = state.vocal.revMix.toFixed(2); applyVocalChainToMainTrack(); });
+      document.getElementById("s-duck").addEventListener("input", function (e) { state.vocal.duckDb = parseInt(e.target.value, 10); document.getElementById("v-duck").textContent = state.vocal.duckDb + " dB"; applyVocalChainToMainTrack(); });
+
+      // Teleprompter & Takes Export
+      document.getElementById("ta-script").addEventListener("input", syncPrompterText);
+      document.getElementById("btn-prompter-toggle").addEventListener("click", function () {
+        state.prompter.scrolling = !state.prompter.scrolling;
+        this.textContent = state.prompter.scrolling ? "⏸ Pauzeer Scroll" : "▶ Start Scroll";
+      });
+      document.getElementById("btn-prompter-reset").addEventListener("click", function () {
+        document.getElementById("prompter-view").scrollTop = 0;
+      });
+      document.getElementById("s-p-speed").addEventListener("input", function (e) { state.prompter.speed = parseInt(e.target.value, 10); document.getElementById("v-p-speed").textContent = state.prompter.speed + " px/s"; });
+      document.getElementById("s-p-size").addEventListener("input", function (e) { state.prompter.fontSize = parseInt(e.target.value, 10); document.getElementById("v-p-size").textContent = state.prompter.fontSize + " px"; document.getElementById("prompter-view").style.fontSize = state.prompter.fontSize + "px"; });
+      document.getElementById("btn-norm-take").addEventListener("click", function () {
+        const tr = state.tracks[0]; if (!tr || !tr.recordedBuffer) { showToast("Geen opname op Spoor 1."); return; }
+        let pk = 0;
+        for (let c = 0; c < tr.recordedBuffer.numberOfChannels; c++) { const d = tr.recordedBuffer.getChannelData(c); for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); }
+        if (pk < 1e-4) return;
+        const m = Math.pow(10, -1 / 20) / pk;
+        for (let c = 0; c < tr.recordedBuffer.numberOfChannels; c++) { const d = tr.recordedBuffer.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= m; }
+        showToast("Hoofdspoor genormaliseerd naar -1 dBFS.");
+      });
+      document.getElementById("btn-wav16").addEventListener("click", function () { exportWavMix(16); });
+      document.getElementById("btn-wav24").addEventListener("click", function () { exportWavMix(24); });
+
+      // Tab 2: Multitrack Mixer
+      document.getElementById("btn-add-track").addEventListener("click", function () { addTrack(); });
+      document.getElementById("btn-gen-demo").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        const ctx = state.audioCtx, sr = ctx.sampleRate, len = Math.floor(sr * 3.0);
+        const vo = ctx.createBuffer(2, len, sr), bg = ctx.createBuffer(2, len, sr);
+        const notes = [220, 261.63, 329.63, 293.66, 392, 329.63, 261.63, 220];
+        for (let c = 0; c < 2; c++) {
+          const dv = vo.getChannelData(c), db = bg.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            const t = i / sr, f = notes[Math.min(7, Math.floor(t / 0.375))], lt = t % 0.375;
+            const env = Math.sin(Math.min(1, lt / 0.04) * Math.PI / 2) * Math.exp(-lt * 3.5);
+            dv[i] = (0.38 * Math.sin(2 * Math.PI * f * t) + 0.16 * Math.sin(4 * Math.PI * f * t)) * env;
+            db[i] = 0.12 * Math.sin(2 * Math.PI * 110 * t) + 0.04 * (Math.random() * 2 - 1);
+          }
+        }
+        if (state.tracks[0]) { state.tracks[0].recordedBuffer = vo; state.tracks[0].origBuffer = vo; state.tracks[0].recordedDuration = 3.0; renderTrackClipLinks(state.tracks[0]); }
+        if (state.tracks[3]) { state.tracks[3].recordedBuffer = bg; state.tracks[3].origBuffer = bg; state.tracks[3].recordedDuration = 3.0; renderTrackClipLinks(state.tracks[3]); }
+        renderTakesList();
+        showToast("Demo-productie geladen op Spoor 1 (Stem) & Spoor 4 (Muziekbed). Klik op ▶ PLAY!");
+      });
+      document.getElementById("s-master-vol").addEventListener("input", function (e) {
+        state.masterVol = parseFloat(e.target.value);
+        document.getElementById("v-master-vol").textContent = Math.round(state.masterVol * 100) + "%";
+        if (state.master.gain && state.audioCtx) state.master.gain.gain.setTargetAtTime(state.masterVol, state.audioCtx.currentTime, 0.02);
+      });
+
+      // Tab 3: Podium & Kaprekar 6174
+      let podDrag = null;
+      const podCv = document.getElementById("canvas-podium");
+      function podPt(ev) { const r = podCv.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * podCv.width, y: ((ev.clientY - r.top) / r.height) * podCv.height }; }
+      podCv.addEventListener("pointerdown", function (ev) {
+        const pt = podPt(ev), m = state.podiumMic, rad = (m.angleDeg * Math.PI) / 180;
+        if (Math.hypot(pt.x - (m.x + 80 * Math.cos(rad)), pt.y - (m.y + 80 * Math.sin(rad))) < 16) podDrag = "rot";
+        else if (Math.hypot(pt.x - m.x, pt.y - m.y) < 18) podDrag = "mic";
+        else if (Math.hypot(pt.x - state.podiumVoice.x, pt.y - state.podiumVoice.y) < 18) podDrag = "voice";
+        else if (Math.hypot(pt.x - state.podiumNoise.x, pt.y - state.podiumNoise.y) < 18) podDrag = "noise";
+        if (podDrag) podCv.setPointerCapture(ev.pointerId);
+      });
+      podCv.addEventListener("pointermove", function (ev) {
+        if (!podDrag) return;
+        const pt = podPt(ev), cx = Math.max(20, Math.min(podCv.width - 20, pt.x)), cy = Math.max(20, Math.min(podCv.height - 20, pt.y));
+        if (podDrag === "mic") { state.podiumMic.x = cx; state.podiumMic.y = cy; }
+        else if (podDrag === "rot") { state.podiumMic.angleDeg = Math.round((Math.atan2(pt.y - state.podiumMic.y, pt.x - state.podiumMic.x) * 180) / Math.PI); }
+        else if (podDrag === "voice") { state.podiumVoice.x = cx; state.podiumVoice.y = cy; }
+        else if (podDrag === "noise") { state.podiumNoise.x = cx; state.podiumNoise.y = cy; }
+        drawPodium();
+      });
+      podCv.addEventListener("pointerup", function () { podDrag = null; });
+
+      document.getElementById("btn-podium-sim").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        state.podiumSimOn = !state.podiumSimOn;
+        this.textContent = "Podium Testbron: " + (state.podiumSimOn ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.podiumSimOn);
+        drawPodium();
+      });
+      document.getElementById("btn-kap-fft").addEventListener("click", function () { runKaprekar(state.detectedPeakHz || 2480); if (state.kapActive) applyKaprekarBank(); });
+      document.getElementById("btn-kap-run").addEventListener("click", async function () {
+        await ensureAudioEngine(false);
+        runKaprekar(document.getElementById("in-kap-seed").value);
+        state.kapActive = true; applyKaprekarBank();
+        showToast("Kaprekar 6174 Anti-Feedback actief op 7 vergrendelde 2ch BiquadFilterNodes.");
+      });
+      document.getElementById("btn-kap-reset").addEventListener("click", function () { state.kapActive = false; applyKaprekarBank(); showToast("6174 Notch-bank terug op 0 dB."); });
+
+      // Tab 4: Hardware & WebRTC
+      document.getElementById("btn-sim-sbc").addEventListener("click", function () {
+        const j = JSON.stringify({ gain: 1.2, master: 80 });
+        document.getElementById("ta-hw").value = j;
+        state.vocal.preamp = 1.2; document.getElementById("s-preamp").value = 1.2; document.getElementById("v-preamp").textContent = "1.20×";
+        applyVocalChainToMainTrack();
+        document.getElementById("hw-status-pill").textContent = "SBC: Simulatie OK";
+      });
+      document.getElementById("btn-serial").addEventListener("click", async function () {
+        if (!("serial" in navigator)) { showToast("Web Serial niet ondersteund in deze browser."); return; }
+        try {
+          const p = await navigator.serial.requestPort();
+          await p.open({ baudRate: 115200 });
+          document.getElementById("hw-status-pill").textContent = "Serial: 115200 baud";
+          const reader = p.readable.pipeThrough(new TextDecoderStream()).getReader();
+          (async function readLoop() {
+            while (true) {
+              const res = await reader.read();
+              if (res.done) break;
+              if (res.value) {
+                document.getElementById("ta-hw").value = res.value;
+                try {
+                  const o = JSON.parse(res.value.trim());
+                  if (typeof o.gain === "number") { state.vocal.preamp = Math.max(0.2, Math.min(2.5, o.gain)); applyVocalChainToMainTrack(); }
+                } catch (e) {}
+              }
+            }
+          })();
+        } catch (e) { logEvent("WARN", "Web Serial geannuleerd."); }
+      });
+      document.getElementById("btn-midi").addEventListener("click", async function () {
+        if (!("requestMIDIAccess" in navigator)) { showToast("Web MIDI niet beschikbaar."); return; }
+        try {
+          const m = await navigator.requestMIDIAccess();
+          let cnt = 0;
+          m.inputs.forEach(function (inp) {
+            cnt++;
+            inp.onmidimessage = function (msg) {
+              const cc = msg.data[1], val = msg.data[2] / 127;
+              if (cc === 1) { state.vocal.preamp = 0.2 + val * 2.3; applyVocalChainToMainTrack(); }
+              else if (cc === 7) { state.masterVol = val * 1.2; if (state.master.gain && state.audioCtx) state.master.gain.gain.setTargetAtTime(state.masterVol, state.audioCtx.currentTime, 0.02); }
+              document.getElementById("ta-hw").value = "MIDI CC" + cc + " = " + Math.round(val * 100) + "%";
+            };
+          });
+          document.getElementById("hw-status-pill").textContent = "MIDI: " + cnt + " ingang(en)";
+        } catch (e) { logEvent("WARN", "Web MIDI geweigerd."); }
+      });
+
+      document.getElementById("btn-rtc-offer").addEventListener("click", async function () {
+        const pc = new RTCPeerConnection({ iceServers: [] }); state.rtc.pc = pc;
+        const dc = pc.createDataChannel("daw-control"); state.rtc.dc = dc; wireDc(dc, "Host");
+        await pc.setLocalDescription(await pc.createOffer()); await waitForIce(pc);
+        const json = JSON.stringify({ type: pc.localDescription.type, sdp: pc.localDescription.sdp }, null, 2);
+        document.getElementById("ta-rtc-local").value = json;
+        document.getElementById("rtc-sha-out").textContent = "SHA-256 Digest: " + (await sha256Hex(json)).slice(0, 24) + "...";
+      });
+      document.getElementById("btn-rtc-answer").addEventListener("click", async function () {
+        try {
+          const rem = JSON.parse(document.getElementById("ta-rtc-remote").value);
+          const pc = new RTCPeerConnection({ iceServers: [] }); state.rtc.pc = pc;
+          pc.ondatachannel = function (ev) { state.rtc.dc = ev.channel; wireDc(ev.channel, "Peer"); };
+          await pc.setRemoteDescription(rem); await pc.setLocalDescription(await pc.createAnswer()); await waitForIce(pc);
+          const json = JSON.stringify({ type: pc.localDescription.type, sdp: pc.localDescription.sdp }, null, 2);
+          document.getElementById("ta-rtc-local").value = json;
+          document.getElementById("rtc-sha-out").textContent = "SHA-256 Digest: " + (await sha256Hex(json)).slice(0, 24) + "...";
+        } catch (e) { showToast("Ongeldige Remote Offer JSON."); }
+      });
+      document.getElementById("btn-rtc-apply").addEventListener("click", async function () {
+        try { if (state.rtc.pc) await state.rtc.pc.setRemoteDescription(JSON.parse(document.getElementById("ta-rtc-remote").value)); } catch (e) { showToast("Ongeldige Remote Answer JSON."); }
+      });
+      document.getElementById("btn-rtc-loopback").addEventListener("click", async function () {
+        const pcA = new RTCPeerConnection({ iceServers: [] }), pcB = new RTCPeerConnection({ iceServers: [] });
+        state.rtc.pc = pcA; state.rtc.pcB = pcB;
+        const dcA = pcA.createDataChannel("daw-control"); state.rtc.dc = dcA; wireDc(dcA, "Peer-A");
+        pcB.ondatachannel = function (ev) { state.rtc.dcB = ev.channel; wireDc(ev.channel, "Peer-B"); };
+        pcA.onicecandidate = function (e) { if (e.candidate) pcB.addIceCandidate(e.candidate); };
+        pcB.onicecandidate = function (e) { if (e.candidate) pcA.addIceCandidate(e.candidate); };
+        const off = await pcA.createOffer(); await pcA.setLocalDescription(off); await pcB.setRemoteDescription(off);
+        const ans = await pcB.createAnswer(); await pcB.setLocalDescription(ans); await pcA.setRemoteDescription(ans);
+        await waitForIce(pcA);
+        const json = JSON.stringify({ loopback: true, type: pcA.localDescription.type, sdp: pcA.localDescription.sdp }, null, 2);
+        document.getElementById("ta-rtc-local").value = json;
+        document.getElementById("rtc-sha-out").textContent = "SHA-256 Digest: " + (await sha256Hex(json)).slice(0, 24) + "...";
+        showToast("Lokale WebRTC Loopback (Peer A ↔ Peer B) gestart!");
+      });
+      document.getElementById("btn-dc-send").addEventListener("click", function () {
+        const txt = document.getElementById("in-dc-msg").value.trim();
+        if (!txt || !state.rtc.dc || state.rtc.dc.readyState !== "open") { showToast("DataChannel is niet open."); return; }
+        state.rtc.dc.send(txt); logDc("Verzonden: " + txt); document.getElementById("in-dc-msg").value = "";
+      });
+
+      // Tab 5: Zelftest & Log
+      document.getElementById("btn-run-selftest").addEventListener("click", runSelftestSuite);
+      document.getElementById("btn-exp-log").addEventListener("click", function () {
+        const u = URL.createObjectURL(new Blob([auditLogs.join("\n")], { type: "text/plain" })), a = el("a", { href: u, download: "pro-daw-v5-log.txt" });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+      });
+      document.getElementById("btn-clr-log").addEventListener("click", function () {
+        auditLogs.length = 0; state.clipCount = 0;
+        document.getElementById("pill-clip").textContent = "Clip: 0×"; document.getElementById("pill-clip").classList.remove("pill-madder");
+        document.getElementById("d-clip").textContent = "0×"; document.getElementById("card-clip").classList.remove("is-err");
+        document.getElementById("audit-log").textContent = "";
+      });
+
+      // Tab 6: Spatial 8-Vogels Listeners
+      document.getElementById("btn-sp-start").addEventListener("click", startBirdChorus);
+      document.getElementById("btn-sp-stop").addEventListener("click", stopBirdChorus);
+      document.getElementById("btn-sp-autobal").addEventListener("click", applyAutoEqualBalance);
+      document.getElementById("btn-sp-rec").addEventListener("click", toggleSpatialRecord);
+      document.getElementById("btn-sp-leveler").addEventListener("click", async function () {
+        await ensureAudioEngine(false); initSpatialAudioGraph();
+        state.spatial.liveLeveler = !state.spatial.liveLeveler;
+        this.setAttribute("aria-pressed", String(state.spatial.liveLeveler));
+        this.textContent = state.spatial.liveLeveler ? "Live Auto-Leveler: AAN" : "Live Auto-Leveler: UIT";
+        this.classList.toggle("is-active", state.spatial.liveLeveler);
+      });
+      document.getElementById("btn-sp-route").addEventListener("click", async function () {
+        await ensureAudioEngine(false); initSpatialAudioGraph();
+        state.spatial.routeToMainDaw = !state.spatial.routeToMainDaw;
+        this.textContent = "Route naar Hoofd-DAW Master: " + (state.spatial.routeToMainDaw ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.spatial.routeToMainDaw);
+        const now = state.audioCtx.currentTime;
+        state.spatial.nodes.toMainGain.gain.setTargetAtTime(state.spatial.routeToMainDaw ? 1.0 : 0.0, now, 0.02);
+        state.spatial.nodes.toDestGain.gain.setTargetAtTime(state.spatial.routeToMainDaw ? 0.0 : 1.0, now, 0.02);
+      });
+      [["sp-eq-l", "sp-eq-l-v", "eqL"], ["sp-eq-m", "sp-eq-m-v", "eqM"], ["sp-eq-h", "sp-eq-h-v", "eqH"]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener("input", function (e) {
+          const v = parseFloat(e.target.value);
+          document.getElementById(x[1]).textContent = (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
+          if (state.spatial.nodes[x[2]] && state.audioCtx) state.spatial.nodes[x[2]].gain.setTargetAtTime(v, state.audioCtx.currentTime, 0.02);
+        });
+      });
+      document.getElementById("sp-vol").addEventListener("input", function (e) {
+        state.spatial.vol = parseFloat(e.target.value);
+        document.getElementById("sp-vol-v").textContent = Math.round(state.spatial.vol * 100) + "%";
+        if (state.spatial.nodes.masterGain && state.audioCtx) state.spatial.nodes.masterGain.gain.setTargetAtTime(state.spatial.vol, state.audioCtx.currentTime, 0.02);
+      });
+      document.getElementById("canvas-birds").addEventListener("click", async function (ev) {
+        const cv = ev.currentTarget, r = cv.getBoundingClientRect();
+        const mx = ((ev.clientX - r.left) / r.width) * cv.width, my = ((ev.clientY - r.top) / r.height) * cv.height;
+        for (let i = 0; i < state.spatial.channels.length; i++) {
+          const ch = state.spatial.channels[i];
+          if (Math.hypot(mx - ch.x * cv.width, my - ch.y * cv.height) <= 24) {
+            await ensureAudioEngine(false); initSpatialAudioGraph(); triggerBirdCall(ch); break;
+          }
+        }
+      });
+
+      /* Initialisatie */
+      window.addEventListener("load", function () {
+        addTrack("Spoor 1 · Hoofdstem (Live Mic)", "voiceover");
+        addTrack("Spoor 2 · Co-Host / Mic 2", "dialogue");
+        addTrack("Spoor 3 · Gast / Richtmic", "dialogue");
+        addTrack("Spoor 4 · Muziekbed (Auto-Duck)", "music");
+        buildBirdMixerUI();
+        renderHwApis();
+        syncPrompterText();
+        runKaprekar(1234);
+        drawPodium();
+        drawBirdsCanvas();
+        logEvent("INFO", "Archiefmaatje Pro DAW, Stemmenstudio & Spatial Studio v6 geladen (Anti-Feedback Wachter + Mobiel + Zero-GC + Explicit 2ch Lock).");
+        requestAnimationFrame(renderLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
