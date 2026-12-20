@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archiefmaatje — Xerte Leerstudio &amp; Tertiaire zwinkokkel (Hersteld)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #F7F3EA;
+      --surface-alt: #EFECE6;
+      --ink: #1C232A;
+      --muted: #555F6B;
+      --accent: #F26B1D;
+      --accent-hover: #D45811;
+      --accent-soft: #FFF2E8;
+      --brand: #1E563D;
+      --brand-dark: #15402D;
+      --shell: #8C6358;
+      --shell-soft: #F3ECE9;
+      --ok: #1E563D;
+      --ok-soft: #EAF2ED;
+      --border: #DDD7CD;
+      --border-strong: #B4AC9E;
+      --focus: 3px solid #F26B1D;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+    .skip-link { position: absolute; top: -100px; left: 12px; z-index: 999; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-weight: 800; text-decoration: none; }
+    .skip-link:focus { top: 12px; }
+    .topbar { background: var(--surface); border-bottom: 3px solid var(--shell); padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; color: var(--brand); }
+    .shell-grid { display: grid; grid-template-columns: minmax(320px, 46%) minmax(340px, 54%); min-height: calc(100vh - 60px); }
+    @media (max-width: 960px) { .shell-grid { grid-template-columns: 1fr; } }
+    .vp1 { padding: 14px; background: var(--bg); border-right: 2px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .vp2 { padding: 14px; background: var(--surface-alt); display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--bg); border: 1.5px solid var(--border); border-top: 4px solid var(--brand); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card.shell-card { border-top-color: var(--shell); }
+    .card h2, .card h3 { margin: 0; font-family: var(--font-serif); font-size: 1.04rem; color: var(--brand); }
+    .card.shell-card h2, .card.shell-card h3 { color: var(--shell); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .btn { min-height: 36px; padding: 5px 11px; border-radius: 6px; border: 1.5px solid var(--border-strong); background: var(--bg); color: var(--ink); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: var(--surface); border-color: var(--accent); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-shell { background: var(--shell); border-color: var(--shell); color: #fff; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; border: 1.5px solid var(--brand); color: var(--brand); background: var(--ok-soft); }
+    .pill-shell { border-color: var(--shell); color: var(--shell); background: var(--shell-soft); }
+    textarea, input[type="text"], select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--ink); }
+    textarea { min-height: 165px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.45; resize: vertical; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .ctrl { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; font-weight: 700; }
+    .ctrl span.v { font-family: var(--font-mono); color: var(--shell); }
+    canvas.vp-canvas { width: 100%; height: auto; display: block; border: 1.5px solid var(--border); border-radius: 6px; background: #fff; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .swatch-btn { border: 1.5px solid var(--border); border-radius: 6px; padding: 8px; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .swatch-btn.is-active { border: 2.5px solid var(--brand); background: var(--ok-soft); }
+    .swatch-bar { height: 32px; width: 100%; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); }
+    .mod-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .mod-row { border: 1.5px solid var(--border); border-left: 4px solid var(--brand); border-radius: 6px; padding: 8px 10px; background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .mod-row.is-active { border-color: var(--shell); border-left-color: var(--shell); background: var(--shell-soft); }
+    .mono { font-family: var(--font-mono); font-size: 0.78rem; word-break: break-word; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .math-box { background: var(--surface); border: 1.5px solid var(--border); border-left: 4px solid var(--shell); border-radius: 6px; padding: 8px 12px; text-align: center; font-size: 1.15rem; }
+    .toast { position: fixed; right: 16px; bottom: 16px; z-index: 300; background: var(--brand); color: #fff; padding: 10px 16px; border-radius: 6px; font-weight: 700; display: none; max-width: 360px; }
+    .toast.is-open { display: block; }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Direct naar hoofdinhoud</a>
+  <header class="topbar">
+    <div>
+      <h1 class="brand">Archiefmaatje — Xerte Leerstudio (m28) · Herstelde Import &amp; Tertiaire zwinkokkel</h1>
+      <div class="muted">Zero-Trust · Geen innerHTML · Geen iframe · RAM-state met veilige JSON/XML/LaTeX-import</div>
+    </div>
+    <div class="row">
+      <span class="pill">Import Hersteld</span>
+      <span class="pill pill-shell">FC 214 · #8C6358</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell-grid">
+    <section class="vp1" aria-label="Viewport 1: Wiskundige contour & kleurprofielen">
+      <div class="card shell-card">
+        <div class="row-between">
+          <h2 id="vp1-title">Tertiaire zwinkokkel — r(α) = r_max · (cos(α/k))^p</h2>
+          <button type="button" class="btn btn-shell" id="btn-png">Export PNG</button>
+        </div>
+        <div class="math-box">
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <mi>r</mi><mo>(</mo><mi>&#x03B1;</mi><mo>)</mo><mo>=</mo>
+            <msub><mi>r</mi><mo>max</mo></msub><mo>&#x22C5;</mo>
+            <msup><mrow><mo>(</mo><mo>cos</mo><mrow><mo>(</mo><mfrac><mi>&#x03B1;</mi><mi>k</mi></mfrac><mo>)</mo></mrow><mo>)</mo></mrow><mi>p</mi></msup>
+          </math>
+        </div>
+        <canvas id="canvas-shell" class="vp-canvas" width="600" height="480"></canvas>
+        <div class="controls">
+          <label class="ctrl"><span>r<sub>max</sub>: <span class="v" id="v-r">210</span></span><input id="s-r" type="range" min="100" max="235" step="1" value="210"></label>
+          <label class="ctrl"><span>k: <span class="v" id="v-k">1.65</span></span><input id="s-k" type="range" min="0.8" max="2.4" step="0.05" value="1.65"></label>
+          <label class="ctrl"><span>p: <span class="v" id="v-p">0.72</span></span><input id="s-p" type="range" min="0.3" max="2.0" step="0.02" value="0.72"></label>
+          <label class="ctrl"><span>ribben n: <span class="v" id="v-n">28</span></span><input id="s-n" type="range" min="0" max="50" step="1" value="28"></label>
+          <label class="ctrl"><span>diepte a: <span class="v" id="v-a">0.035</span></span><input id="s-a" type="range" min="0" max="0.08" step="0.005" value="0.035"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3>Kleurprofielen &amp; Etui</h3>
+          <span class="mono" id="active-prof-meta">#8C6358</span>
+        </div>
+        <div id="swatch-grid" class="swatch-grid"></div>
+        <div id="swatch-detail" class="mono muted"></div>
+      </div>
+    </section>
+
+    <section class="vp2" aria-label="Viewport 2: Xerte import & modulebeheer">
+      <div class="card">
+        <div class="row-between">
+          <h2>Xerte Leerstudio — Importfunctie (Hersteld)</h2>
+          <span class="pill" id="mod-count">1 module</span>
+        </div>
+        <div class="row">
+          <input type="file" id="inp-file" accept=".json,.xml,.txt,.md,.tex" style="display:none;">
+          <button type="button" class="btn btn-primary" id="btn-file">Importeer bestand</button>
+          <button type="button" class="btn btn-accent" id="btn-paste">Lees code in</button>
+          <button type="button" class="btn" id="btn-sample">Laad Zwinkokkel-JSON</button>
+          <button type="button" class="btn" id="btn-exp-json">Export JSON</button>
+          <button type="button" class="btn" id="btn-exp-xml">Export XML</button>
+        </div>
+        <textarea id="ta-code" spellcheck="false" aria-label="Xerte code invoer"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Geladen Modules</h3>
+        <div id="mod-list" class="mod-list"></div>
+      </div>
+
+      <div class="card shell-card">
+        <h3>Modulepagina's &amp; Bron</h3>
+        <div id="mod-pages" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      window.addEventListener("error", function (e) { if (e && e.message) showToast("Hersteld: " + e.message); });
+      window.addEventListener("unhandledrejection", function (e) { if (e && e.reason) showToast("Async hersteld: " + (e.reason.message || String(e.reason))); });
+
+      function el(tag, attrs, kids) {
+        const n = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) {
+          const v = attrs[k];
+          if (k === "className") n.className = v;
+          else if (k === "text") n.textContent = String(v);
+          else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+          else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+        });
+        if (kids !== undefined && kids !== null) (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+          if (c !== null && c !== undefined && c !== false) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+        });
+        return n;
+      }
+      function clear(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+
+      let toastT = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast"); if (!t) return;
+        t.textContent = msg; t.classList.add("is-open");
+        clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("is-open"); }, 3200);
+      }
+
+      function dl(text, mime, name) {
+        const b = new Blob([text], { type: mime + ";charset=utf-8" });
+        const u = URL.createObjectURL(b);
+        const a = el("a", { href: u, download: name });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+        showToast("Gedownload: " + name);
+      }
+
+      const ZWINKOKKEL_MOD = {
+        schema: "xerte-leerstudio-module/v1",
+        id: "xerte-tertiaire-zwinkokkel",
+        title: "Tertiaire zwinkokkel — r(α) = r_max · (cos(α/k))^p",
+        sourceName: "VP1-FC214 (ingebouwd)",
+        formula: {
+          latex: "$$r(\\alpha) = r_{\\max} \\cdot \\left(\\cos\\left(\\frac{\\alpha}{k}\\right)\\right)^p$$",
+          defaults: { rMax: 210, k: 1.65, p: 0.72, n: 28, a: 0.035 }
+        },
+        colorProfiles: [
+          { role: "basis", label: "FC 214 Thuliet Bruin (Tertiaire zwinkokkel)", hex: "#8C6358", rgb: "rgb(140, 99, 88)", hsl: "hsl(13deg 23% 45%)", oklch: "oklch(53.94% 0.0564 36)", displayP3: "color(display-p3 0.5249 0.3949 0.3532)", light: "6500K, Lux 100%", css: "DimGray (#696969, benadering)" },
+          { role: "etui-1", label: "FC 173 Olijfgroen Geelachtig", hex: "#5E5D47", rgb: "rgb(94, 93, 71)", note: "Etui" },
+          { role: "etui-2", label: "FC 272 Warm Grijs III", hex: "#9E978B", rgb: "rgb(158, 151, 139)", note: "Etui" },
+          { role: "etui-3", label: "FC 270 Warm Grijs I", hex: "#E2E0DA", rgb: "rgb(226, 224, 218)", note: "Etui · CMYK(0%, 1%, 4%, 11%)" }
+        ],
+        pages: [
+          { id: "p1", title: "1. Poolcontour & umbo", body: "r(α) = r_max · (cos(α/k))^p voor Venericor planicosta (8×8 cm / 80×80 mm)." },
+          { id: "p2", title: "2. Kleurprofielen", body: "#8C6358 (6500K, Lux 100%), Display-P3, OKLCH, HSL en Polychromos-etui." }
+        ]
+      };
+
+      const state = {
+        modules: [JSON.parse(JSON.stringify(ZWINKOKKEL_MOD))],
+        activeIdx: 0,
+        activeColorIdx: 0,
+        params: Object.assign({}, ZWINKOKKEL_MOD.formula.defaults)
+      };
+
+      function parseXerte(raw, name) {
+        const text = String(raw || "").trim();
+        if (!text) return null;
+        if (text.startsWith("{") || text.startsWith("[")) {
+          try {
+            const p = JSON.parse(text);
+            const m = Array.isArray(p) ? p[0] : (p.module || p);
+            if (m && typeof m === "object") {
+              return {
+                id: m.id || ("mod-" + Date.now()),
+                title: m.title || m.name || name || "JSON-module",
+                sourceName: name || "import.json",
+                formula: m.formula || JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.formula)),
+                colorProfiles: Array.isArray(m.colorProfiles) && m.colorProfiles.length ? m.colorProfiles : JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.colorProfiles)),
+                pages: Array.isArray(m.pages) && m.pages.length ? m.pages : [{ id: "p1", title: "JSON", body: text }]
+              };
+            }
+          } catch (e) {}
+        }
+        if (text.indexOf("<") !== -1) {
+          try {
+            const doc = new DOMParser().parseFromString(text, "application/xml");
+            if (!doc.getElementsByTagName("parsererror").length) {
+              const root = doc.documentElement;
+              const nodes = Array.from(doc.getElementsByTagName("*")).filter(function (n) { return n.localName === "page" || n.localName === "lo" || n.localName === "item"; });
+              const pages = nodes.length ? nodes.map(function (n, i) {
+                return { id: "xp-" + (i + 1), title: n.getAttribute("name") || n.getAttribute("title") || ("Pagina " + (i + 1)), body: (n.textContent || "").trim() };
+              }) : [{ id: "xp-1", title: root.getAttribute("name") || name || "XML", body: (root.textContent || "").trim() }];
+              return {
+                id: "xml-" + Date.now(),
+                title: (root && (root.getAttribute("name") || root.getAttribute("title"))) || name || "XML-module",
+                sourceName: name || "import.xml",
+                formula: JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.formula)),
+                colorProfiles: JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.colorProfiles)),
+                pages: pages
+              };
+            }
+          } catch (e) {}
+        }
+        return {
+          id: "raw-" + Date.now(),
+          title: name || "Geïmporteerde code",
+          sourceName: name || "code.txt",
+          formula: JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.formula)),
+          colorProfiles: JSON.parse(JSON.stringify(ZWINKOKKEL_MOD.colorProfiles)),
+          pages: [{ id: "r1", title: "Ruwe invoer", body: text }]
+        };
+      }
+
+      const canvas = document.getElementById("canvas-shell");
+      const ctx = canvas.getContext("2d");
+
+      function hexRgba(hex, alpha) {
+        const h = String(hex || "#8C6358").replace("#", "");
+        if (h.length !== 6) return "rgba(140,99,88," + alpha + ")";
+        return "rgba(" + parseInt(h.slice(0,2),16) + "," + parseInt(h.slice(2,4),16) + "," + parseInt(h.slice(4,6),16) + "," + alpha + ")";
+      }
+
+      function drawShell() {
+        const mod = state.modules[state.activeIdx] || ZWINKOKKEL_MOD;
+        const cp = (mod.colorProfiles && mod.colorProfiles[state.activeColorIdx]) || ZWINKOKKEL_MOD.colorProfiles[0];
+        const col = cp.hex || "#8C6358";
+        const rMax = state.params.rMax, k = state.params.k, p = state.params.p, n = state.params.n, a = state.params.a;
+        document.getElementById("v-r").textContent = rMax;
+        document.getElementById("v-k").textContent = k.toFixed(2);
+        document.getElementById("v-p").textContent = p.toFixed(2);
+        document.getElementById("v-n").textContent = n;
+        document.getElementById("v-a").textContent = a.toFixed(3);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2, cy = 60, aMax = (k * Math.PI) / 2, steps = 900;
+        ctx.strokeStyle = hexRgba(col, 0.3); ctx.lineWidth = 1;
+        for (let g = 1; g <= 8; g++) {
+          const s = g / 9; ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const al = -aMax + (2 * aMax * i) / steps;
+            const r = s * rMax * Math.pow(Math.max(0, Math.cos(al / k)), p);
+            const x = cx + r * Math.sin(al), y = cy + r * Math.cos(al);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        if (n > 0) {
+          ctx.strokeStyle = hexRgba(col, 0.24); ctx.lineWidth = 0.9;
+          for (let i = 0; i < n; i++) {
+            const al = -aMax * 0.94 + (2 * aMax * 0.94 * i) / Math.max(1, n - 1);
+            const r = rMax * Math.pow(Math.max(0, Math.cos(al / k)), p) * (1 + a * Math.cos(n * al));
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * Math.sin(al), cy + r * Math.cos(al)); ctx.stroke();
+          }
+        }
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        for (let i = 0; i <= steps; i++) {
+          const al = -aMax + (2 * aMax * i) / steps;
+          const r = rMax * Math.pow(Math.max(0, Math.cos(al / k)), p) * (1 + a * Math.cos(n * al));
+          ctx.lineTo(cx + r * Math.sin(al), cy + r * Math.cos(al));
+        }
+        ctx.closePath();
+        ctx.fillStyle = hexRgba(col, 0.16); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+      }
+
+      function render() {
+        const mod = state.modules[state.activeIdx] || ZWINKOKKEL_MOD;
+        document.getElementById("vp1-title").textContent = mod.title;
+        document.getElementById("mod-count").textContent = state.modules.length + (state.modules.length === 1 ? " module" : " modules");
+
+        const sg = document.getElementById("swatch-grid"); clear(sg);
+        const profs = mod.colorProfiles || ZWINKOKKEL_MOD.colorProfiles;
+        if (state.activeColorIdx >= profs.length) state.activeColorIdx = 0;
+        profs.forEach(function (cp, i) {
+          sg.appendChild(el("button", {
+            type: "button",
+            className: "swatch-btn" + (i === state.activeColorIdx ? " is-active" : ""),
+            onClick: function () { state.activeColorIdx = i; render(); }
+          }, [
+            el("div", { className: "swatch-bar", style: "background:" + (cp.hex || "#8C6358") + ";" }),
+            el("div", { style: "font-weight:700;font-size:0.8rem;", text: cp.label || cp.hex }),
+            el("div", { className: "mono muted", text: cp.hex || "" })
+          ]));
+        });
+        const ac = profs[state.activeColorIdx] || profs[0];
+        document.getElementById("active-prof-meta").textContent = (ac.hex || "") + " · " + (ac.role || "");
+        document.getElementById("swatch-detail").textContent = [ac.label, ac.rgb, ac.hsl, ac.oklch, ac.displayP3, ac.light, ac.css, ac.note].filter(Boolean).join(" | ");
+
+        const ml = document.getElementById("mod-list"); clear(ml);
+        state.modules.forEach(function (m, i) {
+          ml.appendChild(el("div", {
+            className: "mod-row" + (i === state.activeIdx ? " is-active" : ""),
+            onClick: function () { state.activeIdx = i; state.activeColorIdx = 0; render(); }
+          }, [
+            el("div", {}, [
+              el("div", { style: "font-weight:800;", text: m.title }),
+              el("div", { className: "mono muted", text: (m.sourceName || "module") + " · " + ((m.pages && m.pages.length) || 0) + " pagina(s)" })
+            ]),
+            el("span", { className: "pill", text: i === state.activeIdx ? "Actief" : "Open" })
+          ]));
+        });
+
+        const mp = document.getElementById("mod-pages"); clear(mp);
+        (mod.pages || []).forEach(function (pg) {
+          mp.appendChild(el("div", { style: "border:1.5px solid var(--border);border-radius:6px;padding:9px;background:var(--surface);" }, [
+            el("div", { style: "font-weight:800;color:var(--brand);margin-bottom:4px;", text: pg.title }),
+            el("div", { className: "mono", style: "white-space:pre-wrap;", text: pg.body })
+          ]));
+        });
+        drawShell();
+      }
+
+      [["s-r","rMax",parseFloat],["s-k","k",parseFloat],["s-p","p",parseFloat],["s-n","n",function(v){return parseInt(v,10);}],["s-a","a",parseFloat]].forEach(function(x){
+        document.getElementById(x[0]).addEventListener("input", function(e){ state.params[x[1]] = x[2](e.target.value); drawShell(); });
+      });
+      document.getElementById("btn-file").addEventListener("click", function(){ document.getElementById("inp-file").click(); });
+      document.getElementById("inp-file").addEventListener("change", async function(e){
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const txt = await f.text(); document.getElementById("ta-code").value = txt;
+        const m = parseXerte(txt, f.name);
+        if (m) { state.modules.unshift(m); state.activeIdx = 0; state.activeColorIdx = 0; render(); showToast("Geïmporteerd: " + m.title); }
+        e.target.value = "";
+      });
+      document.getElementById("btn-paste").addEventListener("click", function(){
+        const m = parseXerte(document.getElementById("ta-code").value, "geplakte-code");
+        if (!m) { showToast("Geen code om in te lezen."); return; }
+        state.modules.unshift(m); state.activeIdx = 0; state.activeColorIdx = 0; render(); showToast("Ingelezen: " + m.title);
+      });
+      document.getElementById("btn-sample").addEventListener("click", function(){
+        document.getElementById("ta-code").value = JSON.stringify(ZWINKOKKEL_MOD, null, 2);
+        showToast("Zwinkokkel-JSON geladen.");
+      });
+      document.getElementById("btn-exp-json").addEventListener("click", function(){
+        const m = state.modules[state.activeIdx] || ZWINKOKKEL_MOD;
+        dl(JSON.stringify(m, null, 2), "application/json", (m.id || "module") + ".json");
+      });
+      document.getElementById("btn-exp-xml").addEventListener("click", function(){
+        const m = state.modules[state.activeIdx] || ZWINKOKKEL_MOD;
+        const esc = function(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); };
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<learningObject name="' + esc(m.title) + '">\n' + (m.pages||[]).map(function(p){ return '  <page name="' + esc(p.title) + '">' + esc(p.body) + "</page>"; }).join("\n") + "\n</learningObject>";
+        dl(xml, "application/xml", (m.id || "module") + ".xml");
+      });
+      document.getElementById("btn-png").addEventListener("click", function(){
+        const a = el("a", { href: canvas.toDataURL("image/png"), download: "tertiaire-zwinkokkel-8x8cm.png" });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast("PNG gedownload.");
+      });
+
+      document.getElementById("ta-code").value = JSON.stringify(ZWINKOKKEL_MOD, null, 2);
+      render();
+    })();
+  </script>
+</body>
+</html>
