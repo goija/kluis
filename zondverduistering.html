@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zonsverduistering 12 aug 2026 — Interactieve &amp; Printbare SVG-Sterrenkaart</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #F7F5F0;
+      --ink: #111827;
+      --muted: #374151;
+      --madder: #A31C1C;
+      --madder-soft: #FDF2F2;
+      --brand: #14532D;
+      --blue: #1D4ED8;
+      --border: #9CA3AF;
+      --border-strong: #111827;
+      --focus: 3px solid #A31C1C;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      border-bottom: 3px solid var(--madder);
+      padding-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--madder);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ctrl-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--madder);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface); border-color: var(--madder); }
+    button.is-active {
+      background: var(--madder);
+      border-color: var(--madder);
+      color: #FFFFFF;
+    }
+    button.btn-ok {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .stage-card, .info-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .stage-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #FFFFFF;
+    }
+
+    .info-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .info-card h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      color: var(--madder);
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .detail-box {
+      background: var(--madder-soft);
+      border: 1.5px solid var(--madder);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--madder-soft); }
+    .mono { font-family: var(--font-mono); }
+
+    @media print {
+      body { padding: 0; }
+      .toolbar, .no-print { display: none !important; }
+      .main-grid { grid-template-columns: 1fr; }
+      .stage-card, .info-card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="wrap"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function el(tag, attrs, children) {
+        const n = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") n.className = v;
+            else if (k === "text") n.textContent = String(v);
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (children) {
+          (Array.isArray(children) ? children : [children]).forEach(function (c) {
+            if (c !== null && c !== undefined && c !== false) {
+              n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+          });
+        }
+        return n;
+      }
+
+      function svgEl(tag, attrs, children) {
+        const n = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "text") n.textContent = String(v);
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (children) {
+          (Array.isArray(children) ? children : [children]).forEach(function (c) {
+            if (c !== null && c !== undefined && c !== false) {
+              n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+          });
+        }
+        return n;
+      }
+
+      /* Astronomische dataset: 12 augustus 2026 (precessie naar datum + Saemundsson-refractie) */
+      const DATA = {
+        tafelberg: {
+          name: "Tafelberg / Laren",
+          coords: "52,275° N · 5,237° O",
+          t1: {
+            label: "20:23:00 CEST (18:23:00 UTC)",
+            objects: [
+              { id: "zon", name: "Zon (verduisterd)", group: "Zon", az: 286.68, alt: 5.99, color: "#A31C1C", note: "Declinatie +14,79° · geometrisch +5,85° · schijnbaar +5,99°" },
+              { id: "okab", name: "Okab (ζ Aql)", group: "Arend", az: 120.53, alt: 37.90, color: "#14532D", note: "Komt overeen met notatie 38,1° / 120° op de tekening" },
+              { id: "altair", name: "Altair (α Aql)", group: "Arend", az: 112.83, alt: 27.58, color: "#14532D", note: "Hoofdster van de Arend (mag 0,77)" },
+              { id: "tarazed", name: "Tarazed (γ Aql)", group: "Arend", az: 112.74, alt: 29.65, color: "#14532D", note: "Direct boven Altair in de Arend" },
+              { id: "delta_aql", name: "δ Aquilae", group: "Arend", az: 122.25, alt: 26.17, color: "#14532D", note: "Centrum van de Arend" },
+              { id: "algedi", name: "Algedi (α² Cap)", group: "Steenbok", az: 119.28, alt: 6.08, color: "#1D4ED8", note: "Komt overeen met notatie 6,1° / 119,7° op de tekening" },
+              { id: "dabih", name: "Dabih (β Cap)", group: "Steenbok", az: 119.90, alt: 3.88, color: "#1D4ED8", note: "Vlak onder Algedi boven de OZO-horizon" },
+              { id: "deneb_algedi", name: "Deneb Algedi (δ Cap)", group: "Steenbok", az: 103.85, alt: -9.56, color: "#6B7280", note: "Nog onder de horizon (−9,56°)" },
+              { id: "vega", name: "Vega (α Lyr)", group: "Lier", az: 102.79, alt: 61.08, color: "#6D28D9", note: "Helderste ster van de Lier (Zomerdriehoek)" },
+              { id: "sheliak", name: "Sheliak (β Lyr)", group: "Lier", az: 106.89, alt: 55.44, color: "#6D28D9", note: "Veranderlijke ster in de Lier" },
+              { id: "sulafat", name: "Sulafat (γ Lyr)", group: "Lier", az: 105.42, alt: 53.66, color: "#6D28D9", note: "Zuidelijke hoekster van de Lier" },
+              { id: "deneb", name: "Deneb (α Cyg)", group: "Zwaan", az: 70.54, alt: 46.18, color: "#0F766E", note: "Staart van de Zwaan (Zomerdriehoek)" },
+              { id: "sadr", name: "Sadr (γ Cyg)", group: "Zwaan", az: 79.38, alt: 46.02, color: "#0F766E", note: "Borst/kruispunt van de Zwaan" },
+              { id: "albireo", name: "Albireo (β Cyg)", group: "Zwaan", az: 102.73, alt: 45.52, color: "#0F766E", note: "Kop van de Zwaan (dubbelster)" }
+            ]
+          },
+          t2: {
+            label: "21:11:32 CEST (19:11:32 UTC)",
+            objects: [
+              { id: "zon", name: "Zon (onder horizon)", group: "Zon", az: 296.17, alt: -1.06, color: "#A31C1C", note: "Net onder de WNW-horizon (−1,06°)" },
+              { id: "okab", name: "Okab (ζ Aql)", group: "Arend", az: 134.07, alt: 43.82, color: "#14532D", note: "Stijgt verder richting ZO" },
+              { id: "altair", name: "Altair (α Aql)", group: "Arend", az: 124.60, alt: 34.10, color: "#14532D", note: "Hoofdster van de Arend" },
+              { id: "tarazed", name: "Tarazed (γ Aql)", group: "Arend", az: 124.68, alt: 36.17, color: "#14532D", note: "Boven Altair" },
+              { id: "delta_aql", name: "δ Aquilae", group: "Arend", az: 134.45, alt: 32.00, color: "#14532D", note: "Centrum van de Arend" },
+              { id: "algedi", name: "Algedi (α² Cap)", group: "Steenbok", az: 129.59, alt: 12.15, color: "#1D4ED8", note: "Stijgt naar +12,15° in ZO" },
+              { id: "dabih", name: "Dabih (β Cap)", group: "Steenbok", az: 130.04, alt: 9.86, color: "#1D4ED8", note: "Boven de ZO-horizon" },
+              { id: "deneb_algedi", name: "Deneb Algedi (δ Cap)", group: "Steenbok", az: 113.23, alt: -2.50, color: "#6B7280", note: "Vlak onder de horizon (−2,50°)" },
+              { id: "vega", name: "Vega (α Lyr)", group: "Lier", az: 117.87, alt: 68.06, color: "#6D28D9", note: "Helderste ster van de Lier (Zomerdriehoek)" },
+              { id: "sheliak", name: "Sheliak (β Lyr)", group: "Lier", az: 121.58, alt: 62.23, color: "#6D28D9", note: "Veranderlijke ster in de Lier" },
+              { id: "sulafat", name: "Sulafat (γ Lyr)", group: "Lier", az: 119.44, alt: 60.54, color: "#6D28D9", note: "Zuidelijke hoekster van de Lier" },
+              { id: "deneb", name: "Deneb (α Cyg)", group: "Zwaan", az: 77.77, alt: 53.33, color: "#0F766E", note: "Staart van de Zwaan (Zomerdriehoek)" },
+              { id: "sadr", name: "Sadr (γ Cyg)", group: "Zwaan", az: 88.06, alt: 53.41, color: "#0F766E", note: "Borst/kruispunt van de Zwaan" },
+              { id: "albireo", name: "Albireo (β Cyg)", group: "Zwaan", az: 115.15, alt: 52.56, color: "#0F766E", note: "Kop van de Zwaan (dubbelster)" }
+            ]
+          }
+        },
+        tholen: {
+          name: "Tholen",
+          coords: "51,532° N · 4,221° O",
+          t1: {
+            label: "20:23:00 CEST (18:23:00 UTC)",
+            objects: [
+              { id: "zon", name: "Zon (verduisterd)", group: "Zon", az: 285.97, alt: 6.38, color: "#A31C1C", note: "Geometrisch +6,25° · schijnbaar +6,38°" },
+              { id: "okab", name: "Okab (ζ Aql)", group: "Arend", az: 119.17, alt: 37.54, color: "#14532D", note: "Noordwestelijke vleugel van de Arend" },
+              { id: "altair", name: "Altair (α Aql)", group: "Arend", az: 111.55, alt: 27.28, color: "#14532D", note: "Hoofdster van de Arend" },
+              { id: "tarazed", name: "Tarazed (γ Aql)", group: "Arend", az: 111.41, alt: 29.35, color: "#14532D", note: "Direct boven Altair" },
+              { id: "delta_aql", name: "δ Aquilae", group: "Arend", az: 120.89, alt: 25.81, color: "#14532D", note: "Centrum van de Arend" },
+              { id: "algedi", name: "Algedi (α² Cap)", group: "Steenbok", az: 118.39, alt: 5.90, color: "#1D4ED8", note: "Kop van de Steenbok (+5,90°)" },
+              { id: "dabih", name: "Dabih (β Cap)", group: "Steenbok", az: 119.04, alt: 3.70, color: "#1D4ED8", note: "Onder Algedi (+3,70°)" },
+              { id: "deneb_algedi", name: "Deneb Algedi (δ Cap)", group: "Steenbok", az: 103.20, alt: -9.99, color: "#6B7280", note: "Onder de horizon (−9,99°)" },
+              { id: "vega", name: "Vega (α Lyr)", group: "Lier", az: 100.46, alt: 60.61, color: "#6D28D9", note: "Helderste ster van de Lier (Zomerdriehoek)" },
+              { id: "sheliak", name: "Sheliak (β Lyr)", group: "Lier", az: 104.82, alt: 55.04, color: "#6D28D9", note: "Veranderlijke ster in de Lier" },
+              { id: "sulafat", name: "Sulafat (γ Lyr)", group: "Lier", az: 103.43, alt: 53.24, color: "#6D28D9", note: "Zuidelijke hoekster van de Lier" },
+              { id: "deneb", name: "Deneb (α Cyg)", group: "Zwaan", az: 69.24, alt: 45.33, color: "#0F766E", note: "Staart van de Zwaan (Zomerdriehoek)" },
+              { id: "sadr", name: "Sadr (γ Cyg)", group: "Zwaan", az: 77.96, alt: 45.26, color: "#0F766E", note: "Borst/kruispunt van de Zwaan" },
+              { id: "albireo", name: "Albireo (β Cyg)", group: "Zwaan", az: 101.06, alt: 45.06, color: "#0F766E", note: "Kop van de Zwaan (dubbelster)" }
+            ]
+          },
+          t2: {
+            label: "21:11:32 CEST (19:11:32 UTC)",
+            objects: [
+              { id: "zon", name: "Zon (op horizon)", group: "Zon", az: 295.35, alt: -0.20, color: "#A31C1C", note: "Geometrisch −0,82° · schijnbaar −0,20° (raakt horizon)" },
+              { id: "okab", name: "Okab (ζ Aql)", group: "Arend", az: 132.48, alt: 43.66, color: "#14532D", note: "Noordwestelijke vleugel van de Arend" },
+              { id: "altair", name: "Altair (α Aql)", group: "Arend", az: 123.15, alt: 33.99, color: "#14532D", note: "Hoofdster van de Arend" },
+              { id: "tarazed", name: "Tarazed (γ Aql)", group: "Arend", az: 123.18, alt: 36.06, color: "#14532D", note: "Direct boven Altair" },
+              { id: "delta_aql", name: "δ Aquilae", group: "Arend", az: 132.89, alt: 31.82, color: "#14532D", note: "Centrum van de Arend" },
+              { id: "algedi", name: "Algedi (α² Cap)", group: "Steenbok", az: 128.58, alt: 12.14, color: "#1D4ED8", note: "Kop van de Steenbok (+12,14°)" },
+              { id: "dabih", name: "Dabih (β Cap)", group: "Steenbok", az: 129.08, alt: 9.85, color: "#1D4ED8", note: "Onder Algedi (+9,85°)" },
+              { id: "deneb_algedi", name: "Deneb Algedi (δ Cap)", group: "Steenbok", az: 112.47, alt: -2.79, color: "#6B7280", note: "Onder de horizon (−2,79°)" },
+              { id: "vega", name: "Vega (α Lyr)", group: "Lier", az: 114.74, alt: 67.82, color: "#6D28D9", note: "Helderste ster van de Lier (Zomerdriehoek)" },
+              { id: "sheliak", name: "Sheliak (β Lyr)", group: "Lier", az: 118.97, alt: 62.06, color: "#6D28D9", note: "Veranderlijke ster in de Lier" },
+              { id: "sulafat", name: "Sulafat (γ Lyr)", group: "Lier", az: 116.97, alt: 60.34, color: "#6D28D9", note: "Zuidelijke hoekster van de Lier" },
+              { id: "deneb", name: "Deneb (α Cyg)", group: "Zwaan", az: 76.2, alt: 52.55, color: "#0F766E", note: "Staart van de Zwaan (Zomerdriehoek)" },
+              { id: "sadr", name: "Sadr (γ Cyg)", group: "Zwaan", az: 86.31, alt: 52.75, color: "#0F766E", note: "Borst/kruispunt van de Zwaan" },
+              { id: "albireo", name: "Albireo (β Cyg)", group: "Zwaan", az: 113.13, alt: 52.29, color: "#0F766E", note: "Kop van de Zwaan (dubbelster)" }
+            ]
+          }
+        }
+      };
+
+      const state = {
+        loc: "tafelberg",
+        time: "t1",         // "t1" | "t2" | "both"
+        orient: "south",    // "south" (Zuid boven zoals tekening) | "north"
+        showGrid: false,    // Standaard uit (conform voorkeur)
+        showOpp: true,      // Oppositielijn Zon <-> Okab/Algedi
+        selectedId: "zon"
+      };
+
+      function fmtDeg(v) { return Number(v).toFixed(2).replace(".", ",") + "°"; }
+
+      /* Polaire projectie: straal r = (90 - alt) / 90 * R_HORIZON */
+      function project(azDeg, altDeg, cx, cy, R, southTop) {
+        const clampedAlt = Math.max(-12, Math.min(90, altDeg));
+        const r = ((90 - clampedAlt) / 90) * R;
+        // Als Zuid (180°) bovenaan ligt: angle = 0° bij az=180°, en West (270°) ligt rechts (kloksgewijs)
+        // Op de tekening: Zuid boven, West rechts, Noord onder, Oost links.
+        // Dat is precies het hemelkaart-aanzicht vanaf de grond met Zuid boven!
+        const relDeg = southTop ? (azDeg - 180) : azDeg;
+        const rad = (relDeg * Math.PI) / 180;
+        const x = cx + r * Math.sin(rad);
+        const y = cy - r * Math.cos(rad);
+        return { x: x, y: y, r: r };
+      }
+
+      function buildStarChartSvg() {
+        const W = 720, H = 720;
+        const cx = 360, cy = 360, R = 275;
+        const southTop = state.orient === "south";
+        const locData = DATA[state.loc];
+        const svg = svgEl("svg", {
+          id: "star-chart-svg",
+          viewBox: "0 0 720 720",
+          role: "img",
+          "aria-label": "Sterren- en zonsverduisteringskaart 12 augustus 2026"
+        });
+
+        svg.appendChild(svgEl("rect", { x: "0", y: "0", width: String(W), height: String(H), fill: "#FFFFFF" }));
+
+        // Optioneel Cartesiaans raster (standaard uit)
+        if (state.showGrid) {
+          const gGrid = svgEl("g", { stroke: "#D1D5DB", "stroke-width": "0.8" });
+          for (let gx = cx - R; gx <= cx + R; gx += 27.5) {
+            gGrid.appendChild(svgEl("line", { x1: gx.toFixed(1), y1: String(cy - R), x2: gx.toFixed(1), y2: String(cy + R) }));
+          }
+          for (let gy = cy - R; gy <= cy + R; gy += 27.5) {
+            gGrid.appendChild(svgEl("line", { x1: String(cx - R), y1: gy.toFixed(1), x2: String(cx + R), y2: gy.toFixed(1) }));
+          }
+          svg.appendChild(gGrid);
+        }
+
+        // Buitenring (onder horizon tot -10°)
+        const rSub = (100 / 90) * R;
+        svg.appendChild(svgEl("circle", { cx: String(cx), cy: String(cy), r: rSub.toFixed(1), fill: "#F9FAFB", stroke: "#D1D5DB", "stroke-width": "1", "stroke-dasharray": "4 4" }));
+
+        // Horizon-cirkel (alt = 0°)
+        svg.appendChild(svgEl("circle", { cx: String(cx), cy: String(cy), r: String(R), fill: "#FFFFFF", stroke: "#111827", "stroke-width": "2.2" }));
+
+        // Concentrische hoogtecirkels (15°, 30°, 45°, 60°, 75°)
+        [15, 30, 45, 60, 75].forEach(function (alt) {
+          const r = ((90 - alt) / 90) * R;
+          svg.appendChild(svgEl("circle", { cx: String(cx), cy: String(cy), r: r.toFixed(1), fill: "none", stroke: "#9CA3AF", "stroke-width": "0.9", "stroke-dasharray": alt === 30 || alt === 60 ? "none" : "3 3" }));
+          svg.appendChild(svgEl("text", { x: String(cx + 4), y: (cy - r + 11).toFixed(1), fill: "#374151", "font-size": "10", "font-family": "monospace" }, alt + "°"));
+        });
+
+        // Zenit-kruis
+        svg.appendChild(svgEl("line", { x1: String(cx - 6), y1: String(cy), x2: String(cx + 6), y2: String(cy), stroke: "#111827", "stroke-width": "1.2" }));
+        svg.appendChild(svgEl("line", { x1: String(cx), y1: String(cy - 6), x2: String(cx), y2: String(cy + 6), stroke: "#111827", "stroke-width": "1.2" }));
+
+        // Azimut-spaken elke 30° + gradenschaal
+        for (let az = 0; az < 360; az += 30) {
+          const pOut = project(az, 0, cx, cy, R, southTop);
+          const pLbl = project(az, -6.5, cx, cy, R, southTop);
+          svg.appendChild(svgEl("line", { x1: String(cx), y1: String(cy), x2: pOut.x.toFixed(1), y2: pOut.y.toFixed(1), stroke: "#E5E7EB", "stroke-width": "0.9" }));
+          if (az % 90 !== 0) {
+            svg.appendChild(svgEl("text", { x: pLbl.x.toFixed(1), y: (pLbl.y + 4).toFixed(1), "text-anchor": "middle", fill: "#374151", "font-size": "10.5", "font-family": "monospace", "font-weight": "700" }, az + "°"));
+          }
+        }
+
+        // Windstreken
+        const cardinals = [
+          { az: 0, lbl: "NOORD (0°)" },
+          { az: 90, lbl: "OOST (90°)" },
+          { az: 180, lbl: "ZUID (180°)" },
+          { az: 270, lbl: "WEST (270°)" }
+        ];
+        cardinals.forEach(function (c) {
+          const p = project(c.az, -9.5, cx, cy, R, southTop);
+          svg.appendChild(svgEl("text", {
+            x: p.x.toFixed(1), y: (p.y + 4).toFixed(1),
+            "text-anchor": "middle", fill: "#A31C1C",
+            "font-size": "12", "font-weight": "800", "font-family": "system-ui, sans-serif"
+          }, c.lbl));
+        });
+
+        function drawTimeSet(setKey, isSecondary) {
+          const ds = locData[setKey];
+          const byId = {};
+          ds.objects.forEach(function (o) { byId[o.id] = o; });
+
+          // Oppositielijn Zon <-> Okab / Algedi
+          if (state.showOpp && !isSecondary) {
+            const pZon = project(byId.zon.az, byId.zon.alt, cx, cy, R, southTop);
+            const pOkab = project(byId.okab.az, byId.okab.alt, cx, cy, R, southTop);
+            const pAlg = project(byId.algedi.az, byId.algedi.alt, cx, cy, R, southTop);
+            svg.appendChild(svgEl("line", { x1: pZon.x.toFixed(1), y1: pZon.y.toFixed(1), x2: pOkab.x.toFixed(1), y2: pOkab.y.toFixed(1), stroke: "#A31C1C", "stroke-width": "1.2", "stroke-dasharray": "6 4", opacity: "0.7" }));
+            svg.appendChild(svgEl("line", { x1: pZon.x.toFixed(1), y1: pZon.y.toFixed(1), x2: pAlg.x.toFixed(1), y2: pAlg.y.toFixed(1), stroke: "#1D4ED8", "stroke-width": "1.1", "stroke-dasharray": "4 4", opacity: "0.65" }));
+          }
+
+          // Sterrenbeeldlijnen Arend & Steenbok
+          const lines = [
+            ["tarazed", "altair", "#14532D"],
+            ["altair", "delta_aql", "#14532D"],
+            ["delta_aql", "okab", "#14532D"],
+            ["algedi", "dabih", "#1D4ED8"],
+            ["dabih", "deneb_algedi", "#1D4ED8"],
+            ["vega", "sheliak", "#6D28D9"],
+            ["sheliak", "sulafat", "#6D28D9"],
+            ["sulafat", "vega", "#6D28D9"],
+            ["deneb", "sadr", "#0F766E"],
+            ["sadr", "albireo", "#0F766E"]
+          ];
+          lines.forEach(function (pair) {
+            const a = byId[pair[0]], b = byId[pair[1]];
+            if (!a || !b) return;
+            const pa = project(a.az, a.alt, cx, cy, R, southTop);
+            const pb = project(b.az, b.alt, cx, cy, R, southTop);
+            svg.appendChild(svgEl("line", {
+              x1: pa.x.toFixed(1), y1: pa.y.toFixed(1),
+              x2: pb.x.toFixed(1), y2: pb.y.toFixed(1),
+              stroke: pair[2],
+              "stroke-width": isSecondary ? "1.2" : "2.0",
+              "stroke-dasharray": isSecondary ? "3 3" : "none",
+              opacity: isSecondary ? "0.55" : "0.9"
+            }));
+          });
+
+          // Object-markers
+          ds.objects.forEach(function (obj) {
+            const p = project(obj.az, obj.alt, cx, cy, R, southTop);
+            const isSel = obj.id === state.selectedId;
+            const rad = obj.id === "zon" ? (isSecondary ? 6 : 8.5) : (isSecondary ? 3.8 : 5.2);
+            const g = svgEl("g", {
+              style: "cursor:pointer;",
+              onClick: function () { state.selectedId = obj.id; render(); }
+            });
+            if (isSel && !isSecondary) {
+              g.appendChild(svgEl("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: String(rad + 5), fill: "none", stroke: "#A31C1C", "stroke-width": "2" }));
+            }
+            g.appendChild(svgEl("circle", {
+              cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: String(rad),
+              fill: isSecondary ? "#FFFFFF" : obj.color,
+              stroke: obj.color, "stroke-width": isSecondary ? "2" : "1.4"
+            }));
+            if (!isSecondary) {
+              const dy = obj.id === "tarazed" ? -10 : (obj.id === "dabih" ? 15 : -9);
+              g.appendChild(svgEl("text", {
+                x: (p.x + 8).toFixed(1), y: (p.y + dy).toFixed(1),
+                fill: "#111827", "font-size": "10.5", "font-weight": "700", "font-family": "system-ui, sans-serif"
+              }, obj.name + " (" + obj.alt.toFixed(1).replace(".", ",") + "°)"));
+            }
+            svg.appendChild(g);
+          });
+        }
+
+        // Bewegingstrajecten bij "Beide"
+        if (state.time === "both") {
+          ["zon", "okab", "altair", "algedi"].forEach(function (id) {
+            const o1 = locData.t1.objects.find(function (x) { return x.id === id; });
+            const o2 = locData.t2.objects.find(function (x) { return x.id === id; });
+            const p1 = project(o1.az, o1.alt, cx, cy, R, southTop);
+            const p2 = project(o2.az, o2.alt, cx, cy, R, southTop);
+            svg.appendChild(svgEl("line", {
+              x1: p1.x.toFixed(1), y1: p1.y.toFixed(1),
+              x2: p2.x.toFixed(1), y2: p2.y.toFixed(1),
+              stroke: o1.color, "stroke-width": "2.4", "stroke-dasharray": "4 2"
+            }));
+          });
+          drawTimeSet("t2", true);
+          drawTimeSet("t1", false);
+        } else {
+          drawTimeSet(state.time, false);
+        }
+
+        // Titelbalk in SVG voor print/export
+        const activeTimeLbl = state.time === "both"
+          ? "20:23:00 → 21:11:32 CEST (18:23 → 19:11:32 UTC)"
+          : locData[state.time].label;
+        svg.appendChild(svgEl("text", { x: "16", y: "24", fill: "#A31C1C", "font-size": "13", "font-weight": "800", "font-family": "Georgia, serif" }, "Zonsverduistering 12 augustus 2026 — " + locData.name));
+        svg.appendChild(svgEl("text", { x: "16", y: "41", fill: "#374151", "font-size": "10.5", "font-family": "monospace" }, activeTimeLbl + " · " + locData.coords + " · " + (southTop ? "Zuid boven" : "Noord boven")));
+
+        return svg;
+      }
+
+      function downloadSvg() {
+        const svg = document.getElementById("star-chart-svg");
+        if (!svg) return;
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+        const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = el("a", { href: url, download: "zonsverduistering_12aug2026_" + state.loc + "_" + state.time + ".svg" });
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function render() {
+        const app = document.getElementById("app");
+        while (app.firstChild) app.removeChild(app.firstChild);
+
+        const locData = DATA[state.loc];
+        const activeSet = state.time === "t2" ? locData.t2 : locData.t1;
+        const selObj = activeSet.objects.find(function (o) { return o.id === state.selectedId; }) || activeSet.objects[0];
+
+        app.appendChild(el("header", null, [
+          el("div", null, [
+            el("h1", { text: "Zonsverduistering 12 augustus 2026 — Sterren- & Zonnestanden" }),
+            el("p", { className: "subtitle", text: "Interactieve en printbare polaire projectie met Zon/Maan, Arend, Steenbok, Lier en Zwaan (Zomerdriehoek) · Precessie naar datum & Saemundsson-refractie" })
+          ])
+        ]));
+
+        app.appendChild(el("div", { className: "toolbar" }, [
+          el("div", { className: "ctrl-group" }, [
+            el("span", { className: "ctrl-label", text: "Locatie" }),
+            el("div", { className: "btn-row" }, [
+              el("button", { type: "button", className: state.loc === "tafelberg" ? "is-active" : "", text: "Tafelberg / Laren", onClick: function () { state.loc = "tafelberg"; render(); } }),
+              el("button", { type: "button", className: state.loc === "tholen" ? "is-active" : "", text: "Tholen", onClick: function () { state.loc = "tholen"; render(); } })
+            ])
+          ]),
+          el("div", { className: "ctrl-group" }, [
+            el("span", { className: "ctrl-label", text: "Tijdstip (CEST / UTC)" }),
+            el("div", { className: "btn-row" }, [
+              el("button", { type: "button", className: state.time === "t1" ? "is-active" : "", text: "20:23 CEST", onClick: function () { state.time = "t1"; render(); } }),
+              el("button", { type: "button", className: state.time === "t2" ? "is-active" : "", text: "21:11:32 CEST", onClick: function () { state.time = "t2"; render(); } }),
+              el("button", { type: "button", className: state.time === "both" ? "is-active" : "", text: "Beide + traject", onClick: function () { state.time = "both"; render(); } })
+            ])
+          ]),
+          el("div", { className: "ctrl-group" }, [
+            el("span", { className: "ctrl-label", text: "Oriëntatie & Lagen" }),
+            el("div", { className: "btn-row" }, [
+              el("button", { type: "button", className: state.orient === "south" ? "is-active" : "", text: "Zuid boven (tekening)", onClick: function () { state.orient = "south"; render(); } }),
+              el("button", { type: "button", className: state.orient === "north" ? "is-active" : "", text: "Noord boven", onClick: function () { state.orient = "north"; render(); } }),
+              el("button", { type: "button", className: state.showGrid ? "is-active" : "", text: state.showGrid ? "Raster: aan" : "Raster: uit", onClick: function () { state.showGrid = !state.showGrid; render(); } }),
+              el("button", { type: "button", className: state.showOpp ? "is-active" : "", text: state.showOpp ? "Oppositielijn: aan" : "Oppositielijn: uit", onClick: function () { state.showOpp = !state.showOpp; render(); } })
+            ])
+          ]),
+          el("div", { className: "ctrl-group" }, [
+            el("span", { className: "ctrl-label", text: "Export & Print" }),
+            el("div", { className: "btn-row" }, [
+              el("button", { type: "button", className: "btn-ok", text: "Download SVG", onClick: downloadSvg }),
+              el("button", { type: "button", text: "Printen / PDF", onClick: function () { window.print(); } })
+            ])
+          ])
+        ]));
+
+        const tbody = el("tbody");
+        activeSet.objects.forEach(function (o) {
+          const tr = el("tr", {
+            className: "clickable",
+            onClick: function () { state.selectedId = o.id; render(); }
+          }, [
+            el("td", { text: o.name }),
+            el("td", { className: "mono", text: fmtDeg(o.az) }),
+            el("td", { className: "mono", text: (o.alt >= 0 ? "+" : "") + fmtDeg(o.alt) })
+          ]);
+          if (o.id === state.selectedId) tr.style.background = "#FDF2F2";
+          tbody.appendChild(tr);
+        });
+
+        app.appendChild(el("div", { className: "main-grid" }, [
+          el("div", { className: "stage-card" }, [buildStarChartSvg()]),
+          el("div", { className: "info-card" }, [
+            el("h2", { text: locData.name + " · " + activeSet.label }),
+            el("div", { className: "detail-box" }, [
+              el("strong", { text: selObj.name + " (" + selObj.group + ")" }),
+              el("div", { className: "mono", text: "Azimut: " + fmtDeg(selObj.az) + " · Hoogte: " + (selObj.alt >= 0 ? "+" : "") + fmtDeg(selObj.alt) }),
+              el("div", { text: selObj.note })
+            ]),
+            el("table", null, [
+              el("thead", null, [
+                el("tr", null, [
+                  el("th", { text: "Object" }),
+                  el("th", { text: "Azimut" }),
+                  el("th", { text: "Hoogte" })
+                ])
+              ]),
+              tbody
+            ])
+          ])
+        ]));
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
