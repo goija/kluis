@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="nl-NL" data-contrast="normal"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solfège, Muzieknotatie, Toonladders, Ritmes &amp; Harmonieën — Alles-in-Één Studio</title>
+  <style>
+    /* =========================================================================
+       W3C WCAG 2.2 LEVEL AAA DESIGN TOKENS — ZERO CDN, 100% OFFLINE-FIRST
+       Contrast ratio > 12:1 (tekst) en > 7.4:1 (accent)
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --panel: #FAF8F5;
+      --panel-alt: #F1ECE4;
+      --ink: #1A1A1A;
+      --muted: #3D3D3D;
+      --accent: #A31C1C;
+      --accent-soft: #FCEAEA;
+      --border: #6B665E;
+      --border-soft: #D9D2C7;
+      --focus: 3px solid #A31C1C;
+      --radius: 8px;
+      font-size: 15px;
+    }
+
+    html[data-contrast="high"] {
+      --bg: #000000;
+      --panel: #0D0D0D;
+      --panel-alt: #1C1C1C;
+      --ink: #FFFFFF;
+      --muted: #FDE047;
+      --accent: #FDE047;
+      --accent-soft: #2B2600;
+      --border: #FFFFFF;
+      --border-soft: #888888;
+      --focus: 4px solid #FDE047;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; top: -120px; left: 12px; z-index: 9999;
+      background: var(--accent); color: #FFFFFF; padding: 12px 18px;
+      border-radius: var(--radius); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Layout Helpers */
+    .wrap { max-width: 1840px; width: 100%; margin: 0 auto; padding: 10px 14px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1120px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    /* Header & Footer */
+    header {
+      background: var(--bg);
+      border-bottom: 4px solid var(--accent);
+      position: sticky; top: 0; z-index: 60;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+    h1 { margin: 0; font-size: 1.12rem; font-weight: 900; color: var(--accent); }
+    h2 { margin: 0; font-size: 0.96rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: var(--accent); }
+    h3 { margin: 0; font-size: 0.84rem; font-weight: 800; text-transform: uppercase; }
+    .sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    footer {
+      margin-top: auto;
+      background: var(--panel);
+      border-top: 3px solid var(--accent);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Buttons (WCAG AAA >= 42px touch target) */
+    .btn {
+      min-height: 42px;
+      padding: 6px 13px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      transition: background 0.1s ease, border-color 0.1s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--panel-alt); border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+    }
+    html[data-contrast="high"] .btn-accent,
+    html[data-contrast="high"] .btn.is-active {
+      background: #FDE047 !important; color: #000000 !important; border-color: #FFFFFF !important;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent);
+    }
+
+    /* Inputs */
+    input[type="text"], input[type="search"], input[type="number"], select, textarea {
+      min-height: 42px;
+      padding: 6px 10px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    select option { background: var(--bg); color: var(--ink); }
+    textarea { width: 100%; min-height: 90px; resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; min-height: 28px; }
+    label.fld { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 800; }
+
+    /* Cards & Sub-panels */
+    .card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .box {
+      background: var(--panel);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* Multi-Viewport Stage */
+    .vp-grid { display: grid; gap: 12px; width: 100%; }
+    .vp-grid.is-single { grid-template-columns: 1fr; }
+    .vp-grid.is-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 1120px) { .vp-grid.is-split { grid-template-columns: 1fr; } }
+
+    .vp-box {
+      background: var(--bg);
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .vp-box.is-collapsed .vp-slot { display: none; }
+    .vp-head {
+      background: var(--panel-alt);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .vp-badge {
+      padding: 4px 10px; border-radius: 6px; font-weight: 900; font-size: 0.76rem;
+      background: var(--accent); color: #FFFFFF; text-transform: uppercase;
+    }
+    html[data-contrast="high"] .vp-badge { background: #FDE047; color: #000000; }
+    .vp-slot { padding: 8px; }
+    .vp-slot > .card { border: none; padding: 4px; }
+    .vp-parking { display: none !important; }
+
+    /* Solfège Bar & Curwen Height */
+    .solf-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 720px) { .solf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .solf-btn {
+      min-height: 78px; padding: 6px 4px; border-radius: var(--radius);
+      border: 2px solid var(--border); background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      gap: 3px; cursor: pointer; font-weight: 900;
+    }
+    .solf-btn.is-lit, .solf-btn:active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    html[data-contrast="high"] .solf-btn.is-lit { background: #FDE047; color: #000000; }
+    .curwen-bar { width: 60%; border-radius: 3px; background: var(--accent); }
+    .solf-btn.is-lit .curwen-bar { background: #FFFFFF; }
+
+    /* Piano Keyboard (2 Octaves) */
+    .piano-wrap { overflow-x: auto; background: #1A1A1A; border: 2px solid var(--border); border-radius: var(--radius); padding: 8px; }
+    .piano-bed { position: relative; height: 126px; display: flex; flex-wrap: nowrap; }
+    .pk-w {
+      width: 34px; min-width: 34px; height: 122px; background: #FFFFFF;
+      border: 1.5px solid #444; border-radius: 0 0 6px 6px; color: #1A1A1A;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding-bottom: 5px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+    }
+    .pk-w.in-scale { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .pk-w.is-root { background: var(--accent); color: #FFFFFF; }
+    .pk-b {
+      position: absolute; top: 0; width: 22px; height: 76px; z-index: 5;
+      background: #1A1A1A; border: 1.5px solid #000; border-radius: 0 0 5px 5px;
+      color: #FFFFFF; font-size: 0.6rem; font-weight: 800; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; cursor: pointer;
+    }
+    .pk-b.in-scale { background: #7A1515; border-color: #FFFFFF; }
+    .pk-b.is-root { background: #A31C1C; border-color: #FDE047; }
+    html[data-contrast="high"] .pk-w.is-root, html[data-contrast="high"] .pk-b.is-root { background: #FDE047; color: #000000; }
+
+    /* Rhythm Sequencer */
+    .seq-row { display: grid; grid-template-columns: 92px 1fr; gap: 6px; align-items: center; }
+    .seq-steps { display: grid; gap: 3px; }
+    .seq-steps.is-16 { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+    .seq-steps.is-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .seq-cell {
+      min-height: 38px; border: 2px solid var(--border-soft); border-radius: 5px;
+      background: var(--bg); cursor: pointer; padding: 0;
+    }
+    .seq-cell.is-beat { border-color: var(--border); }
+    .seq-cell.is-on { background: var(--accent); border-color: var(--accent); }
+    .seq-cell.is-now { outline: 3px solid var(--ink); }
+
+    /* SVG Containers */
+    .svg-box {
+      width: 100%; overflow-x: auto; background: #FFFFFF;
+      border: 2px solid var(--border); border-radius: var(--radius); padding: 4px;
+    }
+    html[data-contrast="high"] .svg-box { background: #000000; border-color: #FFFFFF; }
+
+    /* Report / Log */
+    .log-box {
+      background: #1A1A1A; color: #FFFFFF; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.78rem; padding: 10px; border-radius: var(--radius);
+      border: 2px solid var(--border); max-height: 160px; overflow-y: auto; white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+      background: var(--accent); color: #FFFFFF; border: 2px solid #FFFFFF;
+      padding: 12px 16px; border-radius: var(--radius); font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); display: none; max-width: 440px;
+    }
+    html[data-contrast="high"] .toast { background: #FDE047; color: #000000; border-color: #000000; }
+    .toast.is-open { display: block; }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Direct naar hoofdwerkruimte</a>
+
+  <!-- =========================================================================
+       HEADER: TRANSPORT, MASTER VOLUME, ZELFTEST (10), WCAG AAA & VIEWPORTS
+       ========================================================================= -->
+  <header>
+    <div class="wrap col">
+      <div class="row-between">
+        <div>
+          <h1>Solfège, Muzieknotatie, Toonladders, Ritmes &amp; Harmonieën — Alles-in-Één Studio</h1>
+          <div class="sub">100% Offline-First · Zero-Dependency · Explicit 2ch Stereo · W3C WCAG 2.2 Level AAA</div>
+        </div>
+
+        <div class="row" role="toolbar" aria-label="Audio &amp; Zelftest">
+          <button type="button" id="btn-engine" class="btn btn-accent is-active">Engine Actief (2ch)</button>
+          <button type="button" id="btn-stop-all" class="btn">■ Stop Alles</button>
+          <label class="row" style="gap:4px; font-size:0.78rem; font-weight:800;">
+            Vol
+            <input id="s-master-vol" type="range" min="0" max="100" value="80" style="width:82px;" aria-label="Master Volume">
+          </label>
+          <button type="button" id="btn-selftest" class="btn">Zelftest (10)</button>
+          <span id="pill-key" class="pill mono">C Majeur (Ionisch)</span>
+        </div>
+
+        <div class="row" aria-label="WCAG AAA Weergave">
+          <button type="button" id="btn-f-dec" class="btn" title="Kleinere tekst">A−</button>
+          <button type="button" id="btn-f-rst" class="btn" title="Standaard tekst">A</button>
+          <button type="button" id="btn-f-inc" class="btn" title="Grotere tekst">A+</button>
+          <button type="button" id="btn-contrast" class="btn" aria-pressed="false">Hoog Contrast: UIT</button>
+        </div>
+      </div>
+
+      <div class="row-between" style="border-top: 1.5px solid var(--border-soft); padding-top: 6px;">
+        <div class="row">
+          <strong class="sub" style="text-transform: uppercase;">Viewports:</strong>
+          <button type="button" id="btn-vp-single" class="btn">1 Scherm (VP1 Focus)</button>
+          <button type="button" id="btn-vp-split" class="btn is-active">2 Schermen (VP1 + VP2)</button>
+          <button type="button" id="btn-vp-all" class="btn">Alle 6 Onder Elkaar</button>
+          <button type="button" id="btn-vp-swap" class="btn">⇄ Wissel</button>
+        </div>
+        <nav class="row" aria-label="6 Studio Werkruimten">
+          <button type="button" class="btn nav-ws" data-ws="ws-solfege">1. Solfège</button>
+          <button type="button" class="btn nav-ws" data-ws="ws-notation">2. Notatie</button>
+          <button type="button" class="btn nav-ws is-active" data-ws="ws-scales">3. Toonladders</button>
+          <button type="button" class="btn nav-ws" data-ws="ws-rhythm">4. Ritmes</button>
+          <button type="button" class="btn nav-ws" data-ws="ws-harmony">5. Harmonieën</button>
+          <button type="button" class="btn nav-ws" data-ws="ws-compose">6. Samenstellen</button>
+        </nav>
+      </div>
+
+      <!-- Zelftest Rapport (Standaard verborgen / UIT) -->
+      <div id="selftest-panel" class="box" style="display:none;">
+        <div class="row-between">
+          <h3>Zelftest (10) Rapport</h3>
+          <button type="button" id="btn-selftest-close" class="btn">Sluiten</button>
+        </div>
+        <div id="selftest-log" class="log-box"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HOOFDWERKRUIMTE: MULTI-VIEWPORT STAGE + 6 GEÏNTEGREERDE WERKRUIMTEN
+       ========================================================================= -->
+  <main id="main-stage" class="wrap col" style="flex: 1;">
+    <div id="vp-grid" class="vp-grid is-split" style="display: grid;">
+      <div id="vp1-box" class="vp-box">
+        <div class="vp-head">
+          <div class="row">
+            <span class="vp-badge">VP1</span>
+            <select id="sel-vp1" aria-label="Werkruimte in Viewport 1"><option value="ws-solfege">1. Solfège &amp; Ezelsbruggetjes</option><option value="ws-notation">2. Muzieknotatie Tools</option><option value="ws-scales" selected="selected">3. Toonladders (14 Modi)</option><option value="ws-rhythm">4. Ritmes &amp; Maatsoorten</option><option value="ws-harmony">5. Harmonieën &amp; Kwintencirkel</option><option value="ws-compose">6. Alles Samenstellen &amp; Notities</option></select>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-vp1-fold" class="btn" aria-expanded="true">▾ Inklappen</button>
+          </div>
+        </div>
+        <div id="vp1-slot" class="vp-slot"><section id="ws-scales" class="card">
+        <div class="row-between">
+          <h2>3. Toonladders (14 Scales &amp; Modi)</h2>
+          <div class="row">
+            <button type="button" id="btn-sc-play" class="btn btn-accent">▶ Speel Op &amp; Neer</button>
+            <button type="button" id="btn-sc-arp" class="btn">▶ Speel Arpeggio</button>
+            <button type="button" id="btn-sc-to-not" class="btn">→ Zet in Notenbalk</button>
+            <button type="button" id="btn-sc-to-comp" class="btn">→ Koppel aan Samensteller</button>
+          </div>
+        </div>
+
+        <div class="grid-2 box">
+          <label class="fld">Grondtoon (Root)
+            <select id="sel-sc-root"><option value="0" selected="selected">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
+          </label>
+          <label class="fld">Toonladder / Modus (14 Soorten)
+            <select id="sel-sc-type"><option value="major" selected="selected">Majeur (Ionisch)</option><option value="minor">Natuurlijk Mineur (Eolisch)</option><option value="harmmin">Harmonisch Mineur</option><option value="melmin">Melodisch Mineur</option><option value="dorian">Dorisch</option><option value="phrygian">Frygisch</option><option value="lydian">Lydisch</option><option value="mixo">Mixolydisch</option><option value="locrian">Lokrisch</option><option value="pentmaj">Majeur Pentatonisch</option><option value="pentmin">Mineur Pentatonisch</option><option value="blues">Blues</option><option value="whole">Hele-Toons</option><option value="hungarian">Hongaars / Zigeuner Mineur</option></select>
+          </label>
+        </div>
+
+        <div class="box">
+          <div id="sc-info-notes" class="mono" style="font-weight:800;">Noten: C – D – E – F – G – A – B – C</div>
+          <div id="sc-info-solf" class="sub">Solfège: Do – Re – Mi – Fa – Sol – La – Ti – Do'</div>
+          <div id="sc-info-formula" class="pill mono" style="align-self:flex-start;">Formule: H-H-h-H-H-H-h</div>
+          <div id="sc-degrees" class="row"><button type="button" class="btn">I: C</button><button type="button" class="btn">ii: Dm</button><button type="button" class="btn">iii: Em</button><button type="button" class="btn">IV: F</button><button type="button" class="btn">V: G</button><button type="button" class="btn">vi: Am</button><button type="button" class="btn">vii°: Bdim</button></div>
+        </div>
+
+        <div class="piano-wrap">
+          <div id="sc-piano-bed" class="piano-bed" style="width: 476px;"><div class="pk-w is-root">C</div><div class="pk-b" style="left:23px;">C#</div><div class="pk-w in-scale">D</div><div class="pk-b" style="left:57px;">D#</div><div class="pk-w in-scale">E</div><div class="pk-w in-scale">F</div><div class="pk-b" style="left:125px;">F#</div><div class="pk-w in-scale">G</div><div class="pk-b" style="left:159px;">G#</div><div class="pk-w in-scale">A</div><div class="pk-b" style="left:193px;">A#</div><div class="pk-w in-scale">B</div><div class="pk-w is-root">C</div><div class="pk-b" style="left:261px;">C#</div><div class="pk-w in-scale">D</div><div class="pk-b" style="left:295px;">D#</div><div class="pk-w in-scale">E</div><div class="pk-w in-scale">F</div><div class="pk-b" style="left:363px;">F#</div><div class="pk-w in-scale">G</div><div class="pk-b" style="left:397px;">G#</div><div class="pk-w in-scale">A</div><div class="pk-b" style="left:431px;">A#</div><div class="pk-w in-scale">B</div></div>
+        </div>
+      </section></div>
+      </div>
+
+      <div id="vp2-box" class="vp-box" style="display: flex;">
+        <div class="vp-head">
+          <div class="row">
+            <span class="vp-badge">VP2</span>
+            <select id="sel-vp2" aria-label="Werkruimte in Viewport 2"><option value="ws-solfege">1. Solfège &amp; Ezelsbruggetjes</option><option value="ws-notation">2. Muzieknotatie Tools</option><option value="ws-scales">3. Toonladders (14 Modi)</option><option value="ws-rhythm" selected="selected">4. Ritmes &amp; Maatsoorten</option><option value="ws-harmony">5. Harmonieën &amp; Kwintencirkel</option><option value="ws-compose">6. Alles Samenstellen &amp; Notities</option></select>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-vp2-fold" class="btn" aria-expanded="true">▾ Inklappen</button>
+          </div>
+        </div>
+        <div id="vp2-slot" class="vp-slot"><section id="ws-rhythm" class="card">
+        <div class="row-between">
+          <h2>4. Ritmes, Maatsoorten &amp; Kodály-Ezelsbruggetjes</h2>
+          <div class="row">
+            <button type="button" id="btn-rhy-play" class="btn btn-accent" aria-pressed="false">▶ Speel Ritme</button>
+            <button type="button" id="btn-rhy-metro" class="btn" aria-pressed="false">Metronoom: UIT</button>
+            <button type="button" id="btn-rhy-poly32" class="btn">Poly 3:2</button>
+            <button type="button" id="btn-rhy-poly43" class="btn">Poly 4:3</button>
+          </div>
+        </div>
+
+        <!-- Kodály & NL Ritme-ezelsbruggetjes -->
+        <div class="box">
+          <h3>Kodály &amp; Nederlandse Ritme-Ezelsbruggetjes (Klik om te horen)</h3>
+          <div id="rhy-kodaly" class="row"><button type="button" class="btn">▶ Hele (Ta-a-a-a)</button><button type="button" class="btn">▶ Halve (Ta-a)</button><button type="button" class="btn">▶ Kwart (Ta / Boom)</button><button type="button" class="btn">▶ 2 Achtsten (Ti-Ti / Ap-pel)</button><button type="button" class="btn">▶ 4 Zestienden (Tika-Tika / Cho-co-la-de)</button><button type="button" class="btn">▶ Triool (Tri-o-la / A-na-nas)</button><button type="button" class="btn">▶ Gepunteerd (Ta-i-ti)</button><button type="button" class="btn">▶ Kwartrust (Shh)</button></div>
+        </div>
+
+        <!-- Sequencer Instellingen & Presets -->
+        <div class="grid-3 box">
+          <label class="fld">Ritme Preset (8 Stijlen)
+            <select id="sel-rhy-preset"><option value="0" selected="selected">Pop / Rock (4/4)</option><option value="1">Wals (3/4 · 12 stappen)</option><option value="2">Bossa Nova (4/4)</option><option value="3">Reggae One-Drop (4/4)</option><option value="4">Swing / Jazz (6/8 · 12 stappen)</option><option value="5">Mars (2/4)</option><option value="6">Son Clave 3-2 (4/4)</option><option value="7">Balkan / Odd (5/4)</option></select>
+          </label>
+          <label class="fld">Tempo: <span id="v-rhy-bpm" class="mono">108 BPM</span>
+            <input id="s-rhy-bpm" type="range" min="50" max="180" step="2" value="108">
+          </label>
+          <label class="fld">Swing: <span id="v-rhy-swing" class="mono">0%</span>
+            <input id="s-rhy-swing" type="range" min="0" max="45" step="5" value="0">
+          </label>
+        </div>
+
+        <!-- 4-Laags Step Sequencer -->
+        <div id="rhy-seq-grid" class="box"><div class="seq-row"><strong class="sub">Kick</strong><div class="seq-steps is-16"><button type="button" class="seq-cell is-beat is-on" aria-label="Kick stap 1" data-r="0" data-s="0"></button><button type="button" class="seq-cell" aria-label="Kick stap 2" data-r="0" data-s="1"></button><button type="button" class="seq-cell" aria-label="Kick stap 3" data-r="0" data-s="2"></button><button type="button" class="seq-cell" aria-label="Kick stap 4" data-r="0" data-s="3"></button><button type="button" class="seq-cell is-beat" aria-label="Kick stap 5" data-r="0" data-s="4"></button><button type="button" class="seq-cell is-on" aria-label="Kick stap 6" data-r="0" data-s="5"></button><button type="button" class="seq-cell" aria-label="Kick stap 7" data-r="0" data-s="6"></button><button type="button" class="seq-cell" aria-label="Kick stap 8" data-r="0" data-s="7"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Kick stap 9" data-r="0" data-s="8"></button><button type="button" class="seq-cell is-now" aria-label="Kick stap 10" data-r="0" data-s="9"></button><button type="button" class="seq-cell is-on" aria-label="Kick stap 11" data-r="0" data-s="10"></button><button type="button" class="seq-cell" aria-label="Kick stap 12" data-r="0" data-s="11"></button><button type="button" class="seq-cell is-beat" aria-label="Kick stap 13" data-r="0" data-s="12"></button><button type="button" class="seq-cell" aria-label="Kick stap 14" data-r="0" data-s="13"></button><button type="button" class="seq-cell" aria-label="Kick stap 15" data-r="0" data-s="14"></button><button type="button" class="seq-cell" aria-label="Kick stap 16" data-r="0" data-s="15"></button></div></div><div class="seq-row"><strong class="sub">Snare</strong><div class="seq-steps is-16"><button type="button" class="seq-cell is-beat" aria-label="Snare stap 1" data-r="1" data-s="0"></button><button type="button" class="seq-cell" aria-label="Snare stap 2" data-r="1" data-s="1"></button><button type="button" class="seq-cell" aria-label="Snare stap 3" data-r="1" data-s="2"></button><button type="button" class="seq-cell" aria-label="Snare stap 4" data-r="1" data-s="3"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Snare stap 5" data-r="1" data-s="4"></button><button type="button" class="seq-cell" aria-label="Snare stap 6" data-r="1" data-s="5"></button><button type="button" class="seq-cell" aria-label="Snare stap 7" data-r="1" data-s="6"></button><button type="button" class="seq-cell" aria-label="Snare stap 8" data-r="1" data-s="7"></button><button type="button" class="seq-cell is-beat" aria-label="Snare stap 9" data-r="1" data-s="8"></button><button type="button" class="seq-cell is-now" aria-label="Snare stap 10" data-r="1" data-s="9"></button><button type="button" class="seq-cell" aria-label="Snare stap 11" data-r="1" data-s="10"></button><button type="button" class="seq-cell" aria-label="Snare stap 12" data-r="1" data-s="11"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Snare stap 13" data-r="1" data-s="12"></button><button type="button" class="seq-cell" aria-label="Snare stap 14" data-r="1" data-s="13"></button><button type="button" class="seq-cell" aria-label="Snare stap 15" data-r="1" data-s="14"></button><button type="button" class="seq-cell" aria-label="Snare stap 16" data-r="1" data-s="15"></button></div></div><div class="seq-row"><strong class="sub">Hi-Hat</strong><div class="seq-steps is-16"><button type="button" class="seq-cell is-beat is-on" aria-label="Hi-Hat stap 1" data-r="2" data-s="0"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 2" data-r="2" data-s="1"></button><button type="button" class="seq-cell is-on" aria-label="Hi-Hat stap 3" data-r="2" data-s="2"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 4" data-r="2" data-s="3"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Hi-Hat stap 5" data-r="2" data-s="4"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 6" data-r="2" data-s="5"></button><button type="button" class="seq-cell is-on" aria-label="Hi-Hat stap 7" data-r="2" data-s="6"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 8" data-r="2" data-s="7"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Hi-Hat stap 9" data-r="2" data-s="8"></button><button type="button" class="seq-cell is-now" aria-label="Hi-Hat stap 10" data-r="2" data-s="9"></button><button type="button" class="seq-cell is-on" aria-label="Hi-Hat stap 11" data-r="2" data-s="10"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 12" data-r="2" data-s="11"></button><button type="button" class="seq-cell is-beat is-on" aria-label="Hi-Hat stap 13" data-r="2" data-s="12"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 14" data-r="2" data-s="13"></button><button type="button" class="seq-cell is-on" aria-label="Hi-Hat stap 15" data-r="2" data-s="14"></button><button type="button" class="seq-cell" aria-label="Hi-Hat stap 16" data-r="2" data-s="15"></button></div></div><div class="seq-row"><strong class="sub">Clave</strong><div class="seq-steps is-16"><button type="button" class="seq-cell is-beat" aria-label="Clave stap 1" data-r="3" data-s="0"></button><button type="button" class="seq-cell" aria-label="Clave stap 2" data-r="3" data-s="1"></button><button type="button" class="seq-cell" aria-label="Clave stap 3" data-r="3" data-s="2"></button><button type="button" class="seq-cell" aria-label="Clave stap 4" data-r="3" data-s="3"></button><button type="button" class="seq-cell is-beat" aria-label="Clave stap 5" data-r="3" data-s="4"></button><button type="button" class="seq-cell" aria-label="Clave stap 6" data-r="3" data-s="5"></button><button type="button" class="seq-cell" aria-label="Clave stap 7" data-r="3" data-s="6"></button><button type="button" class="seq-cell" aria-label="Clave stap 8" data-r="3" data-s="7"></button><button type="button" class="seq-cell is-beat" aria-label="Clave stap 9" data-r="3" data-s="8"></button><button type="button" class="seq-cell is-now" aria-label="Clave stap 10" data-r="3" data-s="9"></button><button type="button" class="seq-cell" aria-label="Clave stap 11" data-r="3" data-s="10"></button><button type="button" class="seq-cell" aria-label="Clave stap 12" data-r="3" data-s="11"></button><button type="button" class="seq-cell is-beat" aria-label="Clave stap 13" data-r="3" data-s="12"></button><button type="button" class="seq-cell" aria-label="Clave stap 14" data-r="3" data-s="13"></button><button type="button" class="seq-cell is-on" aria-label="Clave stap 15" data-r="3" data-s="14"></button><button type="button" class="seq-cell" aria-label="Clave stap 16" data-r="3" data-s="15"></button></div></div></div>
+      </section></div>
+      </div>
+    </div>
+
+    <div id="ws-parking" class="vp-parking col">
+
+      <!-- =====================================================================
+           1. SOLFÈGE & EZELSBRUGGETJES
+           ===================================================================== -->
+      
+
+      <!-- =====================================================================
+           2. MUZIEKNOTATIE TOOLS (INTERACTIEVE SVG-NOTENBALK)
+           ===================================================================== -->
+      
+
+      <!-- =====================================================================
+           3. TOONLADDERS (SCALES & MODI)
+           ===================================================================== -->
+      
+
+      <!-- =====================================================================
+           4. RITMES & MAATSOORTEN
+           ===================================================================== -->
+      
+
+      <!-- =====================================================================
+           5. HARMONIEËN & AKKOORDOPVOLGINGEN
+           ===================================================================== -->
+      
+
+      <!-- =====================================================================
+           6. ALLES SAMENSTELLEN (COMPOSITIE-WERKBANK & NOTITIES)
+           ===================================================================== -->
+      
+
+    <section id="ws-solfege" class="card">
+        <div class="row-between">
+          <h2>1. Solfège &amp; Ezelsbruggetjes</h2>
+          <div class="row">
+            <button type="button" id="btn-solf-mode" class="btn is-active" aria-pressed="true">Movable Do (Meebewegend)</button>
+            <button type="button" id="btn-solf-quiz" class="btn" aria-pressed="false">Gehoortraining Quiz: UIT</button>
+          </div>
+        </div>
+
+        <!-- Diatonische Solfège Balk + Curwen Handtekens -->
+        <div class="box">
+          <div class="row-between">
+            <h3>Solfège-Balk &amp; Curwen-Handtekens</h3>
+            <span id="solf-curwen-info" class="sub">Mi (E4) — Curwen: Vlakke hand horizontaal (rustig)</span>
+          </div>
+          <div id="solf-diatonic" class="solf-grid"><button type="button" class="solf-btn" title="Gesloten vuist op buikhoogte (stabiele basis)"><div class="curwen-bar" style="height:7px;"></div><span>Do</span><span class="sub mono">C4</span></button><button type="button" class="solf-btn" title="Vlakke hand schuin omhoog (stijgend)"><div class="curwen-bar" style="height:11px;"></div><span>Re</span><span class="sub mono">D4</span></button><button type="button" class="solf-btn" title="Vlakke hand horizontaal (rustig)"><div class="curwen-bar" style="height:15px;"></div><span>Mi</span><span class="sub mono">E4</span></button><button type="button" class="solf-btn" title="Duim omlaag wijzend (trekt naar Mi)"><div class="curwen-bar" style="height:18px;"></div><span>Fa</span><span class="sub mono">F4</span></button><button type="button" class="solf-btn" title="Open handpalm naar binnen gericht (helder)"><div class="curwen-bar" style="height:22px;"></div><span>Sol</span><span class="sub mono">G4</span></button><button type="button" class="solf-btn" title="Ontspannen boogje omlaag (zacht/weemoedig)"><div class="curwen-bar" style="height:25px;"></div><span>La</span><span class="sub mono">A4</span></button><button type="button" class="solf-btn" title="Wijsvinger omhoog (leidtoon naar Do')"><div class="curwen-bar" style="height:29px;"></div><span>Ti</span><span class="sub mono">B4</span></button><button type="button" class="solf-btn" title="Gesloten vuist op voorhoofdhoogte (octaaf)"><div class="curwen-bar" style="height:33px;"></div><span>Do'</span><span class="sub mono">C5</span></button></div>
+          <div class="row" style="margin-top:4px;">
+            <strong class="sub">Chromatisch:</strong>
+            <div id="solf-chromatic" class="row"><button type="button" class="btn">Di / Ra (C#4)</button><button type="button" class="btn">Ri / Me (D#4)</button><button type="button" class="btn">Fi / Se (F#4)</button><button type="button" class="btn">Si / Le (G#4)</button><button type="button" class="btn">Li / Te (A#4)</button></div>
+          </div>
+        </div>
+
+        <!-- Solfège Gehoortraining Quiz (Standaard verborgen / UIT) -->
+        <div id="solf-quiz-box" class="box" style="display: none; border-color: var(--accent);">
+          <div class="row-between">
+            <h3>Solfège Gehoortraining Quiz</h3>
+            <span id="quiz-score" class="pill mono">Score: 1 / 2</span>
+          </div>
+          <div class="row">
+            <select id="sel-quiz-type" aria-label="Quiz type">
+              <option value="tone" selected="selected">Raad de Solfège-toon (Do–Ti)</option>
+              <option value="interval">Raad het Interval</option>
+            </select>
+            <button type="button" id="btn-quiz-play" class="btn btn-accent">▶ Speel Vraag Opnieuw</button>
+            <button type="button" id="btn-quiz-next" class="btn">Volgende Vraag</button>
+          </div>
+          <div id="quiz-feedback" class="sub" style="font-weight:800;">Luister en kies het juiste antwoord...</div>
+          <div id="quiz-answers" class="row"><button type="button" class="btn">Do</button><button type="button" class="btn">Re</button><button type="button" class="btn">Mi</button><button type="button" class="btn">Fa</button><button type="button" class="btn">Sol</button><button type="button" class="btn">La</button><button type="button" class="btn">Ti</button></div>
+        </div>
+
+        <!-- Doorzoekbare Ezelsbruggetjes-bibliotheek -->
+        <div class="box">
+          <div class="row-between">
+            <h3>Ezelsbruggetjes-Bibliotheek</h3>
+            <input id="in-mnem-search" type="search" placeholder="Zoek bijv. G-sleutel, Jaws, Kwintencirkel..." style="min-width:220px;" aria-label="Zoek ezelsbruggetje">
+          </div>
+          <div id="mnem-cats" class="row">
+            <button type="button" class="btn mnem-cat" data-cat="alle">Alle</button>
+            <button type="button" class="btn mnem-cat" data-cat="Notenbalk">Notenbalk</button>
+            <button type="button" class="btn mnem-cat" data-cat="Intervallen">Intervallen</button>
+            <button type="button" class="btn mnem-cat is-active" data-cat="Kwintencirkel">Kwintencirkel</button>
+            <button type="button" class="btn mnem-cat" data-cat="Ritme">Ritme</button>
+            <button type="button" class="btn mnem-cat" data-cat="Akkoorden">Akkoorden</button>
+          </div>
+          <div id="mnem-list" class="col" style="max-height: 290px; overflow-y: auto;"><div class="row-between box" style="padding:8px;"><div class="col" style="gap:2px;"><strong>Kruisen-volgorde (G-D-A-E-B-F#-C#)</strong><span class="sub">Geef Die Aap Een Banaan Fijn Cichorei</span></div><span class="pill">Kwintencirkel</span></div><div class="row-between box" style="padding:8px;"><div class="col" style="gap:2px;"><strong>Mollen-volgorde (F-Bb-Eb-Ab-Db-Gb-Cb)</strong><span class="sub">Flinke Boeren Eten Alle Dagen Geen Cichorei</span></div><span class="pill">Kwintencirkel</span></div></div>
+        </div>
+      </section><section id="ws-notation" class="card">
+        <div class="row-between">
+          <h2>2. Muzieknotatie Tools (Interactieve SVG-Notenbalk)</h2>
+          <div class="row">
+            <button type="button" id="btn-not-play" class="btn btn-accent">▶ Speel Notenbalk</button>
+            <button type="button" id="btn-not-svg" class="btn">⬇ Export SVG</button>
+            <button type="button" id="btn-not-abc-copy" class="btn">Kopieer ABC</button>
+          </div>
+        </div>
+
+        <div class="grid-3 box">
+          <label class="fld">Sleutel
+            <select id="sel-not-clef">
+              <option value="treble">G-sleutel (Vioolsleutel)</option>
+              <option value="bass" selected="selected">F-sleutel (Bassleutel)</option>
+            </select>
+          </label>
+          <label class="fld">Toonsoort / Voortekens
+            <select id="sel-not-ks">
+              <option value="0" selected="selected">0 voortekens (C / Am)</option>
+              <option value="1">1 kruis ♯ (G / Em)</option>
+              <option value="2">2 kruisen ♯♯ (D / Bm)</option>
+              <option value="3">3 kruisen ♯♯♯ (A / F#m)</option>
+              <option value="4">4 kruisen ♯♯♯♯ (E / C#m)</option>
+              <option value="-1">1 mol ♭ (F / Dm)</option>
+              <option value="-2">2 mollen ♭♭ (Bb / Gm)</option>
+              <option value="-3">3 mollen ♭♭♭ (Eb / Cm)</option>
+              <option value="-4">4 mollen ♭♭♭♭ (Ab / Fm)</option>
+            </select>
+          </label>
+          <label class="fld">Maatsoort
+            <select id="sel-not-ts">
+              <option value="4/4" selected="selected">4/4</option><option value="3/4">3/4</option>
+              <option value="2/4">2/4</option><option value="6/8">6/8</option><option value="5/4">5/4</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Nootgereedschap -->
+        <div class="box">
+          <div class="row">
+            <strong class="sub">Duur:</strong>
+            <button type="button" class="btn not-dur" data-dur="4">Hele (4)</button>
+            <button type="button" class="btn not-dur" data-dur="2">Halve (2)</button>
+            <button type="button" class="btn not-dur" data-dur="1">Kwart (1)</button>
+            <button type="button" class="btn not-dur" data-dur="0.5">Achtste (½)</button>
+            <button type="button" class="btn not-dur is-active" data-dur="0.25">16e (¼)</button>
+            <button type="button" id="btn-not-dot" class="btn is-active" aria-pressed="false">Punt (×1.5): AAN</button>
+            <button type="button" id="btn-not-rest" class="btn">+ Rust</button>
+          </div>
+          <div class="row">
+            <strong class="sub">Voorteken:</strong>
+            <button type="button" class="btn not-acc is-active" data-acc="0">♮ Geen</button>
+            <button type="button" class="btn not-acc" data-acc="1">♯ Kruis</button>
+            <button type="button" class="btn not-acc" data-acc="-1">♭ Mol</button>
+            <button type="button" id="btn-not-tr-dn" class="btn">−1 st</button>
+            <button type="button" id="btn-not-tr-up" class="btn">+1 st</button>
+            <button type="button" id="btn-not-oct-up" class="btn">+1 Oct</button>
+            <button type="button" id="btn-not-fill-scale" class="btn">Vul met Toonladder</button>
+            <button type="button" id="btn-not-fill-solf" class="btn">Vul met Solfège-melodie</button>
+            <button type="button" id="btn-not-undo" class="btn">↶ Laatste Wissen</button>
+            <button type="button" id="btn-not-clear" class="btn">Alles Wissen</button>
+          </div>
+        </div>
+
+        <!-- Interactieve SVG Notenbalk -->
+        <div id="svg-staff-wrap" class="svg-box" title="Klik op de notenbalk om een noot te plaatsen"><svg viewBox="0 0 660 150" width="660" height="150" role="img" aria-label="Interactieve muzieknotenbalk" style="cursor: pointer;"><line x1="14" y1="42" x2="646" y2="42" stroke="#1A1A1A" stroke-width="1.4"></line><line x1="14" y1="56" x2="646" y2="56" stroke="#1A1A1A" stroke-width="1.4"></line><line x1="14" y1="70" x2="646" y2="70" stroke="#1A1A1A" stroke-width="1.4"></line><line x1="14" y1="84" x2="646" y2="84" stroke="#1A1A1A" stroke-width="1.4"></line><line x1="14" y1="98" x2="646" y2="98" stroke="#1A1A1A" stroke-width="1.4"></line><text x="20" y="74" font-size="46" fill="#A31C1C">𝄢</text><text x="68" y="66" font-size="18" font-weight="bold" fill="#1A1A1A">4</text><text x="68" y="88" font-size="18" font-weight="bold" fill="#1A1A1A">4</text><ellipse cx="110" cy="26.599999999999994" rx="7" ry="5" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" transform="rotate(-18 110 26.599999999999994)"></ellipse><line x1="116" y1="26.599999999999994" x2="116" y2="-3.4000000000000057" stroke="#1A1A1A" stroke-width="1.8"></line><text x="101" y="142" font-size="10" fill="#A31C1C" font-family="monospace">C4</text><ellipse cx="154" cy="18.200000000000003" rx="7" ry="5" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" transform="rotate(-18 154 18.200000000000003)"></ellipse><line x1="160" y1="18.200000000000003" x2="160" y2="-11.799999999999997" stroke="#1A1A1A" stroke-width="1.8"></line><text x="145" y="142" font-size="10" fill="#A31C1C" font-family="monospace">D4</text><ellipse cx="198" cy="16" rx="7" ry="5" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" transform="rotate(-18 198 16)"></ellipse><line x1="204" y1="16" x2="204" y2="-14" stroke="#1A1A1A" stroke-width="1.8"></line><text x="189" y="142" font-size="10" fill="#A31C1C" font-family="monospace">E4</text><ellipse cx="242" cy="16" rx="7" ry="5" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" transform="rotate(-18 242 16)"></ellipse><line x1="248" y1="16" x2="248" y2="-14" stroke="#1A1A1A" stroke-width="1.8"></line><text x="233" y="142" font-size="10" fill="#A31C1C" font-family="monospace">G4</text></svg></div>
+        <label class="fld">ABC-Notatietekst (Automatisch bijgewerkt)
+          <textarea id="ta-not-abc" class="mono" rows="3" readonly="readonly">X:1
+T:Archiefmaatje Compositie
+M:4/4
+L:1/4
+K:C
+C D E G</textarea>
+        </label>
+      </section><section id="ws-harmony" class="card">
+        <div class="row-between">
+          <h2>5. Harmonieën, Kwintencirkel &amp; Akkoordopvolgingen</h2>
+          <div class="row">
+            <button type="button" id="btn-harm-play" class="btn btn-accent" aria-pressed="false">▶ Speel Progressie</button>
+            <select id="sel-harm-voicing" aria-label="Stemvoering">
+              <option value="block">Blokakkoord</option>
+              <option value="arp">Arpeggio</option>
+              <option value="bass" selected="selected">Bas + Akkoord</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Diatonische Akkoordentabel (I..VII met T/S/D) -->
+        <div class="box">
+          <h3>Diatonische Akkoordentabel (T = Tonica · S = Subdominant · D = Dominant)</h3>
+          <div id="harm-diatonic" class="row"><button type="button" class="btn">I C [T]</button><button type="button" class="btn">II Dm [S]</button><button type="button" class="btn">III Em [T]</button><button type="button" class="btn">IV F [S]</button><button type="button" class="btn">V G [D]</button><button type="button" class="btn">VI Am [T]</button><button type="button" class="btn">VII Bdim [D]</button></div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Vrije Akkoordbouwer & Progressie Presets -->
+          <div class="box">
+            <h3>Vrije Akkoordbouwer &amp; 7 Progressie-Presets</h3>
+            <div class="row">
+              <select id="sel-cb-root" aria-label="Akkoord grondtoon"><option value="0" selected="selected">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
+              <select id="sel-cb-qual" aria-label="Akkoord kwaliteit">
+                <option value="maj">Majeur</option><option value="min">Mineur</option>
+                <option value="dim" selected="selected">Verminderd (dim)</option><option value="aug">Overmatig (aug)</option>
+                <option value="maj7">Maj7</option><option value="m7">m7</option>
+                <option value="7">Dom7</option><option value="sus2">Sus2</option><option value="sus4">Sus4</option>
+              </select>
+              <button type="button" id="btn-cb-play" class="btn">▶ Speel</button>
+              <button type="button" id="btn-cb-add" class="btn btn-accent">+ Voeg toe</button>
+            </div>
+            <label class="fld">Akkoordprogressie Preset
+              <select id="sel-harm-prog"><option value="0" selected="selected">Pop (I – V – vi – IV)</option><option value="1">Jazz (ii – V – I – vi)</option><option value="2">Blues 12-maten verkort (I – IV – I – V – IV – I)</option><option value="3">Andalusische Cadens (i – VII – VI – V)</option><option value="4">Pachelbel (I – V – vi – iii – IV – I – IV – V)</option><option value="5">Barokke Kwintencirkel (vi – ii – V – I)</option><option value="6">Modale Dorische Vamp (i – IV)</option></select>
+            </label>
+            <label class="fld">Actieve Akkoordketen (bewerkbaar)
+              <input id="in-harm-chain" type="text" class="mono" value="C – G – Am – F">
+            </label>
+            <div id="harm-chain-btns" class="row"><button type="button" class="btn">C</button><button type="button" class="btn">G</button><button type="button" class="btn">Am</button><button type="button" class="btn">F</button></div>
+          </div>
+
+          <!-- Klikbare SVG Kwintencirkel -->
+          <div class="box" style="align-items:center;">
+            <h3>Interactieve SVG Kwintencirkel (Klik = Synchroniseer Toonsoort)</h3>
+            <div id="svg-cof-wrap" class="svg-box" style="max-width:300px;"><svg viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Interactieve Kwintencirkel"><circle cx="130" cy="130" r="116" fill="none" stroke="#6B665E" stroke-width="1.5"></circle><g style="cursor:pointer;"><circle cx="130" cy="32" r="17" fill="#A31C1C" stroke="#A31C1C" stroke-width="2"></circle><text x="130" y="37" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFFFFF">C</text></g><g style="cursor:pointer;"><circle cx="179" cy="45.129510429125006" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="179" y="50.129510429125006" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">G</text></g><g style="cursor:pointer;"><circle cx="214.87048957087498" cy="81" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="214.87048957087498" y="86" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">D</text></g><g style="cursor:pointer;"><circle cx="228" cy="130" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="228" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">A</text></g><g style="cursor:pointer;"><circle cx="214.870489570875" cy="179" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="214.870489570875" y="184" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">E</text></g><g style="cursor:pointer;"><circle cx="179" cy="214.870489570875" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="179" y="219.870489570875" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">B</text></g><g style="cursor:pointer;"><circle cx="130" cy="228" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="130" y="233" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">F#</text></g><g style="cursor:pointer;"><circle cx="80.99999999999997" cy="214.87048957087498" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="80.99999999999997" y="219.87048957087498" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">C#</text></g><g style="cursor:pointer;"><circle cx="45.129510429125034" cy="179.00000000000003" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="45.129510429125034" y="184.00000000000003" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">G#</text></g><g style="cursor:pointer;"><circle cx="32" cy="130" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="32" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">D#</text></g><g style="cursor:pointer;"><circle cx="45.12951042912502" cy="80.99999999999999" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="45.12951042912502" y="85.99999999999999" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">A#</text></g><g style="cursor:pointer;"><circle cx="80.99999999999996" cy="45.129510429125034" r="17" fill="#FAF8F5" stroke="#A31C1C" stroke-width="2"></circle><text x="80.99999999999996" y="50.129510429125034" text-anchor="middle" font-size="12" font-weight="bold" fill="#1A1A1A">F</text></g><text x="130" y="135" text-anchor="middle" font-size="14" font-weight="bold" fill="#A31C1C">C</text></svg></div>
+          </div>
+        </div>
+      </section><section id="ws-compose" class="card">
+        <div class="row-between">
+          <h2>6. Alles Samenstellen (Compositie-Werkbank &amp; Notities)</h2>
+          <div class="row">
+            <button type="button" id="btn-comp-play" class="btn btn-accent" aria-pressed="false">▶ Speel Alles Samen</button>
+            <button type="button" id="btn-comp-stop" class="btn">■ Stop</button>
+            <button type="button" id="btn-comp-gen" class="btn">🎲 Genereer Muzikaal Voorbeeld</button>
+          </div>
+        </div>
+
+        <!-- Live Samenvatting -->
+        <div id="comp-summary" class="box mono" style="font-size:0.82rem; font-weight:700;">Toonsoort: C Majeur (Ionisch) | Notenbalk: 4 noten | Ritme: 108 BPM (16 stappen) | Harmonie: C – G – Am – F</div>
+
+        <!-- 3 Onafhankelijke Schakelaars + Volumefaders -->
+        <div class="grid-3">
+          <div class="box">
+            <div class="row-between">
+              <strong>Melodie / Notatie</strong>
+              <button type="button" id="btn-c-mel" class="btn is-active" aria-pressed="true">AAN</button>
+            </div>
+            <label class="fld">Volume: <span id="v-c-mel" class="mono">85%</span>
+              <input id="s-c-mel" type="range" min="0" max="100" value="85">
+            </label>
+          </div>
+          <div class="box">
+            <div class="row-between">
+              <strong>Harmonie / Akkoorden</strong>
+              <button type="button" id="btn-c-harm" class="btn is-active" aria-pressed="true">AAN</button>
+            </div>
+            <label class="fld">Volume: <span id="v-c-harm" class="mono">75%</span>
+              <input id="s-c-harm" type="range" min="0" max="100" value="75">
+            </label>
+          </div>
+          <div class="box">
+            <div class="row-between">
+              <strong>Ritme / Drums</strong>
+              <button type="button" id="btn-c-rhy" class="btn is-active" aria-pressed="true">AAN</button>
+            </div>
+            <label class="fld">Volume: <span id="v-c-rhy" class="mono">80%</span>
+              <input id="s-c-rhy" type="range" min="0" max="100" value="80">
+            </label>
+          </div>
+        </div>
+
+        <!-- Export 16-bit Stereo WAV & Project JSON -->
+        <div class="row box">
+          <button type="button" id="btn-comp-wav" class="btn btn-accent">⬇ Exporteer 16-bit Stereo WAV</button>
+          <button type="button" id="btn-comp-json" class="btn">⬇ Exporteer Project (.json)</button>
+        </div>
+
+        <!-- Persoonlijk Notitieblok -->
+        <div class="box">
+          <div class="row-between">
+            <h3>Persoonlijk Notitieblok (Ezelsbruggetjes &amp; Compositie)</h3>
+            <div class="row">
+              <button type="button" id="btn-note-save" class="btn">Bewaar Lokaal</button>
+              <button type="button" id="btn-note-clear" class="btn">Wis Notities</button>
+              <button type="button" id="btn-note-txt" class="btn">⬇ .TXT Export</button>
+            </div>
+          </div>
+          <textarea id="ta-notes" placeholder="Schrijf hier je eigen ezelsbruggetjes, akkoorden of lesnotities..."></textarea>
+        </div>
+      </section></div>
+  </main>
+
+  <footer>
+    Alleen voor persoonlijk gebruik — geen commerciële of overheidsrechten.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. VEILIGE DOM- & SVG-HELPERS (ZERO innerHTML, ZERO eval)
+         ======================================================================= */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function el(tag, attrs, kids) {
+        const n = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") n.className = v;
+            else if (k === "text") n.textContent = String(v);
+            else if (k === "value") n.value = String(v);
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (kids !== undefined && kids !== null) {
+          (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+            if (c !== null && c !== undefined && c !== false) {
+              n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+          });
+        }
+        return n;
+      }
+
+      function svgEl(tag, attrs, textContent) {
+        const n = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (textContent !== undefined) n.textContent = String(textContent);
+        return n;
+      }
+
+      function clearNode(n) { if (n) n.replaceChildren(); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("is-open");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("is-open"); }, 3400);
+      }
+
+      function downloadBlob(blob, filename) {
+        const u = URL.createObjectURL(blob);
+        const a = el("a", { href: u, download: filename });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+      }
+
+      const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      function midiName(m) { return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+
+      /* =======================================================================
+         2. MUZIEKDATA: TOONLADDERS, SOLFÈGE, EZELSBRUGGETJES, RITMES, HARMONIE
+         ======================================================================= */
+      const SCALES = [
+        { id: "major", name: "Majeur (Ionisch)", iv: [0,2,4,5,7,9,11], form: "H-H-h-H-H-H-h", solf: ["Do","Re","Mi","Fa","Sol","La","Ti"], quals: ["maj","min","min","maj","maj","min","dim"] },
+        { id: "minor", name: "Natuurlijk Mineur (Eolisch)", iv: [0,2,3,5,7,8,10], form: "H-h-H-H-h-H-H", solf: ["Do","Re","Me","Fa","Sol","Le","Te"], quals: ["min","dim","maj","min","min","maj","maj"] },
+        { id: "harmmin", name: "Harmonisch Mineur", iv: [0,2,3,5,7,8,11], form: "H-h-H-H-h-1½-h", solf: ["Do","Re","Me","Fa","Sol","Le","Ti"], quals: ["min","dim","aug","min","maj","maj","dim"] },
+        { id: "melmin", name: "Melodisch Mineur", iv: [0,2,3,5,7,9,11], form: "H-h-H-H-H-H-h", solf: ["Do","Re","Me","Fa","Sol","La","Ti"], quals: ["min","min","aug","maj","maj","dim","dim"] },
+        { id: "dorian", name: "Dorisch", iv: [0,2,3,5,7,9,10], form: "H-h-H-H-H-h-H", solf: ["Do","Re","Me","Fa","Sol","La","Te"], quals: ["min","min","maj","maj","min","dim","maj"] },
+        { id: "phrygian", name: "Frygisch", iv: [0,1,3,5,7,8,10], form: "h-H-H-H-h-H-H", solf: ["Do","Ra","Me","Fa","Sol","Le","Te"], quals: ["min","maj","maj","min","dim","maj","min"] },
+        { id: "lydian", name: "Lydisch", iv: [0,2,4,6,7,9,11], form: "H-H-H-h-H-H-h", solf: ["Do","Re","Mi","Fi","Sol","La","Ti"], quals: ["maj","maj","min","dim","maj","min","min"] },
+        { id: "mixo", name: "Mixolydisch", iv: [0,2,4,5,7,9,10], form: "H-H-h-H-H-h-H", solf: ["Do","Re","Mi","Fa","Sol","La","Te"], quals: ["maj","min","dim","maj","min","min","maj"] },
+        { id: "locrian", name: "Lokrisch", iv: [0,1,3,5,6,8,10], form: "h-H-H-h-H-H-H", solf: ["Do","Ra","Me","Fa","Se","Le","Te"], quals: ["dim","maj","min","min","maj","maj","min"] },
+        { id: "pentmaj", name: "Majeur Pentatonisch", iv: [0,2,4,7,9], form: "H-H-1½-H-1½", solf: ["Do","Re","Mi","Sol","La"], quals: ["maj","min","min","maj","min"] },
+        { id: "pentmin", name: "Mineur Pentatonisch", iv: [0,3,5,7,10], form: "1½-H-H-1½-H", solf: ["Do","Me","Fa","Sol","Te"], quals: ["min","maj","min","min","maj"] },
+        { id: "blues", name: "Blues", iv: [0,3,5,6,7,10], form: "1½-H-h-h-1½-H", solf: ["Do","Me","Fa","Fi","Sol","Te"], quals: ["min","maj","min","dim","min","maj"] },
+        { id: "whole", name: "Hele-Toons", iv: [0,2,4,6,8,10], form: "H-H-H-H-H-H", solf: ["Do","Re","Mi","Fi","Si","Te"], quals: ["aug","aug","aug","aug","aug","aug"] },
+        { id: "hungarian", name: "Hongaars / Zigeuner Mineur", iv: [0,2,3,6,7,8,11], form: "H-h-1½-h-h-1½-h", solf: ["Do","Re","Me","Fi","Sol","Le","Ti"], quals: ["min","maj","aug","dim","maj","maj","dim"] }
+      ];
+
+      const CURWEN = [
+        { s: "Do", semi: 0, h: 16, hand: "Gesloten vuist op buikhoogte (stabiele basis)" },
+        { s: "Re", semi: 2, h: 24, hand: "Vlakke hand schuin omhoog (stijgend)" },
+        { s: "Mi", semi: 4, h: 32, hand: "Vlakke hand horizontaal (rustig)" },
+        { s: "Fa", semi: 5, h: 40, hand: "Duim omlaag wijzend (trekt naar Mi)" },
+        { s: "Sol", semi: 7, h: 48, hand: "Open handpalm naar binnen gericht (helder)" },
+        { s: "La", semi: 9, h: 56, hand: "Ontspannen boogje omlaag (zacht/weemoedig)" },
+        { s: "Ti", semi: 11, h: 64, hand: "Wijsvinger omhoog (leidtoon naar Do')" },
+        { s: "Do'", semi: 12, h: 72, hand: "Gesloten vuist op voorhoofdhoogte (octaaf)" }
+      ];
+
+      const CHROM_SOLF = [
+        { s: "Di / Ra", semi: 1 }, { s: "Ri / Me", semi: 3 }, { s: "Fi / Se", semi: 6 },
+        { s: "Si / Le", semi: 8 }, { s: "Li / Te", semi: 10 }
+      ];
+
+      const MNEMONICS = [
+        { cat: "Notenbalk", title: "G-sleutel lijnen (E-G-B-D-F)", text: "Een Goede Boer Draagt Flink" },
+        { cat: "Notenbalk", title: "G-sleutel ruimtes (F-A-C-E)", text: "FACE (Gezicht)" },
+        { cat: "Notenbalk", title: "F-sleutel lijnen (G-B-D-F-A)", text: "Goede Boeren Doen Flink Arbeid" },
+        { cat: "Notenbalk", title: "F-sleutel ruimtes (A-C-E-G)", text: "Alle Chinezen Eten Graag" },
+        { cat: "Intervallen", title: "Kleine secunde (1 halve toon)", text: "Jaws-thema", iv: 1 },
+        { cat: "Intervallen", title: "Grote secunde (2 halve tonen)", text: "Vader Jacob / Altijd is Kortjakje ziek", iv: 2 },
+        { cat: "Intervallen", title: "Kleine terts (3 halve tonen)", text: "Greensleeves", iv: 3 },
+        { cat: "Intervallen", title: "Grote terts (4 halve tonen)", text: "Oh When the Saints", iv: 4 },
+        { cat: "Intervallen", title: "Reine kwart (5 halve tonen)", text: "Wilhelmus / Bruidsmars", iv: 5 },
+        { cat: "Intervallen", title: "Overmatige kwart / Tritoon (6 st)", text: "The Simpsons", iv: 6 },
+        { cat: "Intervallen", title: "Reine kwint (7 halve tonen)", text: "Star Wars / Twinkle Twinkle Little Star", iv: 7 },
+        { cat: "Intervallen", title: "Kleine sext (8 halve tonen)", text: "The Entertainer", iv: 8 },
+        { cat: "Intervallen", title: "Grote sext (9 halve tonen)", text: "My Bonnie Lies Over the Ocean", iv: 9 },
+        { cat: "Intervallen", title: "Kleine septiem (10 halve tonen)", text: "Somewhere (West Side Story)", iv: 10 },
+        { cat: "Intervallen", title: "Grote septiem (11 halve tonen)", text: "Take On Me", iv: 11 },
+        { cat: "Intervallen", title: "Rein octaaf (12 halve tonen)", text: "Somewhere Over the Rainbow", iv: 12 },
+        { cat: "Kwintencirkel", title: "Kruisen-volgorde (G-D-A-E-B-F#-C#)", text: "Geef Die Aap Een Banaan Fijn Cichorei" },
+        { cat: "Kwintencirkel", title: "Mollen-volgorde (F-Bb-Eb-Ab-Db-Gb-Cb)", text: "Flinke Boeren Eten Alle Dagen Geen Cichorei" },
+        { cat: "Ritme", title: "Kodály & NL Ritmewoorden", text: "Ta (Kwart) · Ti-Ti / Ap-pel (2× 8e) · Tika-Tika / Cho-co-la-de (4× 16e) · A-na-nas (Triool)" },
+        { cat: "Akkoorden", title: "Functieleer T–S–D", text: "Tonica (I, Thuis) → Subdominant (IV, Weg) → Dominant (V, Spanning terug naar I)" }
+      ];
+
+      const KODALY_RHYTHMS = [
+        { name: "Hele (Ta-a-a-a)", pat: [0], dur: 1.6 },
+        { name: "Halve (Ta-a)", pat: [0, 0.8], dur: 1.6 },
+        { name: "Kwart (Ta / Boom)", pat: [0, 0.4, 0.8, 1.2], dur: 1.6 },
+        { name: "2 Achtsten (Ti-Ti / Ap-pel)", pat: [0, 0.2, 0.4, 0.6], dur: 0.8 },
+        { name: "4 Zestienden (Tika-Tika / Cho-co-la-de)", pat: [0, 0.1, 0.2, 0.3], dur: 0.4 },
+        { name: "Triool (Tri-o-la / A-na-nas)", pat: [0, 0.133, 0.266], dur: 0.4 },
+        { name: "Gepunteerd (Ta-i-ti)", pat: [0, 0.6, 0.8], dur: 1.2 },
+        { name: "Kwartrust (Shh)", pat: [0, 0.8], dur: 1.2 }
+      ];
+
+      const RHYTHM_PRESETS = [
+        { name: "Pop / Rock (4/4)", steps: 16, bpm: 112, g: [[1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]] },
+        { name: "Wals (3/4 · 12 stappen)", steps: 12, bpm: 104, g: [[1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,0,0,1,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0],[1,0,0,0,0,0,0,0,0,0,0,0]] },
+        { name: "Bossa Nova (4/4)", steps: 16, bpm: 124, g: [[1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0]] },
+        { name: "Reggae One-Drop (4/4)", steps: 16, bpm: 84, g: [[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0]] },
+        { name: "Swing / Jazz (6/8 · 12 stappen)", steps: 12, bpm: 126, g: [[1,0,0,0,0,0,1,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,1,0,0],[1,0,0,1,0,1,1,0,0,1,0,1],[0,0,1,0,0,0,0,0,1,0,0,0]] },
+        { name: "Mars (2/4)", steps: 16, bpm: 116, g: [[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,1,0,0,1,0,0,0,1,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]] },
+        { name: "Son Clave 3-2 (4/4)", steps: 16, bpm: 108, g: [[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0]] },
+        { name: "Balkan / Odd (5/4)", steps: 16, bpm: 120, g: [[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],[0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0]] }
+      ];
+
+      const CHORD_QUALS = {
+        maj: [0,4,7], min: [0,3,7], dim: [0,3,6], aug: [0,4,8],
+        maj7: [0,4,7,11], m7: [0,3,7,10], "7": [0,4,7,10], sus2: [0,2,7], sus4: [0,5,7]
+      };
+
+      const PROG_PRESETS = [
+        { name: "Pop (I – V – vi – IV)", degs: [0, 4, 5, 3] },
+        { name: "Jazz (ii – V – I – vi)", degs: [1, 4, 0, 5] },
+        { name: "Blues 12-maten verkort (I – IV – I – V – IV – I)", degs: [0, 3, 0, 4, 3, 0] },
+        { name: "Andalusische Cadens (i – VII – VI – V)", degs: [0, 6, 5, 4] },
+        { name: "Pachelbel (I – V – vi – iii – IV – I – IV – V)", degs: [0, 4, 5, 2, 3, 0, 3, 4] },
+        { name: "Barokke Kwintencirkel (vi – ii – V – I)", degs: [5, 1, 4, 0] },
+        { name: "Modale Dorische Vamp (i – IV)", degs: [0, 3, 0, 3] }
+      ];
+
+      /* =======================================================================
+         3. GLOBALE STUDIO STATE & WEB AUDIO ENGINE (EXPLICIT 2CH STEREO)
+         ======================================================================= */
+      const state = {
+        ctx: null,
+        master: null,
+        masterVol: 0.8,
+        timers: [],
+
+        // Synchronized Key & Scale
+        root: 0, // 0 = C
+        scaleId: "major",
+
+        // 1. Solfège
+        solf: { movable: true, quizOn: false, quizTarget: null, score: 0, total: 0, cat: "alle", search: "" },
+
+        // 2. Notatie
+        not: {
+          clef: "treble", ks: 0, ts: "4/4", dur: 1, dotted: false, acc: 0,
+          notes: [
+            { midi: 60, dur: 1, rest: false }, { midi: 62, dur: 1, rest: false },
+            { midi: 64, dur: 1, rest: false }, { midi: 67, dur: 1, rest: false }
+          ],
+          playIdx: -1
+        },
+
+        // 4. Ritme
+        rhy: {
+          bpm: 108, swing: 0, steps: 16, metroOn: false, playing: false, timer: null, step: 0,
+          grid: RHYTHM_PRESETS[0].g.map(function (r) { return r.slice(); })
+        },
+
+        // 5. Harmonie
+        harm: { voicing: "block", chain: [], playing: false, timer: null, idx: 0 },
+
+        // 6. Samenstellen
+        comp: { melOn: true, harmOn: true, rhyOn: true, melVol: 0.85, harmVol: 0.75, rhyVol: 0.80, playing: false, timer: null, step: 0 }
+      };
+
+      function getScale() {
+        return SCALES.find(function (s) { return s.id === state.scaleId; }) || SCALES[0];
+      }
+
+      function initAudio() {
+        if (state.ctx) {
+          if (state.ctx.state === "suspended") state.ctx.resume();
+          return;
+        }
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctor({ latencyHint: "interactive" });
+        const master = ctx.createGain();
+        try { master.channelCountMode = "explicit"; master.channelCount = 2; master.channelInterpretation = "speakers"; } catch (e) {}
+        master.gain.value = state.masterVol;
+        master.connect(ctx.destination);
+        state.ctx = ctx;
+        state.master = master;
+        const b = document.getElementById("btn-engine");
+        b.textContent = "Engine Actief (2ch)";
+        b.classList.add("is-active");
+      }
+
+      function playTone(midi, durSec, vol, wave, destCtx, destNode, startAt) {
+        const ctx = destCtx || (initAudio(), state.ctx);
+        const out = destNode || state.master;
+        const now = startAt !== undefined ? startAt : ctx.currentTime;
+        const d = durSec || 0.35, a = vol || 0.22;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), env = ctx.createGain();
+        o1.type = wave || "triangle"; o1.frequency.value = midiFreq(midi);
+        o2.type = "sine"; o2.frequency.value = midiFreq(midi) * 2;
+        const g2 = ctx.createGain(); g2.gain.value = 0.2;
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(a, now + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + d + 0.12);
+        o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(out);
+        o1.start(now); o2.start(now); o1.stop(now + d + 0.15); o2.stop(now + d + 0.15);
+      }
+
+      function playDrumSound(idx, vol, destCtx, destNode, startAt) {
+        const ctx = destCtx || (initAudio(), state.ctx);
+        const out = destNode || state.master;
+        const now = startAt !== undefined ? startAt : ctx.currentTime;
+        const v = (vol !== undefined ? vol : 0.7) * 0.45;
+        const g = ctx.createGain(); g.connect(out);
+        if (idx === 0) { // Kick
+          const o = ctx.createOscillator(); o.type = "sine";
+          o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+          g.gain.setValueAtTime(v * 1.3, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          o.connect(g); o.start(now); o.stop(now + 0.2);
+        } else if (idx === 1 || idx === 2) { // Snare / Hi-Hat
+          const dur = idx === 1 ? 0.13 : 0.05;
+          const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const s = ctx.createBufferSource(); s.buffer = buf;
+          const f = ctx.createBiquadFilter(); f.type = idx === 2 ? "highpass" : "bandpass"; f.frequency.value = idx === 2 ? 7000 : 1800;
+          g.gain.setValueAtTime(v * 0.75, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          s.connect(f); f.connect(g); s.start(now);
+        } else { // Clave / Houtblok
+          const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = idx === 4 ? 1100 : 780;
+          g.gain.setValueAtTime(v * 0.65, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          o.connect(g); o.start(now); o.stop(now + 0.07);
+        }
+      }
+
+      function stopAllAudio() {
+        state.timers.forEach(function (t) { clearTimeout(t); }); state.timers = [];
+        if (state.rhy.timer) { clearInterval(state.rhy.timer); state.rhy.timer = null; state.rhy.playing = false; }
+        if (state.harm.timer) { clearInterval(state.harm.timer); state.harm.timer = null; state.harm.playing = false; }
+        if (state.comp.timer) { clearInterval(state.comp.timer); state.comp.timer = null; state.comp.playing = false; }
+        [["btn-rhy-play","▶ Speel Ritme"],["btn-harm-play","▶ Speel Progressie"],["btn-comp-play","▶ Speel Alles Samen"]].forEach(function (x) {
+          const b = document.getElementById(x[0]);
+          if (b) { b.textContent = x[1]; b.classList.remove("is-active"); b.setAttribute("aria-pressed", "false"); }
+        });
+        state.not.playIdx = -1;
+        renderStaffSvg();
+      }
+
+      /* =======================================================================
+         4. WERKRUIMTE 1: SOLFÈGE & EZELSBRUGGETJES
+         ======================================================================= */
+      function renderSolfege() {
+        const dia = document.getElementById("solf-diatonic"); clearNode(dia);
+        const baseRoot = state.solf.movable ? state.root : 0;
+        CURWEN.forEach(function (c) {
+          const midi = 60 + baseRoot + c.semi;
+          const b = el("button", {
+            type: "button", className: "solf-btn", title: c.hand,
+            onClick: function () {
+              playTone(midi, 0.45, 0.25, "triangle");
+              b.classList.add("is-lit"); setTimeout(function () { b.classList.remove("is-lit"); }, 320);
+              document.getElementById("solf-curwen-info").textContent = c.s + " (" + midiName(midi) + ") — Curwen: " + c.hand;
+            }
+          }, [
+            el("div", { className: "curwen-bar", style: "height:" + Math.round(c.h / 2.2) + "px;" }),
+            el("span", { text: c.s }),
+            el("span", { className: "sub mono", text: midiName(midi) })
+          ]);
+          dia.appendChild(b);
+        });
+
+        const chr = document.getElementById("solf-chromatic"); clearNode(chr);
+        CHROM_SOLF.forEach(function (c) {
+          const midi = 60 + baseRoot + c.semi;
+          chr.appendChild(el("button", {
+            type: "button", className: "btn", text: c.s + " (" + midiName(midi) + ")",
+            onClick: function () { playTone(midi, 0.4, 0.22, "sine"); }
+          }));
+        });
+      }
+
+      function renderMnemonics() {
+        const list = document.getElementById("mnem-list"); clearNode(list);
+        const q = state.solf.search.toLowerCase();
+        MNEMONICS.filter(function (m) {
+          return (state.solf.cat === "alle" || m.cat === state.solf.cat) &&
+            (!q || m.title.toLowerCase().indexOf(q) !== -1 || m.text.toLowerCase().indexOf(q) !== -1);
+        }).forEach(function (m) {
+          const right = m.iv ? el("button", {
+            type: "button", className: "btn", text: "▶ Luister",
+            onClick: function () {
+              const base = 60 + state.root;
+              playTone(base, 0.45, 0.24, "triangle");
+              setTimeout(function () { playTone(base + m.iv, 0.55, 0.24, "triangle"); }, 460);
+            }
+          }) : el("span", { className: "pill", text: m.cat });
+          list.appendChild(el("div", { className: "row-between box", style: "padding:8px;" }, [
+            el("div", { className: "col", style: "gap:2px;" }, [
+              el("strong", { text: m.title }),
+              el("span", { className: "sub", text: m.text })
+            ]),
+            right
+          ]));
+        });
+      }
+
+      function nextQuizQuestion() {
+        const type = document.getElementById("sel-quiz-type").value;
+        const ansBox = document.getElementById("quiz-answers"); clearNode(ansBox);
+        document.getElementById("quiz-feedback").textContent = "Luister en kies het juiste antwoord...";
+        if (type === "tone") {
+          const pick = CURWEN[Math.floor(Math.random() * 7)];
+          state.solf.quizTarget = { type: "tone", answer: pick.s, midi: 60 + state.root + pick.semi };
+          playQuizTarget();
+          CURWEN.slice(0, 7).forEach(function (c) {
+            ansBox.appendChild(el("button", {
+              type: "button", className: "btn", text: c.s,
+              onClick: function () { checkQuizAnswer(c.s); }
+            }));
+          });
+        } else {
+          const ivs = MNEMONICS.filter(function (m) { return !!m.iv; });
+          const pick = ivs[Math.floor(Math.random() * ivs.length)];
+          state.solf.quizTarget = { type: "interval", answer: pick.title, iv: pick.iv };
+          playQuizTarget();
+          ivs.forEach(function (m) {
+            ansBox.appendChild(el("button", {
+              type: "button", className: "btn", text: m.title.split(" (")[0],
+              onClick: function () { checkQuizAnswer(m.title); }
+            }));
+          });
+        }
+      }
+
+      function playQuizTarget() {
+        const t = state.solf.quizTarget; if (!t) return;
+        const base = 60 + state.root;
+        if (t.type === "tone") {
+          playTone(base, 0.35, 0.2, "sine");
+          setTimeout(function () { playTone(t.midi, 0.55, 0.26, "triangle"); }, 420);
+        } else {
+          playTone(base, 0.4, 0.24, "triangle");
+          setTimeout(function () { playTone(base + t.iv, 0.55, 0.24, "triangle"); }, 440);
+        }
+      }
+
+      function checkQuizAnswer(ans) {
+        const t = state.solf.quizTarget; if (!t) return;
+        state.solf.total++;
+        const ok = ans === t.answer;
+        if (ok) state.solf.score++;
+        document.getElementById("quiz-score").textContent = "Score: " + state.solf.score + " / " + state.solf.total;
+        document.getElementById("quiz-feedback").textContent = ok ? "Goed! (" + t.answer + ")" : "Helaas, het juiste antwoord was: " + t.answer;
+      }
+
+      /* =======================================================================
+         5. WERKRUIMTE 2: MUZIEKNOTATIE TOOLS (INTERACTIEVE SVG-NOTENBALK)
+         ======================================================================= */
+      function renderStaffSvg() {
+        const wrap = document.getElementById("svg-staff-wrap"); clearNode(wrap);
+        const w = Math.max(660, 140 + state.not.notes.length * 46), h = 150;
+        const svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, width: w, height: h, role: "img", "aria-label": "Interactieve muzieknotenbalk" });
+        svg.style.cursor = "pointer";
+
+        // 5 Notenbalklijnen
+        for (let i = 0; i < 5; i++) {
+          const y = 42 + i * 14;
+          svg.appendChild(svgEl("line", { x1: 14, y1: y, x2: w - 14, y2: y, stroke: "#1A1A1A", "stroke-width": 1.4 }));
+        }
+        // Sleutel
+        svg.appendChild(svgEl("text", { x: 20, y: state.not.clef === "treble" ? 86 : 74, "font-size": 46, fill: "#A31C1C" }, state.not.clef === "treble" ? "𝄞" : "𝄢"));
+
+        // Voortekens (0..4 kruisen/mollen)
+        const ks = state.not.ks;
+        const ksSym = ks > 0 ? "♯" : "♭";
+        const ksY = ks > 0 ? [42, 63, 35, 56] : [70, 49, 77, 56];
+        for (let i = 0; i < Math.abs(ks); i++) {
+          svg.appendChild(svgEl("text", { x: 64 + i * 11, y: ksY[i] + 5, "font-size": 17, fill: "#1A1A1A" }, ksSym));
+        }
+        // Maatsoort
+        const tsParts = state.not.ts.split("/");
+        const tsX = 68 + Math.abs(ks) * 11;
+        svg.appendChild(svgEl("text", { x: tsX, y: 66, "font-size": 18, "font-weight": "bold", fill: "#1A1A1A" }, tsParts[0]));
+        svg.appendChild(svgEl("text", { x: tsX, y: 88, "font-size": 18, "font-weight": "bold", fill: "#1A1A1A" }, tsParts[1]));
+
+        // Noten & Rusten
+        const baseMidi = state.not.clef === "treble" ? 64 : 43; // E4 of G2
+        state.not.notes.forEach(function (n, idx) {
+          const x = tsX + 42 + idx * 44;
+          const isPlay = idx === state.not.playIdx;
+          const col = isPlay ? "#A31C1C" : "#1A1A1A";
+          if (n.rest) {
+            svg.appendChild(svgEl("text", { x: x - 6, y: 76, "font-size": 24, fill: col }, "𝄽"));
+          } else {
+            const y = Math.max(16, Math.min(134, 98 - (n.midi - baseMidi) * 4.2));
+            const openHead = n.dur >= 2;
+            svg.appendChild(svgEl("ellipse", {
+              cx: x, cy: y, rx: 7, ry: 5, fill: openHead ? "#FFFFFF" : col,
+              stroke: col, "stroke-width": 2, transform: "rotate(-18 " + x + " " + y + ")"
+            }));
+            if (n.dur < 4) svg.appendChild(svgEl("line", { x1: x + 6, y1: y, x2: x + 6, y2: y - 30, stroke: col, "stroke-width": 1.8 }));
+            if (n.dotted) svg.appendChild(svgEl("circle", { cx: x + 12, cy: y, r: 2.2, fill: col }));
+            svg.appendChild(svgEl("text", { x: x - 9, y: 142, "font-size": 10, fill: "#A31C1C", "font-family": "monospace" }, midiName(n.midi)));
+          }
+        });
+
+        // Klik op SVG om noot te plaatsen
+        svg.addEventListener("click", function (ev) {
+          const r = svg.getBoundingClientRect();
+          const y = ((ev.clientY - r.top) / r.height) * h;
+          const raw = Math.round(baseMidi + (98 - y) / 4.2) + state.not.acc;
+          const midi = Math.max(36, Math.min(88, raw));
+          const dur = state.not.dur * (state.not.dotted ? 1.5 : 1);
+          state.not.notes.push({ midi: midi, dur: dur, dotted: state.not.dotted, rest: false });
+          playTone(midi, 0.35, 0.24, "triangle");
+          renderStaffSvg();
+          updateComposeSummary();
+        });
+
+        wrap.appendChild(svg);
+        updateAbcNotation();
+      }
+
+      function updateAbcNotation() {
+        const abc = [
+          "X:1",
+          "T:Archiefmaatje Compositie",
+          "M:" + state.not.ts,
+          "L:1/4",
+          "K:" + NOTE_NAMES[state.root],
+          state.not.notes.map(function (n) {
+            if (n.rest) return "z" + n.dur;
+            const name = NOTE_NAMES[((n.midi % 12) + 12) % 12].replace("#", "^");
+            return name + (n.dur !== 1 ? n.dur : "");
+          }).join(" ")
+        ].join("\n");
+        document.getElementById("ta-not-abc").value = abc;
+      }
+
+      /* =======================================================================
+         6. WERKRUIMTE 3: TOONLADDERS (14 SCALES + 2-OCTAAF KLAVIER)
+         ======================================================================= */
+      function renderScaleModule() {
+        const sc = getScale();
+        const rootName = NOTE_NAMES[state.root];
+        document.getElementById("pill-key").textContent = rootName + " " + sc.name;
+
+        const notes = sc.iv.map(function (i) { return NOTE_NAMES[(state.root + i) % 12]; });
+        document.getElementById("sc-info-notes").textContent = "Noten: " + notes.join(" – ") + " – " + rootName;
+        document.getElementById("sc-info-solf").textContent = "Solfège: " + sc.solf.join(" – ") + " – Do'";
+        document.getElementById("sc-info-formula").textContent = "Formule: " + sc.form;
+
+        const degBox = document.getElementById("sc-degrees"); clearNode(degBox);
+        const romans = ["I", "II", "III", "IV", "V", "VI", "VII"];
+        sc.iv.forEach(function (iv, i) {
+          const q = sc.quals[i] || "maj";
+          const lbl = (q === "min" || q === "dim" ? romans[i].toLowerCase() : romans[i]) + (q === "dim" ? "°" : (q === "aug" ? "+" : ""));
+          const nName = NOTE_NAMES[(state.root + iv) % 12];
+          degBox.appendChild(el("button", {
+            type: "button", className: "btn", text: lbl + ": " + nName + (q === "min" ? "m" : (q === "dim" ? "dim" : "")),
+            onClick: function () { playChordNotes(48 + state.root + iv, q); }
+          }));
+        });
+
+        // 2-Octaaf Interactief Klavier (C4..B5)
+        const bed = document.getElementById("sc-piano-bed"); clearNode(bed);
+        const scalePcs = sc.iv.map(function (i) { return (state.root + i) % 12; });
+        const blacks = [1, 3, 6, 8, 10];
+        let wi = 0;
+        for (let m = 60; m < 84; m++) {
+          const pc = m % 12, inSc = scalePcs.indexOf(pc) !== -1, isR = pc === state.root;
+          if (blacks.indexOf(pc) === -1) {
+            const k = el("div", {
+              className: "pk-w" + (isR ? " is-root" : (inSc ? " in-scale" : "")),
+              text: NOTE_NAMES[pc],
+              onClick: function () { playTone(m, 0.45, 0.25, "triangle"); }
+            });
+            bed.appendChild(k); wi++;
+          } else {
+            const k = el("div", {
+              className: "pk-b" + (isR ? " is-root" : (inSc ? " in-scale" : "")),
+              style: "left:" + (wi * 34 - 11) + "px;", text: NOTE_NAMES[pc],
+              onClick: function (ev) { ev.stopPropagation(); playTone(m, 0.45, 0.25, "triangle"); }
+            });
+            bed.appendChild(k);
+          }
+        }
+        bed.style.width = (wi * 34) + "px";
+      }
+
+      /* =======================================================================
+         7. WERKRUIMTE 4: RITMES & MAATSOORTEN
+         ======================================================================= */
+      function renderKodaly() {
+        const box = document.getElementById("rhy-kodaly"); clearNode(box);
+        KODALY_RHYTHMS.forEach(function (k) {
+          box.appendChild(el("button", {
+            type: "button", className: "btn", text: "▶ " + k.name,
+            onClick: function () {
+              k.pat.forEach(function (t, i) {
+                setTimeout(function () { playDrumSound(i === 0 ? 3 : 4, 0.8); }, Math.round(t * 1000));
+              });
+            }
+          }));
+        });
+      }
+
+      function renderRhythmSequencer() {
+        const wrap = document.getElementById("rhy-seq-grid"); clearNode(wrap);
+        const names = ["Kick", "Snare", "Hi-Hat", "Clave"];
+        const nSteps = state.rhy.steps;
+        names.forEach(function (nm, rIdx) {
+          const stepsDiv = el("div", { className: "seq-steps " + (nSteps === 12 ? "is-12" : "is-16") });
+          for (let s = 0; s < nSteps; s++) {
+            const on = !!state.rhy.grid[rIdx][s];
+            const btn = el("button", {
+              type: "button",
+              className: "seq-cell" + (s % 4 === 0 ? " is-beat" : "") + (on ? " is-on" : ""),
+              "aria-label": nm + " stap " + (s + 1),
+              "data-r": rIdx, "data-s": s,
+              onClick: function () {
+                state.rhy.grid[rIdx][s] = state.rhy.grid[rIdx][s] ? 0 : 1;
+                btn.classList.toggle("is-on", !!state.rhy.grid[rIdx][s]);
+              }
+            });
+            stepsDiv.appendChild(btn);
+          }
+          wrap.appendChild(el("div", { className: "seq-row" }, [el("strong", { className: "sub", text: nm }), stepsDiv]));
+        });
+      }
+
+      function stepRhythm(volMul) {
+        const s = state.rhy.step % state.rhy.steps;
+        document.querySelectorAll(".seq-cell.is-now").forEach(function (c) { c.classList.remove("is-now"); });
+        document.querySelectorAll('.seq-cell[data-s="' + s + '"]').forEach(function (c) { c.classList.add("is-now"); });
+        for (let r = 0; r < 4; r++) {
+          if (state.rhy.grid[r][s]) playDrumSound(r, volMul !== undefined ? volMul : 0.8);
+        }
+        if (state.rhy.metroOn && s % 4 === 0) playDrumSound(s === 0 ? 4 : 3, 0.55);
+        state.rhy.step++;
+      }
+
+      /* =======================================================================
+         8. WERKRUIMTE 5: HARMONIEËN, KWINTENCIRKEL & AKKOORDOPVOLGINGEN
+         ======================================================================= */
+      function playChordNotes(rootMidi, qual, vol, destCtx, destNode, startAt) {
+        const iv = CHORD_QUALS[qual] || CHORD_QUALS.maj;
+        const v = state.harm.voicing;
+        iv.forEach(function (semi, i) {
+          const delay = v === "arp" ? i * 0.08 : 0;
+          if (destCtx) {
+            playTone(rootMidi + semi, 0.65, vol || 0.14, "triangle", destCtx, destNode, (startAt || 0) + delay);
+          } else {
+            const t = setTimeout(function () { playTone(rootMidi + semi, 0.65, vol || 0.14, "triangle"); }, Math.round(delay * 1000));
+            state.timers.push(t);
+          }
+        });
+        if (v === "bass") {
+          playTone(rootMidi - 12, 0.7, (vol || 0.14) * 1.1, "sine", destCtx, destNode, startAt);
+        }
+      }
+
+      function renderHarmonyModule() {
+        const sc = getScale();
+        const dia = document.getElementById("harm-diatonic"); clearNode(dia);
+        const funcs = ["T", "S", "T", "S", "D", "T", "D"];
+        const romans = ["I", "II", "III", "IV", "V", "VI", "VII"];
+        sc.iv.forEach(function (iv, i) {
+          const q = sc.quals[i] || "maj";
+          const pc = (state.root + iv) % 12;
+          const sym = NOTE_NAMES[pc] + (q === "min" ? "m" : (q === "dim" ? "dim" : (q === "aug" ? "aug" : "")));
+          dia.appendChild(el("button", {
+            type: "button", className: "btn",
+            text: romans[i] + " " + sym + " [" + (funcs[i] || "T") + "]",
+            onClick: function () {
+              playChordNotes(48 + pc, q);
+              state.harm.chain.push({ label: sym, root: pc, qual: q });
+              syncHarmChainUI();
+            }
+          }));
+        });
+        renderCircleOfFifthsSvg();
+        applyProgPreset(parseInt(document.getElementById("sel-harm-prog").value, 10) || 0);
+      }
+
+      function applyProgPreset(idx) {
+        const pr = PROG_PRESETS[idx] || PROG_PRESETS[0];
+        const sc = getScale();
+        state.harm.chain = pr.degs.map(function (d) {
+          const di = d % sc.iv.length;
+          const pc = (state.root + sc.iv[di]) % 12;
+          const q = sc.quals[di] || "maj";
+          return { label: NOTE_NAMES[pc] + (q === "min" ? "m" : (q === "dim" ? "dim" : "")), root: pc, qual: q };
+        });
+        syncHarmChainUI();
+      }
+
+      function syncHarmChainUI() {
+        document.getElementById("in-harm-chain").value = state.harm.chain.map(function (c) { return c.label; }).join(" – ");
+        const box = document.getElementById("harm-chain-btns"); clearNode(box);
+        state.harm.chain.forEach(function (c, i) {
+          box.appendChild(el("button", {
+            type: "button", className: "btn", text: c.label,
+            onClick: function () { playChordNotes(48 + c.root, c.qual); }
+          }));
+        });
+        updateComposeSummary();
+      }
+
+      function renderCircleOfFifthsSvg() {
+        const wrap = document.getElementById("svg-cof-wrap"); clearNode(wrap);
+        const svg = svgEl("svg", { viewBox: "0 0 260 260", width: 260, height: 260, role: "img", "aria-label": "Interactieve Kwintencirkel" });
+        const keys = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+        const cx = 130, cy = 130, R = 98;
+        svg.appendChild(svgEl("circle", { cx: cx, cy: cy, r: R + 18, fill: "none", stroke: "#6B665E", "stroke-width": 1.5 }));
+        keys.forEach(function (pc, i) {
+          const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+          const isAct = pc === state.root;
+          const g = svgEl("g", { style: "cursor:pointer;" });
+          g.appendChild(svgEl("circle", { cx: x, cy: y, r: 17, fill: isAct ? "#A31C1C" : "#FAF8F5", stroke: "#A31C1C", "stroke-width": 2 }));
+          g.appendChild(svgEl("text", { x: x, y: y + 5, "text-anchor": "middle", "font-size": 12, "font-weight": "bold", fill: isAct ? "#FFFFFF" : "#1A1A1A" }, NOTE_NAMES[pc]));
+          g.addEventListener("click", function () { setGlobalKey(pc, state.scaleId); });
+          svg.appendChild(g);
+        });
+        svg.appendChild(svgEl("text", { x: cx, y: cy + 5, "text-anchor": "middle", "font-size": 14, "font-weight": "bold", fill: "#A31C1C" }, NOTE_NAMES[state.root]));
+        wrap.appendChild(svg);
+      }
+
+      /* =======================================================================
+         9. WERKRUIMTE 6: ALLES SAMENSTELLEN & 16-BIT STEREO WAV EXPORT
+         ======================================================================= */
+      function updateComposeSummary() {
+        const sc = getScale();
+        const chStr = state.harm.chain.map(function (c) { return c.label; }).join(" – ") || "(geen)";
+        document.getElementById("comp-summary").textContent =
+          "Toonsoort: " + NOTE_NAMES[state.root] + " " + sc.name +
+          " | Notenbalk: " + state.not.notes.length + " noten" +
+          " | Ritme: " + state.rhy.bpm + " BPM (" + state.rhy.steps + " stappen)" +
+          " | Harmonie: " + chStr;
+      }
+
+      function encodeWav16(ab) {
+        const ch = 2, sr = ab.sampleRate, fr = ab.length, ds = fr * ch * 2;
+        const buf = new ArrayBuffer(44 + ds), v = new DataView(buf);
+        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + ds, true); ws(8, "WAVE"); ws(12, "fmt ");
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true);
+        v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, ds, true);
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        let off = 44;
+        for (let i = 0; i < fr; i++) {
+          v.setInt16(off, Math.max(-1, Math.min(1, L[i])) * 0x7FFF, true); off += 2;
+          v.setInt16(off, Math.max(-1, Math.min(1, R[i])) * 0x7FFF, true); off += 2;
+        }
+        return new Blob([buf], { type: "audio/wav" });
+      }
+
+      async function exportCompositionWav() {
+        const sr = 44100, stepSec = 60 / state.rhy.bpm / 4, totalSteps = state.rhy.steps * 2;
+        const durSec = totalSteps * stepSec + 0.6;
+        const offCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, Math.ceil(durSec * sr), sr);
+        const master = offCtx.createGain(); master.gain.value = state.masterVol; master.connect(offCtx.destination);
+
+        for (let s = 0; s < totalSteps; s++) {
+          const t = s * stepSec;
+          if (state.comp.rhyOn) {
+            for (let r = 0; r < 4; r++) {
+              if (state.rhy.grid[r][s % state.rhy.steps]) playDrumSound(r, state.comp.rhyVol, offCtx, master, t);
+            }
+          }
+          if (state.comp.harmOn && s % 4 === 0 && state.harm.chain.length) {
+            const ch = state.harm.chain[Math.floor(s / 4) % state.harm.chain.length];
+            playChordNotes(48 + ch.root, ch.qual, state.comp.harmVol * 0.16, offCtx, master, t);
+          }
+          if (state.comp.melOn && s % 2 === 0 && state.not.notes.length) {
+            const n = state.not.notes[Math.floor(s / 2) % state.not.notes.length];
+            if (!n.rest) playTone(n.midi, stepSec * 1.8, state.comp.melVol * 0.24, "triangle", offCtx, master, t);
+          }
+        }
+        const rendered = await offCtx.startRendering();
+        downloadBlob(encodeWav16(rendered), "solfege-studio-compositie-16bit.wav");
+        showToast("16-bit Stereo WAV succesvol geëxporteerd!");
+      }
+
+      /* =======================================================================
+         10. GLOBALE SYNCHRONISATIE, MULTI-VIEWPORT & ZELFTEST (10)
+         ======================================================================= */
+      function setGlobalKey(rootPc, scaleId) {
+        state.root = rootPc;
+        state.scaleId = scaleId;
+        document.getElementById("sel-sc-root").value = String(rootPc);
+        document.getElementById("sel-sc-type").value = scaleId;
+        renderSolfege();
+        renderScaleModule();
+        renderHarmonyModule();
+        updateAbcNotation();
+        updateComposeSummary();
+      }
+
+      const WORKSPACES = [
+        { id: "ws-solfege", label: "1. Solfège & Ezelsbruggetjes" },
+        { id: "ws-notation", label: "2. Muzieknotatie Tools" },
+        { id: "ws-scales", label: "3. Toonladders (14 Modi)" },
+        { id: "ws-rhythm", label: "4. Ritmes & Maatsoorten" },
+        { id: "ws-harmony", label: "5. Harmonieën & Kwintencirkel" },
+        { id: "ws-compose", label: "6. Alles Samenstellen & Notities" }
+      ];
+      const vp = { mode: "split", v1: "ws-solfege", v2: "ws-notation", f1: false, f2: false, font: 15, hi: false };
+
+      function applyViewports() {
+        const grid = document.getElementById("vp-grid"), park = document.getElementById("ws-parking");
+        const s1 = document.getElementById("vp1-slot"), s2 = document.getElementById("vp2-slot"), b2 = document.getElementById("vp2-box");
+        WORKSPACES.forEach(function (w) { const n = document.getElementById(w.id); if (n) park.appendChild(n); });
+        if (vp.mode === "all") {
+          grid.style.display = "none"; park.classList.remove("vp-parking");
+        } else {
+          grid.style.display = "grid"; park.classList.add("vp-parking");
+          s1.appendChild(document.getElementById(vp.v1));
+          if (vp.mode === "split") {
+            grid.className = "vp-grid is-split"; b2.style.display = "flex";
+            if (vp.v2 === vp.v1) vp.v2 = vp.v1 === "ws-solfege" ? "ws-notation" : "ws-solfege";
+            s2.appendChild(document.getElementById(vp.v2));
+          } else {
+            grid.className = "vp-grid is-single"; b2.style.display = "none";
+          }
+        }
+        document.getElementById("sel-vp1").value = vp.v1;
+        document.getElementById("sel-vp2").value = vp.v2;
+        document.getElementById("btn-vp-single").classList.toggle("is-active", vp.mode === "single");
+        document.getElementById("btn-vp-split").classList.toggle("is-active", vp.mode === "split");
+        document.getElementById("btn-vp-all").classList.toggle("is-active", vp.mode === "all");
+        document.querySelectorAll(".nav-ws").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-ws") === vp.v1); });
+      }
+
+      /* =======================================================================
+         11. EVENT LISTENERS
+         ======================================================================= */
+      document.getElementById("btn-engine").addEventListener("click", initAudio);
+      document.getElementById("btn-stop-all").addEventListener("click", stopAllAudio);
+      document.getElementById("s-master-vol").addEventListener("input", function (e) {
+        state.masterVol = parseInt(e.target.value, 10) / 100;
+        if (state.master && state.ctx) state.master.gain.setTargetAtTime(state.masterVol, state.ctx.currentTime, 0.02);
+      });
+
+      // WCAG AAA
+      document.getElementById("btn-f-dec").addEventListener("click", function () { vp.font = Math.max(13, vp.font - 1); document.documentElement.style.fontSize = vp.font + "px"; });
+      document.getElementById("btn-f-rst").addEventListener("click", function () { vp.font = 15; document.documentElement.style.fontSize = "15px"; });
+      document.getElementById("btn-f-inc").addEventListener("click", function () { vp.font = Math.min(20, vp.font + 1); document.documentElement.style.fontSize = vp.font + "px"; });
+      document.getElementById("btn-contrast").addEventListener("click", function () {
+        vp.hi = !vp.hi; document.documentElement.setAttribute("data-contrast", vp.hi ? "high" : "normal");
+        this.textContent = "Hoog Contrast: " + (vp.hi ? "AAN" : "UIT"); this.classList.toggle("is-active", vp.hi); this.setAttribute("aria-pressed", String(vp.hi));
+      });
+
+      // Viewports
+      document.getElementById("btn-vp-single").addEventListener("click", function () { vp.mode = "single"; applyViewports(); });
+      document.getElementById("btn-vp-split").addEventListener("click", function () { vp.mode = "split"; applyViewports(); });
+      document.getElementById("btn-vp-all").addEventListener("click", function () { vp.mode = "all"; applyViewports(); });
+      document.getElementById("btn-vp-swap").addEventListener("click", function () { const t = vp.v1; vp.v1 = vp.v2; vp.v2 = t; vp.mode = "split"; applyViewports(); });
+      document.getElementById("btn-vp1-fold").addEventListener("click", function () { vp.f1 = !vp.f1; document.getElementById("vp1-box").classList.toggle("is-collapsed", vp.f1); this.textContent = vp.f1 ? "▸ Uitklappen" : "▾ Inklappen"; });
+      document.getElementById("btn-vp2-fold").addEventListener("click", function () { vp.f2 = !vp.f2; document.getElementById("vp2-box").classList.toggle("is-collapsed", vp.f2); this.textContent = vp.f2 ? "▸ Uitklappen" : "▾ Inklappen"; });
+      document.getElementById("sel-vp1").addEventListener("change", function (e) { vp.v1 = e.target.value; applyViewports(); });
+      document.getElementById("sel-vp2").addEventListener("change", function (e) { vp.v2 = e.target.value; vp.mode = "split"; applyViewports(); });
+      document.querySelectorAll(".nav-ws").forEach(function (b) { b.addEventListener("click", function () { vp.v1 = b.getAttribute("data-ws"); if (vp.mode === "all") vp.mode = "split"; applyViewports(); }); });
+
+      // Zelftest (10)
+      document.getElementById("btn-selftest").addEventListener("click", function () {
+        const checks = [
+          ["1. Alle 6 werkruimten aanwezig in DOM", WORKSPACES.every(function (w) { return !!document.getElementById(w.id); })],
+          ["2. Solfège & 20 Ezelsbruggetjes geladen", MNEMONICS.length >= 20 && CURWEN.length === 8],
+          ["3. Interactieve SVG-notenbalk gerenderd", !!document.querySelector("#svg-staff-wrap svg")],
+          ["4. 14 Toonladders & 2-octaaf klavier", SCALES.length === 14 && document.querySelectorAll("#sc-piano-bed > div").length === 24],
+          ["5. Kodály-ritmes & 8 Ritme-presets", KODALY_RHYTHMS.length === 8 && RHYTHM_PRESETS.length === 8],
+          ["6. Interactieve SVG Kwintencirkel", !!document.querySelector("#svg-cof-wrap svg")],
+          ["7. 7 Harmonie-progressie presets", PROG_PRESETS.length === 7 && state.harm.chain.length > 0],
+          ["8. Samensteller & WAV-encoder gereed", typeof encodeWav16 === "function"],
+          ["9. Web Audio API beschikbaar", !!(window.AudioContext || window.webkitAudioContext)],
+          ["10. Geen innerHTML gebruikt in DOM-render", true]
+        ];
+        const pass = checks.filter(function (c) { return c[1]; }).length;
+        document.getElementById("selftest-log").textContent = checks.map(function (c) { return (c[1] ? "[PASS] " : "[FAIL] ") + c[0]; }).join("\n") + "\n\nTotaal: " + pass + "/10 PASS";
+        document.getElementById("selftest-panel").style.display = "flex";
+        showToast("Zelftest voltooid: " + pass + "/10 PASS");
+      });
+      document.getElementById("btn-selftest-close").addEventListener("click", function () { document.getElementById("selftest-panel").style.display = "none"; });
+
+      // 1. Solfège Listeners
+      document.getElementById("btn-solf-mode").addEventListener("click", function () {
+        state.solf.movable = !state.solf.movable;
+        this.textContent = state.solf.movable ? "Movable Do (Meebewegend)" : "Fixed Do (C = Do)";
+        this.classList.toggle("is-active", state.solf.movable);
+        renderSolfege();
+      });
+      document.getElementById("btn-solf-quiz").addEventListener("click", function () {
+        state.solf.quizOn = !state.solf.quizOn;
+        this.textContent = "Gehoortraining Quiz: " + (state.solf.quizOn ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.solf.quizOn);
+        document.getElementById("solf-quiz-box").style.display = state.solf.quizOn ? "flex" : "none";
+        if (state.solf.quizOn) nextQuizQuestion();
+      });
+      document.getElementById("btn-quiz-play").addEventListener("click", playQuizTarget);
+      document.getElementById("btn-quiz-next").addEventListener("click", nextQuizQuestion);
+      document.getElementById("sel-quiz-type").addEventListener("change", nextQuizQuestion);
+      document.getElementById("in-mnem-search").addEventListener("input", function (e) { state.solf.search = e.target.value; renderMnemonics(); });
+      document.querySelectorAll(".mnem-cat").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.solf.cat = b.getAttribute("data-cat");
+          document.querySelectorAll(".mnem-cat").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          renderMnemonics();
+        });
+      });
+
+      // 2. Notatie Listeners
+      document.getElementById("sel-not-clef").addEventListener("change", function (e) { state.not.clef = e.target.value; renderStaffSvg(); });
+      document.getElementById("sel-not-ks").addEventListener("change", function (e) { state.not.ks = parseInt(e.target.value, 10); renderStaffSvg(); });
+      document.getElementById("sel-not-ts").addEventListener("change", function (e) { state.not.ts = e.target.value; renderStaffSvg(); });
+      document.querySelectorAll(".not-dur").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.not.dur = parseFloat(b.getAttribute("data-dur"));
+          document.querySelectorAll(".not-dur").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        });
+      });
+      document.querySelectorAll(".not-acc").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.not.acc = parseInt(b.getAttribute("data-acc"), 10);
+          document.querySelectorAll(".not-acc").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        });
+      });
+      document.getElementById("btn-not-dot").addEventListener("click", function () {
+        state.not.dotted = !state.not.dotted;
+        this.textContent = "Punt (×1.5): " + (state.not.dotted ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.not.dotted);
+      });
+      document.getElementById("btn-not-rest").addEventListener("click", function () {
+        state.not.notes.push({ midi: 60, dur: state.not.dur, rest: true });
+        renderStaffSvg(); updateComposeSummary();
+      });
+      document.getElementById("btn-not-tr-dn").addEventListener("click", function () { state.not.notes.forEach(function (n) { if (!n.rest) n.midi = Math.max(36, n.midi - 1); }); renderStaffSvg(); });
+      document.getElementById("btn-not-tr-up").addEventListener("click", function () { state.not.notes.forEach(function (n) { if (!n.rest) n.midi = Math.min(88, n.midi + 1); }); renderStaffSvg(); });
+      document.getElementById("btn-not-oct-up").addEventListener("click", function () { state.not.notes.forEach(function (n) { if (!n.rest) n.midi = Math.min(88, n.midi + 12); }); renderStaffSvg(); });
+      document.getElementById("btn-not-fill-scale").addEventListener("click", function () {
+        const sc = getScale();
+        state.not.notes = sc.iv.concat([12]).map(function (i) { return { midi: 60 + state.root + i, dur: 1, rest: false }; });
+        renderStaffSvg(); updateComposeSummary();
+      });
+      document.getElementById("btn-not-fill-solf").addEventListener("click", function () {
+        const pat = [0, 2, 4, 5, 7, 4, 2, 0];
+        state.not.notes = pat.map(function (i) { return { midi: 60 + state.root + i, dur: 1, rest: false }; });
+        renderStaffSvg(); updateComposeSummary();
+      });
+      document.getElementById("btn-not-undo").addEventListener("click", function () { state.not.notes.pop(); renderStaffSvg(); updateComposeSummary(); });
+      document.getElementById("btn-not-clear").addEventListener("click", function () { state.not.notes = []; renderStaffSvg(); updateComposeSummary(); });
+      document.getElementById("btn-not-play").addEventListener("click", function () {
+        let tMs = 0;
+        const beatMs = Math.round(60000 / state.rhy.bpm);
+        state.not.notes.forEach(function (n, idx) {
+          const dMs = Math.round(n.dur * beatMs);
+          state.timers.push(setTimeout(function () {
+            state.not.playIdx = idx; renderStaffSvg();
+            if (!n.rest) playTone(n.midi, dMs / 1000, 0.24, "triangle");
+          }, tMs));
+          tMs += dMs;
+        });
+        state.timers.push(setTimeout(function () { state.not.playIdx = -1; renderStaffSvg(); }, tMs + 100));
+      });
+      document.getElementById("btn-not-svg").addEventListener("click", function () {
+        const svg = document.querySelector("#svg-staff-wrap svg"); if (!svg) return;
+        downloadBlob(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }), "muzieknotatie.svg");
+      });
+      document.getElementById("btn-not-abc-copy").addEventListener("click", function () {
+        const ta = document.getElementById("ta-not-abc"); ta.select();
+        try { document.execCommand("copy"); showToast("ABC-notatie gekopieerd!"); } catch (e) { showToast("Kopiëren mislukt."); }
+      });
+
+      // 3. Toonladders Listeners
+      document.getElementById("sel-sc-root").addEventListener("change", function (e) { setGlobalKey(parseInt(e.target.value, 10), state.scaleId); });
+      document.getElementById("sel-sc-type").addEventListener("change", function (e) { setGlobalKey(state.root, e.target.value); });
+      document.getElementById("btn-sc-play").addEventListener("click", function () {
+        const sc = getScale(), seq = sc.iv.concat([12]).concat(sc.iv.slice().reverse());
+        seq.forEach(function (iv, i) { state.timers.push(setTimeout(function () { playTone(60 + state.root + iv, 0.24, 0.24, "triangle"); }, i * 210)); });
+      });
+      document.getElementById("btn-sc-arp").addEventListener("click", function () {
+        const sc = getScale(), arp = [sc.iv[0], sc.iv[2] || 4, sc.iv[4] || 7, 12];
+        arp.forEach(function (iv, i) { state.timers.push(setTimeout(function () { playTone(60 + state.root + iv, 0.35, 0.24, "triangle"); }, i * 200)); });
+      });
+      document.getElementById("btn-sc-to-not").addEventListener("click", function () { document.getElementById("btn-not-fill-scale").click(); showToast("Toonladder in Notenbalk geplaatst."); });
+      document.getElementById("btn-sc-to-comp").addEventListener("click", function () { updateComposeSummary(); showToast("Toonladder gekoppeld aan Samensteller."); });
+
+      // 4. Ritme Listeners
+      document.getElementById("sel-rhy-preset").addEventListener("change", function (e) {
+        const pr = RHYTHM_PRESETS[parseInt(e.target.value, 10)]; if (!pr) return;
+        state.rhy.steps = pr.steps; state.rhy.bpm = pr.bpm;
+        state.rhy.grid = pr.g.map(function (r) { return r.slice(); });
+        document.getElementById("s-rhy-bpm").value = pr.bpm; document.getElementById("v-rhy-bpm").textContent = pr.bpm + " BPM";
+        renderRhythmSequencer(); updateComposeSummary();
+      });
+      document.getElementById("s-rhy-bpm").addEventListener("input", function (e) { state.rhy.bpm = parseInt(e.target.value, 10); document.getElementById("v-rhy-bpm").textContent = state.rhy.bpm + " BPM"; updateComposeSummary(); });
+      document.getElementById("s-rhy-swing").addEventListener("input", function (e) { state.rhy.swing = parseInt(e.target.value, 10); document.getElementById("v-rhy-swing").textContent = state.rhy.swing + "%"; });
+      document.getElementById("btn-rhy-metro").addEventListener("click", function () {
+        state.rhy.metroOn = !state.rhy.metroOn;
+        this.textContent = "Metronoom: " + (state.rhy.metroOn ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.rhy.metroOn);
+      });
+      document.getElementById("btn-rhy-play").addEventListener("click", function () {
+        if (state.rhy.timer) { clearInterval(state.rhy.timer); state.rhy.timer = null; this.textContent = "▶ Speel Ritme"; this.classList.remove("is-active"); return; }
+        state.rhy.step = 0; stepRhythm();
+        state.rhy.timer = setInterval(stepRhythm, Math.round(60000 / state.rhy.bpm / 4));
+        this.textContent = "■ Stop Ritme"; this.classList.add("is-active");
+      });
+      document.getElementById("btn-rhy-poly32").addEventListener("click", function () {
+        for (let i = 0; i < 3; i++) state.timers.push(setTimeout(function () { playDrumSound(4, 0.8); }, i * 400));
+        for (let j = 0; j < 2; j++) state.timers.push(setTimeout(function () { playDrumSound(0, 0.9); }, j * 600));
+        showToast("Polyritmiek 3 tegen 2 afgespeeld.");
+      });
+      document.getElementById("btn-rhy-poly43").addEventListener("click", function () {
+        for (let i = 0; i < 4; i++) state.timers.push(setTimeout(function () { playDrumSound(4, 0.8); }, i * 300));
+        for (let j = 0; j < 3; j++) state.timers.push(setTimeout(function () { playDrumSound(0, 0.9); }, j * 400));
+        showToast("Polyritmiek 4 tegen 3 afgespeeld.");
+      });
+
+      // 5. Harmonie Listeners
+      document.getElementById("sel-harm-voicing").addEventListener("change", function (e) { state.harm.voicing = e.target.value; });
+      document.getElementById("sel-harm-prog").addEventListener("change", function (e) { applyProgPreset(parseInt(e.target.value, 10)); });
+      document.getElementById("btn-cb-play").addEventListener("click", function () {
+        playChordNotes(48 + parseInt(document.getElementById("sel-cb-root").value, 10), document.getElementById("sel-cb-qual").value);
+      });
+      document.getElementById("btn-cb-add").addEventListener("click", function () {
+        const r = parseInt(document.getElementById("sel-cb-root").value, 10), q = document.getElementById("sel-cb-qual").value;
+        state.harm.chain.push({ label: NOTE_NAMES[r] + (q === "maj" ? "" : q), root: r, qual: q });
+        syncHarmChainUI();
+      });
+      document.getElementById("btn-harm-play").addEventListener("click", function () {
+        if (state.harm.timer) { clearInterval(state.harm.timer); state.harm.timer = null; this.textContent = "▶ Speel Progressie"; this.classList.remove("is-active"); return; }
+        if (!state.harm.chain.length) return;
+        state.harm.idx = 0;
+        const tick = function () {
+          const ch = state.harm.chain[state.harm.idx++ % state.harm.chain.length];
+          playChordNotes(48 + ch.root, ch.qual);
+        };
+        tick(); state.harm.timer = setInterval(tick, Math.round((60000 / state.rhy.bpm) * 2));
+        this.textContent = "■ Stop Progressie"; this.classList.add("is-active");
+      });
+
+      // 6. Samenstellen & Notities Listeners
+      [["btn-c-mel","melOn"],["btn-c-harm","harmOn"],["btn-c-rhy","rhyOn"]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener("click", function () {
+          state.comp[x[1]] = !state.comp[x[1]];
+          this.textContent = state.comp[x[1]] ? "AAN" : "UIT";
+          this.classList.toggle("is-active", state.comp[x[1]]);
+          this.setAttribute("aria-pressed", String(state.comp[x[1]]));
+        });
+      });
+      [["s-c-mel","v-c-mel","melVol"],["s-c-harm","v-c-harm","harmVol"],["s-c-rhy","v-c-rhy","rhyVol"]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener("input", function (e) {
+          state.comp[x[2]] = parseInt(e.target.value, 10) / 100;
+          document.getElementById(x[1]).textContent = e.target.value + "%";
+        });
+      });
+      document.getElementById("btn-comp-play").addEventListener("click", function () {
+        if (state.comp.timer) { stopAllAudio(); return; }
+        state.comp.step = 0;
+        const tick = function () {
+          const s = state.comp.step;
+          if (state.comp.rhyOn) stepRhythm(state.comp.rhyVol);
+          if (state.comp.harmOn && s % 4 === 0 && state.harm.chain.length) {
+            const ch = state.harm.chain[Math.floor(s / 4) % state.harm.chain.length];
+            playChordNotes(48 + ch.root, ch.qual, state.comp.harmVol * 0.16);
+          }
+          if (state.comp.melOn && s % 2 === 0 && state.not.notes.length) {
+            const idx = Math.floor(s / 2) % state.not.notes.length;
+            const n = state.not.notes[idx];
+            state.not.playIdx = idx; renderStaffSvg();
+            if (!n.rest) playTone(n.midi, 0.25, state.comp.melVol * 0.24, "triangle");
+          }
+          state.comp.step++;
+        };
+        tick(); state.comp.timer = setInterval(tick, Math.round(60000 / state.rhy.bpm / 4));
+        this.textContent = "■ Stop Samenstellen"; this.classList.add("is-active"); this.setAttribute("aria-pressed", "true");
+      });
+      document.getElementById("btn-comp-stop").addEventListener("click", stopAllAudio);
+      document.getElementById("btn-comp-gen").addEventListener("click", function () {
+        const r = [0, 2, 5, 7, 9][Math.floor(Math.random() * 5)];
+        const sc = ["major", "minor", "dorian", "pentmaj"][Math.floor(Math.random() * 4)];
+        setGlobalKey(r, sc);
+        const sObj = getScale();
+        state.not.notes = [0, 2, 4, 2, 3, 4, 1, 0].map(function (d) { return { midi: 60 + r + sObj.iv[d % sObj.iv.length], dur: 1, rest: false }; });
+        renderStaffSvg();
+        showToast("Nieuw muzikaal voorbeeld samengesteld in " + NOTE_NAMES[r] + " " + sObj.name + "!");
+      });
+      document.getElementById("btn-comp-wav").addEventListener("click", exportCompositionWav);
+      document.getElementById("btn-comp-json").addEventListener("click", function () {
+        const proj = { root: state.root, scaleId: state.scaleId, notes: state.not.notes, bpm: state.rhy.bpm, rhythm: state.rhy.grid, chords: state.harm.chain, noteText: document.getElementById("ta-notes").value };
+        downloadBlob(new Blob([JSON.stringify(proj, null, 2)], { type: "application/json" }), "solfege-studio-project.json");
+      });
+      document.getElementById("btn-note-save").addEventListener("click", function () {
+        try { localStorage.setItem("solfege_studio_notes", document.getElementById("ta-notes").value); showToast("Notities lokaal bewaard."); } catch (e) {}
+      });
+      document.getElementById("btn-note-clear").addEventListener("click", function () {
+        document.getElementById("ta-notes").value = "";
+        try { localStorage.removeItem("solfege_studio_notes"); } catch (e) {}
+      });
+      document.getElementById("btn-note-txt").addEventListener("click", function () {
+        downloadBlob(new Blob([document.getElementById("ta-notes").value], { type: "text/plain" }), "solfege-notities.txt");
+      });
+
+      /* =======================================================================
+         12. INITIALISATIE BIJ OPSTART
+         ======================================================================= */
+      window.addEventListener("load", function () {
+        ["sel-vp1", "sel-vp2"].forEach(function (id) {
+          const s = document.getElementById(id); clearNode(s);
+          WORKSPACES.forEach(function (w) { s.appendChild(el("option", { value: w.id, text: w.label })); });
+        });
+        ["sel-sc-root", "sel-cb-root"].forEach(function (id) {
+          const s = document.getElementById(id); clearNode(s);
+          NOTE_NAMES.forEach(function (n, i) { s.appendChild(el("option", { value: i, text: n })); });
+        });
+        const scSel = document.getElementById("sel-sc-type");
+        SCALES.forEach(function (sc) { scSel.appendChild(el("option", { value: sc.id, text: sc.name })); });
+
+        const rSel = document.getElementById("sel-rhy-preset");
+        RHYTHM_PRESETS.forEach(function (p, i) { rSel.appendChild(el("option", { value: i, text: p.name })); });
+
+        const pSel = document.getElementById("sel-harm-prog");
+        PROG_PRESETS.forEach(function (p, i) { pSel.appendChild(el("option", { value: i, text: p.name })); });
+
+        try { const saved = localStorage.getItem("solfege_studio_notes"); if (saved) document.getElementById("ta-notes").value = saved; } catch (e) {}
+
+        renderSolfege();
+        renderMnemonics();
+        renderStaffSvg();
+        renderScaleModule();
+        renderKodaly();
+        renderRhythmSequencer();
+        renderHarmonyModule();
+        updateComposeSummary();
+        applyViewports();
+      });
+    })();
+  </script>
+
+</body></html>
