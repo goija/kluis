@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="nocturne">
+<title>Nooit meer — de raaf in de partituur | Klankobservatorium</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+
+  /* 1. Nocturne style tokens */
+  --background: #0a101d;
+  --surface-container-low: #0e1626;
+  --surface-container: #111b2e;
+  --surface-container-high: #17243c;
+
+  --on-surface: #f2ece1;
+  --on-surface-variant: #9ba8bf;
+
+  --outline: #384d73;
+  --outline-variant: #21304d;
+
+  --primary: #dfaa5b;
+  --on-primary: #0a101d;
+  --primary-container: #2b261c;
+  --on-primary-container: #f5dcb0;
+  --secondary: #687a99;
+  --tertiary: #7cc4e8;
+  --error: #f27474;
+  --on-error: #1a0606;
+
+  --data-1: #dfaa5b;
+  --data-2: #7cc4e8;
+  --data-3: #52d19c;
+  --data-4: #e07a5f;
+  --data-context: #4a5d80;
+
+  /* Score / Kandinsky & graphic raster tokens harmonized with Nocturne */
+  --score-green: #4fb887;
+  --score-yellow: #e8c55a;
+  --score-red: #e06b5c;
+  --score-blue: #5da6e8;
+  --score-pink: #e87ea1;
+  --score-void: #070b14;
+
+  --font-headline: 'EB Garamond', serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'JetBrains Mono', monospace;
+
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 9999px;
+
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+  --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+  --sky-glow: radial-gradient(circle at 14% 20%, rgba(124, 196, 232, 0.06), transparent 45%);
+  --heading-tracking: -0.015em;
+  --label-tracking: 0.06em;
+  --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+  --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+  --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+  --pink-tint: color-mix(in srgb, var(--score-pink) 16%, transparent);
+
+  /* 3. Shared tokens */
+  --positive: #52d19c;
+  --warning: #dfaa5b;
+  --focus: #dfaa5b;
+
+  /* Narrative type scale */
+  --display-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+  --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  --body-size: clamp(1.03rem, 0.98rem + 0.2vw, 1.125rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 5.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+  max-width: 1220px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Hero / Masthead */
+.hero-header {
+  background-color: var(--background);
+  background-image: var(--brass-glow), var(--sky-glow);
+  border-bottom: var(--hairline);
+  padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+}
+.hero-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: end;
+}
+.coord-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+  margin: 0 0 var(--space-sm) 0;
+}
+.title {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--display-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.06;
+  color: var(--on-surface);
+  margin: 0;
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--primary);
+}
+.deck-brass {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: var(--space-md) 0 var(--space-md) 0;
+}
+.lede {
+  max-width: 65ch;
+  color: var(--on-surface);
+  margin: 0;
+}
+.hero-telemetry {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-xs);
+}
+.telemetry-row:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.telemetry-key {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--on-surface-variant);
+}
+.telemetry-val {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.telemetry-val.is-brass { color: var(--primary); }
+.telemetry-val.is-sky { color: var(--tertiary); }
+.telemetry-val.is-mint { color: var(--data-3); }
+
+/* Chapter Nav Strip */
+.chapter-nav {
+  max-width: 1220px;
+  margin: var(--space-lg) auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.nav-pill:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  border-color: var(--outline);
+}
+.audio-master-bar {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* Panels & Sections */
+.chapter-section {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: var(--hairline);
+}
+.chapter-section:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.section-header {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 72ch;
+}
+.section-title {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--headline-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.12;
+  color: var(--on-surface);
+  margin: 0;
+}
+.section-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--primary);
+}
+.prose {
+  max-width: 65ch;
+  color: var(--on-surface);
+  margin: 0;
+}
+.prose + .prose {
+  margin-top: var(--space-md);
+}
+.prose-muted {
+  color: var(--on-surface-variant);
+  max-width: 65ch;
+  margin: 0;
+}
+.quote-plate {
+  border-left: 2px solid var(--primary);
+  background: var(--surface-container-low);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-style: italic;
+  color: var(--on-surface);
+  max-width: 60ch;
+}
+.quote-cite {
+  display: block;
+  margin-top: var(--space-xs);
+  font-family: var(--font-label);
+  font-style: normal;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.panel {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.panel-low {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.observation-well {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  font-family: var(--font-label);
+  color: var(--on-surface);
+}
+
+/* Asymmetric 2-column layouts */
+.split-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.split-balanced {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.card-wrapper {
+  container-type: inline-size;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+}
+@container (min-width: 480px) {
+  .inner-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+}
+@container (max-width: 479px) {
+  .inner-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+}
+
+/* Buttons & Controls */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  cursor: pointer;
+  border: var(--hairline-strong);
+  background: transparent;
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+  color: var(--on-primary);
+}
+.btn-sky {
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  border-color: var(--tertiary);
+}
+.btn-sky:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn.is-active {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  border: var(--hairline);
+  border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+.badge-brass {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.badge-mint {
+  background: var(--mint-tint);
+  color: var(--data-3);
+  border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+}
+.badge-coral {
+  background: var(--coral-tint);
+  color: var(--data-4);
+  border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+}
+
+/* Inputs & Sliders */
+.control-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.control-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.control-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.control-value {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--primary);
+  background: transparent;
+  cursor: pointer;
+}
+select.nocturne-select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+  background: var(--background);
+  color: var(--on-surface);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  cursor: pointer;
+}
+
+/* Color swatch buttons */
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  background: var(--background);
+  border: var(--hairline);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.swatch-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.swatch-btn.is-active {
+  color: var(--on-surface);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--rounded-full);
+  border: 1px solid var(--outline);
+  flex-shrink: 0;
+}
+.dot-brass { background: var(--data-1); }
+.dot-sky { background: var(--data-2); }
+.dot-mint { background: var(--data-3); }
+.dot-coral { background: var(--data-4); }
+.dot-pink { background: var(--score-pink); }
+.dot-ivory { background: var(--on-surface); }
+
+/* Canvas wells */
+.canvas-well {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  position: relative;
+}
+canvas.sim-canvas {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  height: 360px;
+  border-radius: var(--rounded);
+}
+canvas.harmonograph-canvas {
+  display: block;
+  width: 100%;
+  min-height: 380px;
+  height: 430px;
+  border-radius: var(--rounded);
+}
+canvas.eclipse-canvas {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  height: 280px;
+  border-radius: var(--rounded);
+}
+
+/* Poe Scansion & Beat Grid */
+.scansion-box {
+  display: grid;
+  gap: var(--space-md);
+}
+.scansion-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: stretch;
+}
+.syllable-cell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-xs) 6px;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--surface-container-low);
+  min-width: 46px;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.syllable-cell.is-stressed {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--outline-variant));
+}
+.syllable-cell.is-active {
+  background: var(--brass-tint);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.syllable-cell.is-refrain {
+  border-color: var(--tertiary);
+}
+.syllable-mark {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--primary);
+}
+.syllable-cell:not(.is-stressed) .syllable-mark {
+  color: var(--on-surface-variant);
+}
+.syllable-word {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  color: var(--on-surface);
+}
+.beat-strip {
+  display: grid;
+  gap: var(--space-xs);
+}
+.beat-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.beat-step {
+  flex: 1 1 36px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--background);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.beat-step.is-accent {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.beat-step.is-subaccent {
+  border-color: var(--tertiary);
+  color: var(--tertiary);
+}
+.beat-step.is-now {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.ratio-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.ratio-node {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--background);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.ratio-node.is-lit {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Spatial Compass & Colored Raster SVG containers */
+.interactive-svg-box {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.interactive-svg-box svg {
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  display: block;
+}
+.svg-clickable {
+  cursor: pointer;
+  transition: opacity var(--dur-micro) var(--ease-out), filter var(--dur-micro) var(--ease-out);
+}
+.svg-clickable:hover {
+  opacity: 0.88;
+}
+.svg-clickable:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+/* Tables */
+.data-table-wrap {
+  overflow-x: auto;
+}
+.nocturne-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.nocturne-table th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+  text-align: left;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--hairline-strong);
+}
+.nocturne-table td {
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--hairline);
+  color: var(--on-surface);
+  vertical-align: top;
+}
+.nocturne-table tr:last-child td {
+  border-bottom: none;
+}
+.mono-num {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spectral dB bar chart */
+.db-bars {
+  display: grid;
+  gap: var(--space-md);
+}
+.db-bar-row {
+  display: grid;
+  gap: var(--space-xs);
+}
+.db-track {
+  position: relative;
+  height: 28px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+.db-zero-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--outline);
+}
+.db-fill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 2px;
+  transition: width var(--dur-short) var(--ease-out), left var(--dur-short) var(--ease-out);
+}
+.db-fill.is-drop {
+  background: var(--data-2);
+}
+.db-fill.is-rise {
+  background: var(--data-4);
+}
+
+/* Status banner */
+.status-line {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-inner,
+  .split-asymmetric,
+  .split-balanced {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .hero-header {
+    padding: var(--space-xl) var(--space-md) var(--space-lg);
+  }
+  .page-grid {
+    padding: var(--space-lg) var(--space-md) var(--space-2xl);
+    gap: var(--space-xl);
+  }
+  .panel, .panel-low {
+    padding: var(--space-md);
+  }
+  .audio-master-bar {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="hero-header">
+  <div class="hero-inner">
+    <div>
+      <p class="coord-label">Klankobservatorium · Tijdanker 21:11:32 CEST · 44,1 kHz Stereo</p>
+      <h1 class="title"><em>Nooit meer</em> — de raaf in de partituur</h1>
+      <p class="deck-brass">Trocheïsche octameter, 4-slinger harmonograaf, Kandinsky-raster &amp; zonsverduistering</p>
+      <p class="lede">
+        Alles begint bij één dubbelgevouwen briefje — <em>“Hierbij ontvangt U het lied ‘Door de wereld gaat een woord’”</em> — en één grondtoon op <strong>185,0 Hz (F#3)</strong>. Langs de vouw ontspringt een waaier die zich ontvouwt tot Edgar Allan Poe’s dwangmatige trocheeën, jazz in 5/4 en 7/4, een gekleurd akkoordraster en een vierentwintig seconden durende zonsverduistering waarin licht plaatsmaakt voor ruis.
+      </p>
+    </div>
+
+    <aside class="hero-telemetry" aria-label="Kernparameters van de partituur">
+      <div class="telemetry-row">
+        <span class="telemetry-key">Centrum / Leidtoon</span>
+        <span class="telemetry-val is-brass">F#3 · 185,0 Hz</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="telemetry-key">Harmonograaf-verhouding</span>
+        <span class="telemetry-val is-sky">8 : 10 : 12 : 15 : 18 (Maj9)</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="telemetry-key">Rasterakkoord</span>
+        <span class="telemetry-val is-mint">g°7 (G – Bes – Des – E)</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="telemetry-key">Eclips-anker (t = 12,0 s)</span>
+        <span class="telemetry-val">740 Hz −17,4 dB · Ruis +19,0 dB</span>
+      </div>
+      <div class="telemetry-row">
+        <span class="telemetry-key">Audio-synthese</span>
+        <span class="telemetry-val" id="hero-audio-status">Gereed (klik om te horen)</span>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="chapter-nav" aria-label="Hoofdstukken van de partituur">
+    <a class="nav-pill" href="#hoofdstuk-1">1 · Briefje &amp; Cardioïde</a>
+    <a class="nav-pill" href="#hoofdstuk-2">2 · Poe &amp; Harmonograaf</a>
+    <a class="nav-pill" href="#hoofdstuk-3">3 · Ruimte-naar-Klank</a>
+    <a class="nav-pill" href="#hoofdstuk-4">4 · Eclips &amp; Ruislaag</a>
+    <a class="nav-pill" href="#hoofdstuk-5">5 · Doorgeven</a>
+    <div class="audio-master-bar">
+      <button type="button" class="btn btn-primary" id="btn-master-silence" onclick="stopAllAudio()">Dempen / Stilte</button>
+      <button type="button" class="btn" id="btn-reset-state" onclick="handleResetState(this)">Herstel standaard</button>
+    </div>
+  </nav>
+</header>
+
+<main class="page-grid">
+
+  <!-- HOOFDSTUK 1: HET BRIEFJE, DE WAAIER & DE TERTIAIRE ZWINKOKKEL -->
+  <section class="chapter-section" id="hoofdstuk-1">
+    <div class="section-header">
+      <p class="coord-label">01 · Het verbindende verhaal · Vormleer van één punt</p>
+      <h2 class="section-title">Het briefje, de waaier en de <em>tertiaire</em> zwinkokkel</h2>
+    </div>
+
+    <div class="split-asymmetric">
+      <div class="panel-low">
+        <p class="prose">
+          Het papier is één keer gevouwen en weer opengelegd. Langs die vouw raken twee cirkels elkaar in één punt: de grondtoon <strong>F#3 (185,0 Hz)</strong>. Uit dat punt waaieren stralen omhoog als de boventonen die uit één bron voortkomen — elke hoek een eigen frequentie.
+        </p>
+        <p class="prose">
+          In de akoestiek heet deze vorm de <strong>cardioïde</strong>: het opnamepatroon van een richtmicrofoon, doof aan de achterzijde, gevoelig van voren. In het verhaal is de figuur geen illustratie, maar de partituur zelf: hij begint als <em>waaier</em>, stolt tot <em>raster</em>, spreidt zich als <em>vlinder</em> tussen Chaos en Orde, sluit zich als <em>eclips</em> en keert terug als een ademend hart — de <strong>tertiaire zwinkokkel</strong>.
+        </p>
+        <div class="quote-plate" style="margin-top: var(--space-md);">
+          “Eén bron, vele stralen. Een punt die zichzelf vermenigvuldigt — en een verhaal dat pas blijft leven zodra iemand het doorgeeft.”
+          <span class="quote-cite">Uit: Door de wereld gaat een woord / Nooit meer — de raaf in de partituur</span>
+        </div>
+
+        <div class="panel" style="margin-top: var(--space-lg); display: grid; gap: var(--space-md);">
+          <div class="control-header">
+            <span class="coord-label" style="margin: 0;">Formule van de figuur</span>
+            <span class="badge badge-brass">r(α) = r_max · |cos(α / k)|^p</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="preset-cardioid" onclick="setMorphPreset('cardioid')">Waaier / Cardioïde</button>
+            <button type="button" class="btn" id="preset-butterfly" onclick="setMorphPreset('butterfly')">Vlinder (Chaos &amp; Orde)</button>
+            <button type="button" class="btn" id="preset-eclipse" onclick="setMorphPreset('eclipse')">Gat in het licht</button>
+            <button type="button" class="btn" id="preset-heart" onclick="setMorphPreset('heart')">Zwinkokkel (Hart)</button>
+          </div>
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-k">Symmetriefactor k</label>
+              <span class="control-value" id="val-k">2.0</span>
+            </div>
+            <input type="range" id="slider-k" min="0.5" max="4.0" step="0.1" value="2.0" oninput="onMorphParamChange()">
+          </div>
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-p">Vormexponent p</label>
+              <span class="control-value" id="val-p">1.0</span>
+            </div>
+            <input type="range" id="slider-p" min="0.2" max="4.0" step="0.1" value="1.0" oninput="onMorphParamChange()">
+          </div>
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-rays">Aantal boventoon-stralen</label>
+              <span class="control-value" id="val-rays">12</span>
+            </div>
+            <input type="range" id="slider-rays" min="4" max="24" step="1" value="12" oninput="onMorphParamChange()">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="playFundamentalRays()">Speel F#3 (185 Hz) + stralen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="control-header" style="margin-bottom: var(--space-sm);">
+          <span class="coord-label" style="margin: 0;">Polair Diagram · Vouw &amp; Stralenwaaier</span>
+          <span class="badge" id="morph-stage-badge">Stadium: Waaier / Cardioïde</span>
+        </div>
+        <div class="canvas-well">
+          <canvas id="canvas-morph" class="sim-canvas" aria-label="Interactieve polaire tekening van de cardioïde, vlinder en tertiaire zwinkokkel"></canvas>
+        </div>
+        <p class="prose-muted" style="margin-top: var(--space-md); font-size: 0.92rem;" id="morph-caption">
+          De verticale stippellijn is de vouw in het briefje. Onderaan rust de grondtoon F#3 (185,0 Hz); bovenin zit de inkeping waar de twee lobben elkaar ontmoeten en waar in het raster de roze kwarttoon-stip staat.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOOFDSTUK 2: POE'S THE RAVEN & DE 4-SLINGER HARMONOGRAAF -->
+  <section class="chapter-section" id="hoofdstuk-2">
+    <div class="section-header">
+      <p class="coord-label">02 · Ritmeschema &amp; Harmonische Fysica · Trocheeën versus Majeur 9</p>
+      <h2 class="section-title">De raaf als klankmachine: trocheeën, swing en de <em>4-slinger</em> harmonograaf</h2>
+    </div>
+
+    <p class="prose">
+      In januari 1845 publiceerde Edgar Allan Poe <em>The Raven</em> in een stuwende <strong>trocheïsche octameter</strong>: acht versvoeten per regel van steeds één beklemtoonde en één onbeklemtoonde lettergreep (<em>DUM-da</em>), gevolgd door een kortere slotregel van zeven slagen die uitmondt in <em>“Nevermore”</em>. Zet je dat dwangmatige metrum naast jazz en West-Afrikaanse polyritmiek — van de elastische <strong>4/4-swing</strong> tot de oneven <strong>5/4</strong> van Dave Brubecks <em>Take Five</em> (3 + 2) en <strong>7/4</strong> (2 + 2 + 3 of 3 + 2 + 2) — dan blijkt hoe elke accentverschuiving een andere geometrie tekent in de <strong>4-slinger harmonograaf</strong> met de Majeur 9-verhouding <strong>8 : 10 : 12 : 15 : 18</strong>.
+    </p>
+
+    <div class="split-balanced">
+      <!-- Poe Scansion & Meter Sequencer -->
+      <div class="panel card-wrapper" style="display: grid; gap: var(--space-md);">
+        <div class="control-header">
+          <span class="coord-label" style="margin: 0;">Poe Scandeerder &amp; Maatsoort-Sequencer</span>
+          <span class="badge badge-brass" id="active-meter-badge">4/4 Swing</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn is-active" id="meter-4-4-swing" onclick="selectMeter('4/4-swing')">4/4 Swing</button>
+          <button type="button" class="btn" id="meter-5-4" onclick="selectMeter('5/4')">5/4 (Take Five)</button>
+          <button type="button" class="btn" id="meter-7-4" onclick="selectMeter('7/4')">7/4 Oneven</button>
+          <button type="button" class="btn" id="meter-trochee-8" onclick="selectMeter('trochee-8')">Trochee 8 + Hemiola 3:2</button>
+        </div>
+
+        <div class="control-group" id="subdivision-wrap">
+          <label class="control-label" for="select-subdivision">Onderverdeling / Frasering</label>
+          <select id="select-subdivision" class="nocturne-select" onchange="onSubdivisionChange()">
+            <option value="swing-2-1">4/4 Swing (triool-verhouding 2:1 · nadruk op 2 &amp; 4)</option>
+          </select>
+        </div>
+
+        <div class="scansion-box" aria-live="polite">
+          <div>
+            <span class="control-label" style="display: block; margin-bottom: var(--space-xs);">Regel 1 — Trocheïsche Octameter (8 voeten · DUM-da)</span>
+            <div class="scansion-line" id="scansion-line-1"></div>
+          </div>
+          <div>
+            <span class="control-label" style="display: block; margin-bottom: var(--space-xs);">Slotregel — Katalektisch Refrein (7 slagen · “Nevermore”)</span>
+            <div class="scansion-line" id="scansion-line-2"></div>
+          </div>
+        </div>
+
+        <div class="beat-strip">
+          <div class="control-header">
+            <span class="control-label">Maatpulsen (klik een tel om aan/uit te accentueren)</span>
+            <span class="control-value" id="meter-pattern-label">Swing · 8 achtsten</span>
+          </div>
+          <div class="beat-cells" id="beat-cells"></div>
+        </div>
+
+        <div class="inner-two-col">
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-bpm">Tempo (BPM)</label>
+              <span class="control-value" id="val-bpm">104 BPM</span>
+            </div>
+            <input type="range" id="slider-bpm" min="60" max="160" step="2" value="104" oninput="onBpmChange()">
+          </div>
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-swing-feel">Swing-elasticiteit</label>
+              <span class="control-value" id="val-swing-feel">66%</span>
+            </div>
+            <input type="range" id="slider-swing-feel" min="50" max="75" step="1" value="66" oninput="onSwingChange()">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-toggle-rhythm" onclick="toggleRhythmEngine()">Start Ritme &amp; Harmonograaf</button>
+          <button type="button" class="btn btn-sky" onclick="playMaj9Chord()">Speel Majeur 9 (8:10:12:15:18)</button>
+        </div>
+
+        <div class="status-line" id="meter-insight">
+          4/4-swing buigt binaire achtsten naar een golvende 2:1-verhouding; elk geaccentueerd woord van de raaf geeft een puls aan de vier slingers hiernaast.
+        </div>
+      </div>
+
+      <!-- 4-Pendulum Harmonograph -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="control-header">
+          <span class="coord-label" style="margin: 0;">4-Slinger Harmonograaf · Majeur 9</span>
+          <span class="badge badge-mint" id="harm-status-badge">Actief · 8:10:12:15:18</span>
+        </div>
+
+        <div class="ratio-pills" id="ratio-pills">
+          <span class="ratio-node is-lit" data-ratio="8">8 · Grondtoon</span>
+          <span class="ratio-node is-lit" data-ratio="10">10 · Grote Terts</span>
+          <span class="ratio-node is-lit" data-ratio="12">12 · Kwint</span>
+          <span class="ratio-node is-lit" data-ratio="15">15 · Grote Septiem</span>
+          <span class="ratio-node is-lit" data-ratio="18">18 · Grote None</span>
+        </div>
+
+        <div class="canvas-well">
+          <canvas id="canvas-harmonograph" class="harmonograph-canvas" aria-label="4-slinger harmonograaf volgens Majeur 9 verhouding 8:10:12:15:18"></canvas>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Instelbare lijnkleur</span>
+          <div class="swatch-row" role="group" aria-label="Kies lijnkleur van de harmonograaf">
+            <button type="button" class="swatch-btn is-active" data-token="--data-1" onclick="setHarmColor('--data-1', this)">
+              <span class="swatch-dot dot-brass" aria-hidden="true"></span>Koper
+            </button>
+            <button type="button" class="swatch-btn" data-token="--data-2" onclick="setHarmColor('--data-2', this)">
+              <span class="swatch-dot dot-sky" aria-hidden="true"></span>Horizon
+            </button>
+            <button type="button" class="swatch-btn" data-token="--data-3" onclick="setHarmColor('--data-3', this)">
+              <span class="swatch-dot dot-mint" aria-hidden="true"></span>Aurora
+            </button>
+            <button type="button" class="swatch-btn" data-token="--data-4" onclick="setHarmColor('--data-4', this)">
+              <span class="swatch-dot dot-coral" aria-hidden="true"></span>Koraal
+            </button>
+            <button type="button" class="swatch-btn" data-token="--score-pink" onclick="setHarmColor('--score-pink', this)">
+              <span class="swatch-dot dot-pink" aria-hidden="true"></span>Kwarttoon-roze
+            </button>
+            <button type="button" class="swatch-btn" data-token="--on-surface" onclick="setHarmColor('--on-surface', this)">
+              <span class="swatch-dot dot-ivory" aria-hidden="true"></span>Ivoor
+            </button>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-damping">Slingerdemping</label>
+              <span class="control-value" id="val-damping">0.004</span>
+            </div>
+            <input type="range" id="slider-damping" min="0.001" max="0.015" step="0.001" value="0.004" oninput="onHarmParamChange()">
+          </div>
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-detune">Fase-verstemming (ε)</label>
+              <span class="control-value" id="val-detune">0.03</span>
+            </div>
+            <input type="range" id="slider-detune" min="0.00" max="0.14" step="0.01" value="0.03" oninput="onHarmParamChange()">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="redrawHarmonograph()">Teken figuur opnieuw</button>
+          <button type="button" class="btn" id="btn-harm-anim" onclick="toggleHarmAnimation()">Pauzeer rotatie</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOOFDSTUK 3: DE RUIMTE-NAAR-KLANK-KAART & KANDINSKY-RASTER -->
+  <section class="chapter-section" id="hoofdstuk-3">
+    <div class="section-header">
+      <p class="coord-label">03 · Ruimtelijke akoestiek &amp; Kleurenharmonie · SUM &amp; Sonic Weather</p>
+      <h2 class="section-title">De Ruimte-naar-Klank-kaart: vier windrichtingen en het <em>gekleurde</em> raster</h2>
+    </div>
+
+    <p class="prose">
+      In <em>Sonic Weather</em> krijgen windrichtingen een azimuthoek in het 360°-klankveld zodat gelijktijdige lagen elkaar niet maskeren; in het beeldsysteem <em>SUM</em> (zoals bij Mondriaans <em>Broadway Boogie Woogie</em> en Wehingers grafische partituur voor Ligeti’s <em>Artikulation</em>) wordt een tekening gesplitst in kleurklanken waarover een <strong>rode vector</strong> vrij een leespad kiest. Op ons raster staat in het midden een verticale kleurstapel — <strong>groen, geel, rood, blauw</strong> — als symmetrisch <strong>g°7-akkoord (G – Bes – Des – E)</strong> boven leidtoon <strong>F#3</strong>, omringd door blauwe pedaaltonen, een rode glissando-pijl naar een zwarte stip en één roze kwarttoon-stip buiten alle lijnen.
+    </p>
+
+    <div class="split-balanced">
+      <!-- Left: 360 Compass -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="control-header">
+          <span class="coord-label" style="margin: 0;">Kompas · Vier Windrichtingen (Azimut)</span>
+          <span class="badge" id="compass-angle-badge">Azimut 180° · Zuid</span>
+        </div>
+
+        <div class="interactive-svg-box">
+          <svg id="svg-compass" viewBox="0 0 380 380" role="img" aria-label="Interactief kompas met vier windrichtingen rond de 185 Hz F#3 kern">
+            <circle cx="190" cy="190" r="160" fill="none" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+            <circle cx="190" cy="190" r="110" fill="none" stroke="var(--outline-variant)" stroke-width="1"/>
+            <circle cx="190" cy="190" r="52" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <!-- Cardinal axes -->
+            <line x1="190" y1="22" x2="190" y2="358" stroke="var(--outline-variant)" stroke-width="1"/>
+            <line x1="22" y1="190" x2="358" y2="190" stroke="var(--outline-variant)" stroke-width="1"/>
+
+            <!-- Azimuth needle -->
+            <line id="compass-needle" x1="190" y1="190" x2="190" y2="330" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- North: 92.5 Hz Bass Pulse -->
+            <g class="svg-clickable" id="sector-N" tabindex="0" role="button" aria-label="Noord 0 graden: 92,5 Hz baspulsen" onclick="triggerDirection('N')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerDirection('N');}">
+              <circle cx="190" cy="56" r="34" fill="var(--surface-container-high)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <text x="190" y="51" text-anchor="middle" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">NOORD 0°</text>
+              <text x="190" y="67" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="10">92,5 Hz (×4)</text>
+            </g>
+
+            <!-- East: 185 -> 207.65 Hz Arpeggio -->
+            <g class="svg-clickable" id="sector-E" tabindex="0" role="button" aria-label="Oost 90 graden rechts: stijgende arpeggio 185 tot 207,65 Hz" onclick="triggerDirection('E')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerDirection('E');}">
+              <circle cx="324" cy="190" r="38" fill="var(--surface-container-high)" stroke="var(--data-3)" stroke-width="1.5"/>
+              <text x="324" y="184" text-anchor="middle" fill="var(--data-3)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">OOST 90°</text>
+              <text x="324" y="199" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="9.5">185→207,7 Hz</text>
+            </g>
+
+            <!-- South: 370 Hz + 740 Hz Bright Core -->
+            <g class="svg-clickable" id="sector-S" tabindex="0" role="button" aria-label="Zuid 180 graden: heldere kern 370 Hz F#4 met 4 boventonen" onclick="triggerDirection('S')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerDirection('S');}">
+              <circle cx="190" cy="324" r="36" fill="var(--brass-tint)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="190" y="319" text-anchor="middle" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">ZUID 180°</text>
+              <text x="190" y="335" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="10">370 Hz + 4 harm.</text>
+            </g>
+
+            <!-- West: Filtered Wind Noise -->
+            <g class="svg-clickable" id="sector-W" tabindex="0" role="button" aria-label="West 270 graden links: laagdoorlaat gefilterde windruis" onclick="triggerDirection('W')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerDirection('W');}">
+              <circle cx="56" cy="190" r="38" fill="var(--surface-container-high)" stroke="var(--data-4)" stroke-width="1.5"/>
+              <text x="56" y="184" text-anchor="middle" fill="var(--data-4)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">WEST 270°</text>
+              <text x="56" y="199" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="9.5">Windruis (LP)</text>
+            </g>
+
+            <!-- Center: F#3 185 Hz -->
+            <g class="svg-clickable" id="sector-C" tabindex="0" role="button" aria-label="Centrum grondtoon F#3 185,0 Hz" onclick="triggerDirection('C')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerDirection('C');}">
+              <text x="190" y="185" text-anchor="middle" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">CENTRUM</text>
+              <text x="190" y="201" text-anchor="middle" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="10.5">F#3 · 185 Hz</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-azimuth">Azimuthoek (360° stereoveld)</label>
+            <span class="control-value" id="val-azimuth">180° (Centrum)</span>
+          </div>
+          <input type="range" id="slider-azimuth" min="0" max="359" step="1" value="180" oninput="onAzimuthChange()">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="playSpatialCompassTour()">Rondgang alle 4 windrichtingen</button>
+        </div>
+        <div class="status-line" id="compass-readout">
+          Klik op een windrichting of draai de azimut-wijzer om de ruimtelijke panoramaplaatsing (Links/West ↔ Rechts/Oost) te horen.
+        </div>
+      </div>
+
+      <!-- Right: Colored Raster & Kandinsky Harmony -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="control-header">
+          <span class="coord-label" style="margin: 0;">Het Gekleurde Raster · g°7 &amp; Kandinsky</span>
+          <span class="badge badge-coral" id="raster-mode-badge">Modus: g°7 + F#3</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn is-active" id="mode-gdim7" onclick="setRasterMode('gdim7')">g°7-akkoord (Raster)</button>
+          <button type="button" class="btn" id="mode-kandinsky" onclick="setRasterMode('kandinsky')">Kandinsky / SUM Klankkleur</button>
+          <button type="button" class="btn" id="mode-poly" onclick="setRasterMode('poly')">Polyritmisch 3:2 / 5:7</button>
+        </div>
+
+        <div class="interactive-svg-box">
+          <svg id="svg-raster" viewBox="0 0 420 350" role="img" aria-label="Gekleurd raster met groen, geel, rood, blauw voor g°7, F#3 onderaan, blauwe pedaaltonen, rode glissando-pijl en roze kwarttoon-stip">
+            <!-- Grid lines: time (horizontal) and pitch (vertical) -->
+            <g stroke="var(--outline-variant)" stroke-width="1">
+              <line x1="40" y1="50" x2="390" y2="50"/>
+              <line x1="40" y1="100" x2="390" y2="100"/>
+              <line x1="40" y1="150" x2="390" y2="150"/>
+              <line x1="40" y1="200" x2="390" y2="200"/>
+              <line x1="40" y1="250" x2="390" y2="250"/>
+              <line x1="40" y1="295" x2="390" y2="295"/>
+              <line x1="90" y1="35" x2="90" y2="310"/>
+              <line x1="165" y1="35" x2="165" y2="310"/>
+              <line x1="255" y1="35" x2="255" y2="310"/>
+              <line x1="330" y1="35" x2="330" y2="310"/>
+            </g>
+
+            <text x="42" y="25" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="10">TIJD →</text>
+            <text x="16" y="180" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="10" transform="rotate(-90 16 180)" text-anchor="middle">TOONHOOGTE ↑</text>
+
+            <!-- Blue pedal arrows sliding from left -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Blauwe pedaaltonen van links" onclick="playRasterElement('pedal')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('pedal');}">
+              <line x1="42" y1="76" x2="152" y2="76" stroke="var(--score-blue)" stroke-width="3"/>
+              <polygon points="152,71 163,76 152,81" fill="var(--score-blue)"/>
+              <line x1="42" y1="226" x2="152" y2="226" stroke="var(--score-blue)" stroke-width="3"/>
+              <polygon points="152,221 163,226 152,231" fill="var(--score-blue)"/>
+              <text x="46" y="68" fill="var(--score-blue)" font-family="JetBrains Mono, monospace" font-size="9.5">PEDAALTONEN</text>
+            </g>
+
+            <!-- Vertical 4-color chord stack: Blue (top, E), Red (Des), Yellow (Bes), Green (bottom, G) -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Blauw vak: E4 329,6 Hz" onclick="playRasterElement('blue')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('blue');}">
+              <rect x="172" y="54" width="76" height="42" rx="3" fill="var(--score-blue)" fill-opacity="0.85" stroke="var(--on-surface)" stroke-width="1"/>
+              <text x="210" y="79" text-anchor="middle" fill="var(--on-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">BLAUW · E4</text>
+            </g>
+
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Rood vak: Des4 277,2 Hz" onclick="playRasterElement('red')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('red');}">
+              <rect x="172" y="104" width="76" height="42" rx="3" fill="var(--score-red)" fill-opacity="0.88" stroke="var(--on-surface)" stroke-width="1"/>
+              <text x="210" y="129" text-anchor="middle" fill="var(--on-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">ROOD · Des4</text>
+            </g>
+
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Geel vak: Bes3 233,1 Hz" onclick="playRasterElement('yellow')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('yellow');}">
+              <rect x="172" y="154" width="76" height="42" rx="3" fill="var(--score-yellow)" fill-opacity="0.9" stroke="var(--on-surface)" stroke-width="1"/>
+              <text x="210" y="179" text-anchor="middle" fill="var(--on-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">GEEL · Bes3</text>
+            </g>
+
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Groen vak onderaan: G3 196,0 Hz" onclick="playRasterElement('green')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('green');}">
+              <rect x="172" y="204" width="76" height="42" rx="3" fill="var(--score-green)" fill-opacity="0.88" stroke="var(--on-surface)" stroke-width="1"/>
+              <text x="210" y="229" text-anchor="middle" fill="var(--on-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">GROEN · G3</text>
+            </g>
+
+            <!-- F#3 leading tone underneath -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Leidtoon F#3 185,0 Hz onder het g°7 akkoord" onclick="playRasterElement('fsharp')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('fsharp');}">
+              <rect x="172" y="256" width="76" height="32" rx="3" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="210" y="276" text-anchor="middle" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">F#3 · 185 Hz</text>
+            </g>
+
+            <!-- Red glissando arrow bottom-right to black dot -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Rode glissando-pijl naar zwarte stip" onclick="playRasterElement('glissando')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('glissando');}">
+              <line x1="258" y1="226" x2="352" y2="294" stroke="var(--score-red)" stroke-width="3"/>
+              <circle cx="358" cy="298" r="8" fill="var(--score-void)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="315" y="252" fill="var(--score-red)" font-family="JetBrains Mono, monospace" font-size="9.5">GLISSANDO</text>
+            </g>
+
+            <!-- Pink quarter-tone dot outside all lines bottom-left -->
+            <g class="svg-clickable" tabindex="0" role="button" aria-label="Roze kwarttoon-stip buiten alle lijnen" onclick="playRasterElement('pink')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playRasterElement('pink');}">
+              <circle cx="62" cy="318" r="9" fill="var(--score-pink)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="78" y="322" fill="var(--score-pink)" font-family="JetBrains Mono, monospace" font-size="9.5">KWARTTOON (STORING)</text>
+            </g>
+
+            <!-- Animated SUM reading path vector -->
+            <line id="sum-scan-vector" x1="40" y1="30" x2="40" y2="310" stroke="var(--score-red)" stroke-width="2" stroke-dasharray="5 3" opacity="0"/>
+          </svg>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="playFullRasterChord()">Speel g°7 + F#3 samen</button>
+          <button type="button" class="btn btn-sky" onclick="runRedVectorPath()">Lees via rode vector (SUM-pad)</button>
+        </div>
+        <div class="status-line" id="raster-readout">
+          Klik op een gekleurd vak (Groen, Geel, Rood, Blauw), op F#3, de glissando-pijl of de roze kwarttoon om het bijbehorende klankobject te horen.
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Mapping Table from Ruimte Naar Klank -->
+    <div class="panel">
+      <div class="control-header" style="margin-bottom: var(--space-sm);">
+        <span class="coord-label" style="margin: 0;">Koppeltabel · Ruimte-naar-Klank &amp; Kandinsky-vocabulaire</span>
+        <span class="badge">Bronprincipes: SUM · Sonic Weather · ESA 2026</span>
+      </div>
+      <div class="data-table-wrap">
+        <table class="nocturne-table">
+          <thead>
+            <tr>
+              <th>Visueel / Fysiek Element</th>
+              <th>Klankvertaling in deze partituur</th>
+              <th>Bronprincipe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Windrichtingen (N, O, Z, W)</strong></td>
+              <td>360°-stereoveld rond F#3 (<span class="mono-num">185,0 Hz</span>): N <span class="mono-num">92,5 Hz</span> bas, O arpeggio, Z <span class="mono-num">370 Hz</span>, W windruis</td>
+              <td>Ruimtelijke scheiding (<em>Sonic Weather</em>)</td>
+            </tr>
+            <tr>
+              <td><strong>Gekleurde rasterblokken</strong></td>
+              <td>Groen (<span class="mono-num">G</span>), Geel (<span class="mono-num">Bes</span>), Rood (<span class="mono-num">Des</span>), Blauw (<span class="mono-num">E</span>) als <span class="mono-num">g°7</span> én als klankfamilie</td>
+              <td>Kleursplitsing &amp; Kandinsky/Wehinger (<em>SUM</em>)</td>
+            </tr>
+            <tr>
+              <td><strong>Rode vector / Glissando-pijl</strong></td>
+              <td>Vrij leespad door de meerlagige partituur + wegschietend glissando naar zwarte stip</td>
+              <td>Vrije leesrichting via vectorpaden (<em>SUM</em>)</td>
+            </tr>
+            <tr>
+              <td><strong>Roze kwarttoon-stip</strong></td>
+              <td>Microtonale storing (<span class="mono-num">~190,4 Hz</span>) buiten het raster; keert terug in de hart-inkeping</td>
+              <td><em>Door de wereld gaat een woord</em></td>
+            </tr>
+            <tr>
+              <td><strong>Eclips-verloop &amp; ruislaag</strong></td>
+              <td>Gaussische Zuid-filter sluit (<span class="mono-num">740 Hz −17,4 dB</span>) terwijl ruis (<span class="mono-num">1,2–1,4 kHz</span>) <span class="mono-num">+19,0 dB</span> stijgt</td>
+              <td>Eclips-sonificatie (<em>ESA 2026</em> &amp; tijdanker)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOOFDSTUK 4: DE ECLIPS- EN RUISLAAG (TIJDANKER 21:11:32 CEST) -->
+  <section class="chapter-section" id="hoofdstuk-4">
+    <div class="section-header">
+      <p class="coord-label">04 · Zonsverduistering &amp; Spectraal Verloop · 21:11:32 CEST (t = 12,0 s)</p>
+      <h2 class="section-title">De eclips- en ruislaag: wanneer de <em>Zuid-filter</em> sluit en ruis het licht vervangt</h2>
+    </div>
+
+    <p class="prose">
+      Op het tweede blad staan <em>Chaos</em> en <em>Orde</em> naast elkaar, met een vlinder en een paradoxale aantekening in de marge: <strong>120 dB</strong> — de pijngrens — in een rustig groen vlak, geflankeerd door <strong>160 kHz</strong> en <strong>300 kHz</strong> (het ultrasone gebied van vleermuizen en piëzo-elementen). In de vierentwintig seconden durende stereo-sonificatie (genormaliseerd op piek <strong>0,880</strong>) gebeurt de omslag precies bij <strong>t = 12,0 s</strong>, gekoppeld aan het tijdanker <strong>21:11:32 CEST</strong> (12:03 op het oorspronkelijke blad). De hoogfrequente Zuid-filter sluit zich via een Gaussische envelope: de tweede harmonische op <strong>740 Hz</strong> daalt <strong>17,4 dB</strong> naar een gedempte resonantie, terwijl de breedbandige <strong>Zonsverduistering Ruis</strong> tussen <strong>1,2 en 1,4 kHz</strong> met <strong>19,0 dB</strong> opkomt.
+    </p>
+
+    <div class="panel" style="display: grid; gap: var(--space-lg);">
+      <!-- Transport Header -->
+      <div class="inner-two-col" style="align-items: center;">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-eclipse-play" onclick="toggleEclipsePlayback()">Speel 24s Eclips-Sonificatie</button>
+          <button type="button" class="btn" onclick="jumpEclipseTime(6.0)">t = 6,0 s (Contact)</button>
+          <button type="button" class="btn btn-sky" onclick="jumpEclipseTime(12.0)">t = 12,0 s (21:11:32 CEST)</button>
+          <button type="button" class="btn" onclick="jumpEclipseTime(18.0)">t = 18,0 s (Herstel)</button>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); flex-wrap: wrap;">
+          <span class="badge badge-brass" id="eclipse-time-badge">t = 12,0 s / 24,0 s</span>
+          <span class="badge badge-coral" id="eclipse-phase-badge">Totaliteit · 21:11:32 CEST</span>
+        </div>
+      </div>
+
+      <!-- Timeline Scrubber -->
+      <div class="control-group">
+        <div class="control-header">
+          <label class="control-label" for="slider-eclipse-t">Tijdlijn van de 24-seconden sonificatie (44,1 kHz · piek 0,880)</label>
+          <span class="control-value" id="val-eclipse-clock">21:11:32 CEST (Anker)</span>
+        </div>
+        <input type="range" id="slider-eclipse-t" min="0" max="24" step="0.1" value="12.0" oninput="onEclipseTimeScrub()">
+      </div>
+
+      <!-- Three-way Telemetry & Visuals -->
+      <div class="split-asymmetric">
+        <div class="canvas-well">
+          <canvas id="canvas-eclipse" class="eclipse-canvas" aria-label="Simulatie van de zonsverduistering en zonnecorona rond t = 12,0 seconden"></canvas>
+        </div>
+
+        <div style="display: grid; gap: var(--space-md);">
+          <div class="panel-low">
+            <div class="control-header" style="margin-bottom: var(--space-sm);">
+              <span class="coord-label" style="margin: 0;">Spectrale omslag bij tijdanker</span>
+              <span class="badge" id="eclipse-filter-readout">Zuid-filter: 410 Hz (Gedempt)</span>
+            </div>
+
+            <div class="db-bars">
+              <div class="db-bar-row">
+                <div class="control-header">
+                  <span class="control-label">2e harmonische Zuiderkern (740 Hz)</span>
+                  <span class="control-value" id="db-harmonic-val" style="color: var(--data-2);">−17,4 dB</span>
+                </div>
+                <div class="db-track" aria-label="Verandering 2e harmonische 740 Hz in dB">
+                  <div class="db-zero-line"></div>
+                  <div class="db-fill is-drop" id="db-harmonic-fill" style="left: 10%; width: 40%;"></div>
+                </div>
+              </div>
+
+              <div class="db-bar-row">
+                <div class="control-header">
+                  <span class="control-label">Zonsverduistering Ruis (1,2–1,4 kHz)</span>
+                  <span class="control-value" id="db-noise-val" style="color: var(--data-4);">+19,0 dB</span>
+                </div>
+                <div class="db-track" aria-label="Verandering breedbandige ruisvloer 1,2 tot 1,4 kHz in dB">
+                  <div class="db-zero-line"></div>
+                  <div class="db-fill is-rise" id="db-noise-fill" style="left: 50%; width: 44%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-low card-wrapper">
+            <div class="inner-two-col">
+              <div class="control-group">
+                <div class="control-header">
+                  <label class="control-label" for="slider-south-cutoff">Zuid-filter afkap (handmatig)</label>
+                  <span class="control-value" id="val-south-cutoff">Auto (Eclips)</span>
+                </div>
+                <input type="range" id="slider-south-cutoff" min="320" max="3200" step="20" value="410" oninput="onManualFilterChange()">
+              </div>
+              <div class="control-group">
+                <div class="control-header">
+                  <label class="control-label" for="slider-noise-mix">Ruislaag (1,2–1,4 kHz)</label>
+                  <span class="control-value" id="val-noise-mix">Auto (+19 dB)</span>
+                </div>
+                <input type="range" id="slider-noise-mix" min="0" max="100" step="1" value="95" oninput="onManualNoiseChange()">
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top: var(--space-sm);">
+              <button type="button" class="btn" id="btn-eclipse-auto" onclick="resetEclipseAutoCurve()">Herstel automatische eclips-curve</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-line" id="eclipse-narrative-status">
+        Bij t = 12,0 s (21:11:32 CEST) schuift de maan volledig voor de zon: de heldere boventonen van Zuid (370 Hz / 740 Hz) zakken 17,4 dB weg, terwijl de ruisvloer (+19,0 dB) het gat in het licht vult.
+      </div>
+    </div>
+  </section>
+
+  <!-- HOOFDSTUK 5: DOORGEVEN & BRONVERANTWOORDING -->
+  <section class="chapter-section" id="hoofdstuk-5">
+    <div class="section-header">
+      <p class="coord-label">05 · Slotcoda · Van punt naar hart</p>
+      <h2 class="section-title">De partituur blijft open zolang iemand hem <em>doorgeeft</em></h2>
+    </div>
+
+    <div class="split-asymmetric">
+      <div>
+        <p class="prose">
+          Een briefje is geen dood archiefstuk, maar een transportmiddel. Iemand vouwde het dubbel, tekende de waaier op <strong>185,0 Hz</strong>, noteerde <em>Chaos</em> en <em>Orde</em> naast <strong>120 dB</strong> in het groen en liet het lied verder reizen. Zo keert aan het einde van de vierentwintig seconden alles terug naar die ene inkeping bovenin het hart: Poe’s trocheïsche klop (<em>“Nevermore”</em>), de swing van 5/4 en 7/4, de vier slingers in <strong>8 : 10 : 12 : 15 : 18</strong>, de vier windrichtingen en het donkere gat op <strong>21:11:32 CEST</strong>.
+        </p>
+        <p class="prose-muted" style="margin-top: var(--space-md);">
+          Openstaande aantekeningen uit de marge van het briefje: of de getallen <strong>124,497</strong> en <strong>765</strong> frequenties in hertz dan wel verhoudingen zijn, en of <strong>760</strong> naar 760 nanometer — het uiterste rood van het zichtbare licht — verwijst.
+        </p>
+      </div>
+
+      <aside class="panel-low">
+        <span class="coord-label" style="display: block; margin-bottom: var(--space-sm);">Gebruikte bronnen &amp; grondslagen</span>
+        <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: var(--space-xs); color: var(--on-surface-variant); font-size: 0.94rem;">
+          <li><strong>Nooit meer — de raaf in de partituur</strong> &amp; <strong>Door de wereld gaat een woord</strong>: briefje, vouw, cardioïde / tertiaire zwinkokkel, g°7-kleurenraster, F#3 (185 Hz), roze kwarttoon, tijdanker 21:11:32 CEST, −17,4 dB (740 Hz) en +19,0 dB (1,2–1,4 kHz).</li>
+          <li><strong>Edgar Allan Poe — The Raven (1845)</strong>: trocheïsche octameter, katalektische slotregel en het refrein “Nevermore”.</li>
+          <li><strong>Ruimte Naar Klank</strong>, <strong>SUM</strong> (Mondriaan / Ligeti-Wehinger) &amp; <strong>Sonic Weather</strong>: 360°-azimutscheiding, kleuren als klankobjecten en vector-leespaden.</li>
+          <li><strong>Musification of the 2026 total solar eclipse (ESA)</strong>: astronomische sonificatie van zonlicht, hartslagpuls, bellen en zonnecorona.</li>
+          <li><strong>Oneven maatsoorten &amp; Polyritmiek</strong>: 4/4-swing versus 5/4 (<em>Take Five</em>, 3+2), 7/4 (2+2+3) en 3:2-hemiola.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<api-shim></api-shim>
+
+<script>
+// =========================================================================
+// 0. COLOR & CSS TOKEN HELPERS (No raw hex literals in JS rendering)
+// =========================================================================
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// =========================================================================
+// 1. GLOBAL APPLICATION STATE (Persisted via notebookAppApi)
+// =========================================================================
+const DEFAULT_STATE = {
+  morphPreset: 'cardioid',
+  k: 2.0,
+  p: 1.0,
+  rays: 12,
+  meter: '4/4-swing',
+  subdivision: 'swing-2-1',
+  bpm: 104,
+  swingPct: 66,
+  harmColorToken: '--data-1',
+  damping: 0.004,
+  detune: 0.03,
+  azimuth: 180,
+  rasterMode: 'gdim7',
+  eclipseT: 12.0,
+  eclipseManualFilter: false,
+  southCutoff: 410,
+  noiseMix: 95
+};
+
+let appState = Object.assign({}, DEFAULT_STATE);
+
+async function saveAppState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    try {
+      await window.notebookAppApi.setAppState(appState);
+    } catch (e) {
+      // Ignore transient host errors
+    }
+  }
+}
+
+// =========================================================================
+// 2. WEB AUDIO SYNTHESIS ENGINE (Zero external audio files)
+// =========================================================================
+let audioCtx = null;
+let masterGain = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.55;
+    masterGain.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  const st = document.getElementById('hero-audio-status');
+  if (st) st.textContent = `Actief (${Math.round(audioCtx.sampleRate)} Hz)`;
+  return audioCtx;
+}
+
+function createNoiseBuffer(ctx, durationSec) {
+  const len = Math.floor(ctx.sampleRate * durationSec);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + white * 0.0990460;
+    b1 = 0.96300 * b1 + white * 0.2965164;
+    b2 = 0.57000 * b2 + white * 1.0526913;
+    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+  }
+  return buf;
+}
+
+function playTone(freq, duration, panVal, gainVal, typeVal, delaySec) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + (delaySec || 0);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const pan = ctx.createStereoPanner();
+  osc.type = typeVal || 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  pan.pan.setValueAtTime(Math.max(-1, Math.min(1, panVal || 0)), now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainVal || 0.14, now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(gain);
+  gain.connect(pan);
+  pan.connect(masterGain);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.04);
+}
+
+function stopAllAudio() {
+  if (rhythmRunning) toggleRhythmEngine();
+  if (eclipsePlaying) toggleEclipsePlayback();
+  if (audioCtx && masterGain) {
+    const now = audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(0.0001, now);
+    setTimeout(function() {
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(0.55, audioCtx.currentTime);
+      }
+    }, 150);
+  }
+  const st = document.getElementById('hero-audio-status');
+  if (st) st.textContent = `Gedempt — klik om te hervatten`;
+}
+
+// =========================================================================
+// 3. CHAPTER 1 — CARDIOID / BUTTERFLY / ZWINKOKKEL PLOTTER
+// =========================================================================
+const MORPH_PRESETS = {
+  cardioid: {
+    k: 2.0, p: 1.0, badge: `Stadium: Waaier / Cardioïde`,
+    caption: `De verticale stippellijn is de vouw in het briefje. Onderaan rust de grondtoon F#3 (185,0 Hz); bovenin zit de inkeping waar de twee lobben elkaar ontmoeten en waar in het raster de roze kwarttoon-stip staat.`
+  },
+  butterfly: {
+    k: 1.0, p: 2.0, badge: `Stadium: Vlinder (Chaos & Orde)`,
+    caption: `Op het tweede blad tekent de hand naast Chaos en Orde een vlinder: twee vleugels die elkaar in één punt raken, met in de marge 120 dB in een rustig groen vlak en 160–300 kHz.`
+  },
+  eclipse: {
+    k: 2.0, p: 0.4, badge: `Stadium: Gat in het licht (Eclips)`,
+    caption: `Om 12:03 / 21:11:32 CEST trekt de ruimte rond de waaier dicht. De stralen verstijven terwijl een donkere kernschijf voor het licht schuift.`
+  },
+  heart: {
+    k: 2.0, p: 1.6, badge: `Stadium: Tertiaire Zwinkokkel (Hart)`,
+    caption: `De cardioïde die heeft leren ademen: r(α) = r_max · |cos(α/k)|^p met een subtiele rimpeling over de omtrek en bovenin de inkeping van de roze kwarttoon.`
+  }
+};
+
+function setMorphPreset(name) {
+  const pre = MORPH_PRESETS[name];
+  if (!pre) return;
+  appState.morphPreset = name;
+  appState.k = pre.k;
+  appState.p = pre.p;
+
+  const sk = document.getElementById('slider-k');
+  const sp = document.getElementById('slider-p');
+  if (sk) sk.value = String(pre.k);
+  if (sp) sp.value = String(pre.p);
+
+  ['cardioid', 'butterfly', 'eclipse', 'heart'].forEach(function(id) {
+    const btn = document.getElementById(`preset-${id}`);
+    if (btn) btn.classList.toggle('is-active', id === name);
+  });
+
+  const badge = document.getElementById('morph-stage-badge');
+  const cap = document.getElementById('morph-caption');
+  if (badge) badge.textContent = pre.badge;
+  if (cap) cap.textContent = pre.caption;
+
+  onMorphParamChange();
+}
+
+function onMorphParamChange() {
+  const sk = document.getElementById('slider-k');
+  const sp = document.getElementById('slider-p');
+  const sr = document.getElementById('slider-rays');
+  if (sk) appState.k = parseFloat(sk.value);
+  if (sp) appState.p = parseFloat(sp.value);
+  if (sr) appState.rays = parseInt(sr.value, 10);
+
+  const vk = document.getElementById('val-k');
+  const vp = document.getElementById('val-p');
+  const vr = document.getElementById('val-rays');
+  if (vk) vk.textContent = appState.k.toFixed(1);
+  if (vp) vp.textContent = appState.p.toFixed(1);
+  if (vr) vr.textContent = String(appState.rays);
+
+  drawMorphCanvas();
+  saveAppState();
+}
+
+function drawMorphCanvas() {
+  const canvas = document.getElementById('canvas-morph');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 560;
+  const h = canvas.clientHeight || 360;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const bg = cssVar('--background');
+  const outline = cssVar('--outline-variant');
+  const primary = cssVar('--primary');
+  const tertiary = cssVar('--tertiary');
+  const pink = cssVar('--score-pink');
+  const onSurf = cssVar('--on-surface');
+  const muted = cssVar('--on-surface-variant');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  const cy = h * 0.56;
+  const rMax = Math.min(w, h) * 0.36;
+
+  // Polar reference rings
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 1;
+  [0.33, 0.66, 1.0].forEach(function(frac) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rMax * frac, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // Crease line (vouw in het briefje)
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = tertiary;
+  ctx.beginPath();
+  ctx.moveTo(cx, 16);
+  ctx.lineTo(cx, h - 16);
+  ctx.stroke();
+  ctx.restore();
+
+  // Overtones fan rays from bottom F#3 anchor
+  const anchorY = cy + rMax * 0.35;
+  const rayCount = appState.rays;
+  ctx.strokeStyle = primary;
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < rayCount; i++) {
+    const frac = rayCount === 1 ? 0.5 : i / (rayCount - 1);
+    const angle = -Math.PI * 0.88 + frac * (Math.PI * 0.76);
+    const len = rMax * 1.15;
+    ctx.beginPath();
+    ctx.moveTo(cx, anchorY);
+    ctx.lineTo(cx + Math.cos(angle) * len, anchorY + Math.sin(angle) * len);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Polar curve r(alpha) = r_max * |cos(alpha / k)|^p
+  ctx.beginPath();
+  const steps = 420;
+  const isHeart = appState.morphPreset === 'heart';
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    let r = rMax * Math.pow(Math.abs(Math.cos(a / appState.k)), appState.p);
+    if (isHeart) {
+      r *= (1 + 0.055 * Math.cos(18 * a));
+    }
+    const px = cx + r * Math.sin(a);
+    const py = cy - r * Math.cos(a) * 0.92;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = primary;
+  ctx.globalAlpha = 0.12;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Eclipse inner shadow if preset is eclipse
+  if (appState.morphPreset === 'eclipse') {
+    ctx.beginPath();
+    ctx.arc(cx, cy - rMax * 0.15, rMax * 0.44, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar('--score-void');
+    ctx.fill();
+    ctx.strokeStyle = tertiary;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Fundamental anchor point F#3
+  ctx.beginPath();
+  ctx.arc(cx, anchorY, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = primary;
+  ctx.fill();
+
+  // Pink quarter-tone notch dot
+  ctx.beginPath();
+  ctx.arc(cx, cy - rMax * 0.18, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = pink;
+  ctx.fill();
+
+  // Labels
+  ctx.font = `500 11px "JetBrains Mono", monospace`;
+  ctx.fillStyle = tertiary;
+  ctx.fillText(`VOUW / AS`, cx + 8, 28);
+  ctx.fillStyle = onSurf;
+  ctx.fillText(`F#3 · 185,0 Hz`, cx + 10, anchorY + 4);
+  ctx.fillStyle = pink;
+  ctx.fillText(`INKEPING (KWARTTOON)`, cx + 10, cy - rMax * 0.18 + 4);
+  ctx.fillStyle = muted;
+  ctx.fillText(`k = ${appState.k.toFixed(1)} · p = ${appState.p.toFixed(1)}`, 14, h - 14);
+
+  ctx.restore();
+}
+
+function playFundamentalRays() {
+  const f0 = 185.0; // F#3
+  playTone(f0, 2.2, 0, 0.22, 'triangle', 0);
+  const count = Math.min(8, appState.rays);
+  for (let i = 1; i <= count; i++) {
+    const pan = ((i - 1) / Math.max(1, count - 1)) * 1.4 - 0.7;
+    playTone(f0 * (1 + i * 0.25), 0.7, pan, 0.06, 'sine', i * 0.09);
+  }
+}
+
+// =========================================================================
+// 4. CHAPTER 2 — POE'S THE RAVEN RHYTHM & 4-PENDULUM HARMONOGRAPH (8:10:12:15:18)
+// =========================================================================
+const POE_LINE_1 = [
+  { text: `Once`, s: true }, { text: `up-`, s: false },
+  { text: `on`, s: true }, { text: `a`, s: false },
+  { text: `mid-`, s: true }, { text: `night`, s: false },
+  { text: `drear-`, s: true }, { text: `y,`, s: false },
+  { text: `while`, s: true }, { text: `I`, s: false },
+  { text: `pon-`, s: true }, { text: `dered`, s: false },
+  { text: `weak`, s: true }, { text: `and`, s: false },
+  { text: `wear-`, s: true }, { text: `y`, s: false }
+];
+
+const POE_LINE_2 = [
+  { text: `Quoth`, s: true }, { text: `the`, s: false },
+  { text: `Rav-`, s: true }, { text: `en`, s: false },
+  { text: `“Nev-`, s: true }, { text: `er-`, s: false },
+  { text: `more”`, s: true, refrain: true }
+];
+
+const METER_CONFIGS = {
+  '4/4-swing': {
+    badge: `4/4 Swing`,
+    steps: 8,
+    subdivisions: [
+      { id: 'swing-2-1', label: `4/4 Swing (2:1 triool · nadruk op 2 & 4)`, accents: [0, 2, 4, 6], sub: [1, 3, 5, 7], desc: `4/4-swing buigt binaire achtsten naar een golvende 2:1-verhouding; de trocheeën van de raaf leunen op een elastische jazz-puls.` },
+      { id: 'swing-backbeat', label: `4/4 Swing-backbeat (accent 3 & 7)`, accents: [2, 6], sub: [0, 4], desc: `Sterke backbeat op tel 2 en 4 houdt het tempo verend terwijl de trocheeën doorlopen.` }
+    ]
+  },
+  '5/4': {
+    badge: `5/4 Oneven (Take Five)`,
+    steps: 5,
+    subdivisions: [
+      { id: '5-3-2', label: `5/4 Clave 3 + 2 (Dave Brubeck / Take Five)`, accents: [0, 3], sub: [2], desc: `5/4 opgedeeld in 3 + 2: een brede drietelsbeweging gevolgd door een compacte twee-tels stap, zoals Paul Desmond op Joe Morello’s groove.` },
+      { id: '5-2-3', label: `5/4 Omgekeerd 2 + 3`, accents: [0, 2], sub: [4], desc: `5/4 in 2 + 3 geeft een vroege omslag op tel 3, waardoor Poe’s trocheïsche regels over de maatstreep heen tuimelen.` }
+    ]
+  },
+  '7/4': {
+    badge: `7/4 Oneven Maatsoort`,
+    steps: 7,
+    subdivisions: [
+      { id: '7-2-2-3', label: `7/4 Frasering 2 + 2 + 3`, accents: [0, 2, 4], sub: [6], desc: `7/4 in 2 + 2 + 3: twee regelmatige binaire stappen gevolgd door een lange drietel — precies de 7 slagen van Poe’s slotregel “Only this, and nothing more”.` },
+      { id: '7-2-3-2', label: `7/4 Frasering 2 + 3 + 2`, accents: [0, 2, 5], sub: [4], desc: `7/4 in 2 + 3 + 2 legt het asymmetrische zwaartepunt midden in de maat.` },
+      { id: '7-3-2-2', label: `7/4 Frasering 3 + 2 + 2`, accents: [0, 3, 5], sub: [2], desc: `7/4 in 3 + 2 + 2 opent breed en versnelt optisch richting de volgende maatstreep.` }
+    ]
+  },
+  'trochee-8': {
+    badge: `Trochee 8 + Hemiola 3:2`,
+    steps: 8,
+    subdivisions: [
+      { id: 'hemiola-3-2', label: `8 Trocheeën met 3:2 Hemiola-tegenritme`, accents: [0, 2, 4, 6], sub: [0, 3, 6], desc: `Trocheïsche octameter (/ x × 8) gekoppeld aan een klassieke 3-tegen-2 hemiola: twee weefgetouwen van ritme die samenvallen op het ankerpunt.` }
+    ]
+  }
+};
+
+let activeAccents = [0, 2, 4, 6];
+let activeSubAccents = [1, 3, 5, 7];
+let rhythmRunning = false;
+let rhythmTimer = null;
+let currentStep = 0;
+let currentSyllable = 0;
+
+function renderScansion() {
+  const l1 = document.getElementById('scansion-line-1');
+  const l2 = document.getElementById('scansion-line-2');
+  if (l1) {
+    l1.innerHTML = POE_LINE_1.map(function(item, idx) {
+      const cls = `syllable-cell${item.s ? ' is-stressed' : ''}`;
+      return `<div class="${cls}" id="syl1-${idx}"><span class="syllable-mark">${item.s ? '/' : '×'}</span><span class="syllable-word">${item.text}</span></div>`;
+    }).join('');
+  }
+  if (l2) {
+    l2.innerHTML = POE_LINE_2.map(function(item, idx) {
+      const cls = `syllable-cell${item.s ? ' is-stressed' : ''}${item.refrain ? ' is-refrain' : ''}`;
+      return `<div class="${cls}" id="syl2-${idx}"><span class="syllable-mark">${item.s ? '/' : '×'}</span><span class="syllable-word">${item.text}</span></div>`;
+    }).join('');
+  }
+}
+
+function selectMeter(meterKey) {
+  const cfg = METER_CONFIGS[meterKey];
+  if (!cfg) return;
+  appState.meter = meterKey;
+
+  ['4/4-swing', '5/4', '7/4', 'trochee-8'].forEach(function(k) {
+    const b = document.getElementById(`meter-${k}`);
+    if (b) b.classList.toggle('is-active', k === meterKey);
+  });
+
+  const badge = document.getElementById('active-meter-badge');
+  if (badge) badge.textContent = cfg.badge;
+
+  const sel = document.getElementById('select-subdivision');
+  if (sel) {
+    sel.innerHTML = cfg.subdivisions.map(function(sub) {
+      return `<option value="${sub.id}">${sub.label}</option>`;
+    }).join('');
+    const found = cfg.subdivisions.find(function(s) { return s.id === appState.subdivision; });
+    const chosen = found || cfg.subdivisions[0];
+    sel.value = chosen.id;
+    appState.subdivision = chosen.id;
+    activeAccents = chosen.accents.slice();
+    activeSubAccents = chosen.sub.slice();
+    const ins = document.getElementById('meter-insight');
+    if (ins) ins.textContent = chosen.desc;
+  }
+
+  currentStep = 0;
+  renderBeatStrip();
+  saveAppState();
+}
+
+function onSubdivisionChange() {
+  const sel = document.getElementById('select-subdivision');
+  if (!sel) return;
+  const cfg = METER_CONFIGS[appState.meter];
+  if (!cfg) return;
+  const chosen = cfg.subdivisions.find(function(s) { return s.id === sel.value; }) || cfg.subdivisions[0];
+  appState.subdivision = chosen.id;
+  activeAccents = chosen.accents.slice();
+  activeSubAccents = chosen.sub.slice();
+  const ins = document.getElementById('meter-insight');
+  if (ins) ins.textContent = chosen.desc;
+  renderBeatStrip();
+  saveAppState();
+}
+
+function renderBeatStrip() {
+  const cfg = METER_CONFIGS[appState.meter];
+  const wrap = document.getElementById('beat-cells');
+  const lbl = document.getElementById('meter-pattern-label');
+  if (!cfg || !wrap) return;
+
+  if (lbl) lbl.textContent = `${cfg.badge} · ${cfg.steps} pulsen`;
+  let html = '';
+  for (let i = 0; i < cfg.steps; i++) {
+    const isAcc = activeAccents.indexOf(i) !== -1;
+    const isSub = activeSubAccents.indexOf(i) !== -1;
+    const cls = `beat-step${isAcc ? ' is-accent' : (isSub ? ' is-subaccent' : '')}`;
+    const mark = isAcc ? 'DUM' : (isSub ? '·' : 'da');
+    html += `<button type="button" class="${cls}" id="beat-cell-${i}" onclick="toggleBeatAccent(${i})"><span>${i + 1}</span><span style="font-size:0.65rem;">${mark}</span></button>`;
+  }
+  wrap.innerHTML = html;
+}
+
+function toggleBeatAccent(idx) {
+  const pos = activeAccents.indexOf(idx);
+  if (pos === -1) activeAccents.push(idx);
+  else activeAccents.splice(pos, 1);
+  renderBeatStrip();
+}
+
+function onBpmChange() {
+  const sl = document.getElementById('slider-bpm');
+  if (sl) appState.bpm = parseInt(sl.value, 10);
+  const val = document.getElementById('val-bpm');
+  if (val) val.textContent = `${appState.bpm} BPM`;
+  if (rhythmRunning) {
+    scheduleNextBeat();
+  }
+  saveAppState();
+}
+
+function onSwingChange() {
+  const sl = document.getElementById('slider-swing-feel');
+  if (sl) appState.swingPct = parseInt(sl.value, 10);
+  const val = document.getElementById('val-swing-feel');
+  if (val) val.textContent = `${appState.swingPct}%`;
+  saveAppState();
+}
+
+function toggleRhythmEngine() {
+  const btn = document.getElementById('btn-toggle-rhythm');
+  if (rhythmRunning) {
+    rhythmRunning = false;
+    clearTimeout(rhythmTimer);
+    if (btn) btn.textContent = `Start Ritme & Harmonograaf`;
+    clearBeatHighlights();
+  } else {
+    ensureAudio();
+    rhythmRunning = true;
+    currentStep = 0;
+    currentSyllable = 0;
+    if (btn) btn.textContent = `Stop Ritme`;
+    tickRhythmStep();
+  }
+}
+
+function clearBeatHighlights() {
+  document.querySelectorAll('.beat-step.is-now').forEach(function(el) { el.classList.remove('is-now'); });
+  document.querySelectorAll('.syllable-cell.is-active').forEach(function(el) { el.classList.remove('is-active'); });
+}
+
+function scheduleNextBeat() {
+  clearTimeout(rhythmTimer);
+  if (!rhythmRunning) return;
+  const baseMs = (60 / appState.bpm) * 1000;
+  let stepMs = baseMs;
+  if (appState.meter === '4/4-swing') {
+    const eighthBase = baseMs; // 2 eighths per quarter -> baseMs = two eighths
+    const ratio = appState.swingPct / 100;
+    stepMs = (currentStep % 2 === 1) ? eighthBase * ratio : eighthBase * (1 - ratio);
+  } else if (appState.meter === 'trochee-8') {
+    stepMs = baseMs * 0.65;
+  }
+  rhythmTimer = setTimeout(tickRhythmStep, Math.max(120, stepMs));
+}
+
+// Major 9 harmonic frequencies based on 92.5 Hz (F#2) * ratios/8:
+// 8->92.5, 10->115.625, 12->138.75, 15->173.4375, 18->208.125 (or octave up from F#3 185 Hz)
+const MAJ9_RATIOS = [8, 10, 12, 15, 18];
+
+function tickRhythmStep() {
+  if (!rhythmRunning) return;
+  const cfg = METER_CONFIGS[appState.meter];
+  if (!cfg) return;
+
+  clearBeatHighlights();
+  const cell = document.getElementById(`beat-cell-${currentStep}`);
+  if (cell) cell.classList.add('is-now');
+
+  const sylIdx = currentSyllable % 16;
+  const sylEl = document.getElementById(`syl1-${sylIdx}`);
+  if (sylEl) sylEl.classList.add('is-active');
+  const refIdx = currentStep % 7;
+  const refEl = document.getElementById(`syl2-${refIdx}`);
+  if (refEl && (appState.meter === '7/4' || sylIdx >= 9)) refEl.classList.add('is-active');
+
+  const isAcc = activeAccents.indexOf(currentStep) !== -1;
+  const isSub = activeSubAccents.indexOf(currentStep) !== -1;
+
+  // Audio hit: trochaic drum + Major 9 harmonic pulse
+  if (isAcc) {
+    playTone(185.0, 0.22, -0.25, 0.24, 'triangle', 0);
+    const ratioIdx = currentStep % MAJ9_RATIOS.length;
+    const freq = (185.0 / 8) * MAJ9_RATIOS[ratioIdx];
+    playTone(freq, 0.45, 0.25, 0.11, 'sine', 0);
+    pulseHarmonograph(ratioIdx, 1.0);
+  } else if (isSub) {
+    playTone(277.5, 0.12, 0.2, 0.11, 'sine', 0);
+    pulseHarmonograph(currentStep % MAJ9_RATIOS.length, 0.45);
+  } else {
+    playTone(138.75, 0.09, -0.1, 0.06, 'sine', 0);
+  }
+
+  // Hemiola 3:2 cross-rhythm layer in trochee-8 mode
+  if (appState.meter === 'trochee-8' && currentStep % 3 === 0) {
+    playTone(370.0, 0.16, 0.45, 0.10, 'triangle', 0);
+  }
+
+  currentStep = (currentStep + 1) % cfg.steps;
+  currentSyllable = (currentSyllable + 1) % 16;
+  scheduleNextBeat();
+}
+
+function playMaj9Chord() {
+  const base = 185.0 / 8; // F#3 = 185 Hz as ratio 8 -> 8:10:12:15:18 = 185, 231.25, 277.5, 346.88, 416.25 Hz
+  MAJ9_RATIOS.forEach(function(r, idx) {
+    const pan = (idx - 2) * 0.35;
+    playTone(base * r, 2.4, pan, 0.11, 'sine', idx * 0.06);
+  });
+}
+
+// =========================================================================
+// 4-PENDULUM HARMONOGRAPH CANVAS (Major 9 ratio 8:10:12:15:18)
+// =========================================================================
+let harmAnimId = null;
+let harmRunning = true;
+let harmPhase = 0;
+let harmEnergy = 1.0;
+
+function setHarmColor(token, btn) {
+  appState.harmColorToken = token;
+  document.querySelectorAll('.swatch-btn').forEach(function(b) {
+    b.classList.toggle('is-active', b === btn);
+  });
+  drawHarmonographFrame();
+  saveAppState();
+}
+
+function onHarmParamChange() {
+  const sd = document.getElementById('slider-damping');
+  const se = document.getElementById('slider-detune');
+  if (sd) appState.damping = parseFloat(sd.value);
+  if (se) appState.detune = parseFloat(se.value);
+
+  const vd = document.getElementById('val-damping');
+  const ve = document.getElementById('val-detune');
+  if (vd) vd.textContent = appState.damping.toFixed(3);
+  if (ve) ve.textContent = appState.detune.toFixed(2);
+  drawHarmonographFrame();
+  saveAppState();
+}
+
+function pulseHarmonograph(ratioIdx, strength) {
+  harmEnergy = Math.min(1.25, harmEnergy + 0.15 * strength);
+  const nodes = document.querySelectorAll('#ratio-pills .ratio-node');
+  nodes.forEach(function(n, idx) {
+    n.classList.toggle('is-lit', idx === ratioIdx || idx === 0);
+  });
+}
+
+function redrawHarmonograph() {
+  harmPhase = 0;
+  harmEnergy = 1.0;
+  drawHarmonographFrame();
+}
+
+function toggleHarmAnimation() {
+  harmRunning = !harmRunning;
+  const btn = document.getElementById('btn-harm-anim');
+  const badge = document.getElementById('harm-status-badge');
+  if (btn) btn.textContent = harmRunning ? `Pauzeer rotatie` : `Hervat rotatie`;
+  if (badge) badge.textContent = harmRunning ? `Actief · 8:10:12:15:18` : `Gepauzeerd · 8:10:12:15:18`;
+}
+
+function drawHarmonographFrame() {
+  const canvas = document.getElementById('canvas-harmonograph');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 540;
+  const h = canvas.clientHeight || 430;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const bg = cssVar('--background');
+  const strokeCol = cssVar(appState.harmColorToken || '--data-1');
+  const gridCol = cssVar('--outline-variant');
+  const muted = cssVar('--on-surface-variant');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Faint crosshairs
+  ctx.strokeStyle = gridCol;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.5, 18); ctx.lineTo(w * 0.5, h - 18);
+  ctx.moveTo(18, h * 0.5); ctx.lineTo(w - 18, h * 0.5);
+  ctx.stroke();
+
+  // 4 coupled pendulums with Major 9 ratio 8 : 10 : 12 : 15 : 18
+  // Meter adjusts coupling ratios subtly so 4/4-swing, 5/4, and 7/4 yield distinct symmetries
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const scale = Math.min(w, h) * 0.21 * harmEnergy;
+
+  let fx1 = 8, fx2 = 12, fy1 = 10, fy2 = 15, fMod = 18;
+  if (appState.meter === '5/4') {
+    fx2 = 15; fy2 = 18;
+  } else if (appState.meter === '7/4') {
+    fx1 = 10; fy1 = 12; fy2 = 18;
+  } else if (appState.meter === 'trochee-8') {
+    fx1 = 8; fx2 = 18; fy1 = 12; fy2 = 15;
+  }
+
+  const d = appState.damping;
+  const eps = appState.detune;
+  const ph = harmPhase;
+
+  ctx.beginPath();
+  const maxT = 36;
+  const dt = 0.014;
+  let first = true;
+  for (let t = 0; t <= maxT; t += dt) {
+    const env1 = Math.exp(-d * t * 14);
+    const env2 = Math.exp(-d * 1.18 * t * 14);
+    const x = (Math.sin((fx1 * 0.25 + eps) * t + ph) * env1 + 0.65 * Math.sin((fx2 * 0.25 - eps * 0.5) * t + 0.7)) * scale;
+    const y = (Math.sin((fy1 * 0.25) * t + Math.PI * 0.5) * env1 + 0.65 * Math.sin((fy2 * 0.25 + eps * 0.7) * t + ph * 0.6) + 0.22 * Math.cos((fMod * 0.25) * t) * env2) * scale;
+    if (first) {
+      ctx.moveTo(cx + x, cy + y);
+      first = false;
+    } else {
+      ctx.lineTo(cx + x, cy + y);
+    }
+  }
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.35;
+  ctx.globalAlpha = 0.88;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.font = `500 11px "JetBrains Mono", monospace`;
+  ctx.fillStyle = muted;
+  ctx.fillText(`MAAT: ${appState.meter.toUpperCase()} · RATIO 8:10:12:15:18`, 14, h - 14);
+
+  ctx.restore();
+}
+
+function startHarmonographLoop() {
+  if (harmAnimId) cancelAnimationFrame(harmAnimId);
+  function step() {
+    if (harmRunning) {
+      harmPhase += 0.008;
+      harmEnergy = 1.0 + (harmEnergy - 1.0) * 0.94;
+      drawHarmonographFrame();
+    }
+    harmAnimId = requestAnimationFrame(step);
+  }
+  harmAnimId = requestAnimationFrame(step);
+}
+
+// =========================================================================
+// 5. CHAPTER 3 — RUIMTE-NAAR-KLANK COMPASS & KANDINSKY / g°7 RASTER
+// =========================================================================
+const COMPASS_DIRS = {
+  N: { az: 0, pan: 0, title: `Noord (0°) · 92,5 Hz Baspulsen (×4)`, desc: `Halve grondtoon (92,5 Hz): vier diepe bassen met spiraalmodulatie.` },
+  E: { az: 90, pan: 0.85, title: `Oost (90°, rechts) · Stijgende arpeggio 185,0 → 207,65 Hz`, desc: `Rechts in het stereobeeld stijgt de arpeggio van F#3 (185,0 Hz) naar G#3 (207,65 Hz).` },
+  S: { az: 180, pan: 0, title: `Zuid (180°) · Heldere kern 370,0 Hz (F#4) + 4 boventonen`, desc: `Zuiderkern op 370,0 Hz met rijke harmonischen (waaronder 740 Hz) die tijdens de eclips wegvallen.` },
+  W: { az: 270, pan: -0.85, title: `West (270°, links) · Laagdoorlaat gefilterde windruis`, desc: `Links in het stereobeeld ademt een laagdoorlaat gefilterde windlaag (Beaufort-textuur).` },
+  C: { az: 180, pan: 0, title: `Centrum · Grondtoon & Leidtoon F#3 (185,0 Hz)`, desc: `Het stille anker in het midden van het kompas.` }
+};
+
+function updateCompassNeedle(deg) {
+  const needle = document.getElementById('compass-needle');
+  const badge = document.getElementById('compass-angle-badge');
+  const val = document.getElementById('val-azimuth');
+  const sl = document.getElementById('slider-azimuth');
+
+  const rad = (deg - 90) * (Math.PI / 180);
+  const nx = 190 + Math.cos(rad) * 128;
+  const ny = 190 + Math.sin(rad) * 128;
+  if (needle) {
+    needle.setAttribute('x2', nx.toFixed(1));
+    needle.setAttribute('y2', ny.toFixed(1));
+  }
+  if (sl) sl.value = String(deg);
+
+  let dirLabel = 'Noord';
+  if (deg >= 45 && deg < 135) dirLabel = 'Oost';
+  else if (deg >= 135 && deg < 225) dirLabel = 'Zuid';
+  else if (deg >= 225 && deg < 315) dirLabel = 'West';
+
+  if (badge) badge.textContent = `Azimut ${deg}° · ${dirLabel}`;
+  if (val) val.textContent = `${deg}° (${dirLabel})`;
+}
+
+function onAzimuthChange() {
+  const sl = document.getElementById('slider-azimuth');
+  if (!sl) return;
+  appState.azimuth = parseInt(sl.value, 10);
+  updateCompassNeedle(appState.azimuth);
+  saveAppState();
+}
+
+function triggerDirection(dirKey) {
+  const info = COMPASS_DIRS[dirKey];
+  if (!info) return;
+  appState.azimuth = info.az;
+  updateCompassNeedle(info.az);
+
+  const readout = document.getElementById('compass-readout');
+  if (readout) readout.textContent = `${info.title} — ${info.desc}`;
+
+  if (dirKey === 'N') {
+    for (let i = 0; i < 4; i++) {
+      playTone(92.5, 0.38, 0, 0.22, 'sine', i * 0.28);
+    }
+  } else if (dirKey === 'E') {
+    const notes = [185.0, 190.5, 196.0, 201.7, 207.65];
+    notes.forEach(function(f, idx) {
+      playTone(f, 0.45, 0.85, 0.14, 'triangle', idx * 0.13);
+    });
+  } else if (dirKey === 'S') {
+    [370.0, 740.0, 1110.0, 1480.0].forEach(function(f, idx) {
+      playTone(f, 1.3, 0, 0.12 / (idx + 1), 'sine', 0);
+    });
+  } else if (dirKey === 'W') {
+    playFilteredNoise(1.6, 520, 0.9, -0.85, 0.22, 0);
+  } else {
+    playTone(185.0, 1.5, 0, 0.2, 'sine', 0);
+  }
+  saveAppState();
+}
+
+function playSpatialCompassTour() {
+  triggerDirection('C');
+  setTimeout(function() { triggerDirection('N'); }, 450);
+  setTimeout(function() { triggerDirection('E'); }, 1550);
+  setTimeout(function() { triggerDirection('S'); }, 2450);
+  setTimeout(function() { triggerDirection('W'); }, 3400);
+}
+
+function playFilteredNoise(duration, centerFreq, qVal, panVal, gainVal, delaySec) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + (delaySec || 0);
+  const src = ctx.createBufferSource();
+  src.buffer = createNoiseBuffer(ctx, duration + 0.1);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(centerFreq, now);
+  filter.Q.setValueAtTime(qVal || 1.2, now);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(gainVal || 0.2, now + 0.15);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  const pan = ctx.createStereoPanner();
+  pan.pan.setValueAtTime(panVal || 0, now);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(pan);
+  pan.connect(masterGain);
+
+  src.start(now);
+  src.stop(now + duration + 0.05);
+}
+
+// Colored Raster & Kandinsky Harmony
+function setRasterMode(mode) {
+  appState.rasterMode = mode;
+  ['gdim7', 'kandinsky', 'poly'].forEach(function(m) {
+    const b = document.getElementById(`mode-${m}`);
+    if (b) b.classList.toggle('is-active', m === mode);
+  });
+  const badge = document.getElementById('raster-mode-badge');
+  const ro = document.getElementById('raster-readout');
+  if (mode === 'gdim7') {
+    if (badge) badge.textContent = `Modus: g°7 + F#3`;
+    if (ro) ro.textContent = `Symmetrisch verminderd septiemakkoord g°7 (G – Bes – Des – E) boven leidtoon F#3 (185,0 Hz).`;
+  } else if (mode === 'kandinsky') {
+    if (badge) badge.textContent = `Modus: Kandinsky / SUM`;
+    if (ro) ro.textContent = `Kleur-klankkleur (Wehinger / SUM): Groen = harmonisch spectrum, Geel = zuivere sinus, Rood = gefilterde ruis, Blauw = diepe pedaaltoon.`;
+  } else {
+    if (badge) badge.textContent = `Modus: Polyritmiek 3:2 / 5:7`;
+    if (ro) ro.textContent = `Elke kleursector pulseert in een eigen ritmische verhouding (3 tegen 2 en 5 tegen 7) rond het F#3-centrum.`;
+  }
+  saveAppState();
+}
+
+function playRasterElement(el) {
+  const ro = document.getElementById('raster-readout');
+  const mode = appState.rasterMode;
+
+  if (el === 'green') {
+    if (mode === 'kandinsky') {
+      [196.0, 392.0, 588.0].forEach(function(f, i) { playTone(f, 1.1, -0.2, 0.12 / (i + 1), 'triangle', 0); });
+      if (ro) ro.textContent = `Groen (Kandinsky/SUM): rijk harmonisch spectrum rond G3 (196,0 Hz).`;
+    } else {
+      playTone(196.0, 1.2, -0.2, 0.16, 'triangle', 0);
+      if (ro) ro.textContent = `Groen onderaan: G3 (196,0 Hz) — onderste toon van het g°7-akkoord.`;
+    }
+  } else if (el === 'yellow') {
+    if (mode === 'kandinsky') {
+      playTone(466.16, 0.9, 0.15, 0.14, 'sine', 0);
+      if (ro) ro.textContent = `Geel (Kandinsky/SUM): heldere, prikkelende sinustoon rond Bes (233,1 / 466,2 Hz).`;
+    } else {
+      playTone(233.08, 1.2, -0.05, 0.16, 'sine', 0);
+      if (ro) ro.textContent = `Geel: Bes3 (233,1 Hz) — kleine terts boven G in het g°7-akkoord.`;
+    }
+  } else if (el === 'red') {
+    if (mode === 'kandinsky') {
+      playFilteredNoise(0.85, 1300, 3.0, 0.35, 0.25, 0);
+      if (ro) ro.textContent = `Rood (Kandinsky/SUM): korrelig gefilterde ruisimpuls rond 1,3 kHz.`;
+    } else {
+      playTone(277.18, 1.2, 0.15, 0.15, 'sawtooth', 0);
+      if (ro) ro.textContent = `Rood: Des4 (277,2 Hz) — verminderde kwint in het symmetrische g°7-akkoord.`;
+    }
+  } else if (el === 'blue') {
+    if (mode === 'kandinsky') {
+      playTone(164.81, 1.5, 0.3, 0.18, 'sine', 0);
+      if (ro) ro.textContent = `Blauw (Kandinsky/SUM): diepe subharmonische pedaaltoon E3 (164,8 Hz).`;
+    } else {
+      playTone(329.63, 1.2, 0.3, 0.15, 'triangle', 0);
+      if (ro) ro.textContent = `Blauw bovenaan: E4 (329,6 Hz) — verminderd septiem in g°7.`;
+    }
+  } else if (el === 'fsharp') {
+    playTone(185.0, 1.5, 0, 0.2, 'triangle', 0);
+    if (ro) ro.textContent = `Leidtoon F#3 (185,0 Hz): één halve toon onder de G — de spanning die naar binnen wil.`;
+  } else if (el === 'pedal') {
+    playTone(164.81, 2.0, -0.5, 0.14, 'sine', 0);
+    playTone(329.63, 2.0, -0.5, 0.08, 'sine', 0.04);
+    if (ro) ro.textContent = `Blauwe pedaaltonen van links: blijven liggen terwijl de overige stemmen bewegen.`;
+  } else if (el === 'glissando') {
+    const ctx = ensureAudio();
+    if (ctx) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const pan = ctx.createStereoPanner();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(329.63, now);
+      osc.frequency.exponentialRampToValueAtTime(65.0, now + 0.85);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      pan.pan.setValueAtTime(0.6, now);
+      osc.connect(g); g.connect(pan); pan.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.95);
+    }
+    if (ro) ro.textContent = `Rode glissando-pijl rechtsonder: verlaat het g°7-akkoord en eindigt in de zwarte stip.`;
+  } else if (el === 'pink') {
+    playTone(190.4, 1.2, -0.7, 0.17, 'sine', 0);
+    playTone(185.0, 1.2, -0.7, 0.09, 'sine', 0);
+    if (ro) ro.textContent = `Roze kwarttoon-stip (~190,4 Hz naast F#3/G3): bewuste storing buiten alle lijnen.`;
+  }
+}
+
+function playFullRasterChord() {
+  if (appState.rasterMode === 'poly') {
+    const ro = document.getElementById('raster-readout');
+    if (ro) ro.textContent = `Polyritmische stapel: Groen/Geel in 3-tegen-2 en Rood/Blauw in 5-tels patronen.`;
+    [0, 0.33, 0.66, 1.0].forEach(function(t) { playTone(196.0, 0.2, -0.3, 0.13, 'triangle', t); });
+    [0, 0.5, 1.0].forEach(function(t) { playTone(233.08, 0.2, 0.0, 0.12, 'sine', t); });
+    [0, 0.28, 0.56, 0.84, 1.12].forEach(function(t) { playTone(277.18, 0.18, 0.3, 0.09, 'sine', t); });
+    return;
+  }
+  playTone(185.0, 2.0, 0, 0.14, 'triangle', 0);
+  [196.0, 233.08, 277.18, 329.63].forEach(function(f, i) {
+    playTone(f, 2.0, (i - 1.5) * 0.25, 0.10, 'sine', 0.08);
+  });
+}
+
+function runRedVectorPath() {
+  const vec = document.getElementById('sum-scan-vector');
+  const ro = document.getElementById('raster-readout');
+  if (ro) ro.textContent = `Rode SUM-vector leest diagonaal door het raster: kwarttoon → pedaal → g°7 → glissando.`;
+  const sequence = [
+    { el: 'pink', x: 62, t: 0 },
+    { el: 'pedal', x: 110, t: 400 },
+    { el: 'green', x: 185, t: 850 },
+    { el: 'yellow', x: 205, t: 1150 },
+    { el: 'red', x: 225, t: 1450 },
+    { el: 'blue', x: 245, t: 1750 },
+    { el: 'glissando', x: 345, t: 2150 }
+  ];
+  sequence.forEach(function(step, idx) {
+    setTimeout(function() {
+      if (vec) {
+        vec.setAttribute('opacity', '1');
+        vec.setAttribute('x1', String(step.x));
+        vec.setAttribute('x2', String(step.x + 12));
+      }
+      playRasterElement(step.el);
+      if (idx === sequence.length - 1 && vec) {
+        setTimeout(function() { vec.setAttribute('opacity', '0'); }, 900);
+      }
+    }, step.t);
+  });
+}
+
+// =========================================================================
+// 6. CHAPTER 4 — ECLIPSE & NOISE LAYER (21:11:32 CEST / t = 12.0 s)
+// =========================================================================
+let eclipsePlaying = false;
+let eclipseTimer = null;
+let eclipseNodes = null;
+
+function computeEclipseEnvelope(t) {
+  // Gaussian bell centered at t = 12.0 s (width sigma = 2.6 s)
+  const dist = (t - 12.0) / 2.6;
+  const totality = Math.exp(-0.5 * dist * dist);
+  // 2nd harmonic 740 Hz drops up to -17.4 dB; noise 1.2-1.4 kHz rises up to +19.0 dB
+  const harmDropDb = -17.4 * totality;
+  const noiseRiseDb = 19.0 * totality;
+  const autoCutoff = 3200 - totality * (3200 - 410);
+  return {
+    totality: totality,
+    harmDropDb: harmDropDb,
+    noiseRiseDb: noiseRiseDb,
+    autoCutoff: autoCutoff
+  };
+}
+
+function updateEclipseUI() {
+  const t = appState.eclipseT;
+  const env = computeEclipseEnvelope(t);
+
+  const badge = document.getElementById('eclipse-time-badge');
+  const phase = document.getElementById('eclipse-phase-badge');
+  const clock = document.getElementById('val-eclipse-clock');
+  const slT = document.getElementById('slider-eclipse-t');
+  if (slT) slT.value = t.toFixed(1);
+  if (badge) badge.textContent = `t = ${t.toFixed(1)} s / 24,0 s`;
+
+  // Clock offset around 21:11:32 CEST at t = 12.0 s
+  const secOffset = Math.round(t - 12);
+  const totalSec = 32 + secOffset;
+  const min = 11 + Math.floor(totalSec / 60);
+  const sec = ((totalSec % 60) + 60) % 60;
+  const clockStr = `21:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')} CEST`;
+  if (clock) clock.textContent = `${clockStr}${Math.abs(t - 12) < 0.2 ? ' (Anker)' : ''}`;
+
+  if (phase) {
+    if (env.totality > 0.72) phase.textContent = `Totaliteit · ${clockStr}`;
+    else if (t < 12) phase.textContent = `Intrede · Zuid sluit`;
+    else phase.textContent = `Uittrede · Herstel`;
+  }
+
+  const cutoffHz = appState.eclipseManualFilter ? appState.southCutoff : Math.round(env.autoCutoff);
+  const noisePct = appState.eclipseManualFilter ? appState.noiseMix : Math.round(env.totality * 100);
+  const actualNoiseDb = appState.eclipseManualFilter ? (-24 + (noisePct / 100) * 43) : (-5 + env.noiseRiseDb * (24 / 19));
+  const displayNoiseDb = appState.eclipseManualFilter ? (-24 + (noisePct / 100) * 43) : env.noiseRiseDb;
+
+  const fr = document.getElementById('eclipse-filter-readout');
+  if (fr) fr.textContent = `Zuid-filter: ${cutoffHz} Hz${cutoffHz < 800 ? ' (Gedempt)' : ' (Helder)'}`;
+
+  const hv = document.getElementById('db-harmonic-val');
+  const nv = document.getElementById('db-noise-val');
+  const hf = document.getElementById('db-harmonic-fill');
+  const nf = document.getElementById('db-noise-fill');
+
+  const dropVal = appState.eclipseManualFilter
+    ? -17.4 * (1 - Math.min(1, (cutoffHz - 410) / 2790))
+    : env.harmDropDb;
+
+  if (hv) hv.textContent = `${dropVal.toFixed(1)} dB`;
+  if (nv) nv.textContent = `${displayNoiseDb >= 0 ? '+' : ''}${displayNoiseDb.toFixed(1)} dB`;
+
+  if (hf) {
+    const dropWidth = Math.min(46, (Math.abs(dropVal) / 20) * 46);
+    hf.style.left = `${50 - dropWidth}%`;
+    hf.style.width = `${dropWidth}%`;
+  }
+  if (nf) {
+    if (displayNoiseDb >= 0) {
+      const riseWidth = Math.min(46, (displayNoiseDb / 20) * 46);
+      nf.style.left = `50%`;
+      nf.style.width = `${riseWidth}%`;
+    } else {
+      const negWidth = Math.min(46, (Math.abs(displayNoiseDb) / 24) * 46);
+      nf.style.left = `${50 - negWidth}%`;
+      nf.style.width = `${negWidth}%`;
+    }
+  }
+
+  if (!appState.eclipseManualFilter) {
+    const sc = document.getElementById('slider-south-cutoff');
+    const sn = document.getElementById('slider-noise-mix');
+    const vc = document.getElementById('val-south-cutoff');
+    const vn = document.getElementById('val-noise-mix');
+    if (sc) sc.value = String(cutoffHz);
+    if (sn) sn.value = String(noisePct);
+    if (vc) vc.textContent = `Auto (${cutoffHz} Hz)`;
+    if (vn) vn.textContent = `Auto (${displayNoiseDb >= 0 ? '+' : ''}${displayNoiseDb.toFixed(1)} dB)`;
+  }
+
+  // Update live audio nodes if playing
+  if (eclipsePlaying && eclipseNodes && audioCtx) {
+    const now = audioCtx.currentTime;
+    eclipseNodes.southFilter.frequency.setTargetAtTime(cutoffHz, now, 0.05);
+    const noiseLinear = Math.max(0.001, (noisePct / 100) * 0.42);
+    eclipseNodes.eclipseNoiseGain.gain.setTargetAtTime(noiseLinear, now, 0.06);
+    const southGainVal = 0.04 + (1 - env.totality) * 0.14;
+    eclipseNodes.southGain.gain.setTargetAtTime(southGainVal, now, 0.06);
+  }
+
+  drawEclipseCanvas(t, env);
+}
+
+function drawEclipseCanvas(t, env) {
+  const canvas = document.getElementById('canvas-eclipse');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 420;
+  const h = canvas.clientHeight || 280;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const bg = cssVar('--background');
+  const primary = cssVar('--primary');
+  const tertiary = cssVar('--tertiary');
+  const voidCol = cssVar('--score-void');
+  const coral = cssVar('--data-4');
+  const onSurf = cssVar('--on-surface');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  const cy = h * 0.48;
+  const rSun = Math.min(w, h) * 0.25;
+
+  // Corona glow at totality
+  if (env.totality > 0.25) {
+    const grad = ctx.createRadialGradient(cx, cy, rSun * 0.9, cx, cy, rSun * (1.35 + env.totality * 0.7));
+    grad.addColorStop(0, tertiary);
+    grad.addColorStop(1, bg);
+    ctx.globalAlpha = env.totality * 0.45;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rSun * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Sun disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, rSun, 0, Math.PI * 2);
+  ctx.fillStyle = primary;
+  ctx.fill();
+
+  // Moon disc sliding across sun: offset = 0 at t = 12.0 s
+  const moonOffset = ((t - 12.0) / 12.0) * (rSun * 2.5);
+  ctx.beginPath();
+  ctx.arc(cx + moonOffset, cy - moonOffset * 0.12, rSun * 1.02, 0, Math.PI * 2);
+  ctx.fillStyle = voidCol;
+  ctx.fill();
+  ctx.strokeStyle = tertiary;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Heartbeat illumination pulse bar along bottom
+  const pulseAmp = Math.abs(Math.sin(t * 2.6)) * env.totality;
+  ctx.strokeStyle = coral;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 20; x <= w - 20; x += 4) {
+    const nx = (x - 20) / (w - 40);
+    const wave = Math.sin(nx * 28 + t * 4) * (4 + pulseAmp * 14);
+    const y = h - 32 + wave * Math.exp(-Math.pow((nx - 0.5) * 2.2, 2));
+    if (x === 20) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.font = `500 11px "JetBrains Mono", monospace`;
+  ctx.fillStyle = onSurf;
+  ctx.fillText(`TOTALITEIT ${Math.round(env.totality * 100)}%`, 14, 22);
+  ctx.fillStyle = tertiary;
+  ctx.fillText(`21:11:32 CEST`, w - 108, 22);
+
+  ctx.restore();
+}
+
+function onEclipseTimeScrub() {
+  const sl = document.getElementById('slider-eclipse-t');
+  if (sl) appState.eclipseT = parseFloat(sl.value);
+  updateEclipseUI();
+  saveAppState();
+}
+
+function jumpEclipseTime(targetT) {
+  appState.eclipseT = targetT;
+  updateEclipseUI();
+  saveAppState();
+}
+
+function onManualFilterChange() {
+  const sl = document.getElementById('slider-south-cutoff');
+  const vc = document.getElementById('val-south-cutoff');
+  if (sl) appState.southCutoff = parseInt(sl.value, 10);
+  appState.eclipseManualFilter = true;
+  if (vc) vc.textContent = `${appState.southCutoff} Hz (Handmatig)`;
+  updateEclipseUI();
+  saveAppState();
+}
+
+function onManualNoiseChange() {
+  const sl = document.getElementById('slider-noise-mix');
+  const vn = document.getElementById('val-noise-mix');
+  if (sl) appState.noiseMix = parseInt(sl.value, 10);
+  appState.eclipseManualFilter = true;
+  if (vn) vn.textContent = `${appState.noiseMix}% (Handmatig)`;
+  updateEclipseUI();
+  saveAppState();
+}
+
+function resetEclipseAutoCurve() {
+  appState.eclipseManualFilter = false;
+  updateEclipseUI();
+  saveAppState();
+}
+
+function startEclipseAudioGraph() {
+  const ctx = ensureAudio();
+  if (!ctx) return null;
+
+  // 1. Center fundamental 185.0 Hz (F#3)
+  const centerOsc = ctx.createOscillator();
+  const centerGain = ctx.createGain();
+  centerOsc.type = 'sine';
+  centerOsc.frequency.value = 185.0;
+  centerGain.gain.value = 0.14;
+  centerOsc.connect(centerGain);
+  centerGain.connect(masterGain);
+
+  // 2. South bright core 370.0 Hz + 740.0 Hz routed through closing Gaussian lowpass filter
+  const southOsc1 = ctx.createOscillator();
+  const southOsc2 = ctx.createOscillator();
+  const southGain = ctx.createGain();
+  const southFilter = ctx.createBiquadFilter();
+  southOsc1.type = 'triangle';
+  southOsc1.frequency.value = 370.0;
+  southOsc2.type = 'sine';
+  southOsc2.frequency.value = 740.0;
+  southFilter.type = 'lowpass';
+  southFilter.frequency.value = 1200;
+  southFilter.Q.value = 2.4;
+  southGain.gain.value = 0.14;
+
+  southOsc1.connect(southFilter);
+  southOsc2.connect(southFilter);
+  southFilter.connect(southGain);
+  southGain.connect(masterGain);
+
+  // 3. North deep bass 92.5 Hz
+  const northOsc = ctx.createOscillator();
+  const northGain = ctx.createGain();
+  northOsc.type = 'sine';
+  northOsc.frequency.value = 92.5;
+  northGain.gain.value = 0.12;
+  northOsc.connect(northGain);
+  northGain.connect(masterGain);
+
+  // 4. Eclipse broadband noise 1.2 - 1.4 kHz (Zonsverduistering Ruis)
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = createNoiseBuffer(ctx, 25.0);
+  noiseSrc.loop = true;
+  const noiseBp = ctx.createBiquadFilter();
+  noiseBp.type = 'bandpass';
+  noiseBp.frequency.value = 1300;
+  noiseBp.Q.value = 4.5;
+  const eclipseNoiseGain = ctx.createGain();
+  eclipseNoiseGain.gain.value = 0.02;
+
+  noiseSrc.connect(noiseBp);
+  noiseBp.connect(eclipseNoiseGain);
+  eclipseNoiseGain.connect(masterGain);
+
+  centerOsc.start();
+  southOsc1.start();
+  southOsc2.start();
+  northOsc.start();
+  noiseSrc.start();
+
+  return {
+    centerOsc: centerOsc,
+    southOsc1: southOsc1,
+    southOsc2: southOsc2,
+    northOsc: northOsc,
+    noiseSrc: noiseSrc,
+    southFilter: southFilter,
+    southGain: southGain,
+    eclipseNoiseGain: eclipseNoiseGain
+  };
+}
+
+function stopEclipseAudioGraph() {
+  if (!eclipseNodes) return;
+  try {
+    eclipseNodes.centerOsc.stop();
+    eclipseNodes.southOsc1.stop();
+    eclipseNodes.southOsc2.stop();
+    eclipseNodes.northOsc.stop();
+    eclipseNodes.noiseSrc.stop();
+  } catch (e) {
+    // Already stopped
+  }
+  eclipseNodes = null;
+}
+
+function toggleEclipsePlayback() {
+  const btn = document.getElementById('btn-eclipse-play');
+  if (eclipsePlaying) {
+    eclipsePlaying = false;
+    clearInterval(eclipseTimer);
+    stopEclipseAudioGraph();
+    if (btn) btn.textContent = `Speel 24s Eclips-Sonificatie`;
+  } else {
+    ensureAudio();
+    if (appState.eclipseT >= 23.8) appState.eclipseT = 0.0;
+    eclipseNodes = startEclipseAudioGraph();
+    eclipsePlaying = true;
+    if (btn) btn.textContent = `Pauzeer Eclips-Sonificatie`;
+    let arpStep = 0;
+    const arpFreqs = [185.0, 190.5, 196.0, 201.7, 207.65];
+
+    eclipseTimer = setInterval(function() {
+      if (!eclipsePlaying) return;
+      appState.eclipseT = Math.min(24.0, appState.eclipseT + 0.1);
+      // East arpeggio + West wind breath periodically
+      if (Math.round(appState.eclipseT * 10) % 5 === 0) {
+        playTone(arpFreqs[arpStep % arpFreqs.length], 0.35, 0.75, 0.07, 'sine', 0);
+        arpStep++;
+      }
+      if (Math.round(appState.eclipseT * 10) % 30 === 0) {
+        playFilteredNoise(1.4, 480, 1.0, -0.8, 0.10, 0);
+      }
+      // ESA Bell contact marker near t = 12.0 s
+      if (Math.abs(appState.eclipseT - 12.0) < 0.06) {
+        playTone(1110.0, 1.6, 0, 0.09, 'sine', 0);
+      }
+      updateEclipseUI();
+      if (appState.eclipseT >= 24.0) {
+        toggleEclipsePlayback();
+      }
+    }, 100);
+  }
+}
+
+// =========================================================================
+// 7. STATE RESTORE, RESET & BOOTSTRAP
+// =========================================================================
+function applyStateToControls() {
+  const savedK = appState.k;
+  const savedP = appState.p;
+  const sk = document.getElementById('slider-k');
+  const sp = document.getElementById('slider-p');
+  const sr = document.getElementById('slider-rays');
+  setMorphPreset(appState.morphPreset);
+  appState.k = savedK;
+  appState.p = savedP;
+  if (sk) sk.value = String(appState.k);
+  if (sp) sp.value = String(appState.p);
+  if (sr) sr.value = String(appState.rays);
+  onMorphParamChange();
+
+  const sbpm = document.getElementById('slider-bpm');
+  const ssw = document.getElementById('slider-swing-feel');
+  if (sbpm) sbpm.value = String(appState.bpm);
+  if (ssw) ssw.value = String(appState.swingPct);
+  const vbpm = document.getElementById('val-bpm');
+  const vsw = document.getElementById('val-swing-feel');
+  if (vbpm) vbpm.textContent = `${appState.bpm} BPM`;
+  if (vsw) vsw.textContent = `${appState.swingPct}%`;
+
+  selectMeter(appState.meter);
+
+  const sd = document.getElementById('slider-damping');
+  const se = document.getElementById('slider-detune');
+  if (sd) sd.value = String(appState.damping);
+  if (se) se.value = String(appState.detune);
+  onHarmParamChange();
+
+  document.querySelectorAll('.swatch-btn').forEach(function(b) {
+    b.classList.toggle('is-active', b.dataset.token === appState.harmColorToken);
+  });
+
+  updateCompassNeedle(appState.azimuth);
+  setRasterMode(appState.rasterMode);
+  updateEclipseUI();
+}
+
+function handleResetState(btn) {
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `Klik nogmaals voor herstel`;
+    setTimeout(function() {
+      btn.dataset.armed = 'false';
+      btn.textContent = `Herstel standaard`;
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = `Herstel standaard`;
+  stopAllAudio();
+  appState = Object.assign({}, DEFAULT_STATE);
+  applyStateToControls();
+  saveAppState();
+}
+
+async function initApp() {
+  renderScansion();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        appState = Object.assign({}, DEFAULT_STATE, saved);
+      }
+    } catch (e) {
+      // Proceed with defaults
+    }
+  }
+
+  applyStateToControls();
+  startHarmonographLoop();
+
+  window.addEventListener('resize', function() {
+    drawMorphCanvas();
+    drawHarmonographFrame();
+    updateEclipseUI();
+  });
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
