@@ -1,0 +1,3634 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Het Klankobservatorium — Integrale Muziek-, Ruimte- &amp; Harmoniestudio</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Kandinsky & Raster sonification colors */
+      --kandinsky-green: #42b883;
+      --kandinsky-yellow: #eab308;
+      --kandinsky-red: #e05a47;
+      --kandinsky-blue: #4f8ff7;
+      --kandinsky-rose: #e879a9;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --rose-tint: color-mix(in srgb, var(--kandinsky-rose) 14%, transparent);
+      --well-fade: rgba(10, 16, 29, 0.16);
+      --eclipse-veil: rgba(10, 16, 29, 0.72);
+      --piano-white: #ede7db;
+      --piano-black: #0a101d;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.5vw, 2.75rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.55vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.52;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+    }
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .muted-note {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin: 0;
+    }
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin-top: var(--space-sm);
+      margin-bottom: 0;
+    }
+
+    /* Master Studio Bar */
+    .master-deck {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .master-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Panels & Observation Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      position: relative;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+
+    /* Buttons & Interactive Controls */
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-sky-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-danger {
+      border-color: color-mix(in srgb, var(--error) 65%, transparent);
+      color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 16%, transparent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+      margin: 0;
+    }
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+    }
+    select {
+      padding-right: var(--space-lg);
+    }
+    input[type="color"] {
+      min-height: 44px;
+      width: 56px;
+      padding: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    /* Section Structure */
+    .studio-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .studio-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .studio-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Canvases */
+    .canvas-stage {
+      width: 100%;
+      min-height: 360px;
+      height: 380px;
+      display: block;
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    .canvas-stage-tall {
+      width: 100%;
+      min-height: 390px;
+      height: 400px;
+      display: block;
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: crosshair;
+    }
+    .canvas-stage-compact {
+      width: 100%;
+      min-height: 200px;
+      height: 210px;
+      display: block;
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+
+    /* Color Swatches */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .swatch-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--background);
+    }
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      margin-right: var(--space-xs);
+    }
+    .swatch-brass { background: var(--data-1); }
+    .swatch-sky { background: var(--data-2); }
+    .swatch-mint { background: var(--data-3); }
+    .swatch-coral { background: var(--data-4); }
+    .swatch-ivory { background: var(--on-surface); }
+
+    /* Raven Verse Scansion */
+    .verse-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .verse-line {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .verse-line:hover {
+      border-color: var(--outline);
+      background: var(--surface-container-low);
+    }
+    .verse-line.active-line {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .verse-line.refrain-line {
+      border-left: 3px solid var(--tertiary);
+    }
+    .verse-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .syllable-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: baseline;
+    }
+    .syl {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 5px;
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      line-height: 1.25;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .syl-mark {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+    .syl.stressed .syl-mark {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .syl.beat-lit {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .syl.beat-lit .syl-mark {
+      color: var(--on-primary);
+    }
+
+    /* Compass Sector Tiles */
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: var(--space-sm);
+    }
+    .sector-btn {
+      display: grid;
+      gap: 2px;
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .sector-btn:hover {
+      border-color: var(--tertiary);
+      background: var(--surface-container-low);
+    }
+    .sector-btn.sector-active {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+    }
+    .sector-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+    }
+    .sector-desc {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Kandinsky Color Pads */
+    .kandinsky-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+    }
+    .k-pad {
+      min-height: 52px;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .k-pad:hover {
+      transform: translateY(-2px);
+      border-color: var(--on-surface);
+    }
+    .k-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-xs);
+    }
+    .k-green { background: var(--kandinsky-green); }
+    .k-yellow { background: var(--kandinsky-yellow); }
+    .k-red { background: var(--kandinsky-red); }
+    .k-blue { background: var(--kandinsky-blue); }
+    .k-rose { background: var(--kandinsky-rose); }
+
+    /* Literary Story Cards */
+    .story-tabs {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .story-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .story-card-sky {
+      border-left-color: var(--tertiary);
+    }
+    .story-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Polyrhythm Loom Grid */
+    .loom-lanes {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .loom-lane {
+      display: grid;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .loom-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(22px, 1fr));
+      gap: 4px;
+    }
+    .step-cell {
+      min-height: 36px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .step-cell.step-on-a {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .step-cell.step-on-b {
+      background: var(--sky-tint);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+    .step-cell.step-now {
+      box-shadow: 0 0 0 2px var(--on-surface);
+    }
+
+    /* Volksliederen Harmonie Studio */
+    .cadence-note {
+      background: var(--primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-primary-container);
+      font-size: 0.92rem;
+    }
+    .song-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: var(--space-md);
+    }
+    .song-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      color: var(--on-surface);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .song-card:hover {
+      border-color: var(--outline);
+      background: var(--surface-container-low);
+    }
+    .song-card.song-active {
+      border-color: var(--primary);
+      background: var(--surface-container);
+    }
+    .chord-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .chord-btn {
+      min-height: 76px;
+      padding: var(--space-sm) var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      place-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chord-btn:hover {
+      border-color: var(--tertiary);
+      background: var(--surface-container-high);
+    }
+    .chord-btn.chord-playing {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .chord-btn.chord-playing .chord-roman,
+    .chord-btn.chord-playing .chord-notes {
+      color: var(--on-primary);
+    }
+    .chord-name {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 500;
+    }
+    .chord-roman {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .chord-notes {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Piano Keyboard Visualization */
+    .piano-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .piano-keys {
+      position: relative;
+      display: flex;
+      height: 112px;
+      min-width: 520px;
+      max-width: 720px;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .p-white {
+      flex: 1;
+      background: var(--piano-white);
+      color: var(--piano-black);
+      border: 1px solid var(--outline);
+      border-radius: 0 0 4px 4px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .p-white.key-lit {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .p-black-wrap {
+      position: relative;
+      width: 0;
+      z-index: 2;
+    }
+    .p-black {
+      position: absolute;
+      left: -13px;
+      top: 0;
+      width: 26px;
+      height: 68px;
+      background: var(--piano-black);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: 0 0 3px 3px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-family: var(--font-label);
+      font-size: 0.62rem;
+      cursor: pointer;
+    }
+    .p-black.key-lit {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    /* Ecosystem & BroadcastChannel */
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: var(--space-md);
+    }
+    .eco-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .log-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      max-height: 150px;
+      overflow-y: auto;
+      display: grid;
+      gap: 4px;
+    }
+    .log-line-tx { color: var(--primary); }
+    .log-line-rx { color: var(--tertiary); }
+
+    /* Table styling */
+    .studio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .studio-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+    .studio-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .studio-table td.num, .studio-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer */
+    .studio-footer {
+      border-top: var(--hairline);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .hero-top,
+      .studio-split,
+      .studio-split-reverse {
+        grid-template-columns: 1fr;
+      }
+      .chord-strip {
+        grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .hero-header {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .dual-input {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <div class="deck-brass">Klankobservatorium · 185,0 Hz (F#3) · 21:11:32 CEST · Studio-Koppel</div>
+          <h1 class="title">Het Integrale Klank- &amp; <em>Harmonie</em>-atelier</h1>
+          <p class="hero-lede">
+            Vier verbonden studio’s in één akoestisch instrument: Poe’s trocheïsche klankmachine op een
+            4-slinger-harmonograaf, de 24-seconden kompas- &amp; eclips-sonificatie, het polyritmisch weefgetouw
+            en de interactieve cadensen van historische volksliederen.
+          </p>
+        </div>
+        <div class="panel-low" aria-label="Studio-telemetrie">
+          <div class="coord-label">Live Studio-Coördinaten</div>
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <span class="badge badge-brass" id="status-audio">Audio: Stand-by</span>
+            <span class="badge" id="status-broadcast">Koppel: Uit</span>
+            <span class="badge badge-mint" id="status-state">Opslag: Gereed</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="master-deck" aria-label="Studionavigatie en hoofdbediening">
+        <div class="nav-pills">
+          <a class="nav-link" href="#sec-raven">I · Raven &amp; Harmonograaf</a>
+          <a class="nav-link" href="#sec-ruimte">II · Ruimte &amp; Kandinsky</a>
+          <a class="nav-link" href="#sec-poly">III · Polyrhythms</a>
+          <a class="nav-link" href="#sec-volksliederen">IV · Volksliederen</a>
+        </div>
+        <div class="master-controls">
+          <div class="field" style="min-width: 140px;">
+            <label for="master-volume">Hoofdvolume</label>
+            <input type="range" id="master-volume" min="0" max="100" value="65" oninput="setMasterVolume(this.value)">
+          </div>
+          <button type="button" class="btn btn-danger" onclick="stopAllAudio()">Alle klank dempen</button>
+          <button type="button" class="btn" id="btn-reset-studio" onclick="resetStudioState(this)">Reset studio</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- MODULE I: THE RAVEN & 4-SLINGER-HARMONOGRAAF -->
+    <section class="studio-section" id="sec-raven" aria-labelledby="h-raven">
+      <div class="section-header">
+        <div>
+          <div class="coord-label">Module I · Trocheïsche Octameter &amp; Reine Majeur 9 (8:10:12:15:18)</div>
+          <h2 class="section-title" id="h-raven">De Klankmachine van <em>The Raven</em> &amp; 4-Slinger-Harmonograaf</h2>
+        </div>
+        <div class="btn-row">
+          <span class="badge badge-brass" id="harm-ratio-readout">Ratio 8 : 10 : 12 : 15 (Maj9)</span>
+          <span class="badge" id="raven-meter-readout">7/4-Oneven maat · 7-tels refrein</span>
+        </div>
+      </div>
+
+      <div class="studio-split">
+        <!-- Harmonograaf Panel -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); align-items: center;">
+            <div>
+              <h3 class="subhead">4-Slinger-Harmonograaf (Majeur 9-verhoudingen)</h3>
+              <p class="muted-note">Reine boventoonreeks 8 : 10 : 12 : 15 : 18 (1 : 5/4 : 3/2 : 15/8 : 9/4) gekoppeld aan het metrum.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-harm-audio" onclick="toggleHarmAudio()">Maj9-klank aan</button>
+              <button type="button" class="btn" onclick="resetHarmonographCanvas()">Opnieuw tekenen</button>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="harmonograph-canvas" class="canvas-stage" aria-label="Interactieve 4-slinger harmonograaf"></canvas>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-active" id="preset-maj9" onclick="applyHarmPreset('maj9')">Reine Maj9 (8:10:12:15)</button>
+            <button type="button" class="btn" id="preset-none" onclick="applyHarmPreset('none')">Kwint &amp; None (8:12:15:18)</button>
+            <button type="button" class="btn" id="preset-raven7" onclick="applyHarmPreset('raven7')">Raven 7/4-Drift (10:12:15:18)</button>
+          </div>
+
+          <div class="control-grid">
+            <div class="field">
+              <label for="pend-x1">Slinger X₁ (ratio)</label>
+              <select id="pend-x1" onchange="updateHarmParam('r1', this.value)">
+                <option value="8" selected>8 (Grondtoon 1/1)</option>
+                <option value="10">10 (Grote terts 5/4)</option>
+                <option value="12">12 (Reine kwint 3/2)</option>
+                <option value="15">15 (Grote septiem 15/8)</option>
+                <option value="18">18 (Grote none 9/4)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pend-y1">Slinger Y₁ (ratio)</label>
+              <select id="pend-y1" onchange="updateHarmParam('r2', this.value)">
+                <option value="8">8 (Grondtoon 1/1)</option>
+                <option value="10" selected>10 (Grote terts 5/4)</option>
+                <option value="12">12 (Reine kwint 3/2)</option>
+                <option value="15">15 (Grote septiem 15/8)</option>
+                <option value="18">18 (Grote none 9/4)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pend-x2">Slinger X₂ (ratio)</label>
+              <select id="pend-x2" onchange="updateHarmParam('r3', this.value)">
+                <option value="8">8 (Grondtoon 1/1)</option>
+                <option value="10">10 (Grote terts 5/4)</option>
+                <option value="12" selected>12 (Reine kwint 3/2)</option>
+                <option value="15">15 (Grote septiem 15/8)</option>
+                <option value="18">18 (Grote none 9/4)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pend-y2">Slinger Y₂ (ratio)</label>
+              <select id="pend-y2" onchange="updateHarmParam('r4', this.value)">
+                <option value="8">8 (Grondtoon 1/1)</option>
+                <option value="10">10 (Grote terts 5/4)</option>
+                <option value="12">12 (Reine kwint 3/2)</option>
+                <option value="15" selected>15 (Grote septiem 15/8)</option>
+                <option value="18">18 (Grote none 9/4)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <div class="field">
+              <label for="harm-phase-slider">Faseverschuiving (°)</label>
+              <div class="dual-input">
+                <input type="range" id="harm-phase-slider" min="0" max="360" step="1" value="90" oninput="syncPhaseFromSlider(this.value)">
+                <input type="number" id="harm-phase-num" min="0" max="360" step="1" value="90" oninput="syncPhaseFromNumber(this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="harm-drift-slider">Drift / Ontstemming</label>
+              <div class="dual-input">
+                <input type="range" id="harm-drift-slider" min="0" max="0.08" step="0.002" value="0.014" oninput="syncDriftFromSlider(this.value)">
+                <input type="number" id="harm-drift-num" min="0" max="0.08" step="0.002" value="0.014" oninput="syncDriftFromNumber(this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="harm-damp-slider">Demping</label>
+              <div class="dual-input">
+                <input type="range" id="harm-damp-slider" min="0" max="0.025" step="0.001" value="0.004" oninput="syncDampFromSlider(this.value)">
+                <input type="number" id="harm-damp-num" min="0" max="0.025" step="0.001" value="0.004" oninput="syncDampFromNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="harm-color-picker">Instelbare lijnkleur</label>
+            <div class="swatch-row">
+              <button type="button" class="swatch-btn" onclick="setHarmColorToken('--data-1')"><span class="swatch-dot swatch-brass"></span>Messing</button>
+              <button type="button" class="swatch-btn" onclick="setHarmColorToken('--data-2')"><span class="swatch-dot swatch-sky"></span>Horizont</button>
+              <button type="button" class="swatch-btn" onclick="setHarmColorToken('--data-3')"><span class="swatch-dot swatch-mint"></span>Aurora</button>
+              <button type="button" class="swatch-btn" onclick="setHarmColorToken('--data-4')"><span class="swatch-dot swatch-coral"></span>Koraal</button>
+              <button type="button" class="swatch-btn" onclick="setHarmColorToken('--on-surface')"><span class="swatch-dot swatch-ivory"></span>Perkament</button>
+              <input type="color" id="harm-color-picker" aria-label="Eigen lijnkleur kiezen" oninput="setHarmCustomColor(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Raven Klankmachine Panel -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div>
+            <h3 class="subhead">De Klankmachine van <em>The Raven</em> (1845)</h3>
+            <p class="muted-note">
+              Gebouwd op Elizabeth Barrett Brownings trocheïsche octameter (<em>DUM-da</em> × 8), katalektische
+              eindslagen, binnenrijm en het 7-tels refrein: <em>“Only this, and nothing more / Nevermore.”</em>
+            </p>
+          </div>
+
+          <div class="control-grid">
+            <div class="field">
+              <label for="raven-meter-select">Maatsoort &amp; Frasering</label>
+              <select id="raven-meter-select" onchange="setRavenMeter(this.value)">
+                <option value="swing4">4/4-Swing (triolenfeel 2:1)</option>
+                <option value="odd7_223" selected>7/4-Oneven maat (2 + 2 + 3)</option>
+                <option value="odd7_322">7/4-Oneven maat (3 + 2 + 2)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="raven-bpm-slider">Metrumtempo (BPM)</label>
+              <div class="dual-input">
+                <input type="range" id="raven-bpm-slider" min="60" max="150" step="1" value="104" oninput="syncRavenBpmSlider(this.value)">
+                <input type="number" id="raven-bpm-num" min="60" max="150" step="1" value="104" oninput="syncRavenBpmNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-raven-play" onclick="toggleRavenEngine()">Klankmachine starten</button>
+            <button type="button" class="btn" id="btn-raven-refrain" onclick="playNevermoreRefrain()">7-tels ‘Nevermore’-refrein</button>
+          </div>
+
+          <div class="verse-list" id="raven-verses" aria-label="Scandering van The Raven strofe 1"></div>
+
+          <div class="panel-low">
+            <div class="coord-label">Koppeling met de Harmonograaf</div>
+            <p class="muted-note" style="margin-top: var(--space-xs);">
+              Elke beklemtoonde trochee (/) geeft een impuls aan de 4 slingers; in 7/4-maat verschuift het 7-tels
+              refrein de zweving langs de reine verhouding 8 : 10 : 12 : 15 : 18.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE II: RUIMTE NAAR KLANK & KANDINSKY-HARMONIE -->
+    <section class="studio-section" id="sec-ruimte" aria-labelledby="h-ruimte">
+      <div class="section-header">
+        <div>
+          <div class="coord-label">Module II · Kompassectoren, Kleursonificatie &amp; Zonsverduistering</div>
+          <h2 class="section-title" id="h-ruimte">Ruimte naar <em>Klank</em> &amp; Kandinsky-harmonie</h2>
+        </div>
+        <div class="btn-row">
+          <span class="badge" id="eclipse-time-badge">t = 0,0 s / 24,0 s · 21:11:32 CEST</span>
+          <span class="badge badge-brass" id="sector-active-badge">Centrum: 185,0 Hz (F#3)</span>
+        </div>
+      </div>
+
+      <div class="studio-split">
+        <!-- Compass & Kandinsky Canvas -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); align-items: center;">
+            <div>
+              <h3 class="subhead">360°-Kompas, Cardioïde &amp; Gekleurd Raster</h3>
+              <p class="muted-note">Klik op het kompas of kies een gedaante: de waaier vouwt zich tot raster, vlinder en hart (zwinkokkel).</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-active" id="shape-cardioid" onclick="setSpaceFigure('cardioid')">Cardioïde</button>
+              <button type="button" class="btn" id="shape-grid" onclick="setSpaceFigure('grid')">Raster (g°)</button>
+              <button type="button" class="btn" id="shape-butterfly" onclick="setSpaceFigure('butterfly')">Vlinder</button>
+              <button type="button" class="btn" id="shape-heart" onclick="setSpaceFigure('heart')">Zwinkokkel</button>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="space-compass-canvas" class="canvas-stage-tall" aria-label="Interactief 360-graden klankkompas en kleur-raster"></canvas>
+          </div>
+
+          <div class="sector-grid" aria-label="Windrichtingen en Centrum">
+            <button type="button" class="sector-btn sector-active" id="sec-btn-center" onclick="triggerCompassSector('center')">
+              <span class="sector-title">Centrum · 185,0 Hz (F#3)</span>
+              <span class="sector-desc">Constante grondtoon &amp; leidtoon onder g°</span>
+            </button>
+            <button type="button" class="sector-btn" id="sec-btn-north" onclick="triggerCompassSector('north')">
+              <span class="sector-title">Noord 0° · Noord-spiraal</span>
+              <span class="sector-desc">92,5 Hz (F#2), 4 diepe baspulsen</span>
+            </button>
+            <button type="button" class="sector-btn" id="sec-btn-east" onclick="triggerCompassSector('east')">
+              <span class="sector-title">Oost 91° · Stereoveld rechts</span>
+              <span class="sector-desc">Stijgende arpeggio 185,0 – 207,65 Hz</span>
+            </button>
+            <button type="button" class="sector-btn" id="sec-btn-south" onclick="triggerCompassSector('south')">
+              <span class="sector-title">Zuid 181° · Zuiderkern</span>
+              <span class="sector-desc">370,0 Hz (F#4) + 4 boventonen (740 Hz)</span>
+            </button>
+            <button type="button" class="sector-btn" id="sec-btn-west" onclick="triggerCompassSector('west')">
+              <span class="sector-title">West 270° / RWY 27 · Links</span>
+              <span class="sector-desc">Laagdoorlaat-windruis &amp; ademhaling</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="coord-label" style="margin-bottom: var(--space-xs);">Kandinsky / SUM Kleursonificatie (Raster g°7 &amp; Rode Vector)</div>
+            <div class="kandinsky-row">
+              <button type="button" class="k-pad" onclick="playKandinskyColor('green')">
+                <span class="k-bar k-green"></span>
+                <span class="mono-val">Groen · G3</span>
+                <span class="sector-desc">120 dB-paradox · harmonisch</span>
+              </button>
+              <button type="button" class="k-pad" onclick="playKandinskyColor('yellow')">
+                <span class="k-bar k-yellow"></span>
+                <span class="mono-val">Geel · Bes3</span>
+                <span class="sector-desc">Zuivere sinus · helder</span>
+              </button>
+              <button type="button" class="k-pad" onclick="playKandinskyColor('red')">
+                <span class="k-bar k-red"></span>
+                <span class="mono-val">Rood · Des4</span>
+                <span class="sector-desc">Leesvector &amp; glissando</span>
+              </button>
+              <button type="button" class="k-pad" onclick="playKandinskyColor('blue')">
+                <span class="k-bar k-blue"></span>
+                <span class="mono-val">Blauw · E4</span>
+                <span class="sector-desc">Pedaaltoon · koor-spectrum</span>
+              </button>
+              <button type="button" class="k-pad" onclick="playKandinskyColor('rose')">
+                <span class="k-bar k-rose"></span>
+                <span class="mono-val">Roze · Kwarttoon</span>
+                <span class="sector-desc">Storing buiten het raster</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Eclipse & Literary Score Panel -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); align-items: center;">
+            <div>
+              <h3 class="subhead">Eclips- &amp; Ruislaag (24 seconden stereo · 44,1 kHz)</h3>
+              <p class="muted-note">Om t = 12,0 s (12:03 / 21:11:32 CEST) valt 740 Hz met −17,4 dB weg terwijl 1,2–1,4 kHz ruis +19 dB aanzwelt.</p>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-soundscape-play" onclick="toggleSoundscape24()">24s Klankbeeld afspelen</button>
+            <button type="button" class="btn" onclick="jumpToEclipseTotality()">Totaliteit t = 12,0 s</button>
+          </div>
+
+          <div class="field">
+            <label for="eclipse-time-slider">Tijdanker in de 24-seconden partituur (seconden)</label>
+            <div class="dual-input">
+              <input type="range" id="eclipse-time-slider" min="0" max="24" step="0.1" value="0" oninput="syncEclipseSlider(this.value)">
+              <input type="number" id="eclipse-time-num" min="0" max="24" step="0.1" value="0" oninput="syncEclipseNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="eclipse-spectrum-canvas" class="canvas-stage-compact" aria-label="Spectrale curve van 740 Hz demping en 1,2-1,4 kHz ruisvloer"></canvas>
+          </div>
+
+          <table class="studio-table" aria-label="Spectrale waarden bij verduistering">
+            <thead>
+              <tr>
+                <th>Akoestisch kanaal</th>
+                <th class="num">Frequentie</th>
+                <th class="num">Live niveau</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Centrum / Grondtoon (F#3)</td>
+                <td class="num">185,0 Hz</td>
+                <td class="num" id="lvl-f0">0,0 dB</td>
+              </tr>
+              <tr>
+                <td>Zuiderkern 2e harmonische</td>
+                <td class="num">740,0 Hz</td>
+                <td class="num" id="lvl-740">0,0 dB</td>
+              </tr>
+              <tr>
+                <td>Breedbandige eclips-ruisvloer</td>
+                <td class="num">1,2 – 1,4 kHz</td>
+                <td class="num" id="lvl-noise">−19,0 dB</td>
+              </tr>
+              <tr>
+                <td>Ultrasone marge (piezo)</td>
+                <td class="num">160 – 300 kHz</td>
+                <td class="num">Marge-notatie</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="story-tabs">
+            <article class="story-card">
+              <div class="coord-label">Door de wereld gaat een woord</div>
+              <p class="story-quote">“Hierbij ontvangt U het door mij van de Koppel … lied ‘Door de wereld gaat een woord’.”</p>
+              <p class="muted-note">
+                Een eenmaal gevouwen briefje met krulletters en de initiaal <em>S.</em> Langs die vouw begint de
+                cardioïde: één grondtoon die zich opent in stralen, stolt tot het g°-raster met 120 dB in een rustig
+                groen vlak, en pas blijft leven zolang iemand het doorgeeft.
+              </p>
+            </article>
+
+            <article class="story-card story-card-sky">
+              <div class="coord-label">Nooit meer — de raaf in de partituur</div>
+              <p class="story-quote">“De waaier, het raster, de vlinder, de eclips, het hart: één punt dat zich opent en naar zichzelf terugkeert.”</p>
+              <p class="muted-note">
+                De verboden drum verplaatste de klemtoon naast de tel en werd swing; uit dat gemiste been groeiden 5/4
+                en achttien jaar later Poe’s raaf op tien voeten — DUM-da, trochee als drums — en het midden antwoordde: <em>nooit meer</em>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE III: POLYRHYTHMS — DE WEEFGETOUWEN VAN MUZIEK -->
+    <section class="studio-section" id="sec-poly" aria-labelledby="h-poly">
+      <div class="section-header">
+        <div>
+          <div class="coord-label">Module III · Polyritmiek, Polymetriek &amp; Oneven Maatsoorten</div>
+          <h2 class="section-title" id="h-poly">Polyrhythms: De <em>Weefgetouwen</em> van Muziek</h2>
+        </div>
+        <div class="btn-row">
+          <span class="badge badge-brass" id="poly-mode-badge">5/4 Take Five (3 + 2)</span>
+          <span class="badge" id="poly-cycle-badge">Cyclus: 5 tellen</span>
+        </div>
+      </div>
+
+      <div class="studio-split-reverse">
+        <!-- Concentric Rhythm Circle + Controls -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div>
+            <h3 class="subhead">Geometrisch Weefpatroon &amp; Ritmecirkel</h3>
+            <p class="muted-note">
+              Vergelijk <strong>polyritmiek</strong> (verschillende onderverdelingen in gelijke tijd, zoals 3:2 of 5:4),
+              <strong>polymetriek</strong> (verschillende patroonlengtes met gelijke puls, zoals 5 tegen 7) en
+              <strong>oneven maatsoorten</strong> (zoals <em>Take Five</em> in 5/4 van het Dave Brubeck Quartet, 1959).
+            </p>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="poly-circle-canvas" class="canvas-stage" aria-label="Concentrische polyritme-cirkel en weefgetouw"></canvas>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-poly-play" onclick="togglePolyLoom()">Weefgetouw starten</button>
+            <button type="button" class="btn btn-active" id="poly-pre-take5" onclick="loadPolyPreset('take5')">5/4 Take Five (3+2)</button>
+            <button type="button" class="btn" id="poly-pre-32" onclick="loadPolyPreset('r32')">3 : 2 Hemiool</button>
+            <button type="button" class="btn" id="poly-pre-54" onclick="loadPolyPreset('r54')">5 : 4 Polyritme</button>
+            <button type="button" class="btn" id="poly-pre-pm57" onclick="loadPolyPreset('pm57')">5 × 7 Polymeter</button>
+            <button type="button" class="btn" id="poly-pre-74" onclick="loadPolyPreset('odd74')">7/4 (2+2+3)</button>
+          </div>
+        </div>
+
+        <!-- Sequencer & Parameters -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="control-grid">
+            <div class="field">
+              <label for="poly-type-select">Ritmeprincipe</label>
+              <select id="poly-type-select" onchange="setPolyMode(this.value)">
+                <option value="odd" selected>Oneven maatsoort (5/4 · 7/4)</option>
+                <option value="polyrhythm">Polyritmiek (gelijke maatduur)</option>
+                <option value="polymeter">Polymetriek (verschuivende cycli)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="poly-bpm-slider">Tempo (BPM)</label>
+              <div class="dual-input">
+                <input type="range" id="poly-bpm-slider" min="55" max="180" step="1" value="116" oninput="syncPolyBpmSlider(this.value)">
+                <input type="number" id="poly-bpm-num" min="55" max="180" step="1" value="116" oninput="syncPolyBpmNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="control-grid">
+            <div class="field">
+              <label for="poly-a-steps">Schering (Laag A · Tama/Kick)</label>
+              <select id="poly-a-steps" onchange="updatePolyCounts()">
+                <option value="2">2 pulsen</option>
+                <option value="3">3 pulsen</option>
+                <option value="4">4 pulsen</option>
+                <option value="5" selected>5 pulsen</option>
+                <option value="6">6 pulsen</option>
+                <option value="7">7 pulsen</option>
+                <option value="8">8 pulsen</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="poly-b-steps">Inslag (Laag B · Bel/Clave)</label>
+              <select id="poly-b-steps" onchange="updatePolyCounts()">
+                <option value="2">2 pulsen</option>
+                <option value="3" selected>3 pulsen</option>
+                <option value="4">4 pulsen</option>
+                <option value="5">5 pulsen</option>
+                <option value="6">6 pulsen</option>
+                <option value="7">7 pulsen</option>
+                <option value="8">8 pulsen</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="poly-swing-slider">Swing / Triolenfeel (%)</label>
+              <div class="dual-input">
+                <input type="range" id="poly-swing-slider" min="0" max="35" step="1" value="18" oninput="syncPolySwingSlider(this.value)">
+                <input type="number" id="poly-swing-num" min="0" max="35" step="1" value="18" oninput="syncPolySwingNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="loom-lanes" id="loom-lanes" aria-label="Interactieve schering en inslag stappen"></div>
+
+          <div class="panel-low">
+            <div class="coord-label">West-Afrikaanse &amp; Jazz-achtergrond</div>
+            <p class="muted-note" style="margin-top: var(--space-xs);">
+              In West-Afrikaanse percussie (zoals de <em>tama</em> talking drum) vormen contrasterende ritmes een
+              meerlagig tapijt zonder vaste vierkwartsmaat. In <em>Take Five</em> (Paul Desmond &amp; Joe Morello)
+              landt de 5/4-maat natuurlijk dankzij de asymmetrische groepering <strong>3 + 2</strong> (S–w–w–S–w).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE IV: DE VOLKSLIEDEREN HARMONIE STUDIO -->
+    <section class="studio-section" id="sec-volksliederen" aria-labelledby="h-volksliederen">
+      <div class="section-header">
+        <div>
+          <div class="coord-label">Module IV · Historische Liederen, Cadensen &amp; Studio-Koppel</div>
+          <h2 class="section-title" id="h-volksliederen">De <em>Volksliederen</em> Harmonie Studio</h2>
+        </div>
+        <div class="btn-row">
+          <span class="badge badge-brass" id="folk-key-badge">F-majeur · Ons Lied</span>
+          <span class="badge" id="folk-chord-badge">Actief akkoord: F (I)</span>
+        </div>
+      </div>
+
+      <div class="cadence-note" role="note">
+        <strong>Methodologische noot:</strong> De akkoordschema’s hieronder zijn bewust opgebouwd als functionele
+        <strong>harmonische cadensen</strong> (<code>I – V7 – vi – IV – ii – V7 – I</code>) voor analyse, gehoorvorming en
+        samenspel — en uitdrukkelijk <em>niet</em> als een noot-voor-noot transcriptie van de historische pianopartituur.
+      </div>
+
+      <div class="song-cards" role="group" aria-label="Keuze van historisch volkslied">
+        <button type="button" class="song-card song-active" id="card-ons-lied" onclick="selectFolkSong('ons_lied')">
+          <div class="coord-label">Lied 01 · F-majeur Cadens</div>
+          <h3 class="subhead">‘Ons Lied’</h3>
+          <p class="muted-note">Tekst: L. Adr. van Tetterode · Muziek: Van der Mey–Hofland · Uitgave: Hupfeld / Duwaer &amp; Naessens</p>
+          <div class="mono-val" style="color: var(--primary);">F – C7 – Dm – Bb – Gm – C7 – F</div>
+        </button>
+
+        <button type="button" class="song-card" id="card-de-nederlanden" onclick="selectFolkSong('de_nederlanden')">
+          <div class="coord-label">Lied 02 · G-majeur Cadens</div>
+          <h3 class="subhead">‘De Nederlanden’</h3>
+          <p class="muted-note">Tekst: J. Th. van Rijswijck · Muziek: Ludwig Felix Brandts Buys</p>
+          <div class="mono-val" style="color: var(--tertiary);">G – D7 – Em – C – Am – D7 – G</div>
+        </button>
+      </div>
+
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="control-grid">
+          <div class="field">
+            <label for="folk-timbre-select">Klankkleur (Web Audio)</label>
+            <select id="folk-timbre-select" onchange="setFolkTimbre(this.value)">
+              <option value="harmonium" selected>Warm Harmonium (rietklank)</option>
+              <option value="piano">Salonpiano (zachte aanslag)</option>
+              <option value="choir">Koor-ensemble (sinus + octaaf)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="folk-bpm-slider">Cadenstempo (BPM)</label>
+            <div class="dual-input">
+              <input type="range" id="folk-bpm-slider" min="48" max="132" step="1" value="76" oninput="syncFolkBpmSlider(this.value)">
+              <input type="number" id="folk-bpm-num" min="48" max="132" step="1" value="76" oninput="syncFolkBpmNumber(this.value)">
+            </div>
+          </div>
+          <div class="btn-row" style="align-self: end;">
+            <button type="button" class="btn btn-primary" id="btn-folk-play" onclick="toggleFolkCadence()">Cadens afspelen</button>
+            <button type="button" class="btn btn-active" id="btn-folk-loop" onclick="toggleFolkLoop()">Herhalen: Aan</button>
+          </div>
+        </div>
+
+        <div class="chord-strip" id="folk-chord-strip" aria-label="Interactieve akkoorden van de cadens"></div>
+
+        <div class="piano-well">
+          <div class="coord-label" style="margin-bottom: var(--space-sm); text-align: center;" id="piano-caption">
+            Stemvoering klavier — klik op een akkoord of toets om de samenklank te horen
+          </div>
+          <div class="piano-keys" id="folk-piano" aria-label="Interactief klavier van twee octaven"></div>
+        </div>
+      </div>
+
+      <!-- BroadcastChannel & Studio Ecosystem -->
+      <div class="studio-split">
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); align-items: center;">
+            <div>
+              <h3 class="subhead">Studio-koppeling via BroadcastChannel (‘studio-koppel’)</h3>
+              <p class="muted-note">Synchroniseer akkoorden, toonsoort en tempo rechtstreeks met andere openstaande studio-vensters.</p>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-bc-toggle" onclick="toggleBroadcastChannel()">Koppeling activeren</button>
+            <button type="button" class="btn" id="btn-bc-ping" onclick="sendBroadcastPing()" disabled>Synchronisatie-puls zenden</button>
+          </div>
+
+          <div class="log-box" id="bc-log" aria-live="polite">
+            <div>Kanaal ‘studio-koppel’ staat gereed. Activeer de koppeling om live akkoord- en pulsberichten uit te wisselen.</div>
+          </div>
+        </div>
+
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div>
+            <h3 class="subhead">Verbonden Studio-ecosysteem</h3>
+            <p class="muted-note">Overzicht van de drie zusterstudio’s waarmee deze integrale werkplaats harmonische en metrische data deelt.</p>
+          </div>
+
+          <div class="eco-grid">
+            <div class="eco-card">
+              <div class="coord-label">Archiefmaatje Pro Studio</div>
+              <p class="muted-note">Bronregistratie van historische bladmuziek (Hupfeld / Duwaer &amp; Naessens, Brandts Buys, Van Tetterode) en catalogusbeheer.</p>
+            </div>
+            <div class="eco-card">
+              <div class="coord-label">Harmonie Studio</div>
+              <p class="muted-note">Cadens-architectuur (I–V7–vi–IV–ii–V7–I), stemvoering en contrast met het symmetrische g°7-akkoord op F#3.</p>
+            </div>
+            <div class="eco-card">
+              <div class="coord-label">Solfège Studio</div>
+              <p class="muted-note">Gehoor- en maatsoorttraining in 4/4-swing, 5/4, 7/4, reine Majeur 9-boventonen en kwarttoon-intonatie.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="studio-footer">
+    <p style="margin: 0;">
+      <strong>Bronnen &amp; grondslagen:</strong> Edgar Allan Poe (<em>The Raven</em>, 1845) en Elizabeth Barrett Browning
+      (trocheïsche octameter); Dave Brubeck Quartet (<em>Time Out</em> / <em>Take Five</em>, 1959);
+      <em>Door de wereld gaat een woord</em> &amp; <em>Nooit meer — de raaf in de partituur</em> (cardioïde, g°-raster,
+      185,0 Hz F#3, eclips 12:03 / 21:11:32 CEST); <em>SUM</em>, <em>Sonifyd</em>, <em>Sonic Weather</em> &amp;
+      <em>Beaufort Scale</em> (kleur- en ruimtesonificatie); West-Afrikaanse percussie (<em>tama</em> / polyritmiek);
+      en de historische volksliederen <em>‘Ons Lied’</em> (L. Adr. van Tetterode / Van der Mey–Hofland, uitg. Hupfeld / Duwaer &amp; Naessens)
+      en <em>‘De Nederlanden’</em> (J. Th. van Rijswijck / Ludwig Felix Brandts Buys).
+    </p>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       KLANKOBSERVATORIUM — INTEGRALE STUDIO ENGINE
+       ========================================================================= */
+
+    // Utility: read CSS color token safely so canvas uses exact Nocturne tokens
+    function getToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    // Master Web Audio Engine
+    let audioCtx = null;
+    let masterGain = null;
+    let masterVol = 0.65;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        audioCtx = new AudioCtor();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = masterVol * 0.45;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const badge = document.getElementById('status-audio');
+      if (badge) {
+        badge.textContent = 'Audio: Actief';
+        badge.classList.add('badge-mint');
+      }
+      return audioCtx;
+    }
+
+    function setMasterVolume(val) {
+      masterVol = Math.max(0, Math.min(100, Number(val) || 0)) / 100;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(masterVol * 0.45, audioCtx.currentTime, 0.03);
+      }
+      scheduleSaveState();
+    }
+
+    function stopAllAudio() {
+      if (ravenPlaying) toggleRavenEngine();
+      if (harmAudioActive) toggleHarmAudio();
+      if (soundscapePlaying) toggleSoundscape24();
+      if (polyPlaying) togglePolyLoom();
+      if (folkPlaying) toggleFolkCadence();
+      stopHarmOscillators();
+      stopSoundscapeNodes();
+      const badge = document.getElementById('status-audio');
+      if (badge) {
+        badge.textContent = 'Audio: Gedempt';
+        badge.classList.remove('badge-mint');
+      }
+    }
+
+    // Helper: create noise buffer for wind / percussion / eclipse floor
+    let sharedNoiseBuffer = null;
+    function getNoiseBuffer(ctx) {
+      if (sharedNoiseBuffer && sharedNoiseBuffer.sampleRate === ctx.sampleRate) {
+        return sharedNoiseBuffer;
+      }
+      const len = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      sharedNoiseBuffer = buf;
+      return buf;
+    }
+
+    /* =========================================================================
+       MODULE I: 4-SLINGER-HARMONOGRAAF & THE RAVEN KLANKMACHINE
+       ========================================================================= */
+    const harmState = {
+      r1: 8,
+      r2: 10,
+      r3: 12,
+      r4: 15,
+      phaseDeg: 90,
+      drift: 0.014,
+      damping: 0.004,
+      colorToken: '--data-1',
+      customColor: '',
+      t: 0,
+      points: [],
+      pulseBoost: 0
+    };
+
+    let harmAudioActive = false;
+    let harmOscNodes = [];
+
+    function getActiveHarmColor() {
+      if (harmState.customColor) return harmState.customColor;
+      return getToken(harmState.colorToken, getToken('--primary', 'currentColor'));
+    }
+
+    function updateHarmRatioBadge() {
+      const el = document.getElementById('harm-ratio-readout');
+      if (el) {
+        el.textContent = `Ratio ${harmState.r1} : ${harmState.r2} : ${harmState.r3} : ${harmState.r4} (Maj9-reeks)`;
+      }
+    }
+
+    function applyHarmPreset(preset) {
+      const presets = {
+        maj9: { r1: 8, r2: 10, r3: 12, r4: 15, phaseDeg: 90, drift: 0.014, damping: 0.004 },
+        none: { r1: 8, r2: 12, r3: 15, r4: 18, phaseDeg: 60, drift: 0.010, damping: 0.003 },
+        raven7: { r1: 10, r2: 12, r3: 15, r4: 18, phaseDeg: 135, drift: 0.026, damping: 0.005 }
+      };
+      const p = presets[preset];
+      if (!p) return;
+      harmState.r1 = p.r1;
+      harmState.r2 = p.r2;
+      harmState.r3 = p.r3;
+      harmState.r4 = p.r4;
+      harmState.phaseDeg = p.phaseDeg;
+      harmState.drift = p.drift;
+      harmState.damping = p.damping;
+
+      const ids = ['preset-maj9', 'preset-none', 'preset-raven7'];
+      ids.forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove('btn-active');
+      });
+      const activeBtn = document.getElementById(`preset-${preset}`);
+      if (activeBtn) activeBtn.classList.add('btn-active');
+
+      syncHarmControlsToUI();
+      resetHarmonographCanvas();
+      refreshHarmAudioFrequencies();
+      scheduleSaveState();
+    }
+
+    function syncHarmControlsToUI() {
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      setVal('pend-x1', harmState.r1);
+      setVal('pend-y1', harmState.r2);
+      setVal('pend-x2', harmState.r3);
+      setVal('pend-y2', harmState.r4);
+      setVal('harm-phase-slider', harmState.phaseDeg);
+      setVal('harm-phase-num', harmState.phaseDeg);
+      setVal('harm-drift-slider', harmState.drift);
+      setVal('harm-drift-num', harmState.drift);
+      setVal('harm-damp-slider', harmState.damping);
+      setVal('harm-damp-num', harmState.damping);
+      updateHarmRatioBadge();
+    }
+
+    function updateHarmParam(key, val) {
+      harmState[key] = Number(val) || 8;
+      updateHarmRatioBadge();
+      resetHarmonographCanvas();
+      refreshHarmAudioFrequencies();
+      scheduleSaveState();
+    }
+
+    function syncPhaseFromSlider(val) {
+      const v = Math.max(0, Math.min(360, Number(val) || 0));
+      harmState.phaseDeg = v;
+      const numEl = document.getElementById('harm-phase-num');
+      if (numEl) numEl.value = v;
+      resetHarmonographCanvas();
+      scheduleSaveState();
+    }
+    function syncPhaseFromNumber(val) {
+      const v = Math.max(0, Math.min(360, Number(val) || 0));
+      harmState.phaseDeg = v;
+      const slEl = document.getElementById('harm-phase-slider');
+      if (slEl) slEl.value = v;
+      resetHarmonographCanvas();
+      scheduleSaveState();
+    }
+
+    function syncDriftFromSlider(val) {
+      const v = Math.max(0, Math.min(0.08, Number(val) || 0));
+      harmState.drift = v;
+      const numEl = document.getElementById('harm-drift-num');
+      if (numEl) numEl.value = v;
+      resetHarmonographCanvas();
+      refreshHarmAudioFrequencies();
+      scheduleSaveState();
+    }
+    function syncDriftFromNumber(val) {
+      const v = Math.max(0, Math.min(0.08, Number(val) || 0));
+      harmState.drift = v;
+      const slEl = document.getElementById('harm-drift-slider');
+      if (slEl) slEl.value = v;
+      resetHarmonographCanvas();
+      refreshHarmAudioFrequencies();
+      scheduleSaveState();
+    }
+
+    function syncDampFromSlider(val) {
+      const v = Math.max(0, Math.min(0.025, Number(val) || 0));
+      harmState.damping = v;
+      const numEl = document.getElementById('harm-damp-num');
+      if (numEl) numEl.value = v;
+      resetHarmonographCanvas();
+      scheduleSaveState();
+    }
+    function syncDampFromNumber(val) {
+      const v = Math.max(0, Math.min(0.025, Number(val) || 0));
+      harmState.damping = v;
+      const slEl = document.getElementById('harm-damp-slider');
+      if (slEl) slEl.value = v;
+      resetHarmonographCanvas();
+      scheduleSaveState();
+    }
+
+    function setHarmColorToken(token) {
+      harmState.colorToken = token;
+      harmState.customColor = '';
+      const picker = document.getElementById('harm-color-picker');
+      if (picker) picker.value = getToken(token, '#dfaa5b');
+      scheduleSaveState();
+    }
+
+    function setHarmCustomColor(hexVal) {
+      harmState.customColor = hexVal;
+      scheduleSaveState();
+    }
+
+    function resetHarmonographCanvas() {
+      harmState.t = 0;
+      harmState.points = [];
+      const canvas = document.getElementById('harmonograph-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = getToken('--background', '#0a101d');
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function stopHarmOscillators() {
+      harmOscNodes.forEach((node) => {
+        try { node.osc.stop(); node.gain.disconnect(); } catch (e) {}
+      });
+      harmOscNodes = [];
+    }
+
+    function refreshHarmAudioFrequencies() {
+      if (!harmAudioActive || !audioCtx) return;
+      const baseHz = 185.0 / 8; // 185 Hz F#3 corresponds to ratio 8
+      const ratios = [harmState.r1, harmState.r2, harmState.r3, harmState.r4];
+      const now = audioCtx.currentTime;
+      harmOscNodes.forEach((node, idx) => {
+        const detune = idx % 2 === 1 ? harmState.drift * 45 : 0;
+        node.osc.frequency.setTargetAtTime(baseHz * ratios[idx] + detune, now, 0.05);
+      });
+    }
+
+    function toggleHarmAudio() {
+      const btn = document.getElementById('btn-harm-audio');
+      if (harmAudioActive) {
+        harmAudioActive = false;
+        stopHarmOscillators();
+        if (btn) {
+          btn.textContent = 'Maj9-klank aan';
+          btn.classList.remove('btn-sky-active');
+        }
+        return;
+      }
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      harmAudioActive = true;
+      const baseHz = 185.0 / 8;
+      const ratios = [harmState.r1, harmState.r2, harmState.r3, harmState.r4];
+      const now = ctx.currentTime;
+
+      ratios.forEach((r, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const panner = ctx.createStereoPanner();
+        osc.type = 'sine';
+        const detune = idx % 2 === 1 ? harmState.drift * 45 : 0;
+        osc.frequency.setValueAtTime(baseHz * r + detune, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.25);
+        panner.pan.value = idx % 2 === 0 ? -0.35 : 0.35;
+        osc.connect(gain);
+        gain.connect(panner);
+        panner.connect(masterGain);
+        osc.start(now);
+        harmOscNodes.push({ osc, gain });
+      });
+
+      if (btn) {
+        btn.textContent = 'Maj9-klank uit';
+        btn.classList.add('btn-sky-active');
+      }
+    }
+
+    // The Raven Verse Data (Stanza 1 + Refrain)
+    const ravenVerses = [
+      {
+        label: `Regel 1 · Trocheïsche octameter (8 trocheeën)`,
+        refrain: false,
+        syllables: [
+          { txt: `Once`, s: true }, { txt: `up-`, s: false }, { txt: `on`, s: true }, { txt: `a`, s: false },
+          { txt: `mid-`, s: true }, { txt: `night`, s: false }, { txt: `drear-`, s: true }, { txt: `y,`, s: false },
+          { txt: `while`, s: true }, { txt: `I`, s: false }, { txt: `pon-`, s: true }, { txt: `dered,`, s: false },
+          { txt: `weak`, s: true }, { txt: `and`, s: false }, { txt: `wear-`, s: true }, { txt: `y,`, s: false }
+        ]
+      },
+      {
+        label: `Regel 2 · Katalektisch slot (binnenrijm op 3e/6e)`,
+        refrain: false,
+        syllables: [
+          { txt: `O-`, s: true }, { txt: `ver`, s: false }, { txt: `ma-ny`, s: true }, { txt: `a`, s: false },
+          { txt: `quaint`, s: true }, { txt: `and`, s: false }, { txt: `cur-`, s: true }, { txt: `ious`, s: false },
+          { txt: `vol-`, s: true }, { txt: `ume`, s: false }, { txt: `of`, s: true }, { txt: `for-`, s: false },
+          { txt: `got-`, s: true }, { txt: `ten`, s: false }, { txt: `lore—`, s: true }
+        ]
+      },
+      {
+        label: `Regel 3 · Tapping-alliteratie`,
+        refrain: false,
+        syllables: [
+          { txt: `While`, s: true }, { txt: `I`, s: false }, { txt: `nod-`, s: true }, { txt: `ded,`, s: false },
+          { txt: `near-`, s: true }, { txt: `ly`, s: false }, { txt: `nap-`, s: true }, { txt: `ping,`, s: false },
+          { txt: `sud-`, s: true }, { txt: `den-`, s: false }, { txt: `ly`, s: true }, { txt: `there`, s: false },
+          { txt: `came`, s: true }, { txt: `a`, s: false }, { txt: `tap-`, s: true }, { txt: `ping,`, s: false }
+        ]
+      },
+      {
+        label: `Regel 6 · 7-tels katalektisch refrein (“Nevermore”)`,
+        refrain: true,
+        syllables: [
+          { txt: `Quoth`, s: true }, { txt: `the`, s: false }, { txt: `Ra-`, s: true }, { txt: `ven`, s: false },
+          { txt: `“Nev-`, s: true }, { txt: `er-`, s: false }, { txt: `more.”`, s: true }
+        ]
+      }
+    ];
+
+    let ravenMeter = 'odd7_223';
+    let ravenBpm = 104;
+    let ravenPlaying = false;
+    let ravenTimer = null;
+    let ravenLineIdx = 0;
+    let ravenSylIdx = 0;
+
+    function renderRavenVerses() {
+      const wrap = document.getElementById('raven-verses');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      ravenVerses.forEach((line, lIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `verse-line${lIdx === ravenLineIdx ? ' active-line' : ''}${line.refrain ? ' refrain-line' : ''}`;
+        btn.onclick = () => selectRavenLine(lIdx);
+
+        const meta = document.createElement('div');
+        meta.className = 'verse-meta';
+        meta.innerHTML = `<span>${line.label}</span><span>${line.syllables.length} lettergrepen</span>`;
+        btn.appendChild(meta);
+
+        const row = document.createElement('div');
+        row.className = 'syllable-row';
+        line.syllables.forEach((syl, sIdx) => {
+          const span = document.createElement('span');
+          const isLit = lIdx === ravenLineIdx && sIdx === ravenSylIdx && ravenPlaying;
+          span.className = `syl ${syl.s ? 'stressed' : 'unstressed'}${isLit ? ' beat-lit' : ''}`;
+          span.id = `syl-${lIdx}-${sIdx}`;
+          span.innerHTML = `<span class="syl-mark">${syl.s ? '/' : 'x'}</span><span>${syl.txt}</span>`;
+          row.appendChild(span);
+        });
+        btn.appendChild(row);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectRavenLine(lIdx) {
+      ravenLineIdx = lIdx;
+      ravenSylIdx = 0;
+      renderRavenVerses();
+      if (!ravenPlaying) {
+        triggerRavenBeatSound(ravenVerses[lIdx].syllables[0].s, ravenVerses[lIdx].refrain);
+      }
+    }
+
+    function setRavenMeter(mode) {
+      ravenMeter = mode;
+      const badge = document.getElementById('raven-meter-readout');
+      if (badge) {
+        if (mode === 'swing4') badge.textContent = '4/4-Swing (triolenfeel 2:1) · 7-tels refrein';
+        else if (mode === 'odd7_223') badge.textContent = '7/4-Oneven maat (2+2+3) · 7-tels refrein';
+        else badge.textContent = '7/4-Oneven maat (3+2+2) · 7-tels refrein';
+      }
+      scheduleSaveState();
+    }
+
+    function syncRavenBpmSlider(val) {
+      const v = Math.max(60, Math.min(150, Number(val) || 104));
+      ravenBpm = v;
+      const el = document.getElementById('raven-bpm-num');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+    function syncRavenBpmNumber(val) {
+      const v = Math.max(60, Math.min(150, Number(val) || 104));
+      ravenBpm = v;
+      const el = document.getElementById('raven-bpm-slider');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+
+    function triggerRavenBeatSound(stressed, isRefrain, beatPos) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isRefrain ? 'triangle' : 'sine';
+
+      let freq = stressed ? 185.0 : 277.18;
+      if (isRefrain && beatPos === 6) freq = 370.0; // Nevermore final drop/chime
+      if (stressed) {
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.14);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        harmState.pulseBoost = 1.0;
+      } else {
+        osc.frequency.setValueAtTime(freq * 1.5, now);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      }
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function scheduleNextRavenStep() {
+      if (!ravenPlaying) return;
+      const line = ravenVerses[ravenLineIdx];
+      const syl = line.syllables[ravenSylIdx];
+
+      // Accent check for 7/4 grouping or 4/4 swing
+      let stepAccent = syl.s;
+      if (ravenMeter === 'odd7_223' && (ravenSylIdx % 7 === 0 || ravenSylIdx % 7 === 2 || ravenSylIdx % 7 === 4)) {
+        stepAccent = true;
+      } else if (ravenMeter === 'odd7_322' && (ravenSylIdx % 7 === 0 || ravenSylIdx % 7 === 3 || ravenSylIdx % 7 === 5)) {
+        stepAccent = true;
+      }
+
+      triggerRavenBeatSound(stepAccent, line.refrain, ravenSylIdx);
+
+      // Update highlight in DOM
+      document.querySelectorAll('.syl.beat-lit').forEach((n) => n.classList.remove('beat-lit'));
+      const curEl = document.getElementById(`syl-${ravenLineIdx}-${ravenSylIdx}`);
+      if (curEl) curEl.classList.add('beat-lit');
+      document.querySelectorAll('.verse-line.active-line').forEach((n) => n.classList.remove('active-line'));
+      if (curEl && curEl.closest('.verse-line')) curEl.closest('.verse-line').classList.add('active-line');
+
+      // Timing: swing gives 2:1 ratio on eighth-note pairs
+      const baseMs = (60000 / ravenBpm) * 0.5;
+      let stepMs = baseMs;
+      if (ravenMeter === 'swing4') {
+        stepMs = ravenSylIdx % 2 === 0 ? baseMs * 1.333 : baseMs * 0.667;
+      }
+
+      ravenSylIdx += 1;
+      if (ravenSylIdx >= line.syllables.length) {
+        ravenSylIdx = 0;
+        ravenLineIdx = (ravenLineIdx + 1) % ravenVerses.length;
+      }
+
+      ravenTimer = setTimeout(scheduleNextRavenStep, stepMs);
+    }
+
+    function toggleRavenEngine() {
+      const btn = document.getElementById('btn-raven-play');
+      if (ravenPlaying) {
+        ravenPlaying = false;
+        clearTimeout(ravenTimer);
+        document.querySelectorAll('.syl.beat-lit').forEach((n) => n.classList.remove('beat-lit'));
+        if (btn) btn.textContent = 'Klankmachine starten';
+        return;
+      }
+      ensureAudio();
+      ravenPlaying = true;
+      if (btn) btn.textContent = 'Klankmachine pauzeren';
+      scheduleNextRavenStep();
+    }
+
+    function playNevermoreRefrain() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      ravenLineIdx = 3;
+      renderRavenVerses();
+      const refLine = ravenVerses[3];
+      const stepMs = (60000 / ravenBpm) * 0.55;
+      refLine.syllables.forEach((syl, idx) => {
+        setTimeout(() => {
+          triggerRavenBeatSound(syl.s, true, idx);
+          document.querySelectorAll('.syl.beat-lit').forEach((n) => n.classList.remove('beat-lit'));
+          const curEl = document.getElementById(`syl-3-${idx}`);
+          if (curEl) curEl.classList.add('beat-lit');
+        }, idx * stepMs);
+      });
+    }
+
+    /* =========================================================================
+       MODULE II: RUIMTE NAAR KLANK, KANDINSKY & ZONSVERDUISTERING
+       ========================================================================= */
+    const spaceState = {
+      figure: 'cardioid',
+      activeSector: 'center',
+      eclipseTime: 0.0,
+      vectorAngleDeg: 91
+    };
+
+    let soundscapePlaying = false;
+    let soundscapeNodes = null;
+    let soundscapeLastTs = 0;
+
+    function setSpaceFigure(fig) {
+      spaceState.figure = fig;
+      ['cardioid', 'grid', 'butterfly', 'heart'].forEach((f) => {
+        const b = document.getElementById(`shape-${f}`);
+        if (b) b.classList.toggle('btn-active', f === fig);
+      });
+      scheduleSaveState();
+    }
+
+    function triggerCompassSector(sector) {
+      spaceState.activeSector = sector;
+      const map = {
+        center: { label: 'Centrum: 185,0 Hz (F#3)', angle: 181, pan: 0 },
+        north: { label: 'Noord 0°: 92,5 Hz Noord-spiraal', angle: 0, pan: 0 },
+        east: { label: 'Oost 91°: Arpeggio 185–207,65 Hz', angle: 91, pan: 0.92 },
+        south: { label: 'Zuid 181°: Zuiderkern 370 Hz', angle: 181, pan: 0 },
+        west: { label: 'West 270° / RWY 27: Windruis', angle: 270, pan: -0.92 }
+      };
+      const info = map[sector] || map.center;
+      spaceState.vectorAngleDeg = info.angle;
+
+      const badge = document.getElementById('sector-active-badge');
+      if (badge) badge.textContent = info.label;
+
+      ['center', 'north', 'east', 'south', 'west'].forEach((s) => {
+        const btn = document.getElementById(`sec-btn-${s}`);
+        if (btn) btn.classList.toggle('sector-active', s === sector);
+      });
+
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = info.pan;
+      panner.connect(masterGain);
+
+      if (sector === 'center') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 185.0;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+        osc.connect(g); g.connect(panner);
+        osc.start(now); osc.stop(now + 1.65);
+      } else if (sector === 'north') {
+        for (let i = 0; i < 4; i++) {
+          const t0 = now + i * 0.28;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(92.5, t0);
+          osc.frequency.linearRampToValueAtTime(92.5 + (i % 2 === 0 ? 3 : -2), t0 + 0.22);
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+          osc.connect(g); g.connect(panner);
+          osc.start(t0); osc.stop(t0 + 0.27);
+        }
+      } else if (sector === 'east') {
+        const freqs = [185.0, 192.0, 199.5, 207.65];
+        freqs.forEach((f, i) => {
+          const t0 = now + i * 0.22;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+          osc.connect(g); g.connect(panner);
+          osc.start(t0); osc.stop(t0 + 0.48);
+        });
+      } else if (sector === 'south') {
+        const att = compute740AttenuationDb(spaceState.eclipseTime);
+        const h2Gain = Math.pow(10, att / 20);
+        [370.0, 740.0, 1110.0, 1480.0].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          const amp = i === 1 ? 0.16 * h2Gain : 0.15 / (i + 1);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.002, amp), now + 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+          osc.connect(g); g.connect(panner);
+          osc.start(now); osc.stop(now + 1.55);
+        });
+      } else if (sector === 'west') {
+        const src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(280, now);
+        filter.frequency.linearRampToValueAtTime(620, now + 0.9);
+        filter.frequency.linearRampToValueAtTime(240, now + 1.8);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.28, now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+        src.connect(filter); filter.connect(g); g.connect(panner);
+        src.start(now); src.stop(now + 1.95);
+      }
+      scheduleSaveState();
+    }
+
+    function playKandinskyColor(colorName) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (colorName === 'green') {
+        // G3 (196 Hz) + subharmonic 98 Hz — "120 dB paradox in een rustig groen vlak"
+        [98.0, 196.0, 392.0].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.18 / (idx + 1), now + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 1.25);
+        });
+      } else if (colorName === 'yellow') {
+        // Bes3 (233.08 Hz) pure bright sine
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 466.16;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.24, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.95);
+      } else if (colorName === 'red') {
+        // Des4 (277.18 Hz) glissando vector + filtered noise
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(554.37, now);
+        filt.frequency.exponentialRampToValueAtTime(277.18, now + 0.8);
+        osc.frequency.setValueAtTime(554.37, now);
+        osc.frequency.exponentialRampToValueAtTime(277.18, now + 0.8);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.2, now + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+        osc.connect(filt); filt.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 1.0);
+      } else if (colorName === 'blue') {
+        // E4 (329.63 Hz) + pedal E2 (82.41 Hz)
+        [82.41, 329.63].forEach((f) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.2, now + 0.15);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 1.45);
+        });
+      } else if (colorName === 'rose') {
+        // Quarter-tone glitch beside F#3 (185 Hz vs 190.4 Hz)
+        [185.0, 190.42].forEach((f) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(now); osc.stop(now + 0.9);
+        });
+      }
+    }
+
+    // Eclipse spectral math around t = 12.0 s
+    function computeEclipseFactor(t) {
+      // Gaussian envelope centered at t = 12.0 s, sigma = 2.6 s
+      const d = (t - 12.0) / 2.6;
+      return Math.exp(-0.5 * d * d);
+    }
+
+    function compute740AttenuationDb(t) {
+      // Drops -17.4 dB at t = 12.0 s
+      return -17.4 * computeEclipseFactor(t);
+    }
+
+    function computeNoiseBoostDb(t) {
+      // Rises from -19.0 dB baseline up +19.0 dB to 0.0 dB at t = 12.0 s
+      return -19.0 + 19.0 * computeEclipseFactor(t);
+    }
+
+    function updateEclipseReadouts() {
+      const t = spaceState.eclipseTime;
+      const badge = document.getElementById('eclipse-time-badge');
+      if (badge) {
+        badge.textContent = `t = ${t.toFixed(1).replace('.', ',')} s / 24,0 s · 21:11:32 CEST`;
+      }
+      const attDb = compute740AttenuationDb(t);
+      const noiseDb = computeNoiseBoostDb(t);
+      const el740 = document.getElementById('lvl-740');
+      const elNoise = document.getElementById('lvl-noise');
+      if (el740) el740.textContent = `${attDb.toFixed(1).replace('.', ',')} dB`;
+      if (elNoise) elNoise.textContent = `${noiseDb >= 0 ? '+' : ''}${noiseDb.toFixed(1).replace('.', ',')} dB`;
+
+      // Update live soundscape audio gains if playing
+      if (soundscapePlaying && soundscapeNodes && audioCtx) {
+        const now = audioCtx.currentTime;
+        const h2Gain = Math.pow(10, attDb / 20) * 0.14;
+        const nGain = Math.pow(10, noiseDb / 20) * 0.22;
+        soundscapeNodes.h740Gain.gain.setTargetAtTime(h2Gain, now, 0.05);
+        soundscapeNodes.noiseGain.gain.setTargetAtTime(nGain, now, 0.05);
+      }
+      drawEclipseSpectrum();
+    }
+
+    function syncEclipseSlider(val) {
+      const v = Math.max(0, Math.min(24, Number(val) || 0));
+      spaceState.eclipseTime = v;
+      const el = document.getElementById('eclipse-time-num');
+      if (el) el.value = v.toFixed(1);
+      updateEclipseReadouts();
+      scheduleSaveState();
+    }
+
+    function syncEclipseNumber(val) {
+      const v = Math.max(0, Math.min(24, Number(val) || 0));
+      spaceState.eclipseTime = v;
+      const el = document.getElementById('eclipse-time-slider');
+      if (el) el.value = v;
+      updateEclipseReadouts();
+      scheduleSaveState();
+    }
+
+    function jumpToEclipseTotality() {
+      spaceState.eclipseTime = 12.0;
+      const sl = document.getElementById('eclipse-time-slider');
+      const nm = document.getElementById('eclipse-time-num');
+      if (sl) sl.value = 12.0;
+      if (nm) nm.value = '12.0';
+      updateEclipseReadouts();
+      scheduleSaveState();
+    }
+
+    function stopSoundscapeNodes() {
+      if (!soundscapeNodes) return;
+      try {
+        soundscapeNodes.allOscs.forEach((o) => o.stop());
+        soundscapeNodes.noiseSrc.stop();
+      } catch (e) {}
+      soundscapeNodes = null;
+    }
+
+    function toggleSoundscape24() {
+      const btn = document.getElementById('btn-soundscape-play');
+      if (soundscapePlaying) {
+        soundscapePlaying = false;
+        stopSoundscapeNodes();
+        if (btn) btn.textContent = '24s Klankbeeld afspelen';
+        return;
+      }
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Center 185 Hz (F#3) + South 370 Hz + South 740 Hz (attenuated at eclipse) + North 92.5 Hz + 1.2-1.4 kHz Noise floor
+      const oscCenter = ctx.createOscillator();
+      oscCenter.type = 'sine';
+      oscCenter.frequency.value = 185.0;
+      const gCenter = ctx.createGain();
+      gCenter.gain.value = 0.14;
+      oscCenter.connect(gCenter); gCenter.connect(masterGain);
+
+      const oscSouth1 = ctx.createOscillator();
+      oscSouth1.type = 'sine';
+      oscSouth1.frequency.value = 370.0;
+      const gSouth1 = ctx.createGain();
+      gSouth1.gain.value = 0.10;
+      oscSouth1.connect(gSouth1); gSouth1.connect(masterGain);
+
+      const osc740 = ctx.createOscillator();
+      osc740.type = 'sine';
+      osc740.frequency.value = 740.0;
+      const h740Gain = ctx.createGain();
+      h740Gain.gain.value = Math.pow(10, compute740AttenuationDb(spaceState.eclipseTime) / 20) * 0.14;
+      osc740.connect(h740Gain); h740Gain.connect(masterGain);
+
+      const oscNorth = ctx.createOscillator();
+      oscNorth.type = 'triangle';
+      oscNorth.frequency.value = 92.5;
+      const gNorth = ctx.createGain();
+      gNorth.gain.value = 0.08;
+      oscNorth.connect(gNorth); gNorth.connect(masterGain);
+
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = getNoiseBuffer(ctx);
+      noiseSrc.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1300;
+      bp.Q.value = 4.2; // Focuses 1.2 - 1.4 kHz broadband floor
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.value = Math.pow(10, computeNoiseBoostDb(spaceState.eclipseTime) / 20) * 0.22;
+      noiseSrc.connect(bp); bp.connect(noiseGain); noiseGain.connect(masterGain);
+
+      [oscCenter, oscSouth1, osc740, oscNorth].forEach((o) => o.start(now));
+      noiseSrc.start(now);
+
+      soundscapeNodes = {
+        allOscs: [oscCenter, oscSouth1, osc740, oscNorth],
+        noiseSrc,
+        h740Gain,
+        noiseGain
+      };
+      soundscapePlaying = true;
+      soundscapeLastTs = performance.now();
+      if (btn) btn.textContent = '24s Klankbeeld pauzeren';
+    }
+
+    function drawEclipseSpectrum() {
+      const canvas = document.getElementById('eclipse-spectrum-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = getToken('--background', '#0a101d');
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = getToken('--outline-variant', '#21304d');
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Draw 740 Hz attenuation curve (brass)
+      ctx.strokeStyle = getToken('--data-1', '#dfaa5b');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const t = (x / w) * 24;
+        const db = compute740AttenuationDb(t); // 0 to -17.4
+        const y = h * 0.2 + (-db / 20) * (h * 0.6);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw 1.2-1.4 kHz broadband noise floor curve (sky)
+      ctx.strokeStyle = getToken('--data-2', '#7cc4e8');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const t = (x / w) * 24;
+        const db = computeNoiseBoostDb(t); // -19 to 0
+        const y = h * 0.2 + (-db / 20) * (h * 0.6);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Totality vertical line at t = 12.0 s
+      const tx = (12.0 / 24.0) * w;
+      ctx.strokeStyle = getToken('--data-4', '#e07a5f');
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(tx, 10); ctx.lineTo(tx, h - 10); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Current playhead
+      const px = (spaceState.eclipseTime / 24.0) * w;
+      ctx.strokeStyle = getToken('--on-surface', '#f2ece1');
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, 6); ctx.lineTo(px, h - 6); ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = getToken('--data-1', '#dfaa5b');
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillText('740 Hz (-17,4 dB)', 10, 18);
+      ctx.fillStyle = getToken('--data-2', '#7cc4e8');
+      ctx.fillText('1,2–1,4 kHz Ruis (+19 dB)', 10, h - 12);
+      ctx.fillStyle = getToken('--data-4', '#e07a5f');
+      ctx.fillText('12:03 / 21:11:32 CEST', tx + 6, 18);
+    }
+
+    /* =========================================================================
+       MODULE III: POLYRHYTHMS — DE WEEFGETOUWEN VAN MUZIEK
+       ========================================================================= */
+    const polyState = {
+      mode: 'odd', // 'odd' | 'polyrhythm' | 'polymeter'
+      bpm: 116,
+      swingPct: 18,
+      stepsA: 5,
+      stepsB: 3,
+      patternA: [true, false, false, true, false],
+      patternB: [true, true, true],
+      presetKey: 'take5'
+    };
+
+    let polyPlaying = false;
+    let polyRafId = null;
+    let polyCycleStartMs = 0;
+    let polyLastStepA = -1;
+    let polyLastStepB = -1;
+
+    function loadPolyPreset(key) {
+      polyState.presetKey = key;
+      const presets = {
+        take5: { mode: 'odd', stepsA: 5, stepsB: 4, bpm: 116, swing: 18, pA: [1, 0, 0, 1, 0], pB: [1, 1, 1, 1], label: '5/4 Take Five (3 + 2)' },
+        r32: { mode: 'polyrhythm', stepsA: 3, stepsB: 2, bpm: 100, swing: 0, pA: [1, 1, 1], pB: [1, 1], label: 'Polyritmiek 3 : 2' },
+        r54: { mode: 'polyrhythm', stepsA: 5, stepsB: 4, bpm: 92, swing: 0, pA: [1, 1, 1, 1, 1], pB: [1, 1, 1, 1], label: 'Polyritmiek 5 : 4' },
+        pm57: { mode: 'polymeter', stepsA: 5, stepsB: 7, bpm: 124, swing: 0, pA: [1, 0, 1, 1, 0], pB: [1, 0, 1, 0, 1, 0, 1], label: 'Polymetriek 5 × 7 (35 stappen)' },
+        odd74: { mode: 'odd', stepsA: 7, stepsB: 3, bpm: 112, swing: 8, pA: [1, 0, 1, 0, 1, 0, 0], pB: [1, 1, 1], label: '7/4 Oneven (2 + 2 + 3)' }
+      };
+      const pr = presets[key];
+      if (!pr) return;
+
+      polyState.mode = pr.mode;
+      polyState.stepsA = pr.stepsA;
+      polyState.stepsB = pr.stepsB;
+      polyState.bpm = pr.bpm;
+      polyState.swingPct = pr.swing;
+      polyState.patternA = pr.pA.map(Boolean);
+      polyState.patternB = pr.pB.map(Boolean);
+
+      ['take5', '32', '54', 'pm57', '74'].forEach((idSuffix) => {
+        const b = document.getElementById(`poly-pre-${idSuffix}`);
+        if (b) b.classList.remove('btn-active');
+      });
+      const btnMap = { take5: 'poly-pre-take5', r32: 'poly-pre-32', r54: 'poly-pre-54', pm57: 'poly-pre-pm57', odd74: 'poly-pre-74' };
+      const act = document.getElementById(btnMap[key]);
+      if (act) act.classList.add('btn-active');
+
+      syncPolyControlsToUI(pr.label);
+      renderLoomLanes();
+      scheduleSaveState();
+    }
+
+    function syncPolyControlsToUI(customLabel) {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('poly-type-select', polyState.mode);
+      setV('poly-a-steps', polyState.stepsA);
+      setV('poly-b-steps', polyState.stepsB);
+      setV('poly-bpm-slider', polyState.bpm);
+      setV('poly-bpm-num', polyState.bpm);
+      setV('poly-swing-slider', polyState.swingPct);
+      setV('poly-swing-num', polyState.swingPct);
+
+      const modeBadge = document.getElementById('poly-mode-badge');
+      const cycBadge = document.getElementById('poly-cycle-badge');
+      if (modeBadge) {
+        modeBadge.textContent = customLabel || `${polyState.mode === 'polymeter' ? 'Polymetriek' : 'Polyritmiek'} ${polyState.stepsA} : ${polyState.stepsB}`;
+      }
+      if (cycBadge) {
+        const cyc = polyState.mode === 'polymeter' ? polyState.stepsA * polyState.stepsB : polyState.stepsA;
+        cycBadge.textContent = `Cyclus: ${cyc} ${polyState.mode === 'polymeter' ? 'stappen' : 'tellen'}`;
+      }
+    }
+
+    function setPolyMode(mode) {
+      polyState.mode = mode;
+      syncPolyControlsToUI();
+      scheduleSaveState();
+    }
+
+    function updatePolyCounts() {
+      const aEl = document.getElementById('poly-a-steps');
+      const bEl = document.getElementById('poly-b-steps');
+      const nA = Number(aEl ? aEl.value : 5) || 5;
+      const nB = Number(bEl ? bEl.value : 3) || 3;
+      polyState.stepsA = nA;
+      polyState.stepsB = nB;
+      polyState.patternA = Array.from({ length: nA }, (_, i) => i === 0 || i === Math.floor(nA / 2));
+      polyState.patternB = Array.from({ length: nB }, () => true);
+      syncPolyControlsToUI();
+      renderLoomLanes();
+      scheduleSaveState();
+    }
+
+    function syncPolyBpmSlider(val) {
+      const v = Math.max(55, Math.min(180, Number(val) || 116));
+      polyState.bpm = v;
+      const el = document.getElementById('poly-bpm-num');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+    function syncPolyBpmNumber(val) {
+      const v = Math.max(55, Math.min(180, Number(val) || 116));
+      polyState.bpm = v;
+      const el = document.getElementById('poly-bpm-slider');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+    function syncPolySwingSlider(val) {
+      const v = Math.max(0, Math.min(35, Number(val) || 0));
+      polyState.swingPct = v;
+      const el = document.getElementById('poly-swing-num');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+    function syncPolySwingNumber(val) {
+      const v = Math.max(0, Math.min(35, Number(val) || 0));
+      polyState.swingPct = v;
+      const el = document.getElementById('poly-swing-slider');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+
+    function renderLoomLanes(curA = -1, curB = -1) {
+      const wrap = document.getElementById('loom-lanes');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const makeLane = (label, count, pattern, clsOn, curIdx, laneKey) => {
+        const lane = document.createElement('div');
+        lane.className = 'loom-lane';
+        const head = document.createElement('div');
+        head.className = 'coord-label';
+        head.textContent = label;
+        lane.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'loom-steps';
+        for (let i = 0; i < count; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `step-cell${pattern[i] ? ` ${clsOn}` : ''}${i === curIdx ? ' step-now' : ''}`;
+          btn.textContent = i + 1;
+          btn.onclick = () => {
+            pattern[i] = !pattern[i];
+            renderLoomLanes(curA, curB);
+            scheduleSaveState();
+          };
+          grid.appendChild(btn);
+        }
+        lane.appendChild(grid);
+        wrap.appendChild(lane);
+      };
+
+      makeLane(`Schering · Laag A (${polyState.stepsA} stappen · Tama/Bas)`, polyState.stepsA, polyState.patternA, 'step-on-a', curA, 'A');
+      makeLane(`Inslag · Laag B (${polyState.stepsB} stappen · Bel/Clave)`, polyState.stepsB, polyState.patternB, 'step-on-b', curB, 'B');
+    }
+
+    function playPolyHit(lane, isDownbeat) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      if (lane === 'A') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isDownbeat ? 155 : 118, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+        gain.gain.setValueAtTime(isDownbeat ? 0.34 : 0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isDownbeat ? 780 : 540, now);
+        gain.gain.setValueAtTime(isDownbeat ? 0.18 : 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      }
+      osc.connect(gain); gain.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.2);
+    }
+
+    function togglePolyLoom() {
+      const btn = document.getElementById('btn-poly-play');
+      if (polyPlaying) {
+        polyPlaying = false;
+        polyLastStepA = -1;
+        polyLastStepB = -1;
+        renderLoomLanes(-1, -1);
+        if (btn) btn.textContent = 'Weefgetouw starten';
+        return;
+      }
+      ensureAudio();
+      polyPlaying = true;
+      polyCycleStartMs = performance.now();
+      polyLastStepA = -1;
+      polyLastStepB = -1;
+      if (btn) btn.textContent = 'Weefgetouw pauzeren';
+    }
+
+    /* =========================================================================
+       MODULE IV: DE VOLKSLIEDEREN HARMONIE STUDIO & BROADCASTCHANNEL
+       ========================================================================= */
+    const folkSongs = {
+      ons_lied: {
+        id: 'ons_lied',
+        title: `‘Ons Lied’`,
+        keyLabel: `F-majeur`,
+        authors: `Tekst: L. Adr. van Tetterode · Muziek: Van der Mey–Hofland · Uitgave: Hupfeld / Duwaer & Naessens`,
+        chords: [
+          { name: `F`, roman: `I`, notes: [`F3`, `A3`, `C4`, `F4`], freqs: [174.61, 220.00, 261.63, 349.23] },
+          { name: `C7`, roman: `V7`, notes: [`C3`, `E3`, `G3`, `Bb3`], freqs: [130.81, 164.81, 196.00, 233.08] },
+          { name: `Dm`, roman: `vi`, notes: [`D3`, `F3`, `A3`, `D4`], freqs: [146.83, 174.61, 220.00, 293.66] },
+          { name: `Bb`, roman: `IV`, notes: [`Bb2`, `D3`, `F3`, `Bb3`], freqs: [116.54, 146.83, 174.61, 233.08] },
+          { name: `Gm`, roman: `ii`, notes: [`G2`, `Bb2`, `D3`, `G3`], freqs: [98.00, 116.54, 146.83, 196.00] },
+          { name: `C7`, roman: `V7`, notes: [`C3`, `E3`, `G3`, `Bb3`], freqs: [130.81, 164.81, 196.00, 233.08] },
+          { name: `F`, roman: `I`, notes: [`F3`, `A3`, `C4`, `F4`], freqs: [174.61, 220.00, 261.63, 349.23] }
+        ]
+      },
+      de_nederlanden: {
+        id: 'de_nederlanden',
+        title: `‘De Nederlanden’`,
+        keyLabel: `G-majeur`,
+        authors: `Tekst: J. Th. van Rijswijck · Muziek: Ludwig Felix Brandts Buys`,
+        chords: [
+          { name: `G`, roman: `I`, notes: [`G3`, `B3`, `D4`, `G4`], freqs: [196.00, 246.94, 293.66, 392.00] },
+          { name: `D7`, roman: `V7`, notes: [`D3`, `F#3`, `A3`, `C4`], freqs: [146.83, 185.00, 220.00, 261.63] },
+          { name: `Em`, roman: `vi`, notes: [`E3`, `G3`, `B3`, `E4`], freqs: [164.81, 196.00, 246.94, 329.63] },
+          { name: `C`, roman: `IV`, notes: [`C3`, `E3`, `G3`, `C4`], freqs: [130.81, 164.81, 196.00, 261.63] },
+          { name: `Am`, roman: `ii`, notes: [`A2`, `C3`, `E3`, `A3`], freqs: [110.00, 130.81, 164.81, 220.00] },
+          { name: `D7`, roman: `V7`, notes: [`D3`, `F#3`, `A3`, `C4`], freqs: [146.83, 185.00, 220.00, 261.63] },
+          { name: `G`, roman: `I`, notes: [`G3`, `B3`, `D4`, `G4`], freqs: [196.00, 246.94, 293.66, 392.00] }
+        ]
+      }
+    };
+
+    const folkState = {
+      songId: 'ons_lied',
+      chordIndex: 0,
+      timbre: 'harmonium',
+      bpm: 76,
+      loop: true
+    };
+
+    let folkPlaying = false;
+    let folkTimer = null;
+
+    // 2-octave keyboard definition (G2 to G4)
+    const pianoLayout = [
+      { n: `G2`, f: 98.00, blk: false },
+      { n: `G#2`, f: 103.83, blk: true },
+      { n: `A2`, f: 110.00, blk: false },
+      { n: `Bb2`, f: 116.54, blk: true },
+      { n: `B2`, f: 123.47, blk: false },
+      { n: `C3`, f: 130.81, blk: false },
+      { n: `C#3`, f: 138.59, blk: true },
+      { n: `D3`, f: 146.83, blk: false },
+      { n: `Eb3`, f: 155.56, blk: true },
+      { n: `E3`, f: 164.81, blk: false },
+      { n: `F3`, f: 174.61, blk: false },
+      { n: `F#3`, f: 185.00, blk: true },
+      { n: `G3`, f: 196.00, blk: false },
+      { n: `G#3`, f: 207.65, blk: true },
+      { n: `A3`, f: 220.00, blk: false },
+      { n: `Bb3`, f: 233.08, blk: true },
+      { n: `B3`, f: 246.94, blk: false },
+      { n: `C4`, f: 261.63, blk: false },
+      { n: `C#4`, f: 277.18, blk: true },
+      { n: `D4`, f: 293.66, blk: false },
+      { n: `Eb4`, f: 311.13, blk: true },
+      { n: `E4`, f: 329.63, blk: false },
+      { n: `F4`, f: 349.23, blk: false },
+      { n: `F#4`, f: 370.00, blk: true },
+      { n: `G4`, f: 392.00, blk: false }
+    ];
+
+    function buildFolkPiano() {
+      const wrap = document.getElementById('folk-piano');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      pianoLayout.forEach((k) => {
+        if (!k.blk) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-white';
+          btn.dataset.note = k.n;
+          btn.textContent = k.n;
+          btn.onclick = () => playSingleTone(k.f, k.n);
+          wrap.appendChild(btn);
+        } else {
+          const holder = document.createElement('div');
+          holder.className = 'p-black-wrap';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-black';
+          btn.dataset.note = k.n;
+          btn.textContent = k.n.replace(/[0-9]/g, '');
+          btn.onclick = () => playSingleTone(k.f, k.n);
+          holder.appendChild(btn);
+          wrap.appendChild(holder);
+        }
+      });
+    }
+
+    function highlightPianoNotes(notes) {
+      document.querySelectorAll('#folk-piano .key-lit').forEach((el) => el.classList.remove('key-lit'));
+      notes.forEach((n) => {
+        const key = document.querySelector(`#folk-piano [data-note="${n}"]`);
+        if (key) key.classList.add('key-lit');
+      });
+    }
+
+    function playSingleTone(freq, label) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = folkState.timbre === 'harmonium' ? 'sawtooth' : 'triangle';
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = folkState.timbre === 'harmonium' ? 1150 : 1800;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      osc.connect(filt); filt.connect(gain); gain.connect(masterGain);
+      osc.start(now); osc.stop(now + 1.05);
+      highlightPianoNotes([label]);
+    }
+
+    function selectFolkSong(songId) {
+      folkState.songId = songId;
+      folkState.chordIndex = 0;
+      const song = folkSongs[songId];
+      if (!song) return;
+
+      const c1 = document.getElementById('card-ons-lied');
+      const c2 = document.getElementById('card-de-nederlanden');
+      if (c1) c1.classList.toggle('song-active', songId === 'ons_lied');
+      if (c2) c2.classList.toggle('song-active', songId === 'de_nederlanden');
+
+      const badge = document.getElementById('folk-key-badge');
+      if (badge) badge.textContent = `${song.keyLabel} · ${song.title}`;
+
+      renderFolkChordStrip();
+      const firstChord = song.chords[0];
+      highlightPianoNotes(firstChord.notes);
+      updateActiveChordBadge(firstChord);
+      broadcastStudioEvent('song-select', { song: song.title, key: song.keyLabel });
+      scheduleSaveState();
+    }
+
+    function renderFolkChordStrip() {
+      const strip = document.getElementById('folk-chord-strip');
+      if (!strip) return;
+      const song = folkSongs[folkState.songId];
+      strip.innerHTML = '';
+      song.chords.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chord-btn${idx === folkState.chordIndex ? ' chord-playing' : ''}`;
+        btn.id = `folk-chord-${idx}`;
+        btn.onclick = () => triggerFolkChord(idx);
+        btn.innerHTML = `
+          <span class="chord-roman">${ch.roman}</span>
+          <span class="chord-name">${ch.name}</span>
+          <span class="chord-notes">${ch.notes.join(' · ')}</span>
+        `;
+        strip.appendChild(btn);
+      });
+    }
+
+    function updateActiveChordBadge(chord) {
+      const badge = document.getElementById('folk-chord-badge');
+      if (badge) badge.textContent = `Actief akkoord: ${chord.name} (${chord.roman})`;
+      const cap = document.getElementById('piano-caption');
+      if (cap) cap.textContent = `${folkSongs[folkState.songId].title} · ${chord.name} (${chord.roman}) — Stemvoering: ${chord.notes.join(' – ')}`;
+    }
+
+    function triggerFolkChord(idx) {
+      const song = folkSongs[folkState.songId];
+      const chord = song.chords[idx];
+      if (!chord) return;
+      folkState.chordIndex = idx;
+
+      document.querySelectorAll('.chord-btn.chord-playing').forEach((el) => el.classList.remove('chord-playing'));
+      const curBtn = document.getElementById(`folk-chord-${idx}`);
+      if (curBtn) curBtn.classList.add('chord-playing');
+
+      highlightPianoNotes(chord.notes);
+      updateActiveChordBadge(chord);
+      playFolkChordAudio(chord);
+      broadcastStudioEvent('chord', {
+        song: song.title,
+        key: song.keyLabel,
+        chord: chord.name,
+        roman: chord.roman,
+        notes: chord.notes,
+        bpm: folkState.bpm
+      });
+    }
+
+    function playFolkChordAudio(chord) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const beatSec = 60 / folkState.bpm;
+      const dur = Math.min(2.2, beatSec * 1.85);
+
+      chord.freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+
+        if (folkState.timbre === 'harmonium') {
+          osc.type = 'sawtooth';
+          filt.type = 'lowpass';
+          filt.frequency.value = 950 + i * 160;
+        } else if (folkState.timbre === 'piano') {
+          osc.type = 'triangle';
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(2200, now);
+          filt.frequency.exponentialRampToValueAtTime(620, now + dur);
+        } else {
+          osc.type = 'sine';
+          filt.type = 'lowpass';
+          filt.frequency.value = 1800;
+        }
+
+        osc.frequency.value = f;
+        const amp = folkState.timbre === 'harmonium' ? 0.085 : 0.12;
+        const attack = folkState.timbre === 'piano' ? 0.015 : 0.09;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(amp, now + attack);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(filt); filt.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      });
+    }
+
+    function setFolkTimbre(val) {
+      folkState.timbre = val;
+      scheduleSaveState();
+    }
+
+    function syncFolkBpmSlider(val) {
+      const v = Math.max(48, Math.min(132, Number(val) || 76));
+      folkState.bpm = v;
+      const el = document.getElementById('folk-bpm-num');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+    function syncFolkBpmNumber(val) {
+      const v = Math.max(48, Math.min(132, Number(val) || 76));
+      folkState.bpm = v;
+      const el = document.getElementById('folk-bpm-slider');
+      if (el) el.value = v;
+      scheduleSaveState();
+    }
+
+    function toggleFolkLoop() {
+      folkState.loop = !folkState.loop;
+      const btn = document.getElementById('btn-folk-loop');
+      if (btn) {
+        btn.textContent = `Herhalen: ${folkState.loop ? 'Aan' : 'Uit'}`;
+        btn.classList.toggle('btn-active', folkState.loop);
+      }
+      scheduleSaveState();
+    }
+
+    function stepFolkCadence() {
+      if (!folkPlaying) return;
+      const song = folkSongs[folkState.songId];
+      triggerFolkChord(folkState.chordIndex);
+
+      const nextIdx = folkState.chordIndex + 1;
+      if (nextIdx >= song.chords.length) {
+        if (folkState.loop) {
+          folkState.chordIndex = 0;
+        } else {
+          toggleFolkCadence();
+          return;
+        }
+      } else {
+        folkState.chordIndex = nextIdx;
+      }
+      const stepMs = (60000 / folkState.bpm) * 2;
+      folkTimer = setTimeout(stepFolkCadence, stepMs);
+    }
+
+    function toggleFolkCadence() {
+      const btn = document.getElementById('btn-folk-play');
+      if (folkPlaying) {
+        folkPlaying = false;
+        clearTimeout(folkTimer);
+        if (btn) btn.textContent = 'Cadens afspelen';
+        return;
+      }
+      ensureAudio();
+      folkPlaying = true;
+      if (btn) btn.textContent = 'Cadens pauzeren';
+      stepFolkCadence();
+    }
+
+    /* =========================================================================
+       BROADCASTCHANNEL ('studio-koppel')
+       ========================================================================= */
+    let bcChannel = null;
+    let bcEnabled = false;
+
+    function appendBcLog(text, dir) {
+      const box = document.getElementById('bc-log');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = dir === 'tx' ? 'log-line-tx' : dir === 'rx' ? 'log-line-rx' : '';
+      const ts = new Date().toLocaleTimeString('nl-NL');
+      row.textContent = `[${ts}] ${text}`;
+      box.prepend(row);
+      while (box.children.length > 18) {
+        box.removeChild(box.lastChild);
+      }
+    }
+
+    function toggleBroadcastChannel() {
+      const btn = document.getElementById('btn-bc-toggle');
+      const pingBtn = document.getElementById('btn-bc-ping');
+      const badge = document.getElementById('status-broadcast');
+
+      if (bcEnabled) {
+        bcEnabled = false;
+        if (bcChannel) {
+          try { bcChannel.close(); } catch (e) {}
+          bcChannel = null;
+        }
+        if (btn) {
+          btn.textContent = 'Koppeling activeren';
+          btn.classList.remove('btn-sky-active');
+        }
+        if (pingBtn) pingBtn.disabled = true;
+        if (badge) badge.textContent = 'Koppel: Uit';
+        appendBcLog('Kanaal ‘studio-koppel’ gesloten.', 'info');
+        scheduleSaveState();
+        return;
+      }
+
+      if (typeof BroadcastChannel === 'undefined') {
+        appendBcLog('BroadcastChannel wordt niet ondersteund door deze browser.', 'info');
+        return;
+      }
+
+      try {
+        bcChannel = new BroadcastChannel('studio-koppel');
+        bcChannel.onmessage = (ev) => {
+          const d = ev.data || {};
+          appendBcLog(`RX ← ${JSON.stringify(d)}`, 'rx');
+        };
+        bcEnabled = true;
+        if (btn) {
+          btn.textContent = 'Koppeling actief (Sluiten)';
+          btn.classList.add('btn-sky-active');
+        }
+        if (pingBtn) pingBtn.disabled = false;
+        if (badge) badge.textContent = 'Koppel: studio-koppel';
+        appendBcLog('Verbonden met BroadcastChannel(‘studio-koppel’).', 'info');
+        scheduleSaveState();
+      } catch (err) {
+        appendBcLog('BroadcastChannel geblokkeerd door sandboxbeleid.', 'info');
+      }
+    }
+
+    function broadcastStudioEvent(type, payload) {
+      if (!bcEnabled || !bcChannel) return;
+      const msg = {
+        channel: 'studio-koppel',
+        type,
+        centerHz: 185.0,
+        ...payload
+      };
+      try {
+        bcChannel.postMessage(msg);
+        appendBcLog(`TX → ${type}: ${JSON.stringify(payload)}`, 'tx');
+      } catch (e) {}
+    }
+
+    function sendBroadcastPing() {
+      const song = folkSongs[folkState.songId];
+      const chord = song.chords[folkState.chordIndex] || song.chords[0];
+      broadcastStudioEvent('studio-sync', {
+        song: song.title,
+        key: song.keyLabel,
+        chord: chord.name,
+        bpm: folkState.bpm,
+        eclipseTimeSec: spaceState.eclipseTime
+      });
+    }
+
+    /* =========================================================================
+       UNIFIED CANVAS ANIMATION LOOP (Single RAF owner)
+       ========================================================================= */
+    let mainAnimId = null;
+
+    function resizeAllCanvases() {
+      const ids = ['harmonograph-canvas', 'space-compass-canvas', 'eclipse-spectrum-canvas', 'poly-circle-canvas'];
+      ids.forEach((id) => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const w = c.offsetWidth || 500;
+        const h = c.offsetHeight || 360;
+        if (c.width !== w || c.height !== h) {
+          c.width = w;
+          c.height = h;
+          if (id === 'harmonograph-canvas') resetHarmonographCanvas();
+          if (id === 'eclipse-spectrum-canvas') drawEclipseSpectrum();
+        }
+      });
+    }
+
+    function stepHarmonograph(ctx, w, h) {
+      // Soft trail fade
+      ctx.fillStyle = getToken('--well-fade', 'rgba(10, 16, 29, 0.16)');
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const rad = Math.min(w, h) * 0.41 * (1 + harmState.pulseBoost * 0.08);
+      harmState.pulseBoost *= 0.88;
+
+      const ph = (harmState.phaseDeg * Math.PI) / 180;
+      const f1 = harmState.r1 / 8;
+      const f2 = harmState.r2 / 8 + harmState.drift;
+      const f3 = harmState.r3 / 8 - harmState.drift * 0.7;
+      const f4 = harmState.r4 / 8;
+
+      ctx.strokeStyle = getActiveHarmColor();
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const steps = 45;
+      for (let i = 0; i <= steps; i++) {
+        const t = harmState.t + i * 0.028;
+        const env = Math.max(0.18, Math.exp(-harmState.damping * (t % 120)));
+        const x = cx + rad * 0.52 * env * (Math.sin(f1 * t + ph) + Math.sin(f3 * t));
+        const y = cy + rad * 0.52 * env * (Math.sin(f2 * t) + Math.cos(f4 * t + ph * 0.5));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      harmState.t += steps * 0.028;
+      if (harmState.t > 240) harmState.t = 0;
+    }
+
+    function drawSpaceCompass(ctx, w, h, nowMs) {
+      ctx.fillStyle = getToken('--background', '#0a101d');
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const rMax = Math.min(w, h) * 0.39;
+
+      // Outer compass rings
+      ctx.strokeStyle = getToken('--outline-variant', '#21304d');
+      ctx.lineWidth = 1;
+      [0.35, 0.68, 1.0].forEach((m) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rMax * m, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Azimuth crosshairs: North 0, East 91, South 181, West 270
+      const sectors = [
+        { deg: 0, label: 'N 0° · 92,5 Hz' },
+        { deg: 91, label: 'O 91° · Arpeggio' },
+        { deg: 181, label: 'Z 181° · 370 Hz' },
+        { deg: 270, label: 'W 270° · RWY 27' }
+      ];
+      ctx.font = '11px JetBrains Mono, monospace';
+      sectors.forEach((s) => {
+        const rad = ((s.deg - 90) * Math.PI) / 180;
+        const x2 = cx + Math.cos(rad) * rMax;
+        const y2 = cy + Math.sin(rad) * rMax;
+        ctx.strokeStyle = getToken('--outline', '#384d73');
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+
+        ctx.fillStyle = getToken('--tertiary', '#7cc4e8');
+        const lx = cx + Math.cos(rad) * (rMax + 14);
+        const ly = cy + Math.sin(rad) * (rMax + 14);
+        ctx.textAlign = Math.cos(rad) > 0.3 ? 'left' : Math.cos(rad) < -0.3 ? 'right' : 'center';
+        ctx.fillText(s.label, lx, ly + 4);
+      });
+
+      // Kandinsky 4-color g°7 column in the middle-left/center when grid or overlay
+      const blockW = 24;
+      const blockH = 22;
+      const bx = cx - blockW / 2;
+      const kColors = [
+        getToken('--kandinsky-blue', '#4f8ff7'),
+        getToken('--kandinsky-red', '#e05a47'),
+        getToken('--kandinsky-yellow', '#eab308'),
+        getToken('--kandinsky-green', '#42b883')
+      ];
+      if (spaceState.figure === 'grid') {
+        kColors.forEach((col, idx) => {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.82;
+          ctx.fillRect(bx, cy - 44 + idx * blockH, blockW, blockH - 2);
+        });
+        ctx.globalAlpha = 1;
+        // Rose quartertone dot outside grid
+        ctx.fillStyle = getToken('--kandinsky-rose', '#e879a9');
+        ctx.beginPath(); ctx.arc(cx - 64, cy + 54, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (spaceState.figure === 'cardioid') {
+        ctx.strokeStyle = getToken('--primary', '#dfaa5b');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) {
+          const cr = rMax * 0.42 * (1 - Math.sin(a));
+          const x = cx + cr * Math.cos(a);
+          const y = cy + cr * Math.sin(a) + rMax * 0.18;
+          if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (spaceState.figure === 'butterfly') {
+        ctx.strokeStyle = getToken('--data-2', '#7cc4e8');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.04) {
+          const br = rMax * 0.58 * Math.sin(2 * a);
+          const x = cx + br * Math.cos(a);
+          const y = cy + br * Math.sin(a);
+          if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (spaceState.figure === 'heart') {
+        ctx.strokeStyle = getToken('--kandinsky-rose', '#e879a9');
+        ctx.lineWidth = 2;
+        const pulse = 1 + 0.04 * Math.sin(nowMs * 0.003);
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) {
+          const hx = 16 * Math.pow(Math.sin(a), 3);
+          const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+          const x = cx + hx * (rMax / 26) * pulse;
+          const y = cy + hy * (rMax / 26) * pulse;
+          if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Red reading vector (SUM path)
+      const vecDeg = soundscapePlaying ? (spaceState.eclipseTime / 24) * 360 : spaceState.vectorAngleDeg;
+      const vRad = ((vecDeg - 90) * Math.PI) / 180;
+      ctx.strokeStyle = getToken('--kandinsky-red', '#e05a47');
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(vRad) * rMax * 0.92, cy + Math.sin(vRad) * rMax * 0.92);
+      ctx.stroke();
+
+      // Eclipse shadow veil proportional to proximity to t = 12.0 s
+      const ecFactor = computeEclipseFactor(spaceState.eclipseTime);
+      if (ecFactor > 0.05) {
+        ctx.fillStyle = getToken('--eclipse-veil', 'rgba(10, 16, 29, 0.72)');
+        ctx.globalAlpha = ecFactor * 0.65;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rMax * 0.45 * ecFactor, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Center 185 Hz F#3 dot
+      ctx.fillStyle = getToken('--primary', '#dfaa5b');
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('185 Hz F#3', cx, cy - 12);
+    }
+
+    function stepPolyLoom(ctx, w, h, nowMs) {
+      ctx.fillStyle = getToken('--background', '#0a101d');
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const rA = Math.min(w, h) * 0.38;
+      const rB = Math.min(w, h) * 0.25;
+
+      // Advance audio steps if playing
+      let progA = 0;
+      let progB = 0;
+      if (polyPlaying) {
+        const elapsedSec = (nowMs - polyCycleStartMs) / 1000;
+        const beatDur = 60 / polyState.bpm;
+        if (polyState.mode === 'polymeter') {
+          const stepDur = beatDur * 0.5;
+          const totalA = Math.floor(elapsedSec / stepDur);
+          const totalB = Math.floor(elapsedSec / stepDur);
+          const sA = totalA % polyState.stepsA;
+          const sB = totalB % polyState.stepsB;
+          progA = ((elapsedSec / stepDur) % polyState.stepsA) / polyState.stepsA;
+          progB = ((elapsedSec / stepDur) % polyState.stepsB) / polyState.stepsB;
+          if (sA !== polyLastStepA) {
+            polyLastStepA = sA;
+            if (polyState.patternA[sA]) playPolyHit('A', sA === 0);
+            renderLoomLanes(sA, sB);
+          }
+          if (sB !== polyLastStepB) {
+            polyLastStepB = sB;
+            if (polyState.patternB[sB]) playPolyHit('B', sB === 0);
+            renderLoomLanes(sA, sB);
+          }
+        } else {
+          // Polyrhythm / Odd meter: both share same bar duration
+          const barDur = beatDur * (polyState.stepsA >= 5 ? polyState.stepsA * 0.5 : 2);
+          const barPhase = (elapsedSec % barDur) / barDur;
+          progA = barPhase;
+          progB = barPhase;
+          const sA = Math.floor(barPhase * polyState.stepsA);
+          const sB = Math.floor(barPhase * polyState.stepsB);
+          if (sA !== polyLastStepA) {
+            polyLastStepA = sA;
+            if (polyState.patternA[sA]) playPolyHit('A', sA === 0);
+            renderLoomLanes(sA, sB);
+          }
+          if (sB !== polyLastStepB) {
+            polyLastStepB = sB;
+            if (polyState.patternB[sB]) playPolyHit('B', sB === 0);
+            renderLoomLanes(sA, sB);
+          }
+        }
+      }
+
+      // Outer ring (Layer A)
+      ctx.strokeStyle = getToken('--outline-variant', '#21304d');
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rA, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, rB, 0, Math.PI * 2); ctx.stroke();
+
+      // Polygon A
+      ctx.strokeStyle = getToken('--data-1', '#dfaa5b');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= polyState.stepsA; i++) {
+        const idx = i % polyState.stepsA;
+        const ang = (idx / polyState.stepsA) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rA;
+        const y = cy + Math.sin(ang) * rA;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Polygon B
+      ctx.strokeStyle = getToken('--data-2', '#7cc4e8');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= polyState.stepsB; i++) {
+        const idx = i % polyState.stepsB;
+        const ang = (idx / polyState.stepsB) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rB;
+        const y = cy + Math.sin(ang) * rB;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Step nodes
+      for (let i = 0; i < polyState.stepsA; i++) {
+        const ang = (i / polyState.stepsA) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rA;
+        const y = cy + Math.sin(ang) * rA;
+        ctx.fillStyle = polyState.patternA[i] ? getToken('--data-1', '#dfaa5b') : getToken('--outline', '#384d73');
+        ctx.beginPath(); ctx.arc(x, y, i === polyLastStepA ? 8 : 5, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < polyState.stepsB; i++) {
+        const ang = (i / polyState.stepsB) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(ang) * rB;
+        const y = cy + Math.sin(ang) * rB;
+        ctx.fillStyle = polyState.patternB[i] ? getToken('--data-2', '#7cc4e8') : getToken('--outline', '#384d73');
+        ctx.beginPath(); ctx.arc(x, y, i === polyLastStepB ? 8 : 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Sweep hands when playing
+      if (polyPlaying) {
+        const a1 = progA * Math.PI * 2 - Math.PI / 2;
+        const a2 = progB * Math.PI * 2 - Math.PI / 2;
+        ctx.strokeStyle = getToken('--data-1', '#dfaa5b');
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a1) * rA, cy + Math.sin(a1) * rA); ctx.stroke();
+        ctx.strokeStyle = getToken('--data-2', '#7cc4e8');
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * rB, cy + Math.sin(a2) * rB); ctx.stroke();
+      }
+    }
+
+    function renderLoop(nowMs) {
+      // Advance 24s soundscape playhead if playing
+      if (soundscapePlaying) {
+        const dt = Math.min(0.1, (nowMs - soundscapeLastTs) / 1000);
+        soundscapeLastTs = nowMs;
+        spaceState.eclipseTime = (spaceState.eclipseTime + dt) % 24.0;
+        const sl = document.getElementById('eclipse-time-slider');
+        const nm = document.getElementById('eclipse-time-num');
+        if (sl) sl.value = spaceState.eclipseTime.toFixed(1);
+        if (nm) nm.value = spaceState.eclipseTime.toFixed(1);
+        updateEclipseReadouts();
+      }
+
+      const hCanvas = document.getElementById('harmonograph-canvas');
+      if (hCanvas) stepHarmonograph(hCanvas.getContext('2d'), hCanvas.width, hCanvas.height);
+
+      const sCanvas = document.getElementById('space-compass-canvas');
+      if (sCanvas) drawSpaceCompass(sCanvas.getContext('2d'), sCanvas.width, sCanvas.height, nowMs);
+
+      const pCanvas = document.getElementById('poly-circle-canvas');
+      if (pCanvas) stepPolyLoom(pCanvas.getContext('2d'), pCanvas.width, pCanvas.height, nowMs);
+
+      mainAnimId = requestAnimationFrame(renderLoop);
+    }
+
+    function bindCompassClick() {
+      const c = document.getElementById('space-compass-canvas');
+      if (!c) return;
+      c.addEventListener('click', (ev) => {
+        const rect = c.getBoundingClientRect();
+        const x = ev.clientX - rect.left - rect.width / 2;
+        const y = ev.clientY - rect.top - rect.height / 2;
+        const dist = Math.hypot(x, y);
+        const rMax = Math.min(rect.width, rect.height) * 0.39;
+        if (dist < rMax * 0.25) {
+          triggerCompassSector('center');
+          return;
+        }
+        let deg = (Math.atan2(y, x) * 180) / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        if (deg >= 315 || deg < 45) triggerCompassSector('north');
+        else if (deg >= 45 && deg < 135) triggerCompassSector('east');
+        else if (deg >= 135 && deg < 225) triggerCompassSector('south');
+        else triggerCompassSector('west');
+      });
+    }
+
+    /* =========================================================================
+       STATE PERSISTENCE VIA NOTEBOOKAPPAPI SHIM
+       ========================================================================= */
+    let saveTimer = null;
+
+    function buildStateSnapshot() {
+      return {
+        masterVol: Math.round(masterVol * 100),
+        harmState: {
+          r1: harmState.r1,
+          r2: harmState.r2,
+          r3: harmState.r3,
+          r4: harmState.r4,
+          phaseDeg: harmState.phaseDeg,
+          drift: harmState.drift,
+          damping: harmState.damping,
+          colorToken: harmState.colorToken,
+          customColor: harmState.customColor
+        },
+        raven: {
+          meter: ravenMeter,
+          bpm: ravenBpm
+        },
+        space: {
+          figure: spaceState.figure,
+          activeSector: spaceState.activeSector,
+          eclipseTime: spaceState.eclipseTime
+        },
+        poly: {
+          mode: polyState.mode,
+          bpm: polyState.bpm,
+          swingPct: polyState.swingPct,
+          stepsA: polyState.stepsA,
+          stepsB: polyState.stepsB,
+          patternA: polyState.patternA,
+          patternB: polyState.patternB
+        },
+        folk: {
+          songId: folkState.songId,
+          timbre: folkState.timbre,
+          bpm: folkState.bpm,
+          loop: folkState.loop
+        },
+        bcEnabled
+      };
+    }
+
+    function scheduleSaveState() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+        try {
+          await window.notebookAppApi.setAppState(buildStateSnapshot());
+          const st = document.getElementById('status-state');
+          if (st) st.textContent = 'Opslag: Bewaard';
+        } catch (e) {}
+      }, 250);
+    }
+
+    function applySavedState(s) {
+      if (typeof s.masterVol === 'number') {
+        masterVol = s.masterVol / 100;
+        const mv = document.getElementById('master-volume');
+        if (mv) mv.value = s.masterVol;
+      }
+      if (s.harmState) {
+        Object.assign(harmState, s.harmState);
+        syncHarmControlsToUI();
+      }
+      if (s.raven) {
+        if (s.raven.meter) {
+          ravenMeter = s.raven.meter;
+          const ms = document.getElementById('raven-meter-select');
+          if (ms) ms.value = ravenMeter;
+          setRavenMeter(ravenMeter);
+        }
+        if (typeof s.raven.bpm === 'number') {
+          ravenBpm = s.raven.bpm;
+          syncRavenBpmSlider(ravenBpm);
+        }
+      }
+      if (s.space) {
+        if (s.space.figure) setSpaceFigure(s.space.figure);
+        if (typeof s.space.eclipseTime === 'number') {
+          spaceState.eclipseTime = s.space.eclipseTime;
+          const sl = document.getElementById('eclipse-time-slider');
+          const nm = document.getElementById('eclipse-time-num');
+          if (sl) sl.value = spaceState.eclipseTime;
+          if (nm) nm.value = spaceState.eclipseTime.toFixed(1);
+          updateEclipseReadouts();
+        }
+      }
+      if (s.poly) {
+        Object.assign(polyState, s.poly);
+        syncPolyControlsToUI();
+        renderLoomLanes();
+      }
+      if (s.folk) {
+        if (s.folk.timbre) {
+          folkState.timbre = s.folk.timbre;
+          const ts = document.getElementById('folk-timbre-select');
+          if (ts) ts.value = folkState.timbre;
+        }
+        if (typeof s.folk.bpm === 'number') {
+          folkState.bpm = s.folk.bpm;
+          syncFolkBpmSlider(folkState.bpm);
+        }
+        if (typeof s.folk.loop === 'boolean') {
+          folkState.loop = s.folk.loop;
+          const lb = document.getElementById('btn-folk-loop');
+          if (lb) lb.textContent = `Herhalen: ${folkState.loop ? 'Aan' : 'Uit'}`;
+        }
+        if (s.folk.songId && folkSongs[s.folk.songId]) {
+          selectFolkSong(s.folk.songId);
+        }
+      }
+    }
+
+    function resetStudioState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Klik nogmaals voor reset';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset studio';
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Reset studio';
+      }
+      stopAllAudio();
+      applyHarmPreset('maj9');
+      setHarmColorToken('--data-1');
+      setRavenMeter('odd7_223');
+      syncRavenBpmSlider(104);
+      setSpaceFigure('cardioid');
+      syncEclipseSlider(0);
+      loadPolyPreset('take5');
+      selectFolkSong('ons_lied');
+      syncFolkBpmSlider(76);
+      scheduleSaveState();
+    }
+
+    async function initStudio() {
+      resizeAllCanvases();
+      window.addEventListener('resize', resizeAllCanvases);
+      bindCompassClick();
+
+      // Initialize UI
+      const picker = document.getElementById('harm-color-picker');
+      if (picker) picker.value = getToken('--data-1', '#dfaa5b');
+      syncHarmControlsToUI();
+      renderRavenVerses();
+      updateEclipseReadouts();
+      renderLoomLanes();
+      buildFolkPiano();
+      selectFolkSong('ons_lied');
+
+      // Load saved state via shim
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            applySavedState(saved);
+          }
+        } catch (err) {}
+      }
+
+      if (mainAnimId) cancelAnimationFrame(mainAnimId);
+      mainAnimId = requestAnimationFrame(renderLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initStudio);
+  </script>
+</body>
+</html>
