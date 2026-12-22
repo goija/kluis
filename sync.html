@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl-NL" data-contrast="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koppeling Studios v3 — Automatische Solid UI Parameter-Koppeling</title>
+  <style>
+    :root {
+      --bg: #FAF7F4;
+      --surface: #FFFFFF;
+      --surface-alt: #F1ECE4;
+      --ink: #161111;
+      --muted: #3F3634;
+      --brand: #A31C1C;
+      --brand-soft: #FCECEC;
+      --border: #6E625E;
+      --radius: 8px;
+      font-size: 16px;
+    }
+    html[data-contrast="high"] {
+      --bg: #000000;
+      --surface: #0A0A0A;
+      --surface-alt: #1A1A1A;
+      --ink: #FFFFFF;
+      --muted: #FDE047;
+      --brand: #FDE047;
+      --brand-soft: #262600;
+      --border: #FFFFFF;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 4px solid var(--brand);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn:hover { border-color: var(--brand); background: var(--surface-alt); }
+    .btn.is-active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    html[data-contrast="high"] .btn.is-active { background: #FDE047; color: #000000; border-color: #FFFFFF; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      background: var(--brand-soft); color: var(--brand); border: 1.5px solid var(--brand);
+      font-weight: 800; font-size: 0.78rem;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+    main {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      flex: 1;
+    }
+    @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-top: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.full { grid-column: 1 / -1; }
+    h1 { margin: 0; font-size: 1.05rem; color: var(--brand); font-weight: 900; }
+    h2 { margin: 0; font-size: 0.96rem; color: var(--brand); }
+    p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    input[type="text"], input[type="url"] {
+      min-height: 42px; padding: 6px 10px; border: 2px solid var(--border);
+      border-radius: var(--radius); background: var(--surface); color: var(--ink);
+      font-weight: 700; flex: 1; min-width: 220px;
+    }
+    .item-row {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    pre.ttl {
+      margin: 0;
+      white-space: pre-wrap;
+      background: #141414;
+      color: #F9F9F7;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.82rem;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-top: 2px solid var(--border);
+      background: var(--surface-alt);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="col" style="gap:4px; flex:1; min-width:260px;">
+      <div class="row">
+        <h1>Koppeling Studios v3 · Solid UI Auto-Parameter</h1>
+        <span id="status-pill" class="pill mono">Auto: Wacht</span>
+        <button type="button" id="btn-ping" class="btn is-active">Sync-signaal versturen</button>
+        <button type="button" id="btn-contrast" class="btn" aria-pressed="false">Hoog Contrast: UIT</button>
+      </div>
+      <div id="status" class="mono">Kanaal: studio-koppel · ?auto=1&amp;pod=...&amp;files=...</div>
+    </div>
+    <div class="row">
+      <a class="btn" href="Archiefmaatje%20Pro%20Studio%20%E2%80%94%20Audacity%204%20Editor%2C%20Multi-Mic%20Podcast%2C%20WebRTC%20Livestreamer%20%26%20W3C%20Solid%20Pod_2.html" target="_blank" rel="noopener">1. Archiefmaatje Pro</a>
+      <a class="btn" href="Harmonie%2C%20Harmonograaf%20%26%20Po%C3%ABtische%20Metriek%20Producer%20Studio%20(WCAG%202.2%20AAA)_2.html" target="_blank" rel="noopener">2. Harmonie Studio</a>
+      <a class="btn" href="Solf%C3%A8ge%2C%20Muzieknotatie%2C%20Toonladders%2C%20Ritmes%20%26%20Harmonie%C3%ABn%20%E2%80%94%20Alles-in-%C3%89%C3%A9n%20Studio_2.html" target="_blank" rel="noopener">3. Solfège Studio</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card full">
+      <div class="row-between">
+        <h2>Automatische Solid UI Parameter-Koppeling</h2>
+        <div class="row">
+          <button type="button" id="btn-apply-auto" class="btn is-active">Koppel nu</button>
+          <button type="button" id="btn-copy-url" class="btn">Kopieer deel-URL</button>
+        </div>
+      </div>
+      <div class="row">
+        <input id="in-pod" type="url" placeholder="Solid Pod / Container URL (bijv. ./pod/bundel/)" />
+        <input id="in-files" type="text" placeholder="Bestanden (komma-gescheiden)" />
+        <label class="row mono" style="font-weight:800;">
+          <input id="chk-auto" type="checkbox" checked /> auto=1
+        </label>
+      </div>
+      <div id="auto-links-list" class="col"></div>
+    </section>
+
+    <section class="card">
+      <h2>1. Archiefmaatje Pro Studio</h2>
+      <p>Ongewijzigd bronbestand gekoppeld via directe link en BroadcastChannel.</p>
+      <a class="btn is-active" href="Archiefmaatje%20Pro%20Studio%20%E2%80%94%20Audacity%204%20Editor%2C%20Multi-Mic%20Podcast%2C%20WebRTC%20Livestreamer%20%26%20W3C%20Solid%20Pod_2.html" target="_blank" rel="noopener">Openen</a>
+    </section>
+
+    <section class="card">
+      <h2>2. Harmonie, Harmonograaf &amp; Poëtische Metriek</h2>
+      <p>Ongewijzigd bronbestand gekoppeld via directe link en BroadcastChannel.</p>
+      <a class="btn is-active" href="Harmonie%2C%20Harmonograaf%20%26%20Po%C3%ABtische%20Metriek%20Producer%20Studio%20(WCAG%202.2%20AAA)_2.html" target="_blank" rel="noopener">Openen</a>
+    </section>
+
+    <section class="card">
+      <h2>3. Solfège, Muzieknotatie, Toonladders, Ritmes &amp; Harmonieën</h2>
+      <p>Ongewijzigd bronbestand gekoppeld via directe link en BroadcastChannel.</p>
+      <a class="btn is-active" href="Solf%C3%A8ge%2C%20Muzieknotatie%2C%20Toonladders%2C%20Ritmes%20%26%20Harmonie%C3%ABn%20%E2%80%94%20Alles-in-%C3%89%C3%A9n%20Studio_2.html" target="_blank" rel="noopener">Openen</a>
+    </section>
+
+    <section class="card full">
+      <h2>Gegenereerde Solid LDP / Turtle (.ttl) koppeling</h2>
+      <pre id="ttl-out" class="ttl"></pre>
+    </section>
+  </main>
+
+  <footer>Alleen voor persoonlijk gebruik door particulieren. Gebruik door bedrijven en overheden is niet toegestaan.</footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DEFAULT_FILES = [
+        "Archiefmaatje Pro Studio — Audacity 4 Editor, Multi-Mic Podcast, WebRTC Livestreamer & W3C Solid Pod_2.html",
+        "Harmonie, Harmonograaf & Poëtische Metriek Producer Studio (WCAG 2.2 AAA)_2.html",
+        "Solfège, Muzieknotatie, Toonladders, Ritmes & Harmonieën — Alles-in-Één Studio_2.html"
+      ];
+
+      var ch = ("BroadcastChannel" in window) ? new BroadcastChannel("studio-koppel") : null;
+      var statusEl = document.getElementById("status");
+      var pillEl = document.getElementById("status-pill");
+
+      function parseSolidParams() {
+        var qs = new URLSearchParams(window.location.search);
+        var autoParam = qs.get("auto");
+        var autoEnabled = (autoParam === null) ? true : (autoParam === "1" || autoParam === "true");
+        var pod = qs.get("pod") || "./pod/koppeling-studios/";
+        var filesRaw = qs.get("files");
+        var files = filesRaw
+          ? filesRaw.split(",").map(function (s) { return decodeURIComponent(s.trim()); }).filter(Boolean)
+          : DEFAULT_FILES.slice();
+        return { auto: autoEnabled, pod: pod, files: files };
+      }
+
+      function buildTurtle(pod, files) {
+        var lines = [
+          "@prefix ldp: <http://www.w3.org/ns/ldp#>.",
+          "@prefix dcterms: <http://purl.org/dc/terms/>.",
+          "",
+          "<" + pod + "> a ldp:BasicContainer ;",
+          "  dcterms:title \"Koppeling Studios v3\" ;"
+        ];
+        files.forEach(function (f) {
+          lines.push("  ldp:contains <" + encodeURI(f) + "> ;");
+        });
+        lines.push("  dcterms:modified \"" + new Date().toISOString() + "\" .");
+        return lines.join("\n");
+      }
+
+      function renderAutoLinks(cfg) {
+        var list = document.getElementById("auto-links-list");
+        while (list.firstChild) list.removeChild(list.firstChild);
+
+        cfg.files.forEach(function (f) {
+          var row = document.createElement("div");
+          row.className = "item-row";
+          var span = document.createElement("span");
+          span.className = "mono";
+          span.textContent = f;
+          var a = document.createElement("a");
+          a.className = "btn";
+          a.href = encodeURI(f);
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "Open";
+          row.appendChild(span);
+          row.appendChild(a);
+          list.appendChild(row);
+        });
+
+        document.getElementById("ttl-out").textContent = buildTurtle(cfg.pod, cfg.files);
+        pillEl.textContent = cfg.auto ? "Auto: ACTIEF (auto=1)" : "Auto: UIT (auto=0)";
+
+        var queryStr = "?auto=" + (cfg.auto ? "1" : "0") +
+          "&pod=" + encodeURIComponent(cfg.pod) +
+          "&files=" + encodeURIComponent(cfg.files.join(","));
+        statusEl.textContent = "Kanaal: studio-koppel · " + queryStr;
+
+        if (cfg.auto && ch) {
+          ch.postMessage({
+            type: "solid-auto-link",
+            pod: cfg.pod,
+            files: cfg.files,
+            ts: Date.now()
+          });
+        }
+      }
+
+      function readConfigFromUi() {
+        var pod = (document.getElementById("in-pod").value || "./pod/koppeling-studios/").trim();
+        var raw = (document.getElementById("in-files").value || "").trim();
+        var files = raw ? raw.split(",").map(function (s) { return s.trim(); }).filter(Boolean) : [];
+        var autoEnabled = document.getElementById("chk-auto").checked;
+        return { auto: autoEnabled, pod: pod, files: files };
+      }
+
+      var initial = parseSolidParams();
+      document.getElementById("in-pod").value = initial.pod;
+      document.getElementById("in-files").value = initial.files.join(",");
+      document.getElementById("chk-auto").checked = initial.auto;
+
+      document.getElementById("btn-apply-auto").addEventListener("click", function () {
+        renderAutoLinks(readConfigFromUi());
+      });
+
+      document.getElementById("btn-copy-url").addEventListener("click", function () {
+        var cfg = readConfigFromUi();
+        var base = window.location.href.split("?")[0];
+        var fullUrl = base +
+          "?auto=" + (cfg.auto ? "1" : "0") +
+          "&pod=" + encodeURIComponent(cfg.pod) +
+          "&files=" + encodeURIComponent(cfg.files.join(","));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullUrl).catch(function () {});
+        }
+        statusEl.textContent = "Gekopieerd: " + fullUrl;
+      });
+
+      document.getElementById("btn-ping").addEventListener("click", function () {
+        var msg = { type: "studio-sync", ts: Date.now() };
+        if (ch) ch.postMessage(msg);
+        statusEl.textContent = "Sync verstuurd @ " + new Date(msg.ts).toLocaleTimeString();
+      });
+
+      if (ch) {
+        ch.onmessage = function (ev) {
+          statusEl.textContent = "Ontvangen: " + (ev.data && ev.data.type ? ev.data.type : "ping");
+        };
+      }
+
+      document.getElementById("btn-contrast").addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-contrast") === "high" ? "normal" : "high";
+        document.documentElement.setAttribute("data-contrast", next);
+        this.textContent = "Hoog Contrast: " + (next === "high" ? "AAN" : "UIT");
+        this.setAttribute("aria-pressed", String(next === "high"));
+      });
+
+      if (initial.auto) {
+        renderAutoLinks(initial);
+      } else {
+        document.getElementById("ttl-out").textContent = buildTurtle(initial.pod, initial.files);
+      }
+    })();
+  </script>
+</body>
+</html>
